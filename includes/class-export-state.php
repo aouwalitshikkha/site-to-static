@@ -255,6 +255,7 @@ class AOUWAL_Export_State {
 				'preserve_redirects'   => (int) AOUWAL_Settings::get( 'preserve_redirects' ),
 				'generate_sitemap'     => (int) AOUWAL_Settings::get( 'generate_sitemap' ),
 				'generate_robots'      => (int) AOUWAL_Settings::get( 'generate_robots' ),
+				'generate_llms'        => (int) AOUWAL_Settings::get( 'generate_llms' ),
 				'generate_headers'     => (int) AOUWAL_Settings::get( 'generate_headers' ),
 				'minify_html'          => (int) AOUWAL_Settings::get( 'minify_html' ),
 				'gzip_static'          => (int) AOUWAL_Settings::get( 'gzip_static' ),

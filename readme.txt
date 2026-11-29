@@ -33,6 +33,7 @@ You can export:
 * Category, tag and custom taxonomy archives, author archives and date archives, including page 2 and later.
 * RSS feeds (`feed/index.xml`), removable with one checkbox.
 * A `404.html` page (theme template or a built-in page), plus `sitemap.xml` and `robots.txt`.
+* An `llms.txt` index for AI crawlers: site title, tagline and exported pages/posts grouped by type, each with an absolute URL and short excerpt. On by default; removable with one checkbox.
 * Cloudflare Pages `_redirects` and `_headers` files, both on by default.
 
 = WordPress static site generator features =
@@ -278,6 +279,10 @@ Yes. The exporter marks its own loopback requests, so a re-export always reads l
 
 No. You run the export from the WordPress admin and download a ZIP file. The Deploy tab gives you copy-and-paste commands for GitHub and Cloudflare Pages, so you can publish the site without writing any code.
 
+= Does it generate llms.txt for AI crawlers? =
+
+Yes. Every export includes `llms.txt` with the site title, the tagline as a summary, and sections for pages, posts and other exported post types. Each entry is `- [Title](absolute URL): short excerpt`. Only URLs that were actually exported are listed, so drafts, excluded URLs and disabled post types stay out. Links use the site URL, or the Public URL setting when one is set. Turn it off under Settings > Cleanup & output > Generated files. `sitemap.xml` is still generated for search engines.
+
 = Does the plugin change my live site? =
 
 No, not by default. The plugin only reads your content and writes the export to a files folder inside your own WordPress uploads directory. Your live site, database and settings stay unchanged, and you can delete the export files at any time. The optional Static mode is the one exception: when you enable it, anonymous visitors are served from the last finished export until you disable it or purge the cache.
@@ -429,6 +434,9 @@ From the command line, run `wp aouwal-static-export retry`. Add `--batch=5` to l
 == Changelog ==
 
 = 1.15.0 =
+* New: optional `llms.txt` for AI crawlers, on by default under Settings > Cleanup & output > Generated files. It lists exported pages, posts and other selected post types as Markdown with absolute URLs and short excerpts, grouped by type.
+* Only URLs that were actually exported are listed, so drafts, excluded URLs and disabled post types stay out. Links use the Public URL setting when set, otherwise the site URL.
+* The export log reports how many links `llms.txt` contains, and the file is included in the ZIP.
 * New: "Remove WordPress API and discovery links" cleanup setting, on by default. It removes wp-json/REST, oEmbed, EditURI/RSD, wlwmanifest, pingback and shortlink link tags from exported HTML.
 * Static mode now strips the matching `Link` response headers (`rel="https://api.w.org/"`, REST JSON alternate, shortlink, EditURI, wlwmanifest) and `X-Pingback`, so a static response no longer advertises wp-json endpoints. Canonical, hreflang, prev/next, author and feed links, plus preload/prefetch Link headers, are kept.
 * Body anchors that point at `/wp-json/` or `?rest_route=` are unwrapped instead of becoming dead `#` links. A post slug that merely contains "wp-json" is not affected.
@@ -625,7 +633,7 @@ From the command line, run `wp aouwal-static-export retry`. Add `--batch=5` to l
 == Upgrade Notice ==
 
 = 1.15.0 =
-Adds a cleanup option that removes WordPress API and discovery links from exports and from Static mode response headers. It is on by default, matching what exports already did. No action needed.
+Adds an optional llms.txt index for AI crawlers and a cleanup option that removes WordPress API and discovery links from exports and from Static mode response headers. Both are on by default; no action needed.
 
 = 1.14.0 =
 Adds an optional Static mode that serves the last export from WordPress itself, with a maximum age, purge and automatic background rebuild. Adds automatic exports after a publish, update or delete, or hourly, twice daily or daily. Both are off by default, so nothing changes until you enable them.

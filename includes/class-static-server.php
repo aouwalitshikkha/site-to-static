@@ -67,6 +67,11 @@ class AOUWAL_Static_Server {
 			return;
 		}
 
+		$relative = self::request_relative_path();
+		if ( '' === $relative || '.gz' === substr( $relative, -3 ) ) {
+			return;
+		}
+
 		if (
 			is_admin()
 			|| wp_doing_ajax()
@@ -78,7 +83,9 @@ class AOUWAL_Static_Server {
 			|| is_customize_preview()
 			|| is_feed()
 			|| is_embed()
-			|| is_404()
+			// A generated root file is served even when WordPress has no route
+			// for it. A deleted page still falls through to WordPress 404.
+			|| ( is_404() && ! self::is_generated_file( $relative ) )
 			// The exporter's own loopback crawl must see live WordPress output, not the old export.
 			|| ! empty( $_SERVER['HTTP_X_AOUWAL_CRAWL'] )
 			|| ! empty( $_GET ) // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only cache gate; no data is processed.
@@ -91,11 +98,6 @@ class AOUWAL_Static_Server {
 			return;
 		}
 		if ( function_exists( 'is_cart' ) && ( is_cart() || is_checkout() || is_account_page() ) ) {
-			return;
-		}
-
-		$relative = self::request_relative_path();
-		if ( '' === $relative || '.gz' === substr( $relative, -3 ) ) {
 			return;
 		}
 
@@ -120,6 +122,20 @@ class AOUWAL_Static_Server {
 		}
 
 		self::serve( $real, max( 0, $ttl - $age ), $method );
+	}
+
+	/**
+	 * Generated root files that must be served even when WordPress 404s them.
+	 *
+	 * @param string $relative Request-relative path.
+	 * @return bool
+	 */
+	protected static function is_generated_file( $relative ) {
+		return in_array(
+			strtolower( (string) $relative ),
+			array( 'llms.txt', 'robots.txt', 'sitemap.xml', '404.html' ),
+			true
+		);
 	}
 
 	/**
