@@ -4,7 +4,7 @@ Tags: static site generator, static html, wordpress export, cloudflare pages, ja
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.14.0
+Stable tag: 1.15.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -33,6 +33,7 @@ You can export:
 * Category, tag and custom taxonomy archives, author archives and date archives, including page 2 and later.
 * RSS feeds (`feed/index.xml`), removable with one checkbox.
 * A `404.html` page (theme template or a built-in page), plus `sitemap.xml` and `robots.txt`.
+* An `llms.txt` index for AI crawlers: site title, tagline and exported pages/posts grouped by type, each with an absolute URL and short excerpt. On by default; removable with one checkbox.
 * Cloudflare Pages `_redirects` and `_headers` files, both on by default.
 
 = WordPress static site generator features =
@@ -40,14 +41,14 @@ You can export:
 * Chunked export with a live progress log, so large sites do not hit PHP timeouts.
 * Every page is fetched as WordPress renders it, so theme templates, shortcodes and plugin output are included.
 * Images, CSS, JavaScript and fonts are downloaded and localized, including `srcset` and `<picture>` sources.
-* Internal links become relative or root-absolute URLs, so the static site works on any domain and in any subfolder.
+* Internal links become relative or root-absolute, so the site works on any domain or subfolder.
 * HTML5 markup stays valid: `<picture>`, `<source>`, `<video>`, `<track>`, `<template>` and custom elements survive the export.
-* The Maximum asset size setting (25 MB by default) skips oversized files instead of exhausting memory.
+* Maximum asset size (25 MB default) skips oversized files instead of exhausting memory.
 * Optional HTML minification and pre-compressed `.gz` copies for HTML, CSS, JS, JSON, SVG and XML. Both are off by default; protected blocks stay byte-identical.
-* Every write is checked. Pages or assets that cannot be written are reported in the log instead of being marked as done.
-* The crawler fetches only public URLs. Every redirect hop and both A and AAAA records are validated.
-* Network controls: request timeout, delay between requests, custom crawl origin, TLS verification modes and optional HTTP Basic Auth.
-* Optional path rewrite: move /wp-content/uploads/ to a shorter folder such as /uploads/ or /media/ in the export. Off by default.
+* Every write is checked; an unwritable page or asset is reported, not marked done.
+* Only public URLs are fetched; every redirect hop and A/AAAA record is validated.
+* Network controls: timeout, delay, crawl origin, TLS modes and optional Basic Auth.
+* Optional path rewrite moves /wp-content/uploads/ to a short folder such as /uploads/. Off by default.
 * Pause, resume and cancel controls, so a long export can be stopped without losing progress and a wrong export can be aborted and cleaned up.
 * Optional changed-only export: reuse the last export and re-export only pages, archives and assets that changed. Full export stays the default.
 * Optional on-server static mode: serve anonymous page requests from the last finished export without moving hosting, with a maximum age, a purge button and an automatic background rebuild.
@@ -89,6 +90,7 @@ Not every site can move to a separate host. Settings > Static mode serves the la
 * Publishing or updating a post removes its page, the home page and the posts page at once and schedules the rebuild.
 * Purge static cache removes the served copy and schedules a rebuild; the ZIP is kept.
 * No rewrite rules are added. Disabling the mode restores normal WordPress behavior.
+* With the API cleanup setting on, static responses also drop the wp-json `Link` headers and `X-Pingback` while keeping canonical, hreflang and preload links.
 * With pre-compressed `.gz` copies enabled, the compressed file is sent to browsers that accept gzip.
 * The exporter's own crawl marker keeps re-exports on live WordPress output.
 * Off by default.
@@ -183,20 +185,21 @@ A static website is faster and safer: no PHP and no database, just small HTML fi
 
 * Removes comment forms, comment sections, "Leave a comment" links and comment feeds (on by default). Leftover theme wrappers such as `comments-area`, `comment-respond` and `comment-list` are removed too, across classic and block themes.
 * Removes search forms (on by default).
+* Removes WordPress API and discovery links (on by default): wp-json/REST, oEmbed, EditURI/RSD, wlwmanifest, pingback and shortlink tags in the HTML, plus the matching `Link` and `X-Pingback` headers from Static mode responses. Canonical, hreflang, prev/next, author and feed links are kept.
 * Strips WordPress version tags.
 * Strips staging "noindex" robots meta so the exported site stays indexable.
 
 = Not suitable for =
 
-A static site has no PHP and no database, so features that need a server stop working after the export:
+A static site has no PHP or database, so server-side features stop working:
 
-* E-commerce stores. Cart, checkout, payment and order confirmation need WooCommerce and a database.
-* Membership sites and sites that require user logins. A static host has no sessions, accounts or password reset.
-* Real-time data, such as live stock levels, prices, dashboards or feeds that change by the minute.
-* Heavy AJAX functionality, including live search, AJAX filtering, infinite scroll endpoints and form submissions.
-* Built-in forms, site search, comments and "add to cart" buttons. They need a server to receive and store the result.
+* E-commerce: cart, checkout, payment and order confirmation need WooCommerce and a database.
+* Membership sites and logins: no sessions, accounts or password reset.
+* Real-time data such as stock levels, prices or dashboards.
+* Live search, AJAX filtering, infinite scroll and form submissions.
+* Built-in forms, site search, comments and add-to-cart buttons need a server.
 
-If you need those features, keep the dynamic WordPress site, or replace them with third-party services before you go static: a hosted form service, a static search service, and a hosted checkout. Static export works best for content sites such as blogs, documentation, portfolios, marketing pages and company websites.
+Keep WordPress, or replace them with hosted services before going static: forms, search and checkout. Static export suits blogs, documentation, portfolios, marketing pages and company sites.
 
 == Installation ==
 
@@ -275,6 +278,10 @@ Yes. The exporter marks its own loopback requests, so a re-export always reads l
 = Do I need to know how to code? =
 
 No. You run the export from the WordPress admin and download a ZIP file. The Deploy tab gives you copy-and-paste commands for GitHub and Cloudflare Pages, so you can publish the site without writing any code.
+
+= Does it generate llms.txt for AI crawlers? =
+
+Yes. Every export includes `llms.txt` with the site title, the tagline as a summary, and sections for pages, posts and other exported post types. Each entry is `- [Title](absolute URL): short excerpt`. Only URLs that were actually exported are listed, so drafts, excluded URLs and disabled post types stay out. Links use the site URL, or the Public URL setting when one is set. Turn it off under Settings > Cleanup & output > Generated files. `sitemap.xml` is still generated for search engines.
 
 = Does the plugin change my live site? =
 
@@ -425,6 +432,16 @@ From the command line, run `wp aouwal-static-export retry`. Add `--batch=5` to l
 3. Deploy with the built-in GitHub and Cloudflare Pages steps, including the generated _redirects and _headers notes.
 
 == Changelog ==
+
+= 1.15.0 =
+* New: optional `llms.txt` for AI crawlers, on by default under Settings > Cleanup & output > Generated files. It lists exported pages, posts and other selected post types as Markdown with absolute URLs and short excerpts, grouped by type.
+* Only URLs that were actually exported are listed, so drafts, excluded URLs and disabled post types stay out. Links use the Public URL setting when set, otherwise the site URL.
+* The export log reports how many links `llms.txt` contains, and the file is included in the ZIP.
+* New: "Remove WordPress API and discovery links" cleanup setting, on by default. It removes wp-json/REST, oEmbed, EditURI/RSD, wlwmanifest, pingback and shortlink link tags from exported HTML.
+* Static mode now strips the matching `Link` response headers (`rel="https://api.w.org/"`, REST JSON alternate, shortlink, EditURI, wlwmanifest) and `X-Pingback`, so a static response no longer advertises wp-json endpoints. Canonical, hreflang, prev/next, author and feed links, plus preload/prefetch Link headers, are kept.
+* Body anchors that point at `/wp-json/` or `?rest_route=` are unwrapped instead of becoming dead `#` links. A post slug that merely contains "wp-json" is not affected.
+* The setting is part of the changed-only signature, so toggling it forces a full export.
+* Default on preserves the previous export output; turning it off keeps the links.
 
 = 1.14.0 =
 * New: optional on-server static mode (Settings > Static mode). The last finished export is served to anonymous GET and HEAD requests from disk, without rendering a template, so a site gets static delivery without moving hosting.
@@ -614,6 +631,9 @@ From the command line, run `wp aouwal-static-export retry`. Add `--batch=5` to l
 * Renamed from the pre-release "WP Static Export" (wse_) to "Site to Static" (sts_). Leftover pre-release options and database table are removed automatically on activation.
 
 == Upgrade Notice ==
+
+= 1.15.0 =
+Adds an optional llms.txt index for AI crawlers and a cleanup option that removes WordPress API and discovery links from exports and from Static mode response headers. Both are on by default; no action needed.
 
 = 1.14.0 =
 Adds an optional Static mode that serves the last export from WordPress itself, with a maximum age, purge and automatic background rebuild. Adds automatic exports after a publish, update or delete, or hourly, twice daily or daily. Both are off by default, so nothing changes until you enable them.
