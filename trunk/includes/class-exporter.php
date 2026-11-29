@@ -625,6 +625,23 @@ class AOUWAL_Exporter {
 		if ( AOUWAL_Settings::get( 'generate_robots' ) && ! $this->writer->write( 'robots.txt', $this->build_robots() ) ) {
 			$failed[] = 'robots.txt';
 		}
+		if ( AOUWAL_Settings::get( 'generate_llms' ) ) {
+			$llms = $this->build_llms( $job_id );
+			if ( ! $this->writer->write( 'llms.txt', $llms['content'] ) ) {
+				$failed[] = 'llms.txt';
+			} elseif ( $llms['count'] > 0 ) {
+				$notices[] = sprintf(
+					/* translators: %s: number of links in llms.txt. */
+					_n(
+						'llms.txt lists %s page for AI crawlers.',
+						'llms.txt lists %s pages for AI crawlers.',
+						(int) $llms['count'],
+						'aouwal-static-site-export'
+					),
+					number_format_i18n( (int) $llms['count'] )
+				);
+			}
+		}
 
 		if ( AOUWAL_Settings::get( 'preserve_redirects' ) && ! $this->writer->write( '_redirects', $this->build_redirects() ) ) {
 			$failed[] = '_redirects';
@@ -2172,6 +2189,169 @@ class AOUWAL_Exporter {
 			$out .= "Sitemap: {$public}/sitemap.xml\n";
 		}
 		return $out;
+	}
+
+	/**
+	 * Build llms.txt.
+	 *
+	 * Lists only URLs that were actually exported (done or skipped), grouped by
+	 * post type. Absolute URLs use the configured public URL when present, so a
+	 * staged export does not advertise localhost.
+	 *
+	 * @param string $job_id Job ID.
+	 * @return array{content:string,count:int}
+	 */
+	protected function build_llms( $job_id ) {
+		global $wpdb;
+		$table = $this->table();
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,PluginCheck.Security.DirectDB.UnescapedDBParameter -- Custom job-queue table ($wpdb->prefix + static name); one-shot export read. Values are prepared.
+		$rows = $wpdb->get_results(
+			$wpdb->prepare(
+				"SELECT source_url FROM {$table} WHERE job_id = %s AND item_type = 'page' AND status IN ('done','skipped')", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+				$job_id
+			)
+		);
+
+		$exported = array();
+		foreach ( (array) $rows as $row ) {
+			$exported[ $this->llms_url_key( (string) $row->source_url ) ] = true;
+		}
+
+		$public = AOUWAL_Settings::get( 'public_url' );
+		$public = $public ? untrailingslashit( (string) $public ) : untrailingslashit( home_url() );
+
+		$types = array_values( array_filter( (array) AOUWAL_Settings::get( 'post_types', array( 'post', 'page' ) ) ) );
+		$ids   = array();
+		if ( ! empty( $types ) ) {
+			// IDs only: loading every post object (with post_content) would be
+			// needlessly heavy on a 10,000-page export.
+			$ids = get_posts(
+				array(
+					'post_type'        => $types,
+					'post_status'      => 'publish',
+					'numberposts'      => -1,
+					'orderby'          => 'menu_order title',
+					'order'            => 'ASC',
+					'suppress_filters' => false,
+					'no_found_rows'    => true,
+					'fields'           => 'ids',
+				)
+			);
+		}
+
+		$groups = array();
+		foreach ( $ids as $id ) {
+			$post = get_post( $id );
+			if ( ! $post instanceof WP_Post ) {
+				continue;
+			}
+			$permalink = get_permalink( $post );
+			if ( ! is_string( $permalink ) || '' === $permalink ) {
+				continue;
+			}
+			if ( ! isset( $exported[ $this->llms_url_key( $permalink ) ] ) ) {
+				continue;
+			}
+
+			$type = (string) $post->post_type;
+			if ( ! isset( $groups[ $type ] ) ) {
+				$object          = get_post_type_object( $type );
+				$label           = ( $object && isset( $object->labels->name ) && '' !== (string) $object->labels->name )
+					? (string) $object->labels->name
+					: ucfirst( $type );
+				$groups[ $type ] = array(
+					'label' => $label,
+					'lines' => array(),
+				);
+			}
+
+			$title = wp_strip_all_tags( (string) get_the_title( $post ) );
+			$title = wp_specialchars_decode( $title, ENT_QUOTES );
+			$title = str_replace( array( '[', ']' ), array( '\\[', '\\]' ), $title );
+			if ( '' === $title ) {
+				$title = __( '(no title)', 'aouwal-static-site-export' );
+			}
+
+			$description = wp_strip_all_tags( (string) get_the_excerpt( $post ) );
+			$description = html_entity_decode( $description, ENT_QUOTES, 'UTF-8' );
+			$description = trim( (string) preg_replace( '/\s+/u', ' ', $description ) );
+			if ( '' !== $description ) {
+				$description = wp_trim_words( $description, 30, '…' );
+			}
+
+			$url = $permalink;
+			if ( untrailingslashit( home_url() ) !== $public ) {
+				$url = str_replace( untrailingslashit( home_url() ), $public, $url );
+			}
+
+			$line = '- [' . $title . '](' . esc_url_raw( $url ) . ')';
+			if ( '' !== $description ) {
+				$line .= ': ' . $description;
+			}
+			$groups[ $type ]['lines'][] = $line;
+		}
+
+		$order = array();
+		foreach ( array( 'page', 'post' ) as $preferred ) {
+			if ( isset( $groups[ $preferred ] ) ) {
+				$order[] = $preferred;
+			}
+		}
+		$rest = array_values( array_diff( array_keys( $groups ), $order ) );
+		sort( $rest );
+		$order = array_merge( $order, $rest );
+
+		$out     = '# ' . wp_strip_all_tags( (string) get_bloginfo( 'name', 'display' ) ) . "\n\n";
+		$tagline = wp_strip_all_tags( (string) get_bloginfo( 'description', 'display' ) );
+		if ( '' !== $tagline ) {
+			$out .= '> ' . $tagline . "\n\n";
+		}
+
+		$count = 0;
+		foreach ( $order as $type ) {
+			if ( empty( $groups[ $type ]['lines'] ) ) {
+				continue;
+			}
+			$out .= '## ' . $groups[ $type ]['label'] . "\n\n";
+			foreach ( $groups[ $type ]['lines'] as $line ) {
+				$out .= $line . "\n";
+				++$count;
+			}
+			$out .= "\n";
+		}
+
+		if ( AOUWAL_Brand::should_include() ) {
+			$out .= AOUWAL_Brand::html_comment() . "\n";
+		}
+
+		return array(
+			'content' => $out,
+			'count'   => $count,
+		);
+	}
+
+	/**
+	 * Normalised path key used to match exported URLs and permalinks.
+	 *
+	 * @param string $url URL.
+	 * @return string
+	 */
+	protected function llms_url_key( $url ) {
+		$path  = (string) wp_parse_url( $url, PHP_URL_PATH );
+		$query = (string) wp_parse_url( $url, PHP_URL_QUERY );
+		$base  = (string) wp_parse_url( home_url(), PHP_URL_PATH );
+		$base  = ( '' === $base || '/' === $base ) ? '' : untrailingslashit( $base );
+
+		if ( '' !== $base && 0 === strpos( $path, $base ) ) {
+			$path = substr( $path, strlen( $base ) );
+		}
+
+		$path = untrailingslashit( '/' . ltrim( $path, '/' ) );
+		if ( '' === $path ) {
+			$path = '/';
+		}
+
+		return $path . ( '' !== $query ? '?' . $query : '' );
 	}
 
 	/**
