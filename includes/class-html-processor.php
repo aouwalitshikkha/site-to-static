@@ -366,17 +366,26 @@ class AOUWAL_HTML_Processor {
 			'//meta[@name="generator"]',
 			'//meta[@name="robots"][contains(@content,"noindex")]',
 			'//base',
-			'//link[contains(@rel,"https://api.w.org")]',
-			'//link[@rel="EditURI"]',
-			'//link[@rel="wlwmanifest"]',
-			'//link[@rel="pingback"]',
-			'//link[@rel="shortlink"]',
-			'//link[contains(@href,"wp-json")]',
 			'//script[contains(@src,"wp-emoji")]',
 			'//script[contains(@src,"wp-includes/js/wp-embed")]',
 			'//script[contains(.,"_wpemojiSettings")]',
 			'//script[contains(.,"concatemoji")]',
 		);
+
+		// WordPress REST/API discovery links. Kept behind an option so a site
+		// that intentionally exposes them can keep them; the default matches
+		// the historical behavior (they were always removed).
+		if ( AOUWAL_Settings::get( 'strip_wp_links', 1 ) ) {
+			$queries[] = '//link[contains(translate(@rel,"ABCDEFGHIJKLMNOPQRSTUVWXYZ","abcdefghijklmnopqrstuvwxyz"),"https://api.w.org")]';
+			$queries[] = '//link[translate(@rel,"ABCDEFGHIJKLMNOPQRSTUVWXYZ","abcdefghijklmnopqrstuvwxyz")="edituri"]';
+			$queries[] = '//link[translate(@rel,"ABCDEFGHIJKLMNOPQRSTUVWXYZ","abcdefghijklmnopqrstuvwxyz")="wlwmanifest"]';
+			$queries[] = '//link[translate(@rel,"ABCDEFGHIJKLMNOPQRSTUVWXYZ","abcdefghijklmnopqrstuvwxyz")="pingback"]';
+			$queries[] = '//link[translate(@rel,"ABCDEFGHIJKLMNOPQRSTUVWXYZ","abcdefghijklmnopqrstuvwxyz")="shortlink"]';
+			$queries[] = '//link[contains(translate(@href,"ABCDEFGHIJKLMNOPQRSTUVWXYZ","abcdefghijklmnopqrstuvwxyz"),"/wp-json")]';
+			$queries[] = '//link[contains(translate(@href,"ABCDEFGHIJKLMNOPQRSTUVWXYZ","abcdefghijklmnopqrstuvwxyz"),"rest_route=")]';
+			$queries[] = '//link[contains(translate(@type,"ABCDEFGHIJKLMNOPQRSTUVWXYZ","abcdefghijklmnopqrstuvwxyz"),"oembed")]';
+			$queries[] = '//link[translate(@rel,"ABCDEFGHIJKLMNOPQRSTUVWXYZ","abcdefghijklmnopqrstuvwxyz")="alternate"][contains(translate(@type,"ABCDEFGHIJKLMNOPQRSTUVWXYZ","abcdefghijklmnopqrstuvwxyz"),"application/json")]';
+		}
 
 		if ( AOUWAL_Settings::get( 'strip_comments' ) ) {
 			$queries[] = '//*[contains(@class,"wp-block-latest-comments")]';
@@ -444,6 +453,44 @@ class AOUWAL_HTML_Processor {
 					$node->parentNode->removeChild( $node );
 				}
 			}
+		}
+
+		if ( AOUWAL_Settings::get( 'strip_wp_links', 1 ) ) {
+			$this->unwrap_wp_json_anchors( $xpath );
+		}
+	}
+
+	/**
+	 * Unwrap body anchors that point at the WordPress REST API.
+	 *
+	 * The text stays in place, only the dead link is removed. A post slug that
+	 * merely contains "wp-json" (for example /my-wp-json-notes/) is not
+	 * matched because the link must contain the /wp-json path segment or a
+	 * rest_route query argument.
+	 *
+	 * @param DOMXPath $xpath XPath.
+	 * @return void
+	 */
+	protected function unwrap_wp_json_anchors( DOMXPath $xpath ) {
+		$nodes = $xpath->query( '//a[@href]' );
+		if ( ! $nodes ) {
+			return;
+		}
+
+		foreach ( iterator_to_array( $nodes ) as $node ) {
+			$href = strtolower( trim( (string) $node->getAttribute( 'href' ) ) );
+			if ( false === strpos( $href, '/wp-json' ) && false === strpos( $href, 'rest_route=' ) ) {
+				continue;
+			}
+
+			$parent = $node->parentNode;
+			if ( ! $parent ) {
+				continue;
+			}
+			while ( $node->firstChild ) { // phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase -- DOM API property.
+				$parent->insertBefore( $node->firstChild, $node ); // phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase -- DOM API property.
+			}
+			$parent->removeChild( $node );
 		}
 	}
 
@@ -795,6 +842,13 @@ class AOUWAL_HTML_Processor {
 		if ( 'link' === $tag ) {
 			foreach ( preg_split( '/\s+/', trim( $rel ) ) as $token ) {
 				if ( in_array( $token, array( 'preconnect', 'dns-prefetch', 'prerender', 'profile' ), true ) ) {
+					return 'skip';
+				}
+				// Discovery links are not files to download, even when the
+				// "Remove WordPress API and discovery links" option is off.
+				// They stay in the HTML untouched instead of becoming a crawl
+				// error (for example xmlrpc.php returning 405).
+				if ( in_array( $token, array( 'pingback', 'edituri', 'wlwmanifest', 'shortlink', 'https://api.w.org/' ), true ) ) {
 					return 'skip';
 				}
 			}

@@ -251,6 +251,7 @@ class AOUWAL_Export_State {
 				'exclude_urls'         => (string) AOUWAL_Settings::get( 'exclude_urls' ),
 				'strip_comments'       => (int) AOUWAL_Settings::get( 'strip_comments' ),
 				'strip_search'         => (int) AOUWAL_Settings::get( 'strip_search' ),
+				'strip_wp_links'       => (int) AOUWAL_Settings::get( 'strip_wp_links' ),
 				'preserve_redirects'   => (int) AOUWAL_Settings::get( 'preserve_redirects' ),
 				'generate_sitemap'     => (int) AOUWAL_Settings::get( 'generate_sitemap' ),
 				'generate_robots'      => (int) AOUWAL_Settings::get( 'generate_robots' ),

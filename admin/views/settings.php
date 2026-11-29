@@ -243,6 +243,13 @@ unset( $aouwal_post_types['attachment'] );
 			</td>
 		</tr>
 		<tr>
+			<th scope="row"><?php esc_html_e( 'API &amp; discovery links', 'aouwal-static-site-export' ); ?></th>
+			<td>
+				<label class="aouwal-inline"><input type="checkbox" name="aouwal_settings[strip_wp_links]" value="1" <?php checked( $aouwal['strip_wp_links'] ); ?> /> <?php esc_html_e( 'Remove WordPress API and discovery links', 'aouwal-static-site-export' ); ?></label>
+				<p class="description"><?php esc_html_e( 'Removes wp-json/REST, oEmbed, EditURI, wlwmanifest, pingback and shortlink link tags from the export, and the matching Link and X-Pingback response headers from Static mode. Canonical, hreflang, prev/next, author and feed links are kept. On by default.', 'aouwal-static-site-export' ); ?></p>
+			</td>
+		</tr>
+		<tr>
 			<th scope="row"><?php esc_html_e( 'Generated files', 'aouwal-static-site-export' ); ?></th>
 			<td>
 				<label class="aouwal-inline"><input type="checkbox" name="aouwal_settings[generate_sitemap]" value="1" <?php checked( $aouwal['generate_sitemap'] ); ?> /> <?php esc_html_e( 'sitemap.xml', 'aouwal-static-site-export' ); ?></label><br />

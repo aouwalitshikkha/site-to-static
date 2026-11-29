@@ -171,6 +171,8 @@ class AOUWAL_Static_Server {
 			return;
 		}
 
+		self::filter_api_headers();
+
 		$type     = wp_check_filetype( $file, self::mime_types() );
 		$mime     = ! empty( $type['type'] ) ? (string) $type['type'] : 'application/octet-stream';
 		$compress = self::compressed_variant( $file );
@@ -199,6 +201,82 @@ class AOUWAL_Static_Server {
 
 		readfile( $send ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_readfile -- Streaming a local static HTML/CSS file; WP_Filesystem would load the whole file into memory.
 		exit;
+	}
+
+	/**
+	 * Remove WordPress API/discovery headers before a static file is sent.
+	 *
+	 * WordPress adds these in send_headers() before template_redirect, so a
+	 * static response still advertised wp-json and XML-RPC even though the
+	 * exported HTML no longer links to them. Only the API relations are
+	 * removed; canonical, hreflang, preload and other Link values are kept.
+	 *
+	 * @return void
+	 */
+	protected static function filter_api_headers() {
+		if ( ! AOUWAL_Settings::get( 'strip_wp_links', 1 ) ) {
+			return;
+		}
+
+		header_remove( 'X-Pingback' );
+
+		$kept = array();
+		foreach ( headers_list() as $header ) {
+			if ( 0 !== stripos( $header, 'Link:' ) ) {
+				continue;
+			}
+			$value = trim( substr( $header, 5 ) );
+			foreach ( self::split_link_header( $value ) as $part ) {
+				if ( '' !== $part && ! self::is_api_link( $part ) ) {
+					$kept[] = $part;
+				}
+			}
+		}
+
+		header_remove( 'Link' );
+		if ( ! empty( $kept ) ) {
+			header( 'Link: ' . implode( ', ', $kept ) );
+		}
+	}
+
+	/**
+	 * Split one Link header value into its comma-separated entries.
+	 *
+	 * A comma inside a quoted title or URL is not a separator, so split only
+	 * when the next non-space character starts a new "<...>" reference.
+	 *
+	 * @param string $value Header value.
+	 * @return string[]
+	 */
+	protected static function split_link_header( $value ) {
+		$parts = preg_split( '/,\s*(?=<)/', (string) $value );
+		return is_array( $parts ) ? array_map( 'trim', $parts ) : array();
+	}
+
+	/**
+	 * Whether one Link entry is a WordPress API/discovery relation.
+	 *
+	 * @param string $part One Link header entry.
+	 * @return bool
+	 */
+	protected static function is_api_link( $part ) {
+		$part = strtolower( $part );
+
+		if ( false !== strpos( $part, 'api.w.org' ) ) {
+			return true;
+		}
+		if ( preg_match( '~rel\s*=\s*"?(?:shortlink|edituri|wlwmanifest|pingback)"?~', $part ) ) {
+			return true;
+		}
+		if ( false !== strpos( $part, 'rest_route=' ) ) {
+			return true;
+		}
+
+		$alternate = (bool) preg_match( '~rel\s*=\s*"?alternate"?~', $part );
+		return $alternate && (
+			false !== strpos( $part, 'application/json' )
+			|| false !== strpos( $part, '/wp-json' )
+		);
 	}
 
 	/**
