@@ -95,45 +95,252 @@ class AOUWAL_URL_Discovery {
 	 * @return array<string,array{url:string,kind:string,fingerprint:string}>
 	 */
 	public function discover_items() {
-		$urls     = $this->discover();
-		$posts    = $this->post_fingerprints();
-		$archives = $this->archive_fingerprints();
-		$always   = array_flip( $this->always_urls() );
-
 		$items = array();
-		foreach ( $urls as $url ) {
-			$kind        = 'always';
-			$fingerprint = '';
-
-			if ( ! isset( $always[ $url ] ) ) {
-				if ( isset( $posts[ $url ] ) ) {
-					$kind        = 'post';
-					$fingerprint = $posts[ $url ];
-				} elseif ( isset( $archives[ $url ] ) ) {
-					$kind        = 'archive';
-					$fingerprint = $archives[ $url ];
-				} else {
-					$parent = $this->archive_parent( $url );
-					if ( '' !== $parent && isset( $archives[ $parent ] ) ) {
-						$kind        = 'archive';
-						$fingerprint = $archives[ $parent ];
+		foreach ( $this->discovery_tasks() as $task ) {
+			$cursor = 0;
+			do {
+				$chunk = $this->discover_chunk( $task, $cursor, 500 );
+				foreach ( $chunk['items'] as $url => $item ) {
+					// The "always" task runs last and wins over a post URL for
+					// the same address (home, posts page, feeds).
+					if ( isset( $items[ $url ] ) && 'always' !== $item['kind'] ) {
+						continue;
 					}
+					$items[ $url ] = $item;
 				}
-			}
-
-			if ( '' === (string) $fingerprint ) {
-				$kind = 'always';
-			}
-
-			$items[ $url ] = array(
-				'url'         => $url,
-				'kind'        => $kind,
-				'fingerprint' => (string) $fingerprint,
-			);
+				$cursor = (int) $chunk['cursor'];
+			} while ( ! $chunk['done'] );
 		}
 
 		return $items;
 	}
+
+	/**
+	 * Discovery tasks in execution order.
+	 *
+	 * Posts and attachments are chunked by offset; archives and the small
+	 * "always" set are generated in one pass. "always" runs last so the home
+	 * page, posts page and feeds keep their always-rebuild kind.
+	 *
+	 * @return array<int,array{type:string,post_type?:string}>
+	 */
+	public function discovery_tasks() {
+		$tasks      = array();
+		$post_types = (array) AOUWAL_Settings::get( 'post_types', array( 'post', 'page' ) );
+		if ( AOUWAL_Settings::get( 'include_attachments' ) ) {
+			$post_types[] = 'attachment';
+		}
+		$post_types = array_values( array_unique( array_filter( $post_types ) ) );
+
+		foreach ( $post_types as $post_type ) {
+			$tasks[] = array(
+				'type'      => 'posts',
+				'post_type' => (string) $post_type,
+			);
+		}
+
+		$tasks[] = array( 'type' => 'archives' );
+		$tasks[] = array( 'type' => 'always' );
+
+		return $tasks;
+	}
+
+	/**
+	 * Fetch one discovery chunk.
+	 *
+	 * @param array $task   Task definition from discovery_tasks().
+	 * @param int   $cursor Offset for a posts task.
+	 * @param int   $limit  Maximum URLs per chunk.
+	 * @return array{items:array<string,array{url:string,kind:string,fingerprint:string}>,done:bool,cursor:int}
+	 */
+	public function discover_chunk( array $task, $cursor = 0, $limit = 300 ) {
+		$limit  = max( 1, min( 1000, (int) $limit ) );
+		$cursor = max( 0, (int) $cursor );
+		$items  = array();
+		$type   = isset( $task['type'] ) ? (string) $task['type'] : '';
+
+		if ( 'posts' === $type ) {
+			$post_type = isset( $task['post_type'] ) ? (string) $task['post_type'] : 'post';
+			$ids       = get_posts(
+				array(
+					'post_type'        => $post_type,
+					'post_status'      => 'publish',
+					'posts_per_page'   => $limit,
+					'offset'           => $cursor,
+					'fields'           => 'ids',
+					'orderby'          => 'ID',
+					'order'            => 'ASC',
+					'suppress_filters' => false,
+					'no_found_rows'    => true,
+				)
+			);
+			$ids       = array_map( 'intval', (array) $ids );
+			$modified  = $this->modified_times( $ids );
+
+			foreach ( $ids as $id ) {
+				$link = ( 'attachment' === $post_type ) ? get_attachment_link( $id ) : get_permalink( $id );
+				if ( ! $link ) {
+					continue;
+				}
+				$item = $this->make_item( $link, 'post', isset( $modified[ $id ] ) ? (string) $modified[ $id ] : '' );
+				if ( $item ) {
+					$items[ $item['url'] ] = $item;
+				}
+			}
+
+			return array(
+				'items'  => $items,
+				'done'   => count( $ids ) < $limit,
+				'cursor' => $cursor + count( $ids ),
+			);
+		}
+
+		if ( 'archives' === $type ) {
+			$urls = array();
+			if ( AOUWAL_Settings::get( 'include_taxonomies' ) ) {
+				$urls = array_merge( $urls, $this->discover_taxonomies() );
+			}
+			if ( AOUWAL_Settings::get( 'include_authors' ) ) {
+				$urls = array_merge( $urls, $this->discover_authors() );
+			}
+			if ( AOUWAL_Settings::get( 'include_dates' ) ) {
+				$urls = array_merge( $urls, $this->discover_dates() );
+			}
+
+			$fingerprints = $this->archive_fingerprints();
+			foreach ( $urls as $url ) {
+				$key = $this->archive_parent( $this->normalize( $url ) );
+				$fp  = '';
+				if ( isset( $fingerprints[ $this->normalize( $url ) ] ) ) {
+					$fp = $fingerprints[ $this->normalize( $url ) ];
+				} elseif ( '' !== $key && isset( $fingerprints[ $key ] ) ) {
+					$fp = $fingerprints[ $key ];
+				}
+				$item = $this->make_item( $url, '' === $fp ? 'always' : 'archive', $fp );
+				if ( $item ) {
+					$items[ $item['url'] ] = $item;
+				}
+			}
+
+			return array(
+				'items'  => $items,
+				'done'   => true,
+				'cursor' => 0,
+			);
+		}
+
+		if ( 'always' === $type ) {
+			foreach ( $this->always_urls() as $url ) {
+				$item = $this->make_item( $url, 'always', '' );
+				if ( $item ) {
+					$items[ $item['url'] ] = $item;
+				}
+			}
+			return array(
+				'items'  => $items,
+				'done'   => true,
+				'cursor' => 0,
+			);
+		}
+
+		return array(
+			'items'  => array(),
+			'done'   => true,
+			'cursor' => 0,
+		);
+	}
+
+	/**
+	 * Approximate number of URLs a discovery run will produce.
+	 *
+	 * Used only for the "discovered X of ~Y" hint. Pagination and term sums
+	 * are not expanded here, so the value is deliberately approximate.
+	 *
+	 * @return int
+	 */
+	public function estimate_total() {
+		$total = count( $this->always_urls() );
+
+		$post_types = (array) AOUWAL_Settings::get( 'post_types', array( 'post', 'page' ) );
+		if ( AOUWAL_Settings::get( 'include_attachments' ) ) {
+			$post_types[] = 'attachment';
+		}
+		foreach ( array_unique( array_filter( $post_types ) ) as $post_type ) {
+			$counts = wp_count_posts( $post_type );
+			$total += isset( $counts->publish ) ? (int) $counts->publish : 0;
+		}
+
+		if ( AOUWAL_Settings::get( 'include_taxonomies' ) ) {
+			foreach ( get_taxonomies( array( 'public' => true ), 'names' ) as $taxonomy ) {
+				$count  = wp_count_terms(
+					array(
+						'taxonomy'   => $taxonomy,
+						'hide_empty' => true,
+					)
+				);
+				$total += is_wp_error( $count ) ? 0 : (int) $count;
+			}
+		}
+		if ( AOUWAL_Settings::get( 'include_authors' ) ) {
+			$users  = count_users();
+			$total += isset( $users['total_users'] ) ? (int) $users['total_users'] : 0;
+		}
+		if ( AOUWAL_Settings::get( 'include_dates' ) ) {
+			$total += count( $this->date_counts() );
+		}
+
+		return max( 0, $total );
+	}
+
+	/**
+	 * Modification times for a chunk of post IDs.
+	 *
+	 * @param int[] $ids Post IDs.
+	 * @return array<int,string>
+	 */
+	protected function modified_times( array $ids ) {
+		if ( empty( $ids ) ) {
+			return array();
+		}
+
+		global $wpdb;
+		$placeholders = implode( ', ', array_fill( 0, count( $ids ), '%d' ) );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,PluginCheck.Security.DirectDB.UnescapedDBParameter -- Chunked post_modified_gmt lookup for discovery; values are prepared.
+		$rows = $wpdb->get_results(
+			$wpdb->prepare(
+				"SELECT ID, post_modified_gmt FROM {$wpdb->posts} WHERE ID IN ({$placeholders})", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- Placeholders are generated from the ID count; values are prepared.
+				$ids
+			)
+		);
+
+		$modified = array();
+		foreach ( (array) $rows as $row ) {
+			$modified[ (int) $row->ID ] = (string) $row->post_modified_gmt;
+		}
+		return $modified;
+	}
+
+	/**
+	 * Normalise one discovered URL into an item, or null when excluded.
+	 *
+	 * @param string $url         URL.
+	 * @param string $kind        post, archive or always.
+	 * @param string $fingerprint Fingerprint.
+	 * @return array{url:string,kind:string,fingerprint:string}|null
+	 */
+	protected function make_item( $url, $kind, $fingerprint ) {
+		$url = $this->normalize( (string) $url );
+		if ( '' === $url || ! $this->is_allowed( $url ) ) {
+			return null;
+		}
+
+		return array(
+			'url'         => $url,
+			'kind'        => (string) $kind,
+			'fingerprint' => (string) $fingerprint,
+		);
+	}
+
 
 	/**
 	 * URLs that must be re-exported on every changed-only run.

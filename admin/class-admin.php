@@ -108,6 +108,8 @@ class AOUWAL_Admin {
 					'starting'          => __( 'Discovering URLs…', 'aouwal-static-site-export' ),
 					'crawling'          => __( 'Processing', 'aouwal-static-site-export' ),
 					'finalizing'        => __( 'Packaging export…', 'aouwal-static-site-export' ),
+					/* translators: 1: files packed, 2: total files. */
+					'packing'           => __( 'Packing %1$s of %2$s files…', 'aouwal-static-site-export' ),
 					'done'              => __( 'Export complete.', 'aouwal-static-site-export' ),
 					'done_with_errors'  => __( 'Export finished with errors.', 'aouwal-static-site-export' ),
 					'error'             => __( 'An error occurred.', 'aouwal-static-site-export' ),

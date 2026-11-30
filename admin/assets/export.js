@@ -141,7 +141,10 @@
 					return;
 				}
 				if ( res.data.done === false ) {
-					runBatch();
+					if ( res.data.finalize && res.data.finalize.total > 0 ) {
+						log( AOUWAL.i18n.packing.replace( '%1$s', res.data.finalize.packed ).replace( '%2$s', res.data.finalize.total ) );
+					}
+					finalize();
 					return;
 				}
 				setCounts( res.data.counts );
@@ -178,6 +181,11 @@
 				}
 				setCounts( res.data.counts );
 				log( res.data.log );
+				if ( res.data.phase === 'discover' ) {
+					phase( AOUWAL.i18n.starting );
+				} else if ( res.data.phase === 'finalize' ) {
+					phase( AOUWAL.i18n.finalizing );
+				}
 				if ( res.data.cancelled ) {
 					showCancelled( res.data.log );
 				} else if ( res.data.paused ) {
@@ -265,7 +273,9 @@
 					}
 					jobId = res.data.job_id;
 					setCounts( res.data.counts );
-					log( AOUWAL.i18n.discovered.replace( '%s', res.data.total || 0 ) );
+					if ( res.data.total > 0 ) {
+						log( AOUWAL.i18n.discovered.replace( '%s', res.data.total ) );
+					}
 					setButtons( 'running' );
 					runBatch();
 				} )
