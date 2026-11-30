@@ -12,14 +12,14 @@ The plugin crawls your site over loopback HTTP, captures the fully rendered HTML
 
 ## Export WordPress to static HTML
 
-1. **Discover** — enumerates posts, pages, custom post types, taxonomy archives, author archives, date archives and feeds.
-2. **Crawl** — requests each URL so the exact rendered HTML WordPress serves is captured.
+1. **Discover** — enumerates posts, pages, custom post types, taxonomy archives, author archives, date archives and feeds in resumable chunks.
+2. **Crawl** — requests each URL so the exact rendered HTML WordPress serves is captured, in configurable batches.
 3. **Process HTML** — rewrites internal links to relative paths, localizes `src`/`srcset`/inline `url()`, and removes the admin bar, `wp-json` links, nonces, staging `noindex` tags and (unless disabled) comment and search forms.
 4. **Download assets** — CSS, JS, images and fonts are copied locally, with recursive CSS `url()` and `@import` handling.
-5. **Write output** — mirror of your permalink structure (`/about/index.html`, `/blog/post/index.html`), plus `404.html` and, when enabled, `sitemap.xml`, `robots.txt` and the Cloudflare Pages `_redirects` / `_headers` files.
-6. **Package** — everything is zipped for download.
+5. **Write output** — mirror of your permalink structure (`/about/index.html`, `/blog/post/index.html`), plus `404.html` and, when enabled, `sitemap.xml`, `robots.txt`, `llms.txt` and the Cloudflare Pages `_redirects` / `_headers` files.
+6. **Package** — extras are written stage by stage and the ZIP is packed in file chunks.
 
-Export runs in **chunked AJAX batches**, so large sites don't hit PHP timeouts, and includes a live progress log.
+Export runs in **resumable phases**: discovery, crawl and packaging. Each phase has its own progress text and can be paused, resumed or cancelled without losing completed work.
 
 ## WordPress static site generator features
 
@@ -35,7 +35,10 @@ Export runs in **chunked AJAX batches**, so large sites don't hit PHP timeouts, 
 - Caps single assets (25 MB by default) so one large video or archive cannot exhaust PHP memory, and reports any page or asset that could not be written instead of marking it done.
 - Optional path rewrite: move /wp-content/uploads/ to a shorter folder such as /uploads/ or /media/ in the export. Off by default; when enabled, every reference and file uses the new path. Does not remove other WordPress fingerprints.
 - Fetches only public URLs: the SSRF guard validates every redirect hop and both A and AAAA records.
-- Chunked, timeout-safe export with a live progress log.
+- Resumable, timeout-safe export: discovery stores a cursor, the crawl runs in batches, and ZIP packaging writes in file chunks. Pause, resume and cancel work in all three phases.
+- Optional `llms.txt` for AI crawlers, on by default: exported pages and posts with absolute URLs and short excerpts.
+- Optional Static mode: serve the last export from WordPress itself to anonymous visitors, with a maximum age and a purge action.
+- Optional automatic exports: after publish/update/delete, or hourly, twice daily or daily, using WP-Cron.
 - Pause, Resume and Cancel controls. Pause keeps every file already written, Cancel deletes the partial output and the ZIP, and the log records the last processed URL.
 - Optional changed-only export: start from the last export, keep every unchanged file, and re-export only edited posts, the archives that contain them, the homepage and assets whose ETag or Last-Modified changed. Full export stays the default.
 - Optional direct deployment to GitHub: token-only setup, one commit per deployment, only changed files uploaded. Off by default.
@@ -117,11 +120,13 @@ wp aouwal-static-export deploy          # push the newest finished export
 | Additional URLs | Extra URLs to export, one per line. |
 | Exclude URLs | Patterns to skip; plain text matches a substring, `/regex/` for a regular expression. |
 | Remove dynamic features | Strip comment sections/forms and search forms (both on by default). |
-| Generated files | Toggle `sitemap.xml`, `robots.txt` and the Cloudflare Pages `_redirects` and `_headers` files. |
+| Generated files | Toggle `sitemap.xml`, `robots.txt`, `llms.txt` and the Cloudflare Pages `_redirects` and `_headers` files. |
+| Automatic exports | Off (default), after a post is published/updated/deleted, hourly, twice daily or daily. Publish runs are debounced; automatic runs share the export lock. |
+| Static mode | Off by default. Serves the last finished export to anonymous visitors, with a maximum age and a Purge static cache action. Logged-in users, POST, REST, AJAX, previews, feeds and WooCommerce account pages always use WordPress. |
 | 404 page | `Theme template` (default) uses the active theme's 404. `Built-in page` uses a clean standalone page with a home link and no search box or archive widgets. Both add `noindex` and a base URL so CSS works at any 404 depth. |
 | HTML minification | Off by default. Removes whitespace between tags and normal comments; protected blocks stay byte-identical. |
 | Pre-compressed files | Off by default. Writes `.gz` sidecars for HTML, CSS, JS, JSON, SVG and XML for nginx `gzip_static`. Hidden when PHP has no zlib. |
-| Batch size | URLs processed per request. Lower it if your server times out. |
+| Batch size | URLs processed per crawl request (1 to 50, default 5). Discovery and ZIP packaging are separate chunked phases, so this is not a per-site limit. |
 | Rewrite uploads path | Off by default. When on, /wp-content/uploads/ is written and linked as /<folder>/ (default "uploads"). Changes URLs only; old /wp-content/uploads/ links stop working unless you add redirects. |
 | Uploads folder | Target folder used when "Rewrite uploads path" is on. Safe relative path; defaults to "uploads". |
 | GitHub deployment | Off by default. Enable it, then set the repository owner, repository name, branch, optional folder, commit message and a personal access token. The token is encrypted at rest and never rendered back. |
@@ -201,6 +206,36 @@ A static site has no PHP and no database, so anything that needs a server stops 
 
 Keep the dynamic WordPress site for those features, or replace them with third-party services (a hosted form endpoint, a static search service, a hosted checkout). Static export fits content sites: blogs, documentation, portfolios, marketing pages and company websites.
 
+## FAQ
+
+### Does it work on large sites?
+
+Yes. Discovery, crawl and ZIP packaging are resumable phases. Posts and attachments are discovered in chunks; the ZIP is packed in file chunks. A 30-second PHP limit applies to one request, not to the whole site.
+
+### Can I serve the static site without moving hosting?
+
+Yes. Enable **Settings → Static mode** to serve the last finished export to anonymous visitors, with a maximum age and a purge action. Logged-in users, forms, REST, AJAX and WooCommerce account pages always use WordPress.
+
+### How do updates reach the exported site?
+
+Publishing or updating a post deletes the affected files immediately and schedules a rebuild. **Settings → Automatic exports** can also run on publish/update/delete, hourly, twice daily or daily. For strict timing, run `wp aouwal-static-export run` from a system cron entry.
+
+## Large sites (1,000+ pages)
+
+An export runs in three resumable phases:
+
+- **Discovery** enumerates pages, attachments, archives, authors, dates, feeds and additional URLs in chunks. The queue is filled as URLs are found, so a 10,000-post site does not need one huge discovery request.
+- **Crawl** fetches pages and assets in batches. Batch size is 1 to 50 (default 5), and one batch is one PHP request.
+- **Finalize** writes `404.html`, `sitemap.xml`, `robots.txt`, `llms.txt`, `_redirects` and `_headers` one stage at a time, then packs the ZIP in file chunks.
+
+The Export screen shows `Discovered X URLs`, `Processing` and `Packing X of Y files`; pause, resume and cancel work in every phase. For large or scheduled exports, use WP-CLI:
+
+```bash
+wp aouwal-static-export run --batch=10
+```
+
+Memory: 256 MB is the practical minimum and 512 MB is comfortable with large media libraries. If a phase still times out, lower the batch size, exclude heavy post types, raise `max_execution_time` temporarily, or use WP-CLI. Changed-only export skips unchanged fetches but still performs discovery.
+
 ## Known limitations
 
 - Sites that depend on client-side JavaScript for core features (WooCommerce cart and checkout, membership areas, heavy AJAX) will not work fully once static.
@@ -209,7 +244,8 @@ Keep the dynamic WordPress site for those features, or replace them with third-p
 - Cloudflare Pages cannot redirect by query string (`/?p=123`); use pretty permalinks.
 - Archive pagination is only exported with pretty permalinks. With plain permalinks (`?p=123`) page 2 onward would collide with page 1, so it is skipped.
 - The path rewrite only affects /wp-content/uploads/. Other WordPress paths (themes, plugins, wp-includes) are not relocated, and old /wp-content/uploads/ links stop working unless you add redirects.
-- Pause and Cancel take effect between batches, because one batch is one PHP request. A batch that is already running finishes first, so on a slow host a cancel can take a few seconds to report back. Nothing is left behind: the next request repeats the cleanup.
+- Pause and Cancel take effect at phase or batch boundaries. A batch or ZIP chunk already running finishes first, so a cancel can take a few seconds on a slow host. Completed files are kept on pause; cancel repeats cleanup on the next request so nothing is left behind.
+- Discovery of posts and attachments is chunked, but taxonomy/author/date URL generation still uses one aggregate pass. Very large term/user sets can still be heavy; exclude unused archives if needed.
 - `404.html` uses your theme's 404 template only when the site answers a 404 status for unknown URLs. Sites that return the homepage for every path get a generic 404 page instead, with a note in the export log.
 - The DNS-rebinding window between the SSRF guard's lookup and the actual request cannot be closed through the WordPress HTTP API, which does not expose per-request IP pinning. Every redirect hop is validated, which limits the exposure.
 
