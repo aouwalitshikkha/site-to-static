@@ -22,6 +22,175 @@ class AOUWAL_Zip {
 	}
 
 	/**
+	 * Build a manifest of every file in an export tree.
+	 *
+	 * The manifest lives outside the exported tree, so it is never packed.
+	 * One relative path per line keeps each later request cheap.
+	 *
+	 * @param string $source_dir    Absolute source directory.
+	 * @param string $manifest_path Absolute manifest path.
+	 * @return array{files:int,bytes:int}|WP_Error
+	 */
+	public function manifest( $source_dir, $manifest_path ) {
+		$source_dir = rtrim( $source_dir, '/\\' );
+		if ( ! is_dir( $source_dir ) ) {
+			return new WP_Error( 'aouwal_zip_nodir', __( 'Output directory not found.', 'aouwal-static-site-export' ) );
+		}
+
+		$fs = AOUWAL_Writer::filesystem_instance();
+		if ( ! $fs ) {
+			return new WP_Error( 'aouwal_zip_fs', __( 'Could not access the filesystem.', 'aouwal-static-site-export' ) );
+		}
+
+		$lines    = array();
+		$bytes    = 0;
+		$iterator = new RecursiveIteratorIterator(
+			new RecursiveDirectoryIterator( $source_dir, FilesystemIterator::SKIP_DOTS ),
+			RecursiveIteratorIterator::SELF_FIRST
+		);
+		foreach ( $iterator as $item ) {
+			$pathname = $item->getPathname();
+			$relative = str_replace( '\\', '/', substr( $pathname, strlen( $source_dir ) + 1 ) );
+			if ( $item->isDir() ) {
+				$lines[] = $relative . '/';
+				continue;
+			}
+			$lines[] = $relative;
+			$bytes  += (int) $item->getSize();
+		}
+
+		$content = implode( "\n", $lines ) . ( empty( $lines ) ? '' : "\n" );
+		if ( ! $fs->put_contents( $manifest_path, $content, FS_CHMOD_FILE ) ) {
+			return new WP_Error( 'aouwal_zip_manifest', __( 'Could not write the ZIP manifest.', 'aouwal-static-site-export' ) );
+		}
+
+		return array(
+			'files' => count( $lines ),
+			'bytes' => $bytes,
+		);
+	}
+
+	/**
+	 * Add one bounded chunk of manifest files to a ZIP.
+	 *
+	 * Opening and closing the archive per request is deliberate: a timeout
+	 * never leaves a handle open. locateName() skips files a previous attempt
+	 * already added, so a retry cannot create duplicate entries.
+	 *
+	 * @param string $source_dir    Absolute source directory.
+	 * @param string $zip_path      Absolute ZIP path.
+	 * @param string $manifest_path Absolute manifest path.
+	 * @param int    $offset        Number of manifest entries already packed.
+	 * @param int    $limit         Maximum files to add in this call.
+	 * @param int    $budget        Soft time budget in seconds.
+	 * @return array{offset:int,done:bool,added:int}|WP_Error
+	 */
+	public function zip_chunk( $source_dir, $zip_path, $manifest_path, $offset = 0, $limit = 200, $budget = 15 ) {
+		if ( ! self::available() ) {
+			return new WP_Error( 'aouwal_zip_missing', __( 'The PHP zip extension is not available.', 'aouwal-static-site-export' ) );
+		}
+
+		$fs = AOUWAL_Writer::filesystem_instance();
+		if ( ! $fs || ! $fs->exists( $manifest_path ) ) {
+			return new WP_Error( 'aouwal_zip_manifest', __( 'The ZIP manifest is missing.', 'aouwal-static-site-export' ) );
+		}
+		$content = $fs->get_contents( $manifest_path );
+		if ( false === $content ) {
+			return new WP_Error( 'aouwal_zip_manifest', __( 'Could not read the ZIP manifest.', 'aouwal-static-site-export' ) );
+		}
+		$entries = array_values( array_filter( explode( "\n", (string) $content ), 'strlen' ) );
+		$total   = count( $entries );
+		$offset  = max( 0, min( (int) $offset, $total ) );
+
+		// A missing archive means the run is starting over; never resume from
+		// an offset without the files it represents.
+		if ( $offset > 0 && ! file_exists( $zip_path ) ) {
+			$offset = 0;
+		}
+
+		$mode = 0 === $offset ? ( ZipArchive::CREATE | ZipArchive::OVERWRITE ) : ZipArchive::CREATE;
+
+		if ( 0 === $offset && $fs->exists( $zip_path ) && ! $fs->delete( $zip_path ) ) {
+			return new WP_Error( 'aouwal_zip_old_file', __( 'Could not remove the previous ZIP file. Check the uploads directory permissions.', 'aouwal-static-site-export' ) );
+		}
+
+		$zip = new ZipArchive();
+		if ( true !== $zip->open( $zip_path, $mode ) ) {
+			return new WP_Error( 'aouwal_zip_open', __( 'Could not create the ZIP archive.', 'aouwal-static-site-export' ) );
+		}
+
+		$added  = 0;
+		$start  = microtime( true );
+		$source = rtrim( $source_dir, '/\\' );
+
+		while ( $offset < $total ) {
+			$relative = $entries[ $offset ];
+			++$offset;
+
+			if ( '/' === substr( $relative, -1 ) ) {
+				$dir = rtrim( $relative, '/' );
+				if ( '' !== $dir && false === $zip->locateName( $relative ) && false === $zip->locateName( $dir ) ) {
+					if ( $zip->addEmptyDir( $dir ) ) {
+						++$added;
+					}
+				}
+			} else {
+				$pathname = $source . '/' . $relative;
+				if ( is_file( $pathname ) && false === $zip->locateName( $relative ) ) {
+					if ( $zip->addFile( $pathname, $relative ) ) {
+						++$added;
+					}
+				}
+			}
+
+			if ( $added >= $limit || ( microtime( true ) - $start ) >= $budget ) {
+				break;
+			}
+		}
+
+		$zip->close();
+
+		return array(
+			'offset' => $offset,
+			'done'   => $offset >= $total,
+			'added'  => $added,
+		);
+	}
+
+	/**
+	 * Verify a finished ZIP against a manifest entry count.
+	 *
+	 * @param string $zip_path Absolute ZIP path.
+	 * @param int    $expected Expected file count.
+	 * @return bool
+	 */
+	public function verify( $zip_path, $expected ) {
+		if ( ! self::available() ) {
+			return false;
+		}
+		$zip = new ZipArchive();
+		if ( true !== $zip->open( $zip_path ) ) {
+			return false;
+		}
+		$count = $zip->numFiles;
+		$zip->close();
+		return (int) $count === (int) $expected;
+	}
+
+	/**
+	 * Delete a manifest file through WP_Filesystem.
+	 *
+	 * @param string $manifest_path Absolute path.
+	 * @return void
+	 */
+	public function delete_manifest( $manifest_path ) {
+		$fs = AOUWAL_Writer::filesystem_instance();
+		if ( $fs && $fs->exists( $manifest_path ) ) {
+			$fs->delete( $manifest_path );
+		}
+	}
+
+	/**
 	 * Zip a directory.
 	 *
 	 * ZipArchive and RecursiveDirectoryIterator have no WP_Filesystem

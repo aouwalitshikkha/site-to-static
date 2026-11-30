@@ -160,7 +160,7 @@ unset( $aouwal_post_types['attachment'] );
 			<th scope="row"><label for="aouwal_batch_size"><?php esc_html_e( 'Batch size (concurrency)', 'aouwal-static-site-export' ); ?></label></th>
 			<td>
 				<input type="number" min="1" max="50" id="aouwal_batch_size" name="aouwal_settings[batch_size]" value="<?php echo esc_attr( $aouwal['batch_size'] ); ?>" class="small-text" />
-				<p class="description"><?php esc_html_e( 'URLs processed per request. This is the crawl concurrency: lower it if your server limits PHP execution time or the origin rate-limits the export.', 'aouwal-static-site-export' ); ?></p>
+				<p class="description"><?php esc_html_e( 'URLs processed per request during the crawl. Discovery and ZIP packaging are separate and chunked automatically, so this is not a per-site limit. Lower it if your server limits PHP execution time or the origin rate-limits the export.', 'aouwal-static-site-export' ); ?></p>
 			</td>
 		</tr>
 		<tr>

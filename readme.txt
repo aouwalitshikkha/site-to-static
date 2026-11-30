@@ -4,7 +4,7 @@ Tags: static site generator, static html, wordpress export, cloudflare pages, ja
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.15.0
+Stable tag: 1.16.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -142,6 +142,10 @@ Run it once from the command line without changing the saved setting:
     wp aouwal-static-export run --full
 
 Data stored: one row per page and asset in a custom table (`{prefix}aouwal_export_state`) holding the URL hash, fingerprint, ETag, Last-Modified, size and the last export that confirmed it. The table is removed when the plugin is uninstalled.
+
+= Large sites (1,000+ pages) =
+
+Discovery, crawl and ZIP packaging are chunked and resumable. Batch size is 1 to 50, default 5; use WP-CLI for large sites. See the large-site FAQ for progress, memory, timeouts and changed-only caveats.
 
 = Deploy from WordPress to GitHub and Cloudflare Pages =
 
@@ -363,7 +367,7 @@ Batch size is set in Settings and accepts 1 to 50. The default is 5, so a 2,000-
 
 Memory: 256 MB is the practical minimum and 512 MB is comfortable for large media libraries. Any single asset larger than the "Maximum asset size" setting (25 MB by default) is skipped and listed as an error in the log, so one huge video or archive cannot run the export out of memory.
 
-Discovery and ZIP packaging each run in a single request on current versions. Sites with tens of thousands of posts can still hit a limit there. If that happens, exclude heavy post types, raise max_execution_time temporarily, or run the export with WP-CLI.
+Discovery, crawling and packaging are all chunked. Discovery stores a cursor and resumes after an interruption; the crawl uses the batch size; packaging writes the ZIP in file chunks. The progress line shows "Discovered X URLs", "Processing" and "Packing X of Y files", and pause/resume works in all three phases. If a phase still hits a limit, lower the batch size, exclude heavy post types, raise max_execution_time temporarily, or run the export with WP-CLI.
 
 = Can I export a staging site protected by HTTP Basic Auth? =
 
@@ -432,6 +436,13 @@ From the command line, run `wp aouwal-static-export retry`. Add `--batch=5` to l
 3. Deploy with the built-in GitHub and Cloudflare Pages steps, including the generated _redirects and _headers notes.
 
 == Changelog ==
+
+= 1.16.0 =
+* Large-site reliability: URL discovery now runs in chunks and saves a cursor, so a 10,000-post site no longer needs one huge discovery request. The queue is filled as URLs are found and an interrupted discovery resumes.
+* Finalize is staged: 404, sitemap, robots.txt, llms.txt, redirects and headers are written one stage at a time, then the ZIP is packed in chunks from a manifest. A timeout during packaging resumes at the next chunk, and duplicate ZIP entries are skipped on retry.
+* The export screen and WP-CLI now show "Discovering URLs", "Processing" and "Packing X of Y files"; pause, resume and cancel work in all three phases.
+* Status output reports discovery and finalize progress.
+* Readme large-site section, FAQ, settings help, changelog and upgrade notice updated.
 
 = 1.15.0 =
 * New: optional `llms.txt` for AI crawlers, on by default under Settings > Cleanup & output > Generated files. It lists exported pages, posts and other selected post types as Markdown with absolute URLs and short excerpts, grouped by type.
@@ -631,6 +642,9 @@ From the command line, run `wp aouwal-static-export retry`. Add `--batch=5` to l
 * Renamed from the pre-release "WP Static Export" (wse_) to "Site to Static" (sts_). Leftover pre-release options and database table are removed automatically on activation.
 
 == Upgrade Notice ==
+
+= 1.16.0 =
+Makes large exports reliable: discovery, crawl and ZIP packaging now run in resumable chunks. No action needed; existing jobs in progress continue, and no settings change.
 
 = 1.15.0 =
 Adds an optional llms.txt index for AI crawlers and a cleanup option that removes WordPress API and discovery links from exports and from Static mode response headers. Both are on by default; no action needed.
