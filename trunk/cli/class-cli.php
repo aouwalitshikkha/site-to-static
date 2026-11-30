@@ -161,7 +161,15 @@ class AOUWAL_CLI {
 		$mode   = ( $job && isset( $job['mode'] ) ) ? $job['mode'] : 'full';
 		$reused = ( $job && ! empty( $job['reused'] ) ) ? ' from the previous export' : '';
 
-		$this->line( sprintf( 'Discovered %d URLs%s (job %s, %s export).', $start['total'], $reused, $job_id, $mode ) );
+		if ( ! empty( $start['total'] ) ) {
+			$this->line(
+				$start['total'] > 0
+				? sprintf( 'Discovered %d URLs%s (job %s, %s export).', $start['total'], $reused, $job_id, $mode )
+				: sprintf( 'Discovering URLs%s (job %s, %s export).', $reused, $job_id, $mode )
+			);
+		} else {
+			$this->line( sprintf( 'Discovering URLs (job %s, %s export).', $job_id, $mode ) );
+		}
 
 		$outcome = $this->run_batches( $exporter, $job_id, $batch, (int) $start['total'] );
 
@@ -270,7 +278,7 @@ class AOUWAL_CLI {
 	 * @return array Outcome for the caller.
 	 */
 	protected function run_batches( $exporter, $job_id, $batch, $total ) {
-		$progress = $this->json ? null : \WP_CLI\Utils\make_progress_bar( 'Exporting', max( 1, $total ) );
+		$progress = ( $this->json || $total < 1 ) ? null : \WP_CLI\Utils\make_progress_bar( 'Exporting', max( 1, $total ) );
 		$done     = 0;
 
 		while ( true ) {
@@ -305,6 +313,9 @@ class AOUWAL_CLI {
 
 			$counts  = $result['counts'];
 			$current = $counts['done'] + $counts['error'];
+			if ( ! $progress && ! $this->json && $counts['total'] > 0 ) {
+				$progress = \WP_CLI\Utils\make_progress_bar( 'Exporting', max( 1, (int) $counts['total'] ) );
+			}
 			if ( $progress ) {
 				$progress->tick( max( 0, $current - $done ) );
 			}
@@ -321,23 +332,45 @@ class AOUWAL_CLI {
 			}
 		}
 
-		$final = $exporter->finalize( $job_id );
-		if ( is_wp_error( $final ) ) {
-			if ( $progress ) {
-				$progress->finish();
+		$final = array();
+		$guard = 0;
+		do {
+			$final = $exporter->finalize( $job_id );
+			if ( is_wp_error( $final ) ) {
+				if ( $progress ) {
+					$progress->finish();
+				}
+				return array( 'error' => $final );
 			}
-			return array( 'error' => $final );
-		}
 
-		// A cancel can land between the last batch and this call.
-		if ( ! empty( $final['cancelled'] ) ) {
+			// A cancel can land between the last batch and this call.
+			if ( ! empty( $final['cancelled'] ) ) {
+				if ( $progress ) {
+					$progress->finish();
+				}
+				return array(
+					'cancelled' => true,
+					'job'       => $exporter->get_job( $job_id ),
+				);
+			}
+
+			if ( ! empty( $final['paused'] ) ) {
+				if ( $progress ) {
+					$progress->finish();
+				}
+				return array(
+					'paused' => true,
+					'counts' => isset( $final['counts'] ) ? $final['counts'] : array(),
+					'job'    => $exporter->get_job( $job_id ),
+				);
+			}
+		} while ( empty( $final['done'] ) && ++$guard < 2000 );
+
+		if ( empty( $final['done'] ) ) {
 			if ( $progress ) {
 				$progress->finish();
 			}
-			return array(
-				'cancelled' => true,
-				'job'       => $exporter->get_job( $job_id ),
-			);
+			return array( 'error' => new WP_Error( 'aouwal_finalize_incomplete', __( 'The export could not finish packaging. Check the export log and try again.', 'aouwal-static-site-export' ) ) );
 		}
 
 		if ( $progress ) {
@@ -720,6 +753,12 @@ class AOUWAL_CLI {
 		WP_CLI::log( sprintf( 'Job:       %s', $state['job_id'] ) );
 		WP_CLI::log( sprintf( 'Mode:      %s', ( $job && isset( $job['mode'] ) ) ? $job['mode'] : 'full' ) );
 		WP_CLI::log( sprintf( 'Phase:     %s', $state['phase'] ) );
+		if ( ! empty( $state['discover'] ) && empty( $state['discover']['done'] ) ) {
+			WP_CLI::log( sprintf( 'Discovered: %d of ~%d', (int) $state['discover']['urls'], (int) $state['discover']['estimate'] ) );
+		}
+		if ( ! empty( $state['finalize']['stage'] ) && 'post' !== $state['finalize']['stage'] ) {
+			WP_CLI::log( sprintf( 'Finalize:  %s (%d of %d files)', $state['finalize']['stage'], (int) $state['finalize']['packed'], (int) $state['finalize']['total'] ) );
+		}
 		WP_CLI::log( sprintf( 'Processed: %d of %d', $counts['done'] + $counts['error'], $counts['total'] ) );
 		WP_CLI::log( sprintf( 'Pending:   %d', $counts['pending'] ) );
 		WP_CLI::log( sprintf( 'Errors:    %d', $counts['error'] ) );

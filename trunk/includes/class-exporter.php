@@ -20,11 +20,25 @@ class AOUWAL_Exporter {
 	const JOBS_OPTION = 'aouwal_jobs';
 
 	/**
+	 * Job phase while URLs are being discovered.
+	 *
+	 * @var string
+	 */
+	const PHASE_DISCOVER = 'discover';
+
+	/**
 	 * Job phase while the queue is being processed.
 	 *
 	 * @var string
 	 */
 	const PHASE_CRAWL = 'crawl';
+
+	/**
+	 * Job phase while files are written and the ZIP is built.
+	 *
+	 * @var string
+	 */
+	const PHASE_FINALIZE = 'finalize';
 
 	/**
 	 * Job phase while the queue is paused but resumable.
@@ -358,58 +372,11 @@ class AOUWAL_Exporter {
 		}
 
 		$discovery = new AOUWAL_URL_Discovery();
-		$items     = $discovery->discover_items();
-
-		$states = $reuse ? AOUWAL_Export_State::get_many( 'page', array_keys( $items ) ) : array();
-
-		$pages = array();
-		$meta  = array();
-		foreach ( $items as $url => $item ) {
-			$pages[]      = $url;
-			$meta[ $url ] = array(
-				'fingerprint' => $item['fingerprint'],
-				'skip'        => false,
-			);
-
-			if ( ! $reuse || '' === $item['fingerprint'] || ! isset( $states[ $url ] ) ) {
-				continue;
-			}
-			if ( (string) $states[ $url ]->fingerprint !== (string) $item['fingerprint'] ) {
-				continue;
-			}
-			// The fingerprint matches and the copied file is in place, so
-			// this page does not need a request at all.
-			if ( $this->writer->exists( $this->writer->url_to_local_path( $url, 'page' ) ) ) {
-				$meta[ $url ]['skip'] = true;
-			}
-		}
-
-		$this->insert_items( $job_id, $pages, 'page', '', $meta );
-
-		// Assets already in the export are revalidated with a conditional
-		// request even when no page was re-exported, so a replaced image with
-		// an unchanged URL is still picked up.
-		if ( $reuse ) {
-			$assets = array();
-			foreach ( AOUWAL_Export_State::rows_for_job( $baseline['job_id'] ) as $row ) {
-				if ( 'asset' === $row->item_type ) {
-					$assets[] = (string) $row->source_url;
-				}
-			}
-
-			// An asset that failed last time has no state row, and no
-			// unchanged page re-discovers it, so it is queued again here.
-			foreach ( $this->errored_assets( (string) $baseline['job_id'] ) as $url ) {
-				$assets[] = $url;
-			}
-
-			$this->insert_items( $job_id, $assets, 'asset' );
-		}
 
 		$job = array(
 			'id'           => $job_id,
 			'started'      => current_time( 'mysql' ),
-			'phase'        => self::PHASE_CRAWL,
+			'phase'        => self::PHASE_DISCOVER,
 			'output_dir'   => $output,
 			'zip_path'     => $zip_path,
 			'notice'       => array(),
@@ -417,6 +384,27 @@ class AOUWAL_Exporter {
 			'signature'    => $signature,
 			'baseline_job' => $reuse ? (string) $baseline['job_id'] : '',
 			'reused'       => $reuse ? 1 : 0,
+			'heartbeat'    => time(),
+			'discover'     => array(
+				'tasks'    => $discovery->discovery_tasks(),
+				'task'     => 0,
+				'cursor'   => 0,
+				'urls'     => 0,
+				'estimate' => $discovery->estimate_total(),
+				'assets'   => false,
+				'done'     => false,
+			),
+			'finalize'     => array(
+				'stage'      => '404',
+				'started'    => false,
+				'zip_ready'  => false,
+				'zip_offset' => 0,
+				'zip_total'  => 0,
+				'zip_bytes'  => 0,
+				'notices'    => array(),
+				'failed'     => array(),
+				'post_done'  => false,
+			),
 			'stats'        => array(
 				'html_in'    => 0,
 				'html_out'   => 0,
@@ -428,13 +416,125 @@ class AOUWAL_Exporter {
 		$this->prune_old_jobs( $base, $job_id );
 		$this->protect_base_dir( $base );
 
-		$counts = $this->counts( $job_id );
-
 		return array(
 			'job_id' => $job_id,
-			'total'  => $counts['total'],
-			'counts' => $counts,
+			'total'  => 0,
+			'counts' => $this->counts( $job_id ),
 		);
+	}
+
+	/**
+	 * Discover URLs in chunks and insert them into the queue.
+	 *
+	 * @param string $job_id Job ID.
+	 * @param array  $job    Job row.
+	 * @return array
+	 */
+	protected function process_discovery_batch( $job_id, array $job ) {
+		$state = isset( $job['discover'] ) && is_array( $job['discover'] ) ? $job['discover'] : array();
+		$tasks = isset( $state['tasks'] ) && is_array( $state['tasks'] ) ? $state['tasks'] : array();
+
+		if ( empty( $tasks ) ) {
+			$state['done']   = true;
+			$job['discover'] = $state;
+			$job['phase']    = self::PHASE_CRAWL;
+			$this->save_job( $job );
+			return array(
+				'done'   => false,
+				'counts' => $this->counts( $job_id ),
+			);
+		}
+
+		$task_index = isset( $state['task'] ) ? (int) $state['task'] : 0;
+		$cursor     = isset( $state['cursor'] ) ? (int) $state['cursor'] : 0;
+		$task       = isset( $tasks[ $task_index ] ) ? (array) $tasks[ $task_index ] : array();
+		$chunk_size = (int) apply_filters( 'aouwal_discovery_chunk_size', 200, $job_id, $task );
+
+		$discovery = new AOUWAL_URL_Discovery();
+		$chunk     = $discovery->discover_chunk( $task, $cursor, max( 20, $chunk_size ) );
+		$items     = isset( $chunk['items'] ) ? (array) $chunk['items'] : array();
+		$urls      = array_keys( $items );
+		$meta      = array();
+		$states    = array();
+
+		if ( 'changed' === ( isset( $job['mode'] ) ? $job['mode'] : 'full' ) && ! empty( $job['baseline_job'] ) && ! empty( $urls ) ) {
+			$states = AOUWAL_Export_State::get_many( 'page', $urls );
+		}
+
+		foreach ( $items as $url => $item ) {
+			$fingerprint  = isset( $item['fingerprint'] ) ? (string) $item['fingerprint'] : '';
+			$meta[ $url ] = array(
+				'fingerprint' => $fingerprint,
+				'skip'        => false,
+			);
+
+			if ( empty( $states[ $url ] ) || '' === $fingerprint ) {
+				continue;
+			}
+			if ( (string) $states[ $url ]->fingerprint !== $fingerprint ) {
+				continue;
+			}
+			if ( $this->writer->exists( $this->writer->url_to_local_path( $url, 'page' ) ) ) {
+				$meta[ $url ]['skip'] = true;
+			}
+		}
+
+		$inserted = $this->insert_items( $job_id, $urls, 'page', '', $meta );
+
+		$state['urls']   = ( isset( $state['urls'] ) ? (int) $state['urls'] : 0 ) + $inserted;
+		$state['cursor'] = (int) $chunk['cursor'];
+		$finished        = ! empty( $chunk['done'] );
+
+		if ( $finished ) {
+			++$task_index;
+			$state['cursor'] = 0;
+		}
+
+		$state['task']    = $task_index;
+		$job['discover']  = $state;
+		$job['heartbeat'] = time();
+
+		if ( $task_index >= count( $tasks ) ) {
+			$this->queue_baseline_assets( $job );
+			$job['discover']['done']   = true;
+			$job['discover']['assets'] = true;
+			$job['phase']              = self::PHASE_CRAWL;
+		}
+
+		$this->save_job( $job );
+
+		return array(
+			'done'     => false,
+			'phase'    => $job['phase'],
+			'counts'   => $this->counts( $job_id ),
+			'discover' => array(
+				'urls'     => (int) $job['discover']['urls'],
+				'estimate' => (int) ( isset( $job['discover']['estimate'] ) ? $job['discover']['estimate'] : 0 ),
+			),
+		);
+	}
+
+	/**
+	 * Re-queue assets from the baseline export for a changed-only run.
+	 *
+	 * @param array $job Job row (passed by reference).
+	 * @return void
+	 */
+	protected function queue_baseline_assets( array &$job ) {
+		if ( empty( $job['baseline_job'] ) || ! empty( $job['discover']['assets'] ) ) {
+			return;
+		}
+
+		$assets = array();
+		foreach ( AOUWAL_Export_State::rows_for_job( (string) $job['baseline_job'] ) as $row ) {
+			if ( 'asset' === $row->item_type ) {
+				$assets[] = (string) $row->source_url;
+			}
+		}
+		foreach ( $this->errored_assets( (string) $job['baseline_job'] ) as $url ) {
+			$assets[] = $url;
+		}
+		$this->insert_items( (string) $job['id'], $assets, 'asset' );
 	}
 
 	/**
@@ -490,6 +590,17 @@ class AOUWAL_Exporter {
 			return array(
 				'done'   => false,
 				'paused' => true,
+				'counts' => $this->counts( $job_id ),
+			);
+		}
+
+		if ( self::PHASE_DISCOVER === $job['phase'] ) {
+			return $this->process_discovery_batch( $job_id, $job );
+		}
+
+		if ( self::PHASE_FINALIZE === $job['phase'] ) {
+			return array(
+				'done'   => true,
 				'counts' => $this->counts( $job_id ),
 			);
 		}
@@ -555,6 +666,11 @@ class AOUWAL_Exporter {
 			);
 		}
 
+		if ( $fresh ) {
+			$fresh['heartbeat'] = time();
+			$this->save_job( $fresh );
+		}
+
 		return array(
 			'done'   => ( $counts['pending'] < 1 ),
 			'counts' => $counts,
@@ -564,6 +680,16 @@ class AOUWAL_Exporter {
 
 	/**
 	 * Finalize a job: extras, redirects, sitemap, zip.
+	 *
+	 * @param string $job_id Job ID.
+	 * @return array|WP_Error
+	 */
+	/**
+	 * Finalize a job in resumable stages.
+	 *
+	 * The ZIP and extras are written in bounded steps. Each call advances at
+	 * most one stage or one ZIP chunk, so the admin AJAX loop and WP-CLI can
+	 * call this method until it returns done.
 	 *
 	 * @param string $job_id Job ID.
 	 * @return array|WP_Error
@@ -598,9 +724,6 @@ class AOUWAL_Exporter {
 		}
 
 		$this->writer->set_output_dir( $job['output_dir'] );
-		$this->writer->reset_stats();
-		$notices = array();
-
 		$counts = $this->counts( $job_id );
 		if ( $counts['pending'] > 0 ) {
 			return array(
@@ -609,28 +732,227 @@ class AOUWAL_Exporter {
 			);
 		}
 
-		$page_404 = $this->build_404( $job_id );
-		if ( ! empty( $page_404['notice'] ) ) {
-			$notices[] = $page_404['notice'];
+		if ( self::PHASE_DISCOVER === $job['phase'] && ( empty( $job['discover']['done'] ) ) ) {
+			return array(
+				'done'   => false,
+				'counts' => $counts,
+			);
 		}
 
-		$failed = array();
-		if ( ! $this->writer->write( '404.html', $page_404['html'] ) ) {
-			$failed[] = '404.html';
+		if ( self::PHASE_DONE === $job['phase'] ) {
+			return array(
+				'done'   => true,
+				'counts' => $counts,
+				'zip'    => $this->get_download_url( $job_id ),
+				'log'    => isset( $job['notice'] ) ? (array) $job['notice'] : array(),
+			);
 		}
 
-		if ( AOUWAL_Settings::get( 'generate_sitemap' ) && ! $this->writer->write( 'sitemap.xml', $this->build_sitemap( $job_id ) ) ) {
-			$failed[] = 'sitemap.xml';
+		$job['finalize'] = $this->finalize_state( $job );
+
+		if ( empty( $job['finalize']['started'] ) ) {
+			$this->writer->reset_stats();
+			$job['finalize']['started'] = true;
 		}
-		if ( AOUWAL_Settings::get( 'generate_robots' ) && ! $this->writer->write( 'robots.txt', $this->build_robots() ) ) {
-			$failed[] = 'robots.txt';
+		$job['phase']     = self::PHASE_FINALIZE;
+		$job['heartbeat'] = time();
+		$this->save_job( $job );
+
+		$budget   = max( 1, (int) apply_filters( 'aouwal_finalize_budget', 15, $job_id ) );
+		$deadline = time() + $budget;
+
+		do {
+			$job = $this->get_job( $job_id );
+			if ( ! $job ) {
+				return new WP_Error( 'aouwal_no_job', __( 'Export job not found.', 'aouwal-static-site-export' ) );
+			}
+
+			if ( self::PHASE_CANCELLED === $job['phase'] ) {
+				$counts = $this->counts( $job_id );
+				$this->cleanup_output( $job );
+				$this->delete_queue( $job_id );
+				$this->release_lock( $job_id );
+				return array(
+					'done'      => true,
+					'cancelled' => true,
+					'counts'    => $counts,
+				);
+			}
+
+			if ( self::PHASE_PAUSED === $job['phase'] ) {
+				$this->release_lock( $job_id );
+				return array(
+					'done'   => false,
+					'paused' => true,
+					'counts' => $this->counts( $job_id ),
+				);
+			}
+
+			$job['finalize'] = $this->finalize_state( $job );
+			if ( ! empty( $job['finalize']['post_done'] ) || self::PHASE_DONE === $job['phase'] ) {
+				break;
+			}
+
+			$step = $this->finalize_step( $job_id, $job );
+			if ( is_wp_error( $step ) ) {
+				return $step;
+			}
+			if ( empty( $step['continue'] ) ) {
+				break;
+			}
+		} while ( time() < $deadline );
+
+		$this->merge_writer_stats( $job_id );
+
+		$job    = $this->get_job( $job_id );
+		$counts = $this->counts( $job_id );
+		$done   = $job && self::PHASE_DONE === $job['phase'];
+
+		$result = array(
+			'done'     => $done,
+			'counts'   => $counts,
+			'log'      => isset( $job['notice'] ) ? (array) $job['notice'] : array(),
+			'finalize' => array(
+				'stage'  => isset( $job['finalize']['stage'] ) ? (string) $job['finalize']['stage'] : '',
+				'packed' => isset( $job['finalize']['zip_offset'] ) ? (int) $job['finalize']['zip_offset'] : 0,
+				'total'  => isset( $job['finalize']['zip_total'] ) ? (int) $job['finalize']['zip_total'] : 0,
+				'bytes'  => isset( $job['finalize']['zip_bytes'] ) ? (int) $job['finalize']['zip_bytes'] : 0,
+			),
+		);
+
+		if ( $done ) {
+			$result['zip']    = $this->get_download_url( $job_id );
+			$result['health'] = $this->health( $job_id );
+			$result['deploy'] = isset( $job['deploy'] ) ? (array) $job['deploy'] : array();
 		}
-		if ( AOUWAL_Settings::get( 'generate_llms' ) ) {
+
+		return $result;
+	}
+
+	/**
+	 * Default finalize state, merged with whatever the job already has.
+	 *
+	 * @param array $job Job row.
+	 * @return array
+	 */
+	protected function finalize_state( array $job ) {
+		$defaults = array(
+			'stage'      => '404',
+			'started'    => false,
+			'zip_ready'  => false,
+			'zip_offset' => 0,
+			'zip_total'  => 0,
+			'zip_bytes'  => 0,
+			'notices'    => array(),
+			'failed'     => array(),
+			'post_done'  => false,
+		);
+
+		return array_merge( $defaults, isset( $job['finalize'] ) && is_array( $job['finalize'] ) ? $job['finalize'] : array() );
+	}
+
+	/**
+	 * Advance one finalize stage or one ZIP chunk.
+	 *
+	 * @param string $job_id Job ID.
+	 * @param array  $job    Job row.
+	 * @return array|WP_Error Step result with a continue flag.
+	 */
+	protected function finalize_step( $job_id, array $job ) {
+		$fin   = $this->finalize_state( $job );
+		$stage = (string) $fin['stage'];
+
+		if ( 'post' === $stage ) {
+			return $this->finalize_post( $job_id, $job );
+		}
+
+		if ( 'zip' === $stage ) {
+			return $this->finalize_zip( $job_id, $job );
+		}
+
+		$result = $this->finalize_extras_stage( $job_id, $stage );
+		if ( is_wp_error( $result ) ) {
+			return $result;
+		}
+
+		$job = $this->get_job( $job_id );
+		if ( ! $job ) {
+			return new WP_Error( 'aouwal_no_job', __( 'Export job not found.', 'aouwal-static-site-export' ) );
+		}
+		$job['finalize'] = $this->finalize_state( $job );
+
+		if ( ! empty( $result['notice'] ) ) {
+			$job['finalize']['notices'][] = (string) $result['notice'];
+		}
+		if ( ! empty( $result['failed'] ) ) {
+			$job['finalize']['failed'][] = (string) $result['failed'];
+		}
+		$job['finalize']['stage'] = $this->next_finalize_stage( $stage );
+		$job['heartbeat']         = time();
+		$this->save_job( $job );
+
+		return array( 'continue' => true );
+	}
+
+	/**
+	 * Next stage after one extras stage.
+	 *
+	 * @param string $stage Current stage.
+	 * @return string
+	 */
+	protected function next_finalize_stage( $stage ) {
+		$stages = array( '404', 'sitemap', 'robots', 'llms', 'redirects', 'headers', 'zip', 'post' );
+		$index  = array_search( $stage, $stages, true );
+		if ( false === $index || ! isset( $stages[ $index + 1 ] ) ) {
+			return 'post';
+		}
+		return $stages[ $index + 1 ];
+	}
+
+	/**
+	 * Write one generated file.
+	 *
+	 * @param string $job_id Job ID.
+	 * @param string $stage  Stage name.
+	 * @return array{notice?:string,failed?:string}|WP_Error
+	 */
+	protected function finalize_extras_stage( $job_id, $stage ) {
+		$result = array();
+
+		if ( '404' === $stage ) {
+			$page = $this->build_404( $job_id );
+			if ( ! $this->writer->write( '404.html', $page['html'] ) ) {
+				$result['failed'] = '404.html';
+			}
+			if ( ! empty( $page['notice'] ) ) {
+				$result['notice'] = (string) $page['notice'];
+			}
+			return $result;
+		}
+
+		if ( 'sitemap' === $stage ) {
+			if ( AOUWAL_Settings::get( 'generate_sitemap' ) && ! $this->writer->write( 'sitemap.xml', $this->build_sitemap( $job_id ) ) ) {
+				$result['failed'] = 'sitemap.xml';
+			}
+			return $result;
+		}
+
+		if ( 'robots' === $stage ) {
+			if ( AOUWAL_Settings::get( 'generate_robots' ) && ! $this->writer->write( 'robots.txt', $this->build_robots() ) ) {
+				$result['failed'] = 'robots.txt';
+			}
+			return $result;
+		}
+
+		if ( 'llms' === $stage ) {
+			if ( ! AOUWAL_Settings::get( 'generate_llms' ) ) {
+				return $result;
+			}
 			$llms = $this->build_llms( $job_id );
 			if ( ! $this->writer->write( 'llms.txt', $llms['content'] ) ) {
-				$failed[] = 'llms.txt';
+				$result['failed'] = 'llms.txt';
 			} elseif ( $llms['count'] > 0 ) {
-				$notices[] = sprintf(
+				$result['notice'] = sprintf(
 					/* translators: %s: number of links in llms.txt. */
 					_n(
 						'llms.txt lists %s page for AI crawlers.',
@@ -641,26 +963,101 @@ class AOUWAL_Exporter {
 					number_format_i18n( (int) $llms['count'] )
 				);
 			}
+			return $result;
 		}
 
-		if ( AOUWAL_Settings::get( 'preserve_redirects' ) && ! $this->writer->write( '_redirects', $this->build_redirects() ) ) {
-			$failed[] = '_redirects';
-		}
-		if ( AOUWAL_Settings::get( 'generate_headers' ) && ! $this->writer->write( '_headers', $this->build_headers() ) ) {
-			$failed[] = '_headers';
+		if ( 'redirects' === $stage ) {
+			if ( AOUWAL_Settings::get( 'preserve_redirects' ) && ! $this->writer->write( '_redirects', $this->build_redirects() ) ) {
+				$result['failed'] = '_redirects';
+			}
+			return $result;
 		}
 
-		$zip = new AOUWAL_Zip();
-		$res = $zip->zip_dir( $job['output_dir'], $job['zip_path'] );
-		if ( is_wp_error( $res ) ) {
-			return $res;
+		if ( 'headers' === $stage ) {
+			if ( AOUWAL_Settings::get( 'generate_headers' ) && ! $this->writer->write( '_headers', $this->build_headers() ) ) {
+				$result['failed'] = '_headers';
+			}
+			return $result;
 		}
+
+		return $result;
+	}
+
+	/**
+	 * Advance the ZIP stage by one bounded chunk.
+	 *
+	 * @param string $job_id Job ID.
+	 * @param array  $job    Job row.
+	 * @return array|WP_Error
+	 */
+	protected function finalize_zip( $job_id, array $job ) {
+		$fin      = $this->finalize_state( $job );
+		$zip      = new AOUWAL_Zip();
+		$manifest = dirname( (string) $job['output_dir'] ) . '/zip-manifest.txt';
+
+		if ( empty( $fin['zip_ready'] ) ) {
+			$info = $zip->manifest( (string) $job['output_dir'], $manifest );
+			if ( is_wp_error( $info ) ) {
+				return $info;
+			}
+			$job['finalize']               = $this->finalize_state( $job );
+			$job['finalize']['zip_ready']  = true;
+			$job['finalize']['zip_total']  = (int) $info['files'];
+			$job['finalize']['zip_bytes']  = (int) $info['bytes'];
+			$job['finalize']['zip_offset'] = 0;
+			$job['heartbeat']              = time();
+			$this->save_job( $job );
+			return array( 'continue' => true );
+		}
+
+		$chunk = $zip->zip_chunk(
+			(string) $job['output_dir'],
+			(string) $job['zip_path'],
+			$manifest,
+			(int) $fin['zip_offset'],
+			max( 1, (int) apply_filters( 'aouwal_zip_chunk_limit', 200, $job_id ) ),
+			10
+		);
+		if ( is_wp_error( $chunk ) ) {
+			return $chunk;
+		}
+
+		$job = $this->get_job( $job_id );
+		if ( ! $job ) {
+			return new WP_Error( 'aouwal_no_job', __( 'Export job not found.', 'aouwal-static-site-export' ) );
+		}
+		$job['finalize']               = $this->finalize_state( $job );
+		$job['finalize']['zip_offset'] = (int) $chunk['offset'];
+		$job['heartbeat']              = time();
+
+		if ( ! empty( $chunk['done'] ) ) {
+			if ( ! $zip->verify( (string) $job['zip_path'], (int) $job['finalize']['zip_total'] ) ) {
+				return new WP_Error( 'aouwal_zip_verify', __( 'The ZIP archive did not contain every exported file.', 'aouwal-static-site-export' ) );
+			}
+			$job['finalize']['stage'] = 'post';
+			$zip->delete_manifest( $manifest );
+		}
+
+		$this->save_job( $job );
+		return array( 'continue' => true );
+	}
+
+	/**
+	 * Finish notices, state, baseline, deployment and mark the job done.
+	 *
+	 * @param string $job_id Job ID.
+	 * @param array  $job    Job row.
+	 * @return array|WP_Error
+	 */
+	protected function finalize_post( $job_id, array $job ) {
+		$fin     = $this->finalize_state( $job );
+		$counts  = $this->counts( $job_id );
+		$health  = $this->health( $job_id );
+		$notices = isset( $fin['notices'] ) ? (array) $fin['notices'] : array();
 
 		if ( 0 === $counts['done'] ) {
 			$notices[] = __( 'No pages were exported. Check your post type settings.', 'aouwal-static-site-export' );
 		}
-
-		$health = $this->health( $job_id );
 
 		if ( $counts['error'] > 0 ) {
 			$reasons = array();
@@ -681,16 +1078,14 @@ class AOUWAL_Exporter {
 			);
 		}
 
-		if ( ! empty( $failed ) ) {
+		if ( ! empty( $fin['failed'] ) ) {
 			$notices[] = sprintf(
 				/* translators: %s: comma-separated list of file names. */
 				__( 'These files could not be written: %s', 'aouwal-static-site-export' ),
-				implode( ', ', $failed )
+				implode( ', ', array_unique( (array) $fin['failed'] ) )
 			);
 		}
 
-		// A changed-only run may have carried files for pages that no longer
-		// exist. Removing them here keeps the export a mirror of the site.
 		$removed = $this->cleanup_orphans( $job_id, $job );
 		if ( $removed > 0 ) {
 			$notices[] = sprintf(
@@ -705,9 +1100,6 @@ class AOUWAL_Exporter {
 			);
 		}
 
-		// Promote the rows this run confirmed, then remember the export as
-		// the baseline for the next changed-only run. Both modes do this so a
-		// full export always seeds the next incremental one.
 		AOUWAL_Export_State::adopt( $job_id, $this->table() );
 		AOUWAL_Export_State::set_baseline(
 			$job_id,
@@ -740,14 +1132,13 @@ class AOUWAL_Exporter {
 			);
 		}
 
-		$job['phase']    = self::PHASE_DONE;
-		$job['notice']   = $notices;
-		$job['finished'] = current_time( 'mysql' );
+		$job['finalize']              = $this->finalize_state( $job );
+		$job['finalize']['post_done'] = true;
+		$job['phase']                 = self::PHASE_DONE;
+		$job['notice']                = $notices;
+		$job['finished']              = current_time( 'mysql' );
 		$this->save_job( $job );
 
-		// Deployment is opt-in and runs after the ZIP exists. A failed deploy
-		// never removes the local export: it only adds a notice and a result
-		// row, so the file can be downloaded or deployed again.
 		$deploy = array();
 		$auto   = AOUWAL_Deploy::auto_targets();
 		if ( ! empty( $auto ) ) {
@@ -767,16 +1158,20 @@ class AOUWAL_Exporter {
 		}
 
 		$this->release_lock( $job_id );
+		$zip = new AOUWAL_Zip();
+		$zip->delete_manifest( dirname( (string) $job['output_dir'] ) . '/zip-manifest.txt' );
 
 		return array(
-			'done'   => true,
-			'counts' => $counts,
-			'zip'    => $this->get_download_url( $job_id ),
-			'log'    => $notices,
-			'health' => $health,
-			'deploy' => $deploy,
+			'continue' => false,
+			'done'     => true,
+			'counts'   => $counts,
+			'zip'      => $this->get_download_url( $job_id ),
+			'log'      => $notices,
+			'health'   => $health,
+			'deploy'   => $deploy,
 		);
 	}
+
 
 	/**
 	 * Merge the writer's per-request statistics into the job row.
@@ -950,8 +1345,9 @@ class AOUWAL_Exporter {
 		}
 
 		if ( self::PHASE_PAUSED !== $job['phase'] ) {
-			$job['phase']     = self::PHASE_PAUSED;
-			$job['paused_at'] = current_time( 'mysql' );
+			$job['paused_phase'] = $job['phase'];
+			$job['phase']        = self::PHASE_PAUSED;
+			$job['paused_at']    = current_time( 'mysql' );
 			$this->save_job( $job );
 		}
 
@@ -990,8 +1386,12 @@ class AOUWAL_Exporter {
 		}
 
 		if ( self::PHASE_PAUSED === $job['phase'] ) {
-			$job['phase'] = self::PHASE_CRAWL;
-			unset( $job['paused_at'] );
+			$resume = isset( $job['paused_phase'] ) ? (string) $job['paused_phase'] : self::PHASE_CRAWL;
+			if ( ! in_array( $resume, array( self::PHASE_DISCOVER, self::PHASE_CRAWL, self::PHASE_FINALIZE ), true ) ) {
+				$resume = self::PHASE_CRAWL;
+			}
+			$job['phase'] = $resume;
+			unset( $job['paused_at'], $job['paused_phase'] );
 			$this->save_job( $job );
 		}
 
@@ -999,7 +1399,7 @@ class AOUWAL_Exporter {
 
 		return array(
 			'paused' => false,
-			'phase'  => self::PHASE_CRAWL,
+			'phase'  => $job['phase'],
 			'counts' => $counts,
 			'total'  => $counts['total'],
 		);
@@ -1165,6 +1565,8 @@ class AOUWAL_Exporter {
 				'finished'    => '',
 				'mode'        => 'full',
 				'reused'      => false,
+				'discover'    => null,
+				'finalize'    => null,
 			);
 		}
 
@@ -1174,8 +1576,27 @@ class AOUWAL_Exporter {
 		$phase  = isset( $job['phase'] ) ? (string) $job['phase'] : '';
 		$counts = $this->counts( $job_id );
 
-		$running = ( self::PHASE_CRAWL === $phase );
+		$running = in_array( $phase, array( self::PHASE_DISCOVER, self::PHASE_CRAWL, self::PHASE_FINALIZE ), true );
 		$paused  = ( self::PHASE_PAUSED === $phase );
+
+		$discover = null;
+		if ( isset( $job['discover'] ) && is_array( $job['discover'] ) ) {
+			$discover = array(
+				'urls'     => (int) ( isset( $job['discover']['urls'] ) ? $job['discover']['urls'] : 0 ),
+				'estimate' => (int) ( isset( $job['discover']['estimate'] ) ? $job['discover']['estimate'] : 0 ),
+				'done'     => ! empty( $job['discover']['done'] ),
+			);
+		}
+
+		$finalize = null;
+		if ( isset( $job['finalize'] ) && is_array( $job['finalize'] ) ) {
+			$finalize = array(
+				'stage'  => (string) ( isset( $job['finalize']['stage'] ) ? $job['finalize']['stage'] : '' ),
+				'packed' => (int) ( isset( $job['finalize']['zip_offset'] ) ? $job['finalize']['zip_offset'] : 0 ),
+				'total'  => (int) ( isset( $job['finalize']['zip_total'] ) ? $job['finalize']['zip_total'] : 0 ),
+				'bytes'  => (int) ( isset( $job['finalize']['zip_bytes'] ) ? $job['finalize']['zip_bytes'] : 0 ),
+			);
+		}
 
 		return array(
 			'job_id'      => $job_id,
@@ -1184,13 +1605,15 @@ class AOUWAL_Exporter {
 			'paused'      => $paused,
 			'stale'       => $running && $this->is_stale( $job ),
 			'counts'      => $counts,
-			'current_url' => ( $running || $paused ) ? $this->last_processed_url( $job_id ) : '',
+			'current_url' => ( self::PHASE_CRAWL === $phase || ( $paused && isset( $job['paused_phase'] ) && self::PHASE_CRAWL === $job['paused_phase'] ) ) ? $this->last_processed_url( $job_id ) : '',
 			'zip'         => ( self::PHASE_DONE === $phase && ! empty( $job['zip_path'] ) ) ? $this->get_download_url( $job_id ) : '',
 			'notice'      => isset( $job['notice'] ) ? (array) $job['notice'] : array(),
 			'started'     => isset( $job['started'] ) ? (string) $job['started'] : '',
 			'finished'    => isset( $job['finished'] ) ? (string) $job['finished'] : '',
 			'mode'        => isset( $job['mode'] ) ? (string) $job['mode'] : 'full',
 			'reused'      => ! empty( $job['reused'] ),
+			'discover'    => $discover,
+			'finalize'    => $finalize,
 		);
 	}
 
@@ -1205,6 +1628,9 @@ class AOUWAL_Exporter {
 	 * @return bool
 	 */
 	protected function is_stale( array $job ) {
+		if ( ! empty( $job['heartbeat'] ) ) {
+			return ( time() - (int) $job['heartbeat'] ) > 300;
+		}
 		if ( empty( $job['output_dir'] ) ) {
 			return true;
 		}

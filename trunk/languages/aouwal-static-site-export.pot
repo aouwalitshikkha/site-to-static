@@ -2,21 +2,21 @@
 # This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Aouwal Static Site Export – Static Site Generator 1.15.0\n"
+"Project-Id-Version: Aouwal Static Site Export – Static Site Generator 1.16.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/aouwal-static-site-export\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-29T11:52:49+01:00\n"
+"POT-Creation-Date: 2026-11-30T16:01:57+01:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: aouwal-static-site-export\n"
 
 #. Plugin Name of the plugin
 #: aouwal-static-site-export.php
-#: admin/class-admin.php:179
+#: admin/class-admin.php:181
 msgid "Aouwal Static Site Export – Static Site Generator"
 msgstr ""
 
@@ -32,7 +32,7 @@ msgstr ""
 
 #. Author of the plugin
 #: aouwal-static-site-export.php
-#: admin/class-admin.php:183
+#: admin/class-admin.php:185
 msgid "Abdul Aouwal"
 msgstr ""
 
@@ -58,196 +58,205 @@ msgstr ""
 msgid "Packaging export…"
 msgstr ""
 
-#: admin/class-admin.php:111
-msgid "Export complete."
-msgstr ""
-
+#. translators: 1: files packed, 2: total files.
 #: admin/class-admin.php:112
-msgid "Export finished with errors."
+#, php-format
+msgid "Packing %1$s of %2$s files…"
 msgstr ""
 
 #: admin/class-admin.php:113
-msgid "An error occurred."
+msgid "Export complete."
 msgstr ""
 
 #: admin/class-admin.php:114
-msgid "Start a new static export?"
+msgid "Export finished with errors."
 msgstr ""
 
 #: admin/class-admin.php:115
+msgid "An error occurred."
+msgstr ""
+
+#: admin/class-admin.php:116
+msgid "Start a new static export?"
+msgstr ""
+
+#: admin/class-admin.php:117
 #: admin/views/deploy.php:51
 msgid "Download export ZIP"
 msgstr ""
 
 #. translators: %s: number of discovered URLs.
-#: admin/class-admin.php:117
+#: admin/class-admin.php:119
 #, php-format
 msgid "Discovered %s URLs."
 msgstr ""
 
-#: admin/class-admin.php:118
+#: admin/class-admin.php:120
 #: admin/views/export.php:52
 msgid "Pause export"
 msgstr ""
 
-#: admin/class-admin.php:119
+#: admin/class-admin.php:121
 #: admin/views/export.php:55
 msgid "Resume export"
 msgstr ""
 
-#: admin/class-admin.php:120
+#: admin/class-admin.php:122
 #: admin/views/export.php:58
 msgid "Cancel export"
 msgstr ""
 
-#: admin/class-admin.php:121
+#: admin/class-admin.php:123
 msgid "Cancel this export? Partial files will be deleted."
 msgstr ""
 
-#: admin/class-admin.php:122
+#: admin/class-admin.php:124
 msgid "Cancelling…"
 msgstr ""
 
-#: admin/class-admin.php:123
+#: admin/class-admin.php:125
 msgid "Export cancelled."
 msgstr ""
 
-#: admin/class-admin.php:124
+#: admin/class-admin.php:126
 msgid "The cancel request did not reach the server. Try again."
 msgstr ""
 
-#: admin/class-admin.php:125
+#: admin/class-admin.php:127
 msgid "Export paused."
 msgstr ""
 
-#: admin/class-admin.php:126
+#: admin/class-admin.php:128
 msgid "Resuming…"
 msgstr ""
 
-#: admin/class-admin.php:127
+#: admin/class-admin.php:129
 msgid "An export is running in another tab."
 msgstr ""
 
-#: admin/class-admin.php:128
+#: admin/class-admin.php:130
 msgid "The previous export was interrupted."
 msgstr ""
 
-#: admin/class-admin.php:129
+#: admin/class-admin.php:131
 msgid "Download the last export"
 msgstr ""
 
-#: admin/class-admin.php:130
+#: admin/class-admin.php:132
 msgid "Retrying failed items…"
 msgstr ""
 
-#: admin/class-admin.php:131
+#: admin/class-admin.php:133
 msgid "Retry failed"
 msgstr ""
 
-#: admin/class-admin.php:144
+#: admin/class-admin.php:146
 msgid "Testing connection…"
 msgstr ""
 
-#: admin/class-admin.php:145
+#: admin/class-admin.php:147
 msgid "Deploying…"
 msgstr ""
 
-#: admin/class-admin.php:146
+#: admin/class-admin.php:148
 msgid "Deploy the last export to GitHub now?"
 msgstr ""
 
-#: admin/class-admin.php:147
+#: admin/class-admin.php:149
 msgid "The request did not reach the server. Try again."
 msgstr ""
 
-#: admin/class-admin.php:148
+#: admin/class-admin.php:150
 msgid "Deployment finished."
 msgstr ""
 
-#: admin/class-admin.php:149
+#: admin/class-admin.php:151
 msgid "Deployment failed."
 msgstr ""
 
-#: admin/class-admin.php:162
-#: admin/class-admin.php:504
+#: admin/class-admin.php:164
+#: admin/class-admin.php:506
 msgid "You do not have permission to access this page."
 msgstr ""
 
-#: admin/class-admin.php:167
+#: admin/class-admin.php:169
 msgid "Settings"
 msgstr ""
 
-#: admin/class-admin.php:168
+#: admin/class-admin.php:170
 msgid "Export"
 msgstr ""
 
-#: admin/class-admin.php:169
+#: admin/class-admin.php:171
 msgid "Deploy"
 msgstr ""
 
-#: admin/class-admin.php:182
+#: admin/class-admin.php:184
 msgid "by"
 msgstr ""
 
-#: admin/class-admin.php:190
+#: admin/class-admin.php:192
 msgid "Settings saved."
 msgstr ""
 
-#: admin/class-admin.php:230
-#: admin/class-admin.php:248
-#: admin/class-admin.php:269
-#: admin/class-admin.php:289
-#: admin/class-admin.php:312
-#: admin/class-admin.php:335
-#: admin/class-admin.php:358
-#: admin/class-admin.php:373
-#: admin/class-admin.php:396
-#: admin/class-admin.php:427
+#: admin/class-admin.php:232
+#: admin/class-admin.php:250
+#: admin/class-admin.php:271
+#: admin/class-admin.php:291
+#: admin/class-admin.php:314
+#: admin/class-admin.php:337
+#: admin/class-admin.php:360
+#: admin/class-admin.php:375
+#: admin/class-admin.php:398
+#: admin/class-admin.php:429
 msgid "Permission denied."
 msgstr ""
 
-#: admin/class-admin.php:293
-#: admin/class-admin.php:316
-#: admin/class-admin.php:339
-#: admin/class-admin.php:377
-#: admin/class-admin.php:431
-#: admin/class-admin.php:507
-#: admin/class-admin.php:513
-#: admin/class-admin.php:526
+#: admin/class-admin.php:295
+#: admin/class-admin.php:318
+#: admin/class-admin.php:341
+#: admin/class-admin.php:379
+#: admin/class-admin.php:433
+#: admin/class-admin.php:509
+#: admin/class-admin.php:515
+#: admin/class-admin.php:528
 #: includes/class-deploy.php:691
 #: includes/class-deploy.php:846
 #: includes/class-deploy.php:1109
-#: includes/class-exporter.php:471
-#: includes/class-exporter.php:574
+#: includes/class-exporter.php:571
+#: includes/class-exporter.php:700
+#: includes/class-exporter.php:767
 #: includes/class-exporter.php:880
-#: includes/class-exporter.php:941
-#: includes/class-exporter.php:976
-#: includes/class-exporter.php:1021
+#: includes/class-exporter.php:1027
+#: includes/class-exporter.php:1275
+#: includes/class-exporter.php:1336
+#: includes/class-exporter.php:1372
+#: includes/class-exporter.php:1421
 msgid "Export job not found."
 msgstr ""
 
-#: admin/class-admin.php:401
-#: admin/class-admin.php:447
+#: admin/class-admin.php:403
+#: admin/class-admin.php:449
 msgid "No deployment target is enabled. Enable a target and save its settings first."
 msgstr ""
 
-#: admin/class-admin.php:436
+#: admin/class-admin.php:438
 msgid "That deployment target is not enabled."
 msgstr ""
 
-#: admin/class-admin.php:442
+#: admin/class-admin.php:444
 msgid "Run the export first, then deploy the finished result."
 msgstr ""
 
-#: admin/class-admin.php:475
+#: admin/class-admin.php:477
 msgid "You do not have permission to do this."
 msgstr ""
 
-#: admin/class-admin.php:529
+#: admin/class-admin.php:531
 msgid "Export file not found. Run a new export."
 msgstr ""
 
-#: admin/class-admin.php:540
+#: admin/class-admin.php:542
 msgid "Could not read the export file."
 msgstr ""
 
@@ -623,7 +632,7 @@ msgstr ""
 
 #. translators: 1: number of failed items, 2: failure reason such as "HTTP 503" or "timeout".
 #: admin/views/export.php:96
-#: includes/class-exporter.php:669
+#: includes/class-exporter.php:1066
 #, php-format
 msgid "%1$d× %2$s"
 msgstr ""
@@ -855,7 +864,7 @@ msgid "Batch size (concurrency)"
 msgstr ""
 
 #: admin/views/settings.php:163
-msgid "URLs processed per request. This is the crawl concurrency: lower it if your server limits PHP execution time or the origin rate-limits the export."
+msgid "URLs processed per request during the crawl. Discovery and ZIP packaging are separate and chunked automatically, so this is not a per-site limit. Lower it if your server limits PHP execution time or the origin rate-limits the export."
 msgstr ""
 
 #: admin/views/settings.php:167
@@ -1130,75 +1139,79 @@ msgstr ""
 msgid "No finished export yet. Run an export first."
 msgstr ""
 
-#: cli/class-cli.php:520
+#: cli/class-cli.php:373
+msgid "The export could not finish packaging. Check the export log and try again."
+msgstr ""
+
+#: cli/class-cli.php:553
 msgid "The export folder is missing, so it cannot be copied to --output-dir."
 msgstr ""
 
-#: cli/class-cli.php:525
+#: cli/class-cli.php:558
 msgid "Could not initialize the WordPress filesystem."
 msgstr ""
 
-#: cli/class-cli.php:531
+#: cli/class-cli.php:564
 msgid "--output-dir must not be inside the export folder or contain it."
 msgstr ""
 
-#: cli/class-cli.php:536
+#: cli/class-cli.php:569
 msgid "Could not clear --output-dir."
 msgstr ""
 
-#: cli/class-cli.php:541
-#: cli/class-cli.php:676
+#: cli/class-cli.php:574
+#: cli/class-cli.php:709
 msgid "--output-dir is not empty. Use --force to replace it."
 msgstr ""
 
-#: cli/class-cli.php:546
+#: cli/class-cli.php:579
 msgid "Could not copy the export to --output-dir."
 msgstr ""
 
-#: cli/class-cli.php:555
-#: cli/class-cli.php:660
+#: cli/class-cli.php:588
+#: cli/class-cli.php:693
 msgid "--zip already exists. Use --force to replace it."
 msgstr ""
 
-#: cli/class-cli.php:558
+#: cli/class-cli.php:591
 msgid "Could not replace the existing --zip file."
 msgstr ""
 
-#: cli/class-cli.php:562
+#: cli/class-cli.php:595
 msgid "Could not copy the ZIP to --zip."
 msgstr ""
 
-#: cli/class-cli.php:621
+#: cli/class-cli.php:654
 msgid "The path cannot be empty."
 msgstr ""
 
-#: cli/class-cli.php:640
+#: cli/class-cli.php:673
 msgid "The path cannot contain \"..\"."
 msgstr ""
 
-#: cli/class-cli.php:649
+#: cli/class-cli.php:682
 msgid "The path cannot be the WordPress root or wp-content."
 msgstr ""
 
-#: cli/class-cli.php:654
+#: cli/class-cli.php:687
 msgid "The --zip path must end in .zip."
 msgstr ""
 
-#: cli/class-cli.php:657
+#: cli/class-cli.php:690
 msgid "The --zip path is a directory."
 msgstr ""
 
-#: cli/class-cli.php:664
+#: cli/class-cli.php:697
 msgid "The parent directory for --zip does not exist and could not be created."
 msgstr ""
 
-#: cli/class-cli.php:671
+#: cli/class-cli.php:704
 msgid "--output-dir points at a file."
 msgstr ""
 
 #. translators: %s: local file path.
 #: includes/class-asset-processor.php:100
-#: includes/class-exporter.php:1517
+#: includes/class-exporter.php:1943
 #, php-format
 msgid "Could not write %s"
 msgstr ""
@@ -1220,7 +1233,7 @@ msgid "[retry %1$d/%2$d] %3$s %4$s (%5$d ms)"
 msgstr ""
 
 #: includes/class-crawler.php:299
-#: includes/class-exporter.php:1138
+#: includes/class-exporter.php:1538
 msgid "network error"
 msgstr ""
 
@@ -1529,38 +1542,43 @@ msgid "GitHub returned HTTP %d."
 msgstr ""
 
 #. translators: 1: job ID, 2: human time difference.
-#: includes/class-exporter.php:254
+#: includes/class-exporter.php:268
 #, php-format
 msgid "Another export is already running (job %1$s, started %2$s ago). Wait for it to finish or cancel it first."
 msgstr ""
 
-#: includes/class-exporter.php:321
-#: includes/class-zip.php:43
+#: includes/class-exporter.php:335
+#: includes/class-zip.php:90
+#: includes/class-zip.php:212
 msgid "The PHP zip extension is not available."
 msgstr ""
 
-#: includes/class-exporter.php:328
+#: includes/class-exporter.php:342
 msgid "Could not determine the export directory."
 msgstr ""
 
-#: includes/class-exporter.php:335
+#: includes/class-exporter.php:349
 msgid "Could not create the export directory."
 msgstr ""
 
 #. translators: %s: number of links in llms.txt.
-#: includes/class-exporter.php:635
+#: includes/class-exporter.php:957
 #, php-format
 msgid "llms.txt lists %s page for AI crawlers."
 msgid_plural "llms.txt lists %s pages for AI crawlers."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/class-exporter.php:660
+#: includes/class-exporter.php:1035
+msgid "The ZIP archive did not contain every exported file."
+msgstr ""
+
+#: includes/class-exporter.php:1059
 msgid "No pages were exported. Check your post type settings."
 msgstr ""
 
 #. translators: 1: number of failed pages or assets, 2: comma-separated list of failure reasons.
-#: includes/class-exporter.php:673
+#: includes/class-exporter.php:1070
 #, php-format
 msgid "%1$s item could not be exported (%2$s). See the health report on the Export screen for each URL."
 msgid_plural "%1$s items could not be exported (%2$s). See the health report on the Export screen for each URL."
@@ -1568,13 +1586,13 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: comma-separated list of file names.
-#: includes/class-exporter.php:687
+#: includes/class-exporter.php:1084
 #, php-format
 msgid "These files could not be written: %s"
 msgstr ""
 
 #. translators: %s: number of removed files.
-#: includes/class-exporter.php:698
+#: includes/class-exporter.php:1093
 #, php-format
 msgid "%s file from the previous export is no longer part of the site and was removed."
 msgid_plural "%s files from the previous export are no longer part of the site and were removed."
@@ -1582,82 +1600,82 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: 1: original HTML size, 2: minified size, 3: percentage saved.
-#: includes/class-exporter.php:728
+#: includes/class-exporter.php:1120
 #, php-format
 msgid "HTML minified: %1$s → %2$s (%3$d%% smaller)."
 msgstr ""
 
 #. translators: 1: number of .gz files, 2: total compressed size.
-#: includes/class-exporter.php:737
+#: includes/class-exporter.php:1129
 #, php-format
 msgid "Pre-compressed: %1$d .gz file(s) (%2$s)."
 msgstr ""
 
-#: includes/class-exporter.php:897
+#: includes/class-exporter.php:1292
 msgid "This export already finished, so there is nothing to cancel."
 msgstr ""
 
 #. translators: 1: last processed URL, 2: number of processed items, 3: total number of items.
-#: includes/class-exporter.php:904
+#: includes/class-exporter.php:1299
 #, php-format
 msgid "Export cancelled after %1$s (%2$s of %3$s items processed)."
 msgstr ""
 
-#: includes/class-exporter.php:909
+#: includes/class-exporter.php:1304
 msgid "Export cancelled before any item was processed."
 msgstr ""
 
-#: includes/class-exporter.php:945
-#: includes/class-exporter.php:980
+#: includes/class-exporter.php:1340
+#: includes/class-exporter.php:1376
 msgid "This export was cancelled. Start a new export."
 msgstr ""
 
-#: includes/class-exporter.php:949
-#: includes/class-exporter.php:984
+#: includes/class-exporter.php:1344
+#: includes/class-exporter.php:1380
 msgid "This export already finished."
 msgstr ""
 
-#: includes/class-exporter.php:1025
+#: includes/class-exporter.php:1425
 msgid "Only a finished export can retry its failed items."
 msgstr ""
 
-#: includes/class-exporter.php:1030
+#: includes/class-exporter.php:1430
 msgid "There are no failed items to retry."
 msgstr ""
 
-#: includes/class-exporter.php:1132
+#: includes/class-exporter.php:1532
 msgid "timeout"
 msgstr ""
 
-#: includes/class-exporter.php:1140
+#: includes/class-exporter.php:1540
 msgid "failed"
 msgstr ""
 
-#: includes/class-exporter.php:1942
+#: includes/class-exporter.php:2368
 msgid "The site did not return a 404 for unknown URLs, so a generic 404 page was generated instead of the theme template."
 msgstr ""
 
 #. translators: %s: site name.
-#: includes/class-exporter.php:1977
+#: includes/class-exporter.php:2403
 #, php-format
 msgid "Page not found – %s"
 msgstr ""
 
-#: includes/class-exporter.php:1997
+#: includes/class-exporter.php:2423
 msgid "Page not found"
 msgstr ""
 
-#: includes/class-exporter.php:1998
+#: includes/class-exporter.php:2424
 msgid "The page you are looking for does not exist or has moved."
 msgstr ""
 
 #. translators: %s: site name.
-#: includes/class-exporter.php:2001
+#: includes/class-exporter.php:2427
 #, php-format
 msgid "Back to %s"
 msgstr ""
 
-#: includes/class-exporter.php:2268
+#: includes/class-exporter.php:2698
 msgid "(no title)"
 msgstr ""
 
@@ -1682,14 +1700,33 @@ msgstr ""
 msgid "The CA bundle path is empty or not readable, so certificates are verified against the system bundle instead."
 msgstr ""
 
-#: includes/class-zip.php:48
+#: includes/class-zip.php:37
+#: includes/class-zip.php:217
 msgid "Output directory not found."
 msgstr ""
 
-#: includes/class-zip.php:54
+#: includes/class-zip.php:42
+msgid "Could not access the filesystem."
+msgstr ""
+
+#: includes/class-zip.php:64
+msgid "Could not write the ZIP manifest."
+msgstr ""
+
+#: includes/class-zip.php:95
+msgid "The ZIP manifest is missing."
+msgstr ""
+
+#: includes/class-zip.php:99
+msgid "Could not read the ZIP manifest."
+msgstr ""
+
+#: includes/class-zip.php:114
+#: includes/class-zip.php:223
 msgid "Could not remove the previous ZIP file. Check the uploads directory permissions."
 msgstr ""
 
-#: includes/class-zip.php:60
+#: includes/class-zip.php:119
+#: includes/class-zip.php:229
 msgid "Could not create the ZIP archive."
 msgstr ""

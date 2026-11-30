@@ -235,6 +235,13 @@ class AOUWAL_Scheduler {
 					self::log( 'scheduled finalize failed: ' . $final->get_error_message() );
 					return 'error';
 				}
+				if ( ! empty( $final['paused'] ) || ! empty( $final['cancelled'] ) ) {
+					return 'paused';
+				}
+				if ( empty( $final['done'] ) ) {
+					wp_schedule_single_event( time() + 5, $continue_hook );
+					return 'timeout';
+				}
 				return 'done';
 			}
 		}
