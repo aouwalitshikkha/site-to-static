@@ -167,6 +167,9 @@ class AOUWAL_Admin {
 				'searchSettings' => __( 'Search settings…', 'aouwal-static-site-export' ),
 				'enabled'        => __( 'Enabled', 'aouwal-static-site-export' ),
 				'off'            => __( 'Off', 'aouwal-static-site-export' ),
+				'target'         => __( 'Host', 'aouwal-static-site-export' ),
+				'configure'      => __( 'Configure', 'aouwal-static-site-export' ),
+				'close'          => __( 'Close', 'aouwal-static-site-export' ),
 			)
 		);
 	}

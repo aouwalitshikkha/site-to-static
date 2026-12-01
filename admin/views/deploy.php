@@ -66,7 +66,7 @@ $aouwal_help_url     = add_query_arg(
 	<?php endif; ?>
 	</section>
 
-	<section class="aouwal-card">
+	<section class="aouwal-deploy-settings-wrap">
 	<h2><?php esc_html_e( 'Direct deployment', 'aouwal-static-site-export' ); ?></h2>
 	<p class="description">
 		<?php esc_html_e( 'Push the finished export to a host from this screen. Deployment targets are off by default, so nothing is sent anywhere until you enable one and save a token.', 'aouwal-static-site-export' ); ?>

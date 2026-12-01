@@ -721,7 +721,8 @@
 @media (max-width: 1100px) {
 	.aouwal-grid-main,
 	.aouwal-grid-stats,
-	.aouwal-grid-three {
+	.aouwal-grid-three,
+	.aouwal-deploy-targets-grid {
 		grid-template-columns: repeat(2, minmax(0, 1fr));
 	}
 }
@@ -733,7 +734,8 @@
 
 	.aouwal-grid-main,
 	.aouwal-grid-stats,
-	.aouwal-grid-three {
+	.aouwal-grid-three,
+	.aouwal-deploy-targets-grid {
 		grid-template-columns: 1fr;
 	}
 
@@ -1222,6 +1224,94 @@
 
 .aouwal-deploy-target {
 	margin-bottom: 14px;
+}
+
+.aouwal-deploy-settings-wrap {
+	margin-bottom: 18px;
+}
+
+.aouwal-deploy-targets-grid {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 18px;
+	margin: 18px 0;
+}
+
+.aouwal-deploy-target-card {
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+}
+
+.aouwal-deploy-target-card .aouwal-card-head {
+	align-items: center;
+	margin-bottom: 14px;
+}
+
+.aouwal-deploy-target-body {
+	min-width: 0;
+}
+
+.aouwal-deploy-target-body .description {
+	margin: 0 0 14px;
+	line-height: 1.55;
+}
+
+.aouwal-deploy-settings-panel {
+	margin: 18px 0;
+}
+
+.aouwal-deploy-settings-head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	margin-bottom: 10px;
+}
+
+.aouwal-deploy-settings-head h3 {
+	margin: 0;
+	font-size: 18px;
+}
+
+.aouwal-deploy-target-settings {
+	background: #fff;
+	border: 1px solid #e2e8f0;
+	border-radius: 16px;
+	padding: 20px 24px;
+	box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 12px 30px rgba(15, 23, 42, 0.04);
+}
+
+.aouwal-deploy-target-settings .form-table {
+	margin: 0;
+	border: 0;
+	border-radius: 0;
+	box-shadow: none;
+}
+
+.aouwal-deploy-target-settings .form-table th,
+.aouwal-deploy-target-settings .form-table td {
+	padding-left: 0;
+	padding-right: 0;
+	border-bottom: 1px solid #f1f5f9;
+}
+
+.aouwal-deploy-target-settings .form-table tr:last-child th,
+.aouwal-deploy-target-settings .form-table tr:last-child td {
+	border-bottom: 0;
+}
+
+.aouwal-deploy-target-settings .form-table th {
+	width: 38%;
+	font-size: 13px;
+}
+
+.aouwal-deploy-target-settings .aouwal-deploy-hidden-label {
+	display: none;
+}
+
+.aouwal-deploy-target-settings .form-table tr:first-child td {
+	padding-top: 0;
 }
 
 .aouwal-deploy-target .form-table {
