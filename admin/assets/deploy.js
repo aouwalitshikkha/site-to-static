@@ -32,7 +32,6 @@
 	}
 
 	function busy( busyState ) {
-		$( '#aouwal-deploy-run' ).prop( 'disabled', busyState );
 		$( '#aouwal-deploy-spinner' ).toggleClass( 'is-active', busyState );
 	}
 
@@ -143,10 +142,6 @@
 			var $btn  = $( this );
 			var label = $btn.text().trim().replace( /^Deploy to /, '' );
 			deploy( $btn.attr( 'data-job' ), $btn.attr( 'data-target' ), label );
-		} );
-
-		$( '#aouwal-deploy-run' ).on( 'click', function () {
-			deploy( $( this ).attr( 'data-job' ), '' );
 		} );
 
 		$( document ).on( 'click', '.aouwal-copy', function () {

@@ -1299,8 +1299,12 @@
 	word-break: break-all;
 }
 
-.aouwal-deploy-target-body .button {
+.aouwal-deploy-target-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
 	margin-top: auto;
+	padding-top: 4px;
 }
 
 .aouwal-deploy-settings-actions {
