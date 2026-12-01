@@ -977,6 +977,9 @@ class AOUWAL_Exporter {
 			if ( AOUWAL_Settings::get( 'generate_headers' ) && ! $this->writer->write( '_headers', $this->build_headers() ) ) {
 				$result['failed'] = '_headers';
 			}
+			if ( AOUWAL_Settings::get( 'generate_htaccess' ) && ! $this->writer->write( '.htaccess', AOUWAL_Server_Rules::apache() ) ) {
+				$result['failed'] = '.htaccess';
+			}
 			return $result;
 		}
 
@@ -2813,6 +2816,11 @@ class AOUWAL_Exporter {
 		$lines = array();
 		if ( AOUWAL_Brand::should_include() ) {
 			$lines[] = AOUWAL_Brand::text_comment();
+		}
+		$custom = trim( (string) AOUWAL_Settings::get( 'custom_headers', '' ) );
+		if ( '' !== $custom ) {
+			$lines[] = $custom;
+			$lines[] = '';
 		}
 		$lines[] = '/*.css';
 		$lines[] = '  Cache-Control: public, max-age=2592000';

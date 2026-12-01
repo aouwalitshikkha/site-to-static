@@ -78,11 +78,14 @@ class AOUWAL_Settings {
 			'generate_robots'      => 1,
 			'generate_llms'        => 1,
 			'generate_headers'     => 1,
+			'generate_htaccess'    => 0,
+			'custom_headers'       => '',
 			'minify_html'          => 0,
 			'gzip_static'          => 0,
 			'serve_static'         => 0,
 			'serve_static_ttl'     => 24,
 			'schedule_mode'        => 'off',
+			'schedule_interval'    => 6,
 			'page_404'             => 'theme',
 			'show_credit'          => 0,
 		);
@@ -173,6 +176,7 @@ class AOUWAL_Settings {
 			'generate_robots',
 			'generate_llms',
 			'generate_headers',
+			'generate_htaccess',
 			'show_credit',
 			'rewrite_uploads_path',
 			'minify_html',
@@ -195,8 +199,12 @@ class AOUWAL_Settings {
 
 		$out['export_mode'] = ( isset( $input['export_mode'] ) && 'changed' === $input['export_mode'] ) ? 'changed' : 'full';
 
-		$schedule_mode        = isset( $input['schedule_mode'] ) ? (string) $input['schedule_mode'] : $d['schedule_mode'];
-		$out['schedule_mode'] = in_array( $schedule_mode, AOUWAL_Scheduler::MODES, true ) ? $schedule_mode : 'off';
+		$schedule_mode            = isset( $input['schedule_mode'] ) ? (string) $input['schedule_mode'] : $d['schedule_mode'];
+		$out['schedule_mode']     = in_array( $schedule_mode, AOUWAL_Scheduler::MODES, true ) ? $schedule_mode : 'off';
+		$out['schedule_interval'] = min( 168, max( 1, isset( $input['schedule_interval'] ) ? absint( $input['schedule_interval'] ) : (int) self::get( 'schedule_interval', 6 ) ) );
+
+		$raw_headers           = isset( $input['custom_headers'] ) ? (string) $input['custom_headers'] : (string) self::get( 'custom_headers', '' );
+		$out['custom_headers'] = self::sanitize_custom_headers( $raw_headers );
 
 		$out['page_404'] = ( isset( $input['page_404'] ) && 'builtin' === $input['page_404'] ) ? 'builtin' : 'theme';
 
@@ -269,6 +277,64 @@ class AOUWAL_Settings {
 		}
 
 		return wp_parse_args( $out, $d );
+	}
+
+	/**
+	 * Validate custom `_headers` content.
+	 *
+	 * A valid block is a path line starting with "/" followed by one or more
+	 * indented "Name: value" lines. Comments start with "#". Invalid input is
+	 * discarded and the previously saved value is kept.
+	 *
+	 * @param string $text Raw textarea.
+	 * @return string
+	 */
+	protected static function sanitize_custom_headers( $text ) {
+		$text = str_replace( array( "\r\n", "\r" ), "\n", (string) $text );
+		$text = (string) preg_replace( '/[\x00-\x08\x0B\x0C\x0E-\x1F]/', '', $text );
+		$text = trim( $text );
+
+		if ( '' === $text ) {
+			return '';
+		}
+
+		$previous = (string) self::get( 'custom_headers', '' );
+		if ( strlen( $text ) > 20000 ) {
+			self::notice( 'aouwal_custom_headers_size', __( 'Custom headers were not saved: the block is larger than 20 KB.', 'aouwal-static-site-export' ) );
+			return $previous;
+		}
+
+		$has_path     = false;
+		$has_header   = false;
+		$valid        = true;
+		$current_path = false;
+
+		foreach ( explode( "\n", $text ) as $line ) {
+			if ( '' === trim( $line ) || 0 === strpos( ltrim( $line ), '#' ) ) {
+				continue;
+			}
+			if ( 0 === strpos( $line, '/' ) && ltrim( $line ) === $line ) {
+				$has_path     = true;
+				$current_path = true;
+				continue;
+			}
+			if ( $current_path && preg_match( '/^\s+[A-Za-z0-9-]+:\s*\S/', $line ) ) {
+				$has_header = true;
+				continue;
+			}
+			$valid = false;
+			break;
+		}
+
+		if ( ! $valid || ! $has_path || ! $has_header ) {
+			self::notice(
+				'aouwal_custom_headers_invalid',
+				__( 'Custom headers were not saved. Use a path such as /assets/* on its own line, then indented lines such as "  Cache-Control: public, max-age=31536000".', 'aouwal-static-site-export' )
+			);
+			return $previous;
+		}
+
+		return $text;
 	}
 
 	/**

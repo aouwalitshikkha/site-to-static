@@ -336,6 +336,20 @@ $aouwal_can_deploy   = $aouwal_last && isset( $aouwal_last['phase'] ) && AOUWAL_
 		</table>
 	<?php endif; ?>
 
+	<h2><?php esc_html_e( 'Server rules for Apache and nginx', 'aouwal-static-site-export' ); ?></h2>
+	<p class="description"><?php esc_html_e( 'Copy these rules when the export is hosted on a normal Apache or nginx server. The Apache file is also written into the ZIP when "Apache .htaccess file" is enabled in Settings. nginx ignores .htaccess, so use the nginx snippet instead.', 'aouwal-static-site-export' ); ?></p>
+
+	<div class="aouwal-server-rules">
+		<h3><?php esc_html_e( 'Apache .htaccess', 'aouwal-static-site-export' ); ?></h3>
+		<textarea readonly id="aouwal-htaccess" class="large-text code" rows="12"><?php echo esc_textarea( AOUWAL_Server_Rules::apache() ); ?></textarea>
+		<p><button type="button" class="button aouwal-copy" data-target="aouwal-htaccess"><?php esc_html_e( 'Copy Apache rules', 'aouwal-static-site-export' ); ?></button></p>
+
+		<h3><?php esc_html_e( 'nginx', 'aouwal-static-site-export' ); ?></h3>
+		<textarea readonly id="aouwal-nginx" class="large-text code" rows="14"><?php echo esc_textarea( AOUWAL_Server_Rules::nginx() ); ?></textarea>
+		<p><button type="button" class="button aouwal-copy" data-target="aouwal-nginx"><?php esc_html_e( 'Copy nginx rules', 'aouwal-static-site-export' ); ?></button></p>
+		<p class="description"><?php esc_html_e( 'The nginx snippet assumes the export is the document root. For a subdirectory install, adjust the try_files and error_page paths to match the Public URL path.', 'aouwal-static-site-export' ); ?></p>
+	</div>
+
 	<h2><?php esc_html_e( 'Deploy to Cloudflare Pages via GitHub', 'aouwal-static-site-export' ); ?></h2>
 	<ol class="aouwal-steps">
 		<li>

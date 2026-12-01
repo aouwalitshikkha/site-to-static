@@ -256,8 +256,18 @@ unset( $aouwal_post_types['attachment'] );
 				<label class="aouwal-inline"><input type="checkbox" name="aouwal_settings[generate_robots]" value="1" <?php checked( $aouwal['generate_robots'] ); ?> /> <?php esc_html_e( 'robots.txt', 'aouwal-static-site-export' ); ?></label><br />
 				<label class="aouwal-inline"><input type="checkbox" name="aouwal_settings[generate_llms]" value="1" <?php checked( $aouwal['generate_llms'] ); ?> /> <?php esc_html_e( 'llms.txt (AI crawler index)', 'aouwal-static-site-export' ); ?></label><br />
 				<label class="aouwal-inline"><input type="checkbox" name="aouwal_settings[preserve_redirects]" value="1" <?php checked( $aouwal['preserve_redirects'] ); ?> /> <?php esc_html_e( 'Cloudflare Pages _redirects file', 'aouwal-static-site-export' ); ?></label><br />
-				<label class="aouwal-inline"><input type="checkbox" name="aouwal_settings[generate_headers]" value="1" <?php checked( $aouwal['generate_headers'] ); ?> /> <?php esc_html_e( 'Cloudflare Pages _headers file', 'aouwal-static-site-export' ); ?></label>
-				<p class="description"><?php esc_html_e( 'llms.txt is a Markdown index of exported pages and posts for AI crawlers. sitemap.xml and robots.txt are for search engines.', 'aouwal-static-site-export' ); ?></p>
+				<label class="aouwal-inline"><input type="checkbox" name="aouwal_settings[generate_headers]" value="1" <?php checked( $aouwal['generate_headers'] ); ?> /> <?php esc_html_e( 'Cloudflare Pages _headers file', 'aouwal-static-site-export' ); ?></label><br />
+				<label class="aouwal-inline"><input type="checkbox" name="aouwal_settings[generate_htaccess]" value="1" <?php checked( $aouwal['generate_htaccess'] ); ?> /> <?php esc_html_e( 'Apache .htaccess file (static hosting)', 'aouwal-static-site-export' ); ?></label>
+				<p class="description"><?php esc_html_e( 'llms.txt is a Markdown index of exported pages and posts for AI crawlers. sitemap.xml and robots.txt are for search engines. The .htaccess file is written into the ZIP only when the box is ticked; nginx ignores it, so use the server rules on the Deploy tab instead.', 'aouwal-static-site-export' ); ?></p>
+			</td>
+		</tr>
+		<tr>
+			<th scope="row"><label for="aouwal_custom_headers"><?php esc_html_e( 'Custom _headers', 'aouwal-static-site-export' ); ?></label></th>
+			<td>
+				<textarea id="aouwal_custom_headers" name="aouwal_settings[custom_headers]" rows="6" class="large-text code" placeholder="/*&#10;  X-Content-Type-Options: nosniff&#10;  Referrer-Policy: strict-origin-when-cross-origin"><?php echo esc_textarea( $aouwal['custom_headers'] ); ?></textarea>
+				<p class="description"><?php esc_html_e( 'Optional _headers syntax. Put a path on its own line, then indented "Name: value" lines. These rules are written before the default cache rules, so a matching path can override them. Leave blank to use only the defaults.', 'aouwal-static-site-export' ); ?></p>
+			</td>
+		</tr>
 			</td>
 		</tr>
 		<tr>
@@ -290,8 +300,14 @@ unset( $aouwal_post_types['attachment'] );
 					<option value="hourly" <?php selected( $aouwal['schedule_mode'], 'hourly' ); ?>><?php esc_html_e( 'Hourly', 'aouwal-static-site-export' ); ?></option>
 					<option value="twicedaily" <?php selected( $aouwal['schedule_mode'], 'twicedaily' ); ?>><?php esc_html_e( 'Twice daily', 'aouwal-static-site-export' ); ?></option>
 					<option value="daily" <?php selected( $aouwal['schedule_mode'], 'daily' ); ?>><?php esc_html_e( 'Daily', 'aouwal-static-site-export' ); ?></option>
+					<option value="custom" <?php selected( $aouwal['schedule_mode'], 'custom' ); ?>><?php esc_html_e( 'Custom interval', 'aouwal-static-site-export' ); ?></option>
 				</select>
-				<p class="description"><?php esc_html_e( 'Publish mode waits a couple of minutes after the last change and then runs one export, so a burst of edits produces a single build. Time-based modes use WP-Cron and the first run starts about five minutes after you save. Only one export runs at a time: a locked or paused export delays the next attempt instead of replacing it. Keep WP-Cron working on your host.', 'aouwal-static-site-export' ); ?></p>
+				<p>
+					<label for="aouwal_schedule_interval"><?php esc_html_e( 'Every', 'aouwal-static-site-export' ); ?></label>
+					<input type="number" min="1" max="168" step="1" id="aouwal_schedule_interval" name="aouwal_settings[schedule_interval]" value="<?php echo esc_attr( $aouwal['schedule_interval'] ); ?>" class="small-text" />
+					<?php esc_html_e( 'hours (used by Custom interval)', 'aouwal-static-site-export' ); ?>
+				</p>
+				<p class="description"><?php esc_html_e( 'Publish mode waits a couple of minutes after the last change and then runs one export, so a burst of edits produces a single build. Time-based modes use WP-Cron and the first run starts about five minutes after you save. Custom interval accepts 1 to 168 hours. Only one export runs at a time: a locked or paused export delays the next attempt instead of replacing it. Keep WP-Cron working on your host.', 'aouwal-static-site-export' ); ?></p>
 				<?php $aouwal_next_run = wp_next_scheduled( AOUWAL_Scheduler::RECURRING_HOOK ); ?>
 				<?php if ( $aouwal_next_run ) : ?>
 					<p><strong><?php esc_html_e( 'Next scheduled run:', 'aouwal-static-site-export' ); ?></strong> <?php echo esc_html( wp_date( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), (int) $aouwal_next_run ) ); ?></p>
