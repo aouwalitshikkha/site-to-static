@@ -140,12 +140,22 @@ class AOUWAL_Admin {
 			'aouwal-deploy',
 			'AOUWAL_DEPLOY',
 			array(
-				'ajaxUrl' => admin_url( 'admin-ajax.php' ),
-				'nonce'   => wp_create_nonce( 'aouwal_ajax' ),
-				'i18n'    => array(
+				'ajaxUrl'      => admin_url( 'admin-ajax.php' ),
+				'nonce'        => wp_create_nonce( 'aouwal_ajax' ),
+				'deployUrl'    => add_query_arg(
+					array(
+						'page' => 'aouwal-static-site-export',
+						'tab'  => 'deploy',
+					),
+					admin_url( 'admin.php' )
+				),
+				'activeTarget' => isset( $_GET['target'] ) ? sanitize_key( wp_unslash( $_GET['target'] ) ) : '', // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+				'i18n'         => array(
 					'testing'   => __( 'Testing connection…', 'aouwal-static-site-export' ),
+					'enabled'   => __( 'Enabled', 'aouwal-static-site-export' ),
+					'off'       => __( 'Off', 'aouwal-static-site-export' ),
 					'deploying' => __( 'Deploying…', 'aouwal-static-site-export' ),
-					'confirm'   => __( 'Deploy the last export to GitHub now?', 'aouwal-static-site-export' ),
+					'confirm'   => __( 'Deploy the last export to every enabled target now?', 'aouwal-static-site-export' ),
 					'error'     => __( 'The request did not reach the server. Try again.', 'aouwal-static-site-export' ),
 					'done'      => __( 'Deployment finished.', 'aouwal-static-site-export' ),
 					'failed'    => __( 'Deployment failed.', 'aouwal-static-site-export' ),
@@ -165,11 +175,6 @@ class AOUWAL_Admin {
 				'collapseAll'    => __( 'Collapse all', 'aouwal-static-site-export' ),
 				'unsaved'        => __( 'Unsaved changes', 'aouwal-static-site-export' ),
 				'searchSettings' => __( 'Search settings…', 'aouwal-static-site-export' ),
-				'enabled'        => __( 'Enabled', 'aouwal-static-site-export' ),
-				'off'            => __( 'Off', 'aouwal-static-site-export' ),
-				'target'         => __( 'Host', 'aouwal-static-site-export' ),
-				'configure'      => __( 'Configure', 'aouwal-static-site-export' ),
-				'close'          => __( 'Close', 'aouwal-static-site-export' ),
 			)
 		);
 	}
@@ -525,6 +530,17 @@ class AOUWAL_Admin {
 		check_ajax_referer( 'aouwal_ajax', 'nonce' );
 		if ( ! current_user_can( 'manage_options' ) ) {
 			wp_send_json_error( array( 'message' => __( 'Permission denied.', 'aouwal-static-site-export' ) ), 403 );
+		}
+
+		$target = isset( $_POST['target'] ) ? sanitize_key( wp_unslash( $_POST['target'] ) ) : '';
+		if ( '' !== $target ) {
+			$result = AOUWAL_Deploy::test_target( $target );
+			wp_send_json_success(
+				array(
+					'ok'      => ! empty( $result['ok'] ),
+					'results' => array( $result ),
+				)
+			);
 		}
 
 		$results = AOUWAL_Deploy::test_targets();

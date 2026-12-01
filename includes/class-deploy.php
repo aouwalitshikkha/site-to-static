@@ -134,16 +134,48 @@ class AOUWAL_Deploy {
 	/**
 	 * Sanitize deployment settings.
 	 *
+	 * The admin screen saves one target at a time, so a form may send only
+	 * that target's fields. An optional `_scope` key limits sanitizing to one
+	 * target and keeps every other stored value untouched; without it the
+	 * whole array is processed, which is what tests and older callers expect.
+	 *
 	 * @param array $input Raw input.
 	 * @return array
 	 */
 	public static function sanitize( array $input ) {
 		$d      = self::defaults();
 		$stored = self::all();
-		$out    = array();
+		$scope  = isset( $input['_scope'] ) ? sanitize_key( (string) $input['_scope'] ) : '';
+		if ( '' !== $scope && ! array_key_exists( $scope, self::targets() ) ) {
+			$scope = '';
+		}
 
-		$booleans = array( 'github_enabled', 'github_prune', 'github_on_export', 'cloudflare_enabled', 'cloudflare_on_export', 'cloudflare_purge', 'netlify_enabled', 'netlify_on_export' );
-		foreach ( $booleans as $key ) {
+		$out = wp_parse_args( $stored, $d );
+
+		if ( '' === $scope || 'github' === $scope ) {
+			$out = self::sanitize_github( $input, $stored, $d, $out );
+		}
+		if ( '' === $scope || 'cloudflare' === $scope ) {
+			$out = self::sanitize_cloudflare( $input, $stored, $d, $out );
+		}
+		if ( '' === $scope || 'netlify' === $scope ) {
+			$out = self::sanitize_netlify( $input, $stored, $out );
+		}
+
+		return wp_parse_args( $out, $d );
+	}
+
+	/**
+	 * Sanitize the GitHub target.
+	 *
+	 * @param array $input  Raw input.
+	 * @param array $stored Stored settings.
+	 * @param array $d      Defaults.
+	 * @param array $out    Settings collected so far.
+	 * @return array
+	 */
+	protected static function sanitize_github( array $input, array $stored, array $d, array $out ) {
+		foreach ( array( 'github_enabled', 'github_prune', 'github_on_export' ) as $key ) {
 			$out[ $key ] = ! empty( $input[ $key ] ) ? 1 : 0;
 		}
 
@@ -171,6 +203,23 @@ class AOUWAL_Deploy {
 		// A blank token field keeps the stored token, so saving an unrelated
 		// deployment setting does not wipe it. Removal is explicit.
 		$out['github_token'] = self::sanitize_secret( $input, $stored, 'github_token', 'github_clear', 'GitHub' );
+
+		return $out;
+	}
+
+	/**
+	 * Sanitize the Cloudflare Pages target.
+	 *
+	 * @param array $input  Raw input.
+	 * @param array $stored Stored settings.
+	 * @param array $d      Defaults.
+	 * @param array $out    Settings collected so far.
+	 * @return array
+	 */
+	protected static function sanitize_cloudflare( array $input, array $stored, array $d, array $out ) {
+		foreach ( array( 'cloudflare_enabled', 'cloudflare_on_export', 'cloudflare_purge' ) as $key ) {
+			$out[ $key ] = ! empty( $input[ $key ] ) ? 1 : 0;
+		}
 
 		$account = isset( $input['cloudflare_account_id'] ) ? strtolower( preg_replace( '/[^a-f0-9]/i', '', (string) $input['cloudflare_account_id'] ) ) : '';
 		if ( '' !== trim( (string) ( isset( $input['cloudflare_account_id'] ) ? $input['cloudflare_account_id'] : '' ) ) && 32 !== strlen( (string) $account ) ) {
@@ -207,13 +256,29 @@ class AOUWAL_Deploy {
 
 		$out['cloudflare_token'] = self::sanitize_secret( $input, $stored, 'cloudflare_token', 'cloudflare_clear', 'Cloudflare' );
 
+		return $out;
+	}
+
+	/**
+	 * Sanitize the Netlify target.
+	 *
+	 * @param array $input  Raw input.
+	 * @param array $stored Stored settings.
+	 * @param array $out    Settings collected so far.
+	 * @return array
+	 */
+	protected static function sanitize_netlify( array $input, array $stored, array $out ) {
+		foreach ( array( 'netlify_enabled', 'netlify_on_export' ) as $key ) {
+			$out[ $key ] = ! empty( $input[ $key ] ) ? 1 : 0;
+		}
+
 		$site_id                = isset( $input['netlify_site_id'] ) ? sanitize_text_field( (string) $input['netlify_site_id'] ) : '';
 		$site_id                = preg_replace( '/[^A-Za-z0-9.-]/', '', trim( $site_id ) );
 		$out['netlify_site_id'] = is_string( $site_id ) ? $site_id : '';
 
 		$out['netlify_token'] = self::sanitize_secret( $input, $stored, 'netlify_token', 'netlify_clear', 'Netlify' );
 
-		return wp_parse_args( $out, $d );
+		return $out;
 	}
 
 	/**
@@ -793,29 +858,125 @@ class AOUWAL_Deploy {
 	 * deploy method for every target. Adding a target means one entry here plus
 	 * its settings and methods.
 	 *
-	 * @return array<string,array{label:string,configured:string,test:string,deploy:string}>
+	 * @return array<string,array{label:string,description:string,configured:string,summary:string,test:string,deploy:string}>
 	 */
 	public static function targets() {
 		return array(
 			'github'     => array(
-				'label'      => __( 'GitHub', 'aouwal-static-site-export' ),
-				'configured' => 'github_configured',
-				'test'       => 'test_github',
-				'deploy'     => 'deploy_github',
+				'label'       => __( 'GitHub', 'aouwal-static-site-export' ),
+				'description' => __( 'Push the export to a GitHub repository with one commit per deployment.', 'aouwal-static-site-export' ),
+				'configured'  => 'github_configured',
+				'summary'     => 'github_summary',
+				'test'        => 'test_github',
+				'deploy'      => 'deploy_github',
 			),
 			'cloudflare' => array(
-				'label'      => __( 'Cloudflare Pages', 'aouwal-static-site-export' ),
-				'configured' => 'cloudflare_configured',
-				'test'       => 'test_cloudflare',
-				'deploy'     => 'deploy_cloudflare',
+				'label'       => __( 'Cloudflare Pages', 'aouwal-static-site-export' ),
+				'description' => __( 'Upload the export to a Cloudflare Pages project with the direct upload API.', 'aouwal-static-site-export' ),
+				'configured'  => 'cloudflare_configured',
+				'summary'     => 'cloudflare_summary',
+				'test'        => 'test_cloudflare',
+				'deploy'      => 'deploy_cloudflare',
 			),
 			'netlify'    => array(
-				'label'      => __( 'Netlify', 'aouwal-static-site-export' ),
-				'configured' => 'netlify_configured',
-				'test'       => 'test_netlify',
-				'deploy'     => 'deploy_netlify',
+				'label'       => __( 'Netlify', 'aouwal-static-site-export' ),
+				'description' => __( 'Upload only the files Netlify does not already have, then publish them atomically.', 'aouwal-static-site-export' ),
+				'configured'  => 'netlify_configured',
+				'summary'     => 'netlify_summary',
+				'test'        => 'test_netlify',
+				'deploy'      => 'deploy_netlify',
 			),
 		);
+	}
+
+	/**
+	 * Short destination line for a target card.
+	 *
+	 * @param string $target Target key.
+	 * @return string
+	 */
+	public static function summary( $target ) {
+		$targets = self::targets();
+		if ( ! isset( $targets[ $target ]['summary'] ) ) {
+			return '';
+		}
+		$summary = call_user_func( array( __CLASS__, $targets[ $target ]['summary'] ) );
+		return is_string( $summary ) ? $summary : '';
+	}
+
+	/**
+	 * Enabled and configured state for one target.
+	 *
+	 * @param string $target Target key.
+	 * @return array{state:string,label:string}
+	 */
+	public static function status( $target ) {
+		$targets = self::targets();
+		if ( ! isset( $targets[ $target ] ) ) {
+			return array(
+				'state' => 'off',
+				'label' => __( 'Off', 'aouwal-static-site-export' ),
+			);
+		}
+
+		$enabled = (bool) self::get( $target . '_enabled' );
+		$ready   = (bool) call_user_func( array( __CLASS__, $targets[ $target ]['configured'] ) );
+
+		if ( $enabled && $ready ) {
+			return array(
+				'state' => 'on',
+				'label' => __( 'Enabled', 'aouwal-static-site-export' ),
+			);
+		}
+		if ( $enabled ) {
+			return array(
+				'state' => 'warn',
+				'label' => __( 'Needs setup', 'aouwal-static-site-export' ),
+			);
+		}
+		if ( $ready ) {
+			return array(
+				'state' => 'ready',
+				'label' => __( 'Ready', 'aouwal-static-site-export' ),
+			);
+		}
+
+		return array(
+			'state' => 'off',
+			'label' => __( 'Off', 'aouwal-static-site-export' ),
+		);
+	}
+
+	/**
+	 * Configured destination for GitHub, as owner/repository.
+	 *
+	 * @return string
+	 */
+	public static function github_summary() {
+		$owner = (string) self::get( 'github_owner' );
+		$repo  = (string) self::get( 'github_repo' );
+		if ( '' === $owner || '' === $repo ) {
+			return '';
+		}
+		return $owner . '/' . $repo . ( self::get( 'github_path' ) ? '/' . self::get( 'github_path' ) : '' );
+	}
+
+	/**
+	 * Configured destination for Cloudflare Pages.
+	 *
+	 * @return string
+	 */
+	public static function cloudflare_summary() {
+		return (string) self::get( 'cloudflare_project' );
+	}
+
+	/**
+	 * Configured destination for Netlify.
+	 *
+	 * @return string
+	 */
+	public static function netlify_summary() {
+		return (string) self::get( 'netlify_site_id' );
 	}
 
 	/**
@@ -869,6 +1030,52 @@ class AOUWAL_Deploy {
 	 */
 	public static function auto_enabled() {
 		return ! empty( self::auto_targets() );
+	}
+
+	/**
+	 * Test one deployment target.
+	 *
+	 * @param string $target Target key.
+	 * @return array Result row with target, ok and message.
+	 */
+	public static function test_target( $target ) {
+		$map = self::targets();
+		if ( ! isset( $map[ $target ] ) ) {
+			return array(
+				'target'  => (string) $target,
+				'ok'      => false,
+				'message' => __( 'Unknown deployment target.', 'aouwal-static-site-export' ),
+			);
+		}
+		if ( ! self::get( $target . '_enabled' ) ) {
+			return array(
+				'target'  => (string) $target,
+				'ok'      => false,
+				'message' => __( 'Enable the target and save its settings first.', 'aouwal-static-site-export' ),
+			);
+		}
+		if ( ! in_array( $target, self::enabled_targets(), true ) ) {
+			return array(
+				'target'  => (string) $target,
+				'ok'      => false,
+				'message' => __( 'Add the credentials for this target and save the settings first.', 'aouwal-static-site-export' ),
+			);
+		}
+
+		$test = call_user_func( array( __CLASS__, $map[ $target ]['test'] ) );
+		if ( is_wp_error( $test ) ) {
+			return array(
+				'target'  => (string) $target,
+				'ok'      => false,
+				'message' => $test->get_error_message(),
+			);
+		}
+
+		return array(
+			'target'  => (string) $target,
+			'ok'      => true,
+			'message' => isset( $test['message'] ) ? (string) $test['message'] : '',
+		);
 	}
 
 	/**

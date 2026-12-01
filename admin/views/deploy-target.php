@@ -1,0 +1,278 @@
+<?php
+/**
+ * Deploy target configuration view.
+ *
+ * Loaded from deploy.php when the Deploy tab carries ?target=<key>. Shows one
+ * host only, with its fields, a real connection test and the save button on the
+ * same screen.
+ *
+ * @package Aouwal_Static_Export
+ */
+
+defined( 'ABSPATH' ) || exit;
+
+if ( ! isset( $aouwal_active_target, $aouwal_targets_map ) || ! isset( $aouwal_targets_map[ $aouwal_active_target ] ) ) {
+	return;
+}
+
+$aouwal_target     = $aouwal_targets_map[ $aouwal_active_target ];
+$aouwal_status     = AOUWAL_Deploy::status( $aouwal_active_target );
+$aouwal_is_enabled = (bool) AOUWAL_Deploy::get( $aouwal_active_target . '_enabled' );
+$aouwal_can_run    = $aouwal_can_deploy && in_array( $aouwal_active_target, $aouwal_targets, true );
+?>
+<div class="aouwal-deploy aouwal-deploy-target-view">
+	<p class="aouwal-back-link">
+		<a href="<?php echo esc_url( $aouwal_deploy_url ); ?>">
+			<span aria-hidden="true">&larr;</span>
+			<?php esc_html_e( 'All deployment targets', 'aouwal-static-site-export' ); ?>
+		</a>
+	</p>
+
+	<section class="aouwal-card">
+		<div class="aouwal-card-head">
+			<div>
+				<p class="aouwal-eyebrow"><?php esc_html_e( 'Host configuration', 'aouwal-static-site-export' ); ?></p>
+				<h2>
+					<?php
+					printf(
+						/* translators: %s: deployment target name, such as GitHub or Netlify. */
+						esc_html__( 'Configure %s', 'aouwal-static-site-export' ),
+						esc_html( $aouwal_target['label'] )
+					);
+					?>
+				</h2>
+			</div>
+			<span class="aouwal-deploy-status is-<?php echo esc_attr( $aouwal_status['state'] ); ?>"><?php echo esc_html( $aouwal_status['label'] ); ?></span>
+		</div>
+		<p class="description"><?php echo esc_html( $aouwal_target['description'] ); ?></p>
+
+		<form method="post" action="options.php" class="aouwal-deploy-settings aouwal-deploy-target-form" data-target="<?php echo esc_attr( $aouwal_active_target ); ?>">
+			<?php settings_fields( 'aouwal_deploy_group' ); ?>
+			<input type="hidden" name="aouwal_deploy[_scope]" value="<?php echo esc_attr( $aouwal_active_target ); ?>" />
+
+			<table class="form-table" role="presentation">
+				<tr>
+					<th scope="row"><?php esc_html_e( 'Status', 'aouwal-static-site-export' ); ?></th>
+					<td>
+						<label class="aouwal-inline">
+							<input type="checkbox" id="aouwal_<?php echo esc_attr( $aouwal_active_target ); ?>_enabled" name="aouwal_deploy[<?php echo esc_attr( $aouwal_active_target ); ?>_enabled]" value="1" <?php checked( $aouwal_is_enabled ); ?> />
+							<?php
+							printf(
+								/* translators: %s: deployment target name, such as GitHub or Netlify. */
+								esc_html__( 'Enable direct deployment to %s', 'aouwal-static-site-export' ),
+								esc_html( $aouwal_target['label'] )
+							);
+							?>
+						</label>
+					</td>
+				</tr>
+
+				<?php if ( 'github' === $aouwal_active_target ) : ?>
+					<tr>
+						<th scope="row"><label for="aouwal_github_owner"><?php esc_html_e( 'Repository owner', 'aouwal-static-site-export' ); ?></label></th>
+						<td>
+							<input type="text" class="regular-text code" id="aouwal_github_owner" name="aouwal_deploy[github_owner]" value="<?php echo esc_attr( $aouwal_deploy['github_owner'] ); ?>" autocomplete="off" placeholder="aouwalitshikkha" />
+						</td>
+					</tr>
+					<tr>
+						<th scope="row"><label for="aouwal_github_repo"><?php esc_html_e( 'Repository name', 'aouwal-static-site-export' ); ?></label></th>
+						<td>
+							<input type="text" class="regular-text code" id="aouwal_github_repo" name="aouwal_deploy[github_repo]" value="<?php echo esc_attr( $aouwal_deploy['github_repo'] ); ?>" autocomplete="off" placeholder="my-static-site" />
+						</td>
+					</tr>
+					<tr>
+						<th scope="row"><label for="aouwal_github_branch"><?php esc_html_e( 'Branch', 'aouwal-static-site-export' ); ?></label></th>
+						<td>
+							<input type="text" class="regular-text code" id="aouwal_github_branch" name="aouwal_deploy[github_branch]" value="<?php echo esc_attr( $aouwal_deploy['github_branch'] ); ?>" autocomplete="off" placeholder="main" />
+							<p class="description"><?php esc_html_e( 'The branch receives one commit per deployment. A missing branch is created from the default branch on the first push.', 'aouwal-static-site-export' ); ?></p>
+						</td>
+					</tr>
+					<tr>
+						<th scope="row"><label for="aouwal_github_path"><?php esc_html_e( 'Repository folder', 'aouwal-static-site-export' ); ?></label></th>
+						<td>
+							<input type="text" class="regular-text code" id="aouwal_github_path" name="aouwal_deploy[github_path]" value="<?php echo esc_attr( $aouwal_deploy['github_path'] ); ?>" autocomplete="off" placeholder="public" />
+							<p class="description"><?php esc_html_e( 'Optional. Deploy into this subfolder instead of the repository root. Leave blank to use the root.', 'aouwal-static-site-export' ); ?></p>
+						</td>
+					</tr>
+					<tr>
+						<th scope="row"><label for="aouwal_github_token"><?php esc_html_e( 'Access token', 'aouwal-static-site-export' ); ?></label></th>
+						<td>
+							<input type="password" class="regular-text" id="aouwal_github_token" name="aouwal_deploy[github_token]" value="" autocomplete="new-password" placeholder="<?php echo AOUWAL_Deploy::has_token() ? esc_attr__( 'Saved', 'aouwal-static-site-export' ) : ''; ?>" />
+							<p class="description"><?php esc_html_e( 'A fine-grained or classic token with contents read and write access for this repository. The token is stored encrypted, never shown again and never written to the export or the log. Leave it blank to keep the saved token.', 'aouwal-static-site-export' ); ?></p>
+							<?php if ( AOUWAL_Deploy::has_token() ) : ?>
+								<p>
+									<label class="aouwal-inline"><input type="checkbox" name="aouwal_deploy[github_clear]" value="1" /> <?php esc_html_e( 'Remove the stored token', 'aouwal-static-site-export' ); ?></label>
+								</p>
+							<?php endif; ?>
+						</td>
+					</tr>
+					<tr>
+						<th scope="row"><label for="aouwal_github_message"><?php esc_html_e( 'Commit message', 'aouwal-static-site-export' ); ?></label></th>
+						<td>
+							<input type="text" class="regular-text" id="aouwal_github_message" name="aouwal_deploy[github_message]" value="<?php echo esc_attr( $aouwal_deploy['github_message'] ); ?>" />
+							<p class="description"><?php esc_html_e( 'Use {date} for the deployment time. Example: Static export {date}', 'aouwal-static-site-export' ); ?></p>
+						</td>
+					</tr>
+					<tr>
+						<th scope="row"><?php esc_html_e( 'Options', 'aouwal-static-site-export' ); ?></th>
+						<td>
+							<label class="aouwal-inline">
+								<input type="checkbox" name="aouwal_deploy[github_on_export]" value="1" <?php checked( $aouwal_deploy['github_on_export'] ); ?> />
+								<?php esc_html_e( 'Deploy automatically after every successful export', 'aouwal-static-site-export' ); ?>
+							</label><br />
+							<label class="aouwal-inline">
+								<input type="checkbox" name="aouwal_deploy[github_prune]" value="1" <?php checked( $aouwal_deploy['github_prune'] ); ?> />
+								<?php esc_html_e( 'Delete repository files that are no longer in the export', 'aouwal-static-site-export' ); ?>
+							</label>
+							<p class="description"><?php esc_html_e( 'Removal only touches the selected folder and is off by default. Turn it on for a branch dedicated to the static site; leave it off when the branch also holds workflows or documentation.', 'aouwal-static-site-export' ); ?></p>
+						</td>
+					</tr>
+				<?php elseif ( 'cloudflare' === $aouwal_active_target ) : ?>
+					<tr>
+						<th scope="row"><label for="aouwal_cloudflare_account_id"><?php esc_html_e( 'Account ID', 'aouwal-static-site-export' ); ?></label></th>
+						<td>
+							<input type="text" class="regular-text code" id="aouwal_cloudflare_account_id" name="aouwal_deploy[cloudflare_account_id]" value="<?php echo esc_attr( $aouwal_deploy['cloudflare_account_id'] ); ?>" autocomplete="off" placeholder="023e105f4ecef8ad9ca31a8372d0c353" />
+							<p class="description"><?php esc_html_e( 'The 32-character account ID from the Cloudflare dashboard URL or the account overview page.', 'aouwal-static-site-export' ); ?></p>
+						</td>
+					</tr>
+					<tr>
+						<th scope="row"><label for="aouwal_cloudflare_project"><?php esc_html_e( 'Pages project', 'aouwal-static-site-export' ); ?></label></th>
+						<td>
+							<input type="text" class="regular-text code" id="aouwal_cloudflare_project" name="aouwal_deploy[cloudflare_project]" value="<?php echo esc_attr( $aouwal_deploy['cloudflare_project'] ); ?>" autocomplete="off" placeholder="my-static-site" />
+							<p class="description"><?php esc_html_e( 'The project name from Workers &amp; Pages, not the .pages.dev hostname. Direct upload projects only.', 'aouwal-static-site-export' ); ?></p>
+						</td>
+					</tr>
+					<tr>
+						<th scope="row"><label for="aouwal_cloudflare_token"><?php esc_html_e( 'API token', 'aouwal-static-site-export' ); ?></label></th>
+						<td>
+							<input type="password" class="regular-text" id="aouwal_cloudflare_token" name="aouwal_deploy[cloudflare_token]" value="" autocomplete="new-password" placeholder="<?php echo AOUWAL_Deploy::has_cloudflare_token() ? esc_attr__( 'Saved', 'aouwal-static-site-export' ) : ''; ?>" />
+							<p class="description"><?php esc_html_e( 'A Cloudflare API token with the Cloudflare Pages permission set to Edit for this account. Stored encrypted, never shown again and never written to the export or the log. Leave blank to keep the saved token.', 'aouwal-static-site-export' ); ?></p>
+							<?php if ( AOUWAL_Deploy::has_cloudflare_token() ) : ?>
+								<p>
+									<label class="aouwal-inline"><input type="checkbox" name="aouwal_deploy[cloudflare_clear]" value="1" /> <?php esc_html_e( 'Remove the stored token', 'aouwal-static-site-export' ); ?></label>
+								</p>
+							<?php endif; ?>
+						</td>
+					</tr>
+					<tr>
+						<th scope="row"><label for="aouwal_cloudflare_branch"><?php esc_html_e( 'Branch', 'aouwal-static-site-export' ); ?></label></th>
+						<td>
+							<input type="text" class="regular-text code" id="aouwal_cloudflare_branch" name="aouwal_deploy[cloudflare_branch]" value="<?php echo esc_attr( $aouwal_deploy['cloudflare_branch'] ); ?>" autocomplete="off" placeholder="main" />
+							<p class="description"><?php esc_html_e( 'Optional. Leave blank to deploy to the production branch. Set a branch name for a preview deployment.', 'aouwal-static-site-export' ); ?></p>
+						</td>
+					</tr>
+					<tr>
+						<th scope="row"><label for="aouwal_cloudflare_zone_id"><?php esc_html_e( 'Zone ID (optional)', 'aouwal-static-site-export' ); ?></label></th>
+						<td>
+							<input type="text" class="regular-text code" id="aouwal_cloudflare_zone_id" name="aouwal_deploy[cloudflare_zone_id]" value="<?php echo esc_attr( $aouwal_deploy['cloudflare_zone_id'] ); ?>" autocomplete="off" placeholder="023e105f4ecef8ad9ca31a8372d0c353" />
+							<p class="description"><?php esc_html_e( 'Only needed for cache purging. The 32-character zone ID from the domain overview page, not the account ID.', 'aouwal-static-site-export' ); ?></p>
+						</td>
+					</tr>
+					<tr>
+						<th scope="row"><?php esc_html_e( 'Cache purge', 'aouwal-static-site-export' ); ?></th>
+						<td>
+							<label class="aouwal-inline">
+								<input type="checkbox" name="aouwal_deploy[cloudflare_purge]" value="1" <?php checked( $aouwal_deploy['cloudflare_purge'] ); ?> />
+								<?php esc_html_e( 'Purge the zone cache after every Cloudflare deployment', 'aouwal-static-site-export' ); ?>
+							</label>
+							<p class="description"><?php esc_html_e( 'Runs a purge-everything request after a successful deploy, so a removed file stops being served from cache. The API token then also needs Zone > Cache Purge permission, and the zone ID above must be set.', 'aouwal-static-site-export' ); ?></p>
+						</td>
+					</tr>
+					<tr>
+						<th scope="row"><label for="aouwal_cloudflare_message"><?php esc_html_e( 'Deployment message', 'aouwal-static-site-export' ); ?></label></th>
+						<td>
+							<input type="text" class="regular-text" id="aouwal_cloudflare_message" name="aouwal_deploy[cloudflare_message]" value="<?php echo esc_attr( $aouwal_deploy['cloudflare_message'] ); ?>" />
+							<p class="description"><?php esc_html_e( 'Use {date} for the deployment time. Example: Static export {date}', 'aouwal-static-site-export' ); ?></p>
+						</td>
+					</tr>
+					<tr>
+						<th scope="row"><?php esc_html_e( 'Options', 'aouwal-static-site-export' ); ?></th>
+						<td>
+							<label class="aouwal-inline">
+								<input type="checkbox" name="aouwal_deploy[cloudflare_on_export]" value="1" <?php checked( $aouwal_deploy['cloudflare_on_export'] ); ?> />
+								<?php esc_html_e( 'Deploy automatically after every successful export', 'aouwal-static-site-export' ); ?>
+							</label>
+							<p class="description"><?php esc_html_e( 'Only changed files are uploaded. Pages keeps every deployment as a preview, so removing content from the export does not delete the old deployment.', 'aouwal-static-site-export' ); ?></p>
+						</td>
+					</tr>
+				<?php elseif ( 'netlify' === $aouwal_active_target ) : ?>
+					<tr>
+						<th scope="row"><label for="aouwal_netlify_site_id"><?php esc_html_e( 'Site ID', 'aouwal-static-site-export' ); ?></label></th>
+						<td>
+							<input type="text" class="regular-text code" id="aouwal_netlify_site_id" name="aouwal_deploy[netlify_site_id]" value="<?php echo esc_attr( $aouwal_deploy['netlify_site_id'] ); ?>" autocomplete="off" placeholder="3970e0fe-8564-4903-9a55-c5f8de49fb8b" />
+							<p class="description"><?php esc_html_e( 'Project configuration > General > Project details > Project information > Project ID. The site domain, such as mysite.netlify.app, also works.', 'aouwal-static-site-export' ); ?></p>
+						</td>
+					</tr>
+					<tr>
+						<th scope="row"><label for="aouwal_netlify_token"><?php esc_html_e( 'Personal access token', 'aouwal-static-site-export' ); ?></label></th>
+						<td>
+							<input type="password" class="regular-text" id="aouwal_netlify_token" name="aouwal_deploy[netlify_token]" value="" autocomplete="new-password" placeholder="<?php echo AOUWAL_Deploy::has_netlify_token() ? esc_attr__( 'Saved', 'aouwal-static-site-export' ) : ''; ?>" />
+							<p class="description"><?php esc_html_e( 'Create one at Netlify: Applications > Personal access tokens > New access token. Stored encrypted, never shown again and never written to the export or the log. Leave blank to keep the saved token.', 'aouwal-static-site-export' ); ?></p>
+							<?php if ( AOUWAL_Deploy::has_netlify_token() ) : ?>
+								<p>
+									<label class="aouwal-inline"><input type="checkbox" name="aouwal_deploy[netlify_clear]" value="1" /> <?php esc_html_e( 'Remove the stored token', 'aouwal-static-site-export' ); ?></label>
+								</p>
+							<?php endif; ?>
+						</td>
+					</tr>
+					<tr>
+						<th scope="row"><?php esc_html_e( 'Options', 'aouwal-static-site-export' ); ?></th>
+						<td>
+							<label class="aouwal-inline">
+								<input type="checkbox" name="aouwal_deploy[netlify_on_export]" value="1" <?php checked( $aouwal_deploy['netlify_on_export'] ); ?> />
+								<?php esc_html_e( 'Deploy automatically after every successful export', 'aouwal-static-site-export' ); ?>
+							</label>
+							<p class="description"><?php esc_html_e( 'Netlify deploys are atomic: the new deploy replaces the previous file set, so content removed from the export disappears from the site.', 'aouwal-static-site-export' ); ?></p>
+						</td>
+					</tr>
+				<?php endif; ?>
+			</table>
+
+			<div class="aouwal-deploy-settings-actions">
+				<button type="button" class="button aouwal-deploy-test-target" data-target="<?php echo esc_attr( $aouwal_active_target ); ?>">
+					<?php esc_html_e( 'Test connection', 'aouwal-static-site-export' ); ?>
+				</button>
+				<?php submit_button( __( 'Save settings', 'aouwal-static-site-export' ), 'primary', 'submit', true ); ?>
+				<span class="spinner" id="aouwal-deploy-spinner" aria-hidden="true"></span>
+			</div>
+			<p class="description"><?php esc_html_e( 'Test connection uses the saved values, so save a new token first and then test it.', 'aouwal-static-site-export' ); ?></p>
+			<div class="aouwal-deploy-test-result" role="status" aria-live="polite"></div>
+		</form>
+	</section>
+
+	<section class="aouwal-card">
+		<div class="aouwal-card-head">
+			<div>
+				<p class="aouwal-eyebrow"><?php esc_html_e( 'Publish', 'aouwal-static-site-export' ); ?></p>
+				<h2>
+					<?php
+					printf(
+						/* translators: %s: deployment target name, such as GitHub or Netlify. */
+						esc_html__( 'Deploy the latest export to %s', 'aouwal-static-site-export' ),
+						esc_html( $aouwal_target['label'] )
+					);
+					?>
+				</h2>
+			</div>
+		</div>
+		<p>
+			<button type="button" class="button button-primary aouwal-deploy-target" data-target="<?php echo esc_attr( $aouwal_active_target ); ?>" data-job="<?php echo $aouwal_can_run ? esc_attr( $aouwal_last['id'] ) : ''; ?>" <?php disabled( ! $aouwal_can_run ); ?>>
+				<?php
+				printf(
+					/* translators: %s: deployment target name, such as GitHub or Netlify. */
+					esc_html__( 'Deploy to %s', 'aouwal-static-site-export' ),
+					esc_html( $aouwal_target['label'] )
+				);
+				?>
+			</button>
+		</p>
+		<?php if ( ! $aouwal_can_deploy ) : ?>
+			<p class="description"><?php esc_html_e( 'Run and finish an export before deploying.', 'aouwal-static-site-export' ); ?></p>
+		<?php elseif ( ! $aouwal_is_enabled ) : ?>
+			<p class="description"><?php esc_html_e( 'Enable this target and save its settings to deploy.', 'aouwal-static-site-export' ); ?></p>
+		<?php elseif ( ! $aouwal_can_run ) : ?>
+			<p class="description"><?php esc_html_e( 'Add the credentials for this target and save the settings to deploy.', 'aouwal-static-site-export' ); ?></p>
+		<?php endif; ?>
+		<div id="aouwal-deploy-result" role="status" aria-live="polite"></div>
+	</section>
+</div>
