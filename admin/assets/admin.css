@@ -461,6 +461,11 @@
 	margin: 18px 0;
 }
 
+.aouwal-grid-three {
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	margin-bottom: 18px;
+}
+
 .aouwal-card {
 	background: #fff;
 	border: 1px solid #dcdcde;
@@ -476,6 +481,25 @@
 .aouwal-card-warning {
 	border-left: 4px solid #d97706;
 	background: #fffdf7;
+	padding: 22px 24px 20px;
+}
+
+.aouwal-card-warning .aouwal-card-head {
+	margin-bottom: 14px;
+}
+
+.aouwal-card-warning .aouwal-checklist {
+	margin: 0;
+	padding-left: 22px;
+}
+
+.aouwal-card-warning .aouwal-checklist li {
+	margin: 0 0 10px;
+	padding-left: 2px;
+}
+
+.aouwal-card-warning .aouwal-checklist li:last-child {
+	margin-bottom: 0;
 }
 
 .aouwal-card-head {
@@ -696,7 +720,8 @@
 
 @media (max-width: 1100px) {
 	.aouwal-grid-main,
-	.aouwal-grid-stats {
+	.aouwal-grid-stats,
+	.aouwal-grid-three {
 		grid-template-columns: repeat(2, minmax(0, 1fr));
 	}
 }
@@ -707,7 +732,8 @@
 	}
 
 	.aouwal-grid-main,
-	.aouwal-grid-stats {
+	.aouwal-grid-stats,
+	.aouwal-grid-three {
 		grid-template-columns: 1fr;
 	}
 
@@ -767,9 +793,10 @@
 }
 
 .aouwal-tabs {
-	display: inline-flex;
+	display: flex;
 	flex-wrap: wrap;
 	gap: 4px;
+	width: 100%;
 	margin: 20px 0 0;
 	padding: 5px;
 	background: #fff;
@@ -779,6 +806,7 @@
 }
 
 .aouwal-tabs .nav-tab {
+	flex: 1 1 0;
 	margin: 0;
 	padding: 9px 16px;
 	border: 0;
@@ -788,6 +816,7 @@
 	font-weight: 600;
 	font-size: 13px;
 	line-height: 1.4;
+	text-align: center;
 	box-shadow: none;
 }
 
@@ -1191,6 +1220,63 @@
 	margin-bottom: 0;
 }
 
+.aouwal-deploy-target {
+	margin-bottom: 14px;
+}
+
+.aouwal-deploy-target .form-table {
+	margin: 0;
+	border: 0;
+	border-radius: 0;
+	box-shadow: none;
+}
+
+.aouwal-deploy-target .form-table th,
+.aouwal-deploy-target .form-table td {
+	border-bottom: 1px solid #f1f5f9;
+}
+
+.aouwal-deploy-target .form-table tr:last-child th,
+.aouwal-deploy-target .form-table tr:last-child td {
+	border-bottom: 0;
+}
+
+.aouwal-deploy-status {
+	margin-left: auto;
+	margin-right: 12px;
+	padding: 3px 9px;
+	border-radius: 999px;
+	background: #f1f5f9;
+	color: #64748b;
+	font-size: 11px;
+	font-weight: 700;
+	letter-spacing: 0.03em;
+	text-transform: uppercase;
+}
+
+.aouwal-deploy-status.is-on {
+	background: #ecfdf5;
+	color: #047857;
+}
+
+.aouwal-deploy-settings .submit {
+	position: sticky;
+	bottom: 12px;
+	z-index: 20;
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	width: 100%;
+	box-sizing: border-box;
+	margin: 18px 0 0;
+	padding: 12px 16px;
+	background: rgba(255, 255, 255, 0.96);
+	border: 1px solid #e2e8f0;
+	border-radius: 12px;
+	box-shadow: 0 12px 30px rgba(15, 23, 42, 0.14);
+	backdrop-filter: blur(10px);
+}
+
 .aouwal-export > h2 {
 	margin-top: 28px;
 }
@@ -1237,6 +1323,7 @@
 
 	.aouwal-tabs .nav-tab {
 		white-space: nowrap;
+		flex: 0 0 auto;
 	}
 
 	.aouwal-card {

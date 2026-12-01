@@ -125,6 +125,7 @@ $aouwal_log_url     = add_query_arg(
 	<div class="aouwal-result" id="aouwal-result" hidden></div>
 	</section>
 
+	<div class="aouwal-grid aouwal-grid-three">
 	<?php if ( $aouwal_is_done ) : ?>
 	<section class="aouwal-card aouwal-health-card">
 		<h2><?php esc_html_e( 'Crawl health', 'aouwal-static-site-export' ); ?></h2>
@@ -202,6 +203,29 @@ $aouwal_log_url     = add_query_arg(
 		</div>
 	</section>
 	<?php endif; ?>
+
+	<section class="aouwal-card">
+		<div class="aouwal-card-head">
+			<div>
+				<p class="aouwal-eyebrow"><?php esc_html_e( 'Inspect', 'aouwal-static-site-export' ); ?></p>
+				<h2><?php esc_html_e( 'Compare builds', 'aouwal-static-site-export' ); ?></h2>
+			</div>
+		</div>
+		<p class="description"><?php esc_html_e( 'Compare files or preview two exports side by side on the Compare tab.', 'aouwal-static-site-export' ); ?></p>
+		<p><a class="button" href="<?php echo esc_url( $aouwal_compare_url ); ?>"><?php esc_html_e( 'Open compare', 'aouwal-static-site-export' ); ?></a></p>
+	</section>
+
+	<section class="aouwal-card">
+		<div class="aouwal-card-head">
+			<div>
+				<p class="aouwal-eyebrow"><?php esc_html_e( 'Diagnostics', 'aouwal-static-site-export' ); ?></p>
+				<h2><?php esc_html_e( 'Export log', 'aouwal-static-site-export' ); ?></h2>
+			</div>
+		</div>
+		<p class="description"><?php esc_html_e( 'Read the live log, notices and per-URL build report on the Log tab.', 'aouwal-static-site-export' ); ?></p>
+		<p><a class="button" href="<?php echo esc_url( $aouwal_log_url ); ?>"><?php esc_html_e( 'Open log', 'aouwal-static-site-export' ); ?></a></p>
+	</section>
+	</div>
 
 	<section class="aouwal-card aouwal-history-card">
 	<div class="aouwal-card-head">
@@ -334,27 +358,5 @@ $aouwal_log_url     = add_query_arg(
 	</div>
 
 	<div class="aouwal-inspect" id="aouwal-inspect" hidden></div>
-	</section>
-
-	<section class="aouwal-card">
-		<div class="aouwal-card-head">
-			<div>
-				<p class="aouwal-eyebrow"><?php esc_html_e( 'Inspect', 'aouwal-static-site-export' ); ?></p>
-				<h2><?php esc_html_e( 'Compare builds', 'aouwal-static-site-export' ); ?></h2>
-			</div>
-			<a class="button" href="<?php echo esc_url( $aouwal_compare_url ); ?>"><?php esc_html_e( 'Open compare', 'aouwal-static-site-export' ); ?></a>
-		</div>
-		<p class="description"><?php esc_html_e( 'Compare files or preview two exports side by side on the Compare tab.', 'aouwal-static-site-export' ); ?></p>
-	</section>
-
-	<section class="aouwal-card">
-		<div class="aouwal-card-head">
-			<div>
-				<p class="aouwal-eyebrow"><?php esc_html_e( 'Diagnostics', 'aouwal-static-site-export' ); ?></p>
-				<h2><?php esc_html_e( 'Export log', 'aouwal-static-site-export' ); ?></h2>
-			</div>
-			<a class="button" href="<?php echo esc_url( $aouwal_log_url ); ?>"><?php esc_html_e( 'Open log', 'aouwal-static-site-export' ); ?></a>
-		</div>
-		<p class="description"><?php esc_html_e( 'The live log, notices and per-URL build report now live on the Log tab.', 'aouwal-static-site-export' ); ?></p>
 	</section>
 </div>

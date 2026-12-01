@@ -165,6 +165,8 @@ class AOUWAL_Admin {
 				'collapseAll'    => __( 'Collapse all', 'aouwal-static-site-export' ),
 				'unsaved'        => __( 'Unsaved changes', 'aouwal-static-site-export' ),
 				'searchSettings' => __( 'Search settings…', 'aouwal-static-site-export' ),
+				'enabled'        => __( 'Enabled', 'aouwal-static-site-export' ),
+				'off'            => __( 'Off', 'aouwal-static-site-export' ),
 			)
 		);
 	}
@@ -187,6 +189,7 @@ class AOUWAL_Admin {
 			'log'      => __( 'Log', 'aouwal-static-site-export' ),
 			'settings' => __( 'Settings', 'aouwal-static-site-export' ),
 			'deploy'   => __( 'Deploy', 'aouwal-static-site-export' ),
+			'help'     => __( 'Help', 'aouwal-static-site-export' ),
 		);
 		if ( ! isset( $tabs[ $tab ] ) ) {
 			$tab = 'overview';
@@ -199,6 +202,7 @@ class AOUWAL_Admin {
 			'log'      => __( 'Read the last export log, notices and per-URL build report.', 'aouwal-static-site-export' ),
 			'settings' => __( 'Choose what to export, how to crawl it and how the static site behaves.', 'aouwal-static-site-export' ),
 			'deploy'   => __( 'Publish the finished export and roll back a previous publication.', 'aouwal-static-site-export' ),
+			'help'     => __( 'Server rules, hosting guides and setup notes for the exported site.', 'aouwal-static-site-export' ),
 		);
 
 		$exporter     = new AOUWAL_Exporter();
@@ -271,6 +275,9 @@ class AOUWAL_Admin {
 				break;
 			case 'deploy':
 				require AOUWAL_PLUGIN_DIR . 'admin/views/deploy.php';
+				break;
+			case 'help':
+				require AOUWAL_PLUGIN_DIR . 'admin/views/help.php';
 				break;
 			case 'settings':
 				require AOUWAL_PLUGIN_DIR . 'admin/views/settings.php';

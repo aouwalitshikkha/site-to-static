@@ -62,6 +62,48 @@
 			} catch ( e ) {}
 		}
 
+		var $deployForm = $( 'form.aouwal-deploy-settings' );
+		if ( $deployForm.length && ! $deployForm.find( '.aouwal-deploy-target' ).length ) {
+			var firstTarget = true;
+			$deployForm.children( 'table.form-table' ).each( function () {
+				var $table  = $( this );
+				var $fields = $table.next( 'div[id$="-fields"]' );
+				if ( ! $fields.length ) {
+					return;
+				}
+				var title = $.trim( $table.find( 'th' ).first().text() );
+				if ( ! title ) {
+					return;
+				}
+
+				var $checkbox = $table.find( 'input[type="checkbox"]' ).first();
+				var enabled   = $checkbox.is( ':checked' );
+				var $status   = $( '<span class="aouwal-deploy-status"></span>' )
+					.text( enabled ? ( config.enabled || 'Enabled' ) : ( config.off || 'Off' ) )
+					.toggleClass( 'is-on', enabled );
+				var $details  = $( '<details class="aouwal-accordion aouwal-card aouwal-deploy-target"></details>' );
+				var $summary  = $( '<summary></summary>' )
+					.append( $( '<span class="aouwal-accordion-title"></span>' ).text( title ) )
+					.append( $status );
+				var $body     = $( '<div class="aouwal-accordion-body"></div>' );
+
+				$table.before( $details );
+				$details.append( $summary, $body );
+				$body.append( $table, $fields );
+
+				$checkbox.on( 'change', function () {
+					$status
+						.text( this.checked ? ( config.enabled || 'Enabled' ) : ( config.off || 'Off' ) )
+						.toggleClass( 'is-on', this.checked );
+				} );
+
+				if ( firstTarget ) {
+					$details[ 0 ].open = true;
+					firstTarget = false;
+				}
+			} );
+		}
+
 		var $log = $( '#aouwal-log' );
 		if ( $log.length ) {
 			try {
