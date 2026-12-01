@@ -28,6 +28,18 @@
 		return text( 'request_failed', 'The request did not reach the server. Try again.' );
 	}
 
+	function flash( message, type ) {
+		if ( window.AOUWAL_UI && window.AOUWAL_UI.flash ) {
+			window.AOUWAL_UI.flash( message, type );
+		}
+	}
+
+	function notify( message, type ) {
+		if ( window.AOUWAL_UI && window.AOUWAL_UI.toast ) {
+			window.AOUWAL_UI.toast( message, type );
+		}
+	}
+
 	function panel( html, type ) {
 		var $panel = $( '#aouwal-inspect' );
 		if ( ! $panel.length ) {
@@ -263,6 +275,7 @@
 						panel( errorMessage( res ), 'notice-error' );
 						return;
 					}
+					flash( ( res.data && res.data.message ) || text( 'restored', 'Export restored.' ), 'success' );
 					window.location.reload();
 				} )
 				.fail( function () {
@@ -277,6 +290,7 @@
 			}
 			post( 'aouwal_restore', { latest: 1 } ).done( function ( res ) {
 				if ( res && res.success ) {
+					flash( ( res.data && res.data.message ) || text( 'restored', 'Export restored.' ), 'success' );
 					window.location.reload();
 					return;
 				}
@@ -374,20 +388,22 @@
 				.done( function ( res ) {
 					$button.prop( 'disabled', false ).text( 'Rollback' );
 					if ( ! res || ! res.success ) {
-						panel( errorMessage( res ), 'notice-error' );
+						notify( errorMessage( res ), 'error' );
 						return;
 					}
 					var message = res.data.message || ( res.data.ok ? text( 'rollback_done', 'Rollback finished.' ) : text( 'rollback_failed', 'Rollback failed.' ) );
-					panel( message, res.data.ok ? 'notice-success' : 'notice-error' );
 					if ( res.data.ok ) {
+						flash( message, 'success' );
 						window.setTimeout( function () {
 							window.location.reload();
-						}, 1200 );
+						}, 300 );
+						return;
 					}
+					notify( message, 'error' );
 				} )
 				.fail( function () {
 					$button.prop( 'disabled', false ).text( 'Rollback' );
-					panel( text( 'request_failed', 'The request did not reach the server.' ), 'notice-error' );
+					notify( text( 'request_failed', 'The request did not reach the server.' ), 'error' );
 				} );
 		} );
 	} );

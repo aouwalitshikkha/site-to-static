@@ -96,8 +96,8 @@ class AOUWAL_Admin {
 			return;
 		}
 
-		wp_enqueue_style( 'aouwal-admin', AOUWAL_PLUGIN_URL . 'admin/assets/admin.css', array(), AOUWAL_VERSION );
-		wp_enqueue_script( 'aouwal-admin', AOUWAL_PLUGIN_URL . 'admin/assets/export.js', array( 'jquery' ), AOUWAL_VERSION, true );
+		wp_enqueue_style( 'aouwal-admin', AOUWAL_PLUGIN_URL . 'admin/assets/admin.css', array(), aouwal_asset_version( 'admin/assets/admin.css' ) );
+		wp_enqueue_script( 'aouwal-admin', AOUWAL_PLUGIN_URL . 'admin/assets/export.js', array( 'jquery' ), aouwal_asset_version( 'admin/assets/export.js' ), true );
 		wp_localize_script(
 			'aouwal-admin',
 			'AOUWAL',
@@ -135,7 +135,7 @@ class AOUWAL_Admin {
 			)
 		);
 
-		wp_enqueue_script( 'aouwal-deploy', AOUWAL_PLUGIN_URL . 'admin/assets/deploy.js', array( 'jquery' ), AOUWAL_VERSION, true );
+		wp_enqueue_script( 'aouwal-deploy', AOUWAL_PLUGIN_URL . 'admin/assets/deploy.js', array( 'jquery' ), aouwal_asset_version( 'admin/assets/deploy.js' ), true );
 		wp_localize_script(
 			'aouwal-deploy',
 			'AOUWAL_DEPLOY',
@@ -154,6 +154,18 @@ class AOUWAL_Admin {
 				),
 			)
 		);
+
+		wp_enqueue_script( 'aouwal-ui', AOUWAL_PLUGIN_URL . 'admin/assets/ui.js', array( 'jquery' ), aouwal_asset_version( 'admin/assets/ui.js' ), true );
+		wp_localize_script(
+			'aouwal-ui',
+			'AOUWAL_UI',
+			array(
+				'dismiss'     => __( 'Dismiss this notice.', 'aouwal-static-site-export' ),
+				'expandAll'   => __( 'Expand all', 'aouwal-static-site-export' ),
+				'collapseAll' => __( 'Collapse all', 'aouwal-static-site-export' ),
+				'unsaved'     => __( 'Unsaved changes', 'aouwal-static-site-export' ),
+			)
+		);
 	}
 
 	/**
@@ -166,18 +178,38 @@ class AOUWAL_Admin {
 			wp_die( esc_html__( 'You do not have permission to access this page.', 'aouwal-static-site-export' ) );
 		}
 
-		$tab  = isset( $_GET['tab'] ) ? sanitize_key( wp_unslash( $_GET['tab'] ) ) : 'settings'; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		$tab  = isset( $_GET['tab'] ) ? sanitize_key( wp_unslash( $_GET['tab'] ) ) : 'overview'; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 		$tabs = array(
-			'settings' => __( 'Settings', 'aouwal-static-site-export' ),
+			'overview' => __( 'Overview', 'aouwal-static-site-export' ),
 			'export'   => __( 'Export', 'aouwal-static-site-export' ),
+			'settings' => __( 'Settings', 'aouwal-static-site-export' ),
 			'deploy'   => __( 'Deploy', 'aouwal-static-site-export' ),
 		);
 		if ( ! isset( $tabs[ $tab ] ) ) {
-			$tab = 'settings';
+			$tab = 'overview';
 		}
 
+		$descriptions = array(
+			'overview' => __( 'A quick view of your static site, the active snapshot and anything that needs attention.', 'aouwal-static-site-export' ),
+			'export'   => __( 'Run an export, follow its progress and inspect finished builds.', 'aouwal-static-site-export' ),
+			'settings' => __( 'Choose what to export, how to crawl it and how the static site behaves.', 'aouwal-static-site-export' ),
+			'deploy'   => __( 'Publish the finished export and roll back a previous publication.', 'aouwal-static-site-export' ),
+		);
+
+		$exporter     = new AOUWAL_Exporter();
+		$state        = $exporter->status();
+		$pill         = $this->status_pill( $state );
+		$export_url   = add_query_arg(
+			array(
+				'page' => 'aouwal-static-site-export',
+				'tab'  => 'export',
+			),
+			admin_url( 'admin.php' )
+		);
+		$action_label = $state['running'] ? __( 'View progress', 'aouwal-static-site-export' ) : __( 'Go to export', 'aouwal-static-site-export' );
+
 		echo '<div class="wrap aouwal-wrap">';
-		echo '<div class="aouwal-brand">';
+		echo '<header class="aouwal-brand aouwal-app-header">';
 		echo '<span class="aouwal-brand-mark" aria-hidden="true">&lt;/&gt;</span>';
 		echo '<span class="aouwal-brand-text">';
 		echo '<span class="aouwal-brand-title">' . esc_html__( 'Aouwal Static Site Export – Static Site Generator', 'aouwal-static-site-export' ) . '</span>';
@@ -187,14 +219,17 @@ class AOUWAL_Admin {
 			esc_html__( 'Abdul Aouwal', 'aouwal-static-site-export' )
 		);
 		echo '</span>';
+		echo '<span class="aouwal-app-meta">';
+		echo '<span class="aouwal-pill ' . esc_attr( $pill['class'] ) . '">' . esc_html( $pill['label'] ) . '</span>';
 		echo '<a class="aouwal-brand-site" href="https://abdulaouwal.com" target="_blank" rel="noopener noreferrer">abdulaouwal.com</a>';
-		echo '</div>';
+		echo '</span>';
+		echo '</header>';
 
 		if ( isset( $_GET['settings-updated'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 			echo '<div class="notice notice-success is-dismissible"><p>' . esc_html__( 'Settings saved.', 'aouwal-static-site-export' ) . '</p></div>';
 		}
 
-		echo '<h2 class="nav-tab-wrapper aouwal-tabs">';
+		echo '<nav class="nav-tab-wrapper aouwal-tabs" aria-label="' . esc_attr__( 'Static export screens', 'aouwal-static-site-export' ) . '">';
 		foreach ( $tabs as $key => $label ) {
 			$url   = add_query_arg(
 				array(
@@ -204,9 +239,20 @@ class AOUWAL_Admin {
 				admin_url( 'admin.php' )
 			);
 			$class = 'nav-tab' . ( $tab === $key ? ' nav-tab-active' : '' );
-			echo '<a class="' . esc_attr( $class ) . '" href="' . esc_url( $url ) . '">' . esc_html( $label ) . '</a>';
+			echo '<a class="' . esc_attr( $class ) . '" href="' . esc_url( $url ) . '"' . ( $tab === $key ? ' aria-current="page"' : '' ) . '>' . esc_html( $label ) . '</a>';
 		}
-		echo '</h2>';
+		echo '</nav>';
+
+		echo '<div class="aouwal-page">';
+		echo '<div class="aouwal-page-head">';
+		echo '<div>';
+		echo '<h1>' . esc_html( $tabs[ $tab ] ) . '</h1>';
+		echo '<p class="aouwal-page-description">' . esc_html( $descriptions[ $tab ] ) . '</p>';
+		echo '</div>';
+		if ( 'export' !== $tab ) {
+			echo '<a class="button button-primary" href="' . esc_url( $export_url ) . '">' . esc_html( $action_label ) . '</a>';
+		}
+		echo '</div>';
 
 		switch ( $tab ) {
 			case 'export':
@@ -215,12 +261,72 @@ class AOUWAL_Admin {
 			case 'deploy':
 				require AOUWAL_PLUGIN_DIR . 'admin/views/deploy.php';
 				break;
-			default:
+			case 'settings':
 				require AOUWAL_PLUGIN_DIR . 'admin/views/settings.php';
+				break;
+			default:
+				require AOUWAL_PLUGIN_DIR . 'admin/views/overview.php';
 				break;
 		}
 
 		echo '</div>';
+		echo '<div id="aouwal-toasts" class="aouwal-toasts" role="status" aria-live="polite" aria-atomic="false"></div>';
+		echo '</div>';
+	}
+
+	/**
+	 * Status label and class for the shell header.
+	 *
+	 * @param array $state Exporter status.
+	 * @return array{label:string,class:string}
+	 */
+	protected function status_pill( array $state ) {
+		if ( ! empty( $state['running'] ) ) {
+			return array(
+				'label' => __( 'Exporting', 'aouwal-static-site-export' ),
+				'class' => 'is-running',
+			);
+		}
+		if ( ! empty( $state['paused'] ) ) {
+			return array(
+				'label' => __( 'Paused', 'aouwal-static-site-export' ),
+				'class' => 'is-paused',
+			);
+		}
+		if ( ! empty( $state['active_job'] ) ) {
+			return array(
+				'label' => __( 'Restored snapshot', 'aouwal-static-site-export' ),
+				'class' => 'is-info',
+			);
+		}
+		if ( '' === $state['job_id'] ) {
+			return array(
+				'label' => __( 'No export yet', 'aouwal-static-site-export' ),
+				'class' => 'is-idle',
+			);
+		}
+		if ( 'done' === $state['phase'] && ! empty( $state['counts']['error'] ) ) {
+			return array(
+				'label' => __( 'Needs attention', 'aouwal-static-site-export' ),
+				'class' => 'is-warning',
+			);
+		}
+		if ( 'cancelled' === $state['phase'] ) {
+			return array(
+				'label' => __( 'Cancelled', 'aouwal-static-site-export' ),
+				'class' => 'is-warning',
+			);
+		}
+		if ( 'done' === $state['phase'] ) {
+			return array(
+				'label' => __( 'Ready', 'aouwal-static-site-export' ),
+				'class' => 'is-ready',
+			);
+		}
+		return array(
+			'label' => __( 'Ready', 'aouwal-static-site-export' ),
+			'class' => 'is-idle',
+		);
 	}
 
 	/**

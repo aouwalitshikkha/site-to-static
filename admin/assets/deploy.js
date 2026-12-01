@@ -125,6 +125,9 @@
 			function done() {
 				var label = $btn.text();
 				$btn.text( i18n.copied || 'Copied' );
+				if ( window.AOUWAL_UI && window.AOUWAL_UI.toast ) {
+					window.AOUWAL_UI.toast( i18n.copied || 'Copied', 'success', 2500 );
+				}
 				window.setTimeout( function () {
 					$btn.text( label );
 				}, 1500 );

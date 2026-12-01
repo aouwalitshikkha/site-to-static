@@ -43,7 +43,7 @@ class AOUWAL_Admin_Operations {
 		}
 		unset( $hook_suffix );
 
-		wp_enqueue_script( 'aouwal-operations', AOUWAL_PLUGIN_URL . 'admin/assets/operations.js', array( 'jquery' ), AOUWAL_VERSION, true );
+		wp_enqueue_script( 'aouwal-operations', AOUWAL_PLUGIN_URL . 'admin/assets/operations.js', array( 'jquery' ), aouwal_asset_version( 'admin/assets/operations.js' ), true );
 		wp_localize_script(
 			'aouwal-operations',
 			'AOUWAL_OPS',
@@ -56,6 +56,7 @@ class AOUWAL_Admin_Operations {
 				'auditNonce'   => wp_create_nonce( 'aouwal_audit_report' ),
 				'i18n'         => array(
 					'restoring'        => __( 'Restoring export…', 'aouwal-static-site-export' ),
+					'restored'         => __( 'Export restored.', 'aouwal-static-site-export' ),
 					'restore_confirm'  => __( 'Make this export the active snapshot? Static mode will serve it and Deploy will publish it.', 'aouwal-static-site-export' ),
 					'restore_latest'   => __( 'Use the newest export again?', 'aouwal-static-site-export' ),
 					'verifying'        => __( 'Verifying export…', 'aouwal-static-site-export' ),

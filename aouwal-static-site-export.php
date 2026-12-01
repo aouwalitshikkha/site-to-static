@@ -25,6 +25,20 @@ define( 'AOUWAL_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'AOUWAL_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
 define( 'AOUWAL_PLUGIN_BASENAME', plugin_basename( __FILE__ ) );
 
+/**
+ * Cache-busting version for an admin asset.
+ *
+ * The plugin version only changes on release, so a development build would
+ * otherwise keep serving the previous CSS or JS from the browser cache.
+ *
+ * @param string $relative Path relative to the plugin root.
+ * @return string
+ */
+function aouwal_asset_version( $relative ) {
+	$file = AOUWAL_PLUGIN_DIR . ltrim( (string) $relative, '/' );
+	return AOUWAL_VERSION . ( file_exists( $file ) ? '.' . filemtime( $file ) : '' );
+}
+
 require_once AOUWAL_PLUGIN_DIR . 'includes/class-brand.php';
 require_once AOUWAL_PLUGIN_DIR . 'includes/class-settings.php';
 require_once AOUWAL_PLUGIN_DIR . 'includes/class-network.php';

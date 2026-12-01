@@ -42,7 +42,15 @@ $aouwal_active_id = isset( $aouwal_state['active_job'] ) ? (string) $aouwal_stat
 		</div>
 	<?php endif; ?>
 
-	<p class="aouwal-intro">
+	<section class="aouwal-card aouwal-run-card">
+		<div class="aouwal-card-head">
+			<div>
+				<p class="aouwal-eyebrow"><?php esc_html_e( 'Build', 'aouwal-static-site-export' ); ?></p>
+				<h2><?php esc_html_e( 'Run export', 'aouwal-static-site-export' ); ?></h2>
+			</div>
+		</div>
+
+		<p class="aouwal-intro">
 		<?php esc_html_e( 'Generate a static copy of your site. The plugin crawls every page, downloads and localizes all assets, then packages everything into a ZIP you can push to GitHub and deploy on Cloudflare Pages.', 'aouwal-static-site-export' ); ?>
 	</p>
 
@@ -81,8 +89,10 @@ $aouwal_active_id = isset( $aouwal_state['active_job'] ) ? (string) $aouwal_stat
 	</div>
 
 	<div class="aouwal-result" id="aouwal-result" hidden></div>
+	</section>
 
 	<?php if ( $aouwal_is_done ) : ?>
+	<section class="aouwal-card aouwal-health-card">
 		<h2><?php esc_html_e( 'Crawl health', 'aouwal-static-site-export' ); ?></h2>
 		<div class="aouwal-health">
 			<p>
@@ -156,8 +166,10 @@ $aouwal_active_id = isset( $aouwal_state['active_job'] ) ? (string) $aouwal_stat
 				</p>
 			<?php endif; ?>
 		</div>
+	</section>
 	<?php endif; ?>
 
+	<section class="aouwal-card aouwal-history-card">
 	<h2><?php esc_html_e( 'Previous exports', 'aouwal-static-site-export' ); ?></h2>
 	<p class="description">
 		<?php
@@ -177,6 +189,7 @@ $aouwal_active_id = isset( $aouwal_state['active_job'] ) ? (string) $aouwal_stat
 		?>
 	</p>
 
+	<div class="aouwal-table-scroll">
 	<table class="widefat striped aouwal-history">
 		<thead>
 			<tr>
@@ -220,7 +233,7 @@ $aouwal_active_id = isset( $aouwal_state['active_job'] ) ? (string) $aouwal_stat
 							<?php if ( $aouwal_is_active ) : ?>
 								<span class="aouwal-badge aouwal-badge-active"><?php esc_html_e( 'Active', 'aouwal-static-site-export' ); ?></span>
 							<?php else : ?>
-								<?php echo esc_html( $aouwal_job['phase'] ); ?>
+								<span class="aouwal-badge aouwal-badge-<?php echo esc_attr( $aouwal_job['phase'] ); ?>"><?php echo esc_html( $aouwal_job['phase'] ); ?></span>
 							<?php endif; ?>
 						</td>
 						<td class="aouwal-actions">
@@ -275,10 +288,14 @@ $aouwal_active_id = isset( $aouwal_state['active_job'] ) ? (string) $aouwal_stat
 			<?php endif; ?>
 		</tbody>
 	</table>
+	</div>
 
 	<div class="aouwal-inspect" id="aouwal-inspect" hidden></div>
+	</section>
 
-	<h2><?php esc_html_e( 'Compare and preview exports', 'aouwal-static-site-export' ); ?></h2>
+	<details class="aouwal-card aouwal-accordion" open>
+		<summary><?php esc_html_e( 'Compare and preview exports', 'aouwal-static-site-export' ); ?></summary>
+		<div class="aouwal-accordion-body">
 	<p class="description"><?php esc_html_e( 'Compare the files of two finished exports, or open the same page from both side by side at a chosen viewport width.', 'aouwal-static-site-export' ); ?></p>
 	<p class="description"><?php esc_html_e( 'The side-by-side preview works on every host. A pixel screenshot diff needs a headless browser on the server, so it is not bundled and is not required for the preview.', 'aouwal-static-site-export' ); ?></p>
 
@@ -337,6 +354,13 @@ $aouwal_active_id = isset( $aouwal_state['active_job'] ) ? (string) $aouwal_stat
 		</div>
 	</div>
 
-	<h2><?php esc_html_e( 'Log', 'aouwal-static-site-export' ); ?></h2>
+		</div>
+	</details>
+
+	<details class="aouwal-card aouwal-accordion">
+		<summary><?php esc_html_e( 'Log', 'aouwal-static-site-export' ); ?></summary>
+		<div class="aouwal-accordion-body">
 	<pre class="aouwal-log" id="aouwal-log"></pre>
+		</div>
+	</details>
 </div>

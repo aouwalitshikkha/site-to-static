@@ -268,8 +268,6 @@ unset( $aouwal_post_types['attachment'] );
 				<p class="description"><?php esc_html_e( 'Optional _headers syntax. Put a path on its own line, then indented "Name: value" lines. These rules are written before the default cache rules, so a matching path can override them. Leave blank to use only the defaults.', 'aouwal-static-site-export' ); ?></p>
 			</td>
 		</tr>
-			</td>
-		</tr>
 		<tr>
 			<th scope="row"><?php esc_html_e( '404 page', 'aouwal-static-site-export' ); ?></th>
 			<td>

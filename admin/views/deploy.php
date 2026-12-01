@@ -45,6 +45,7 @@ $aouwal_can_deploy   = $aouwal_last && isset( $aouwal_last['phase'] ) && AOUWAL_
 $aouwal_publications = AOUWAL_Deploy::publications();
 ?>
 <div class="aouwal-deploy">
+	<section class="aouwal-card">
 	<h2><?php esc_html_e( 'Your last export', 'aouwal-static-site-export' ); ?></h2>
 	<?php if ( $aouwal_download_url ) : ?>
 		<p>
@@ -56,7 +57,9 @@ $aouwal_publications = AOUWAL_Deploy::publications();
 	<?php else : ?>
 		<p class="description"><?php esc_html_e( 'No export yet. Run an export from the Export tab first.', 'aouwal-static-site-export' ); ?></p>
 	<?php endif; ?>
+	</section>
 
+	<section class="aouwal-card">
 	<h2><?php esc_html_e( 'Direct deployment', 'aouwal-static-site-export' ); ?></h2>
 	<p class="description">
 		<?php esc_html_e( 'Push the finished export to a host from this screen. Deployment targets are off by default, so nothing is sent anywhere until you enable one and save a token.', 'aouwal-static-site-export' ); ?>
@@ -276,7 +279,9 @@ $aouwal_publications = AOUWAL_Deploy::publications();
 
 		<?php submit_button( __( 'Save deployment settings', 'aouwal-static-site-export' ) ); ?>
 	</form>
+	</section>
 
+	<section class="aouwal-card">
 	<h2><?php esc_html_e( 'Deployment actions', 'aouwal-static-site-export' ); ?></h2>
 	<p>
 		<button type="button" class="button" id="aouwal-deploy-test" <?php disabled( ! $aouwal_any_ready ); ?>>
@@ -336,7 +341,9 @@ $aouwal_publications = AOUWAL_Deploy::publications();
 			</tbody>
 		</table>
 	<?php endif; ?>
+	</section>
 
+	<section class="aouwal-card">
 	<h2><?php esc_html_e( 'Publication history', 'aouwal-static-site-export' ); ?></h2>
 	<p class="description"><?php esc_html_e( 'Every successful deployment is recorded per target. Rollback restores a previous publication without crawling the site again. The old export is kept while it can still be rolled back.', 'aouwal-static-site-export' ); ?></p>
 
@@ -356,6 +363,7 @@ $aouwal_publications = AOUWAL_Deploy::publications();
 			?>
 			<?php if ( ! empty( $aouwal_rows ) ) : ?>
 				<h3><?php echo esc_html( $aouwal_target['label'] ); ?></h3>
+				<div class="aouwal-table-scroll">
 				<table class="widefat striped">
 					<thead>
 						<tr>
@@ -383,7 +391,7 @@ $aouwal_publications = AOUWAL_Deploy::publications();
 									<?php if ( $aouwal_live ) : ?>
 										<span class="aouwal-badge aouwal-badge-active"><?php esc_html_e( 'Live', 'aouwal-static-site-export' ); ?></span>
 									<?php else : ?>
-										<?php echo esc_html( isset( $aouwal_pub['status'] ) ? $aouwal_pub['status'] : '' ); ?>
+										<span class="aouwal-badge aouwal-badge-<?php echo esc_attr( isset( $aouwal_pub['status'] ) ? $aouwal_pub['status'] : 'idle' ); ?>"><?php echo esc_html( isset( $aouwal_pub['status'] ) ? $aouwal_pub['status'] : '' ); ?></span>
 									<?php endif; ?>
 								</td>
 								<td>
@@ -397,10 +405,13 @@ $aouwal_publications = AOUWAL_Deploy::publications();
 						<?php endforeach; ?>
 					</tbody>
 				</table>
+				</div>
 			<?php endif; ?>
 		<?php endforeach; ?>
 	<?php endif; ?>
+	</section>
 
+	<section class="aouwal-card">
 	<h2><?php esc_html_e( 'Server rules for Apache and nginx', 'aouwal-static-site-export' ); ?></h2>
 	<p class="description"><?php esc_html_e( 'Copy these rules when the export is hosted on a normal Apache or nginx server. The Apache file is also written into the ZIP when "Apache .htaccess file" is enabled in Settings. nginx ignores .htaccess, so use the nginx snippet instead.', 'aouwal-static-site-export' ); ?></p>
 
@@ -414,8 +425,11 @@ $aouwal_publications = AOUWAL_Deploy::publications();
 		<p><button type="button" class="button aouwal-copy" data-target="aouwal-nginx"><?php esc_html_e( 'Copy nginx rules', 'aouwal-static-site-export' ); ?></button></p>
 		<p class="description"><?php esc_html_e( 'The nginx snippet assumes the export is the document root. For a subdirectory install, adjust the try_files and error_page paths to match the Public URL path.', 'aouwal-static-site-export' ); ?></p>
 	</div>
+	</section>
 
-	<h2><?php esc_html_e( 'Deploy to Cloudflare Pages via GitHub', 'aouwal-static-site-export' ); ?></h2>
+	<details class="aouwal-card aouwal-accordion">
+		<summary><?php esc_html_e( 'Deploy to Cloudflare Pages via GitHub', 'aouwal-static-site-export' ); ?></summary>
+		<div class="aouwal-accordion-body">
 	<ol class="aouwal-steps">
 		<li>
 			<p><strong><?php esc_html_e( 'Download the export and unzip it into a new folder.', 'aouwal-static-site-export' ); ?></strong></p>
@@ -444,6 +458,8 @@ git push -u origin main</pre>
 			<p><strong><?php esc_html_e( 'Every future push redeploys automatically.', 'aouwal-static-site-export' ); ?></strong></p>
 		</li>
 	</ol>
+		</div>
+	</details>
 
 	<div class="notice notice-info inline">
 		<p>
