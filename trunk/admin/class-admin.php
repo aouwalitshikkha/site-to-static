@@ -149,6 +149,8 @@ class AOUWAL_Admin {
 					'error'     => __( 'The request did not reach the server. Try again.', 'aouwal-static-site-export' ),
 					'done'      => __( 'Deployment finished.', 'aouwal-static-site-export' ),
 					'failed'    => __( 'Deployment failed.', 'aouwal-static-site-export' ),
+					'copy'      => __( 'Copy', 'aouwal-static-site-export' ),
+					'copied'    => __( 'Copied', 'aouwal-static-site-export' ),
 				),
 			)
 		);
