@@ -36,9 +36,26 @@
 		$( '#aouwal-deploy-spinner' ).toggleClass( 'is-active', busyState );
 	}
 
+	// Saving is only allowed for values a connection test verified.
+	function lockSave( locked, message ) {
+		$( '#aouwal-deploy-save' ).prop( 'disabled', !! locked );
+		if ( message ) {
+			$( '#aouwal-deploy-save-hint' ).text( message );
+		}
+	}
+
+	function setStatus( status ) {
+		if ( ! status || ! status.label ) {
+			return;
+		}
+		$( '#aouwal-deploy-status' )
+			.attr( 'class', 'aouwal-deploy-status is-' + ( status.state || 'off' ) )
+			.text( status.label );
+	}
+
 	$( function () {
 		$( document ).on( 'change', 'form.aouwal-deploy-target-form input[type="checkbox"][id$="_enabled"]', function () {
-			var $status = $( '.aouwal-deploy-target-view .aouwal-deploy-status' ).first();
+			var $status = $( '#aouwal-deploy-status' );
 			if ( ! $status.length ) {
 				return;
 			}
@@ -48,34 +65,45 @@
 				.text( this.checked ? ( i18n.enabled || 'Enabled' ) : ( i18n.off || 'Off' ) );
 		} );
 
+		// Editing any value invalidates the result of the last test.
+		$( document ).on( 'input change', 'form.aouwal-deploy-target-form input, form.aouwal-deploy-target-form select, form.aouwal-deploy-target-form textarea', function () {
+			lockSave( true, i18n.locked || 'Run Test connection to enable saving.' );
+		} );
+
 		$( document ).on( 'click', '.aouwal-deploy-test-target', function () {
 			var $btn   = $( this );
 			var target = $btn.attr( 'data-target' );
+			var $form  = $btn.closest( 'form' );
 			var $box   = $( '.aouwal-deploy-test-result' ).first();
 			if ( ! target ) {
 				return;
 			}
 
 			$btn.prop( 'disabled', true );
+			lockSave( true );
 			$box.removeClass( 'is-success is-error' ).addClass( 'is-testing' ).text( i18n.testing || 'Testing connection…' );
 
 			$.post( cfg.ajaxUrl, {
 				action: 'aouwal_deploy_test',
 				nonce: cfg.nonce,
-				target: target
+				target: target,
+				form: $form.length ? $form.serialize() : ''
 			} ).done( function ( response ) {
-				if ( response && response.success && response.data && response.data.results && response.data.results.length ) {
-					var row = response.data.results[ 0 ];
+				var data = response && response.data ? response.data : {};
+				var row  = data.results && data.results.length ? data.results[ 0 ] : null;
+				if ( row ) {
 					$box
 						.removeClass( 'is-testing' )
 						.addClass( row.ok ? 'is-success' : 'is-error' )
-						.text( row.message || ( row.ok ? ( i18n.done || 'Connected.' ) : ( i18n.failed || 'Failed.' ) ) );
+						.text( row.message || ( row.ok ? ( i18n.tested || 'Connected.' ) : ( i18n.testFail || 'Failed.' ) ) );
+					lockSave( ! row.ok, row.ok ? ( i18n.tested || 'Connection verified.' ) : ( i18n.testFail || 'The connection test failed.' ) );
+					setStatus( data.status );
 					return;
 				}
 				$box
 					.removeClass( 'is-testing' )
 					.addClass( 'is-error' )
-					.text( ( response && response.data && response.data.message ) || i18n.failed || 'Failed.' );
+					.text( data.message || i18n.testFail || 'Failed.' );
 			} ).fail( function () {
 				$box.removeClass( 'is-testing' ).addClass( 'is-error' ).text( i18n.error || 'The request did not reach the server.' );
 			} ).always( function () {

@@ -62,6 +62,12 @@
 			} catch ( e ) {}
 		}
 
+		var $flash = $( '#aouwal-flash' );
+		if ( $flash.length ) {
+			toast( $flash.attr( 'data-message' ), $flash.attr( 'data-type' ) || 'success' );
+			$flash.remove();
+		}
+
 		var $log = $( '#aouwal-log' );
 		if ( $log.length ) {
 			try {

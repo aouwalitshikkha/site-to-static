@@ -1307,27 +1307,19 @@
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
+	justify-content: center;
 	gap: 12px;
 	margin-top: 16px;
 	padding-top: 16px;
 	border-top: 1px solid #e2e8f0;
 }
 
-.aouwal-deploy-settings .aouwal-deploy-settings-actions .submit {
-	position: static;
-	display: inline-block;
-	width: auto;
-	margin: 0;
-	padding: 0;
-	background: none;
-	border: 0;
-	border-radius: 0;
-	box-shadow: none;
-	backdrop-filter: none;
+.aouwal-deploy-save-hint {
+	margin: 16px 0 0;
 }
 
 .aouwal-deploy-test-result {
-	flex: 1 1 100%;
+	margin-top: 8px;
 	font-size: 13px;
 	line-height: 1.5;
 }
@@ -1342,6 +1334,15 @@
 
 .aouwal-deploy-test-result.is-error {
 	color: #b91c1c;
+}
+
+.aouwal-deploy-test-result p {
+	margin: 0 0 4px;
+}
+
+.aouwal-deploy-check-time {
+	color: #64748b;
+	font-size: 12px;
 }
 
 .aouwal-deploy-status {
@@ -1370,6 +1371,11 @@
 .aouwal-deploy-status.is-warn {
 	background: #fffbeb;
 	color: #b45309;
+}
+
+.aouwal-deploy-status.is-bad {
+	background: #fef2f2;
+	color: #b91c1c;
 }
 
 .aouwal-export > h2 {

@@ -38,6 +38,17 @@ class AOUWAL_Deploy {
 	const PUB_OPTION = 'aouwal_publications';
 
 	/**
+	 * Last connection test result per target.
+	 *
+	 * Kept out of the settings option so saving a target can drop a stale
+	 * result without touching credentials, and so the state never becomes a
+	 * deployment setting.
+	 *
+	 * @var string
+	 */
+	const CHECK_OPTION = 'aouwal_deploy_checks';
+
+	/**
 	 * Publication rows kept per target.
 	 *
 	 * @var int
@@ -58,6 +69,17 @@ class AOUWAL_Deploy {
 	 * @var int
 	 */
 	const TREE_CHUNK = 100;
+
+	/**
+	 * Settings used by one connection test instead of the stored option.
+	 *
+	 * A test has to check the values in the form, otherwise a new token can
+	 * never be tested before it is saved. The override lives only for the
+	 * duration of one call and is never written anywhere.
+	 *
+	 * @var array|null
+	 */
+	protected static $preview = null;
 
 	/**
 	 * Default deployment settings.
@@ -99,6 +121,10 @@ class AOUWAL_Deploy {
 	 * @return array
 	 */
 	public static function all() {
+		if ( is_array( self::$preview ) ) {
+			return self::$preview;
+		}
+
 		$saved = get_option( self::OPTION, array() );
 		if ( ! is_array( $saved ) ) {
 			$saved = array();
@@ -858,7 +884,7 @@ class AOUWAL_Deploy {
 	 * deploy method for every target. Adding a target means one entry here plus
 	 * its settings and methods.
 	 *
-	 * @return array<string,array{label:string,description:string,configured:string,summary:string,test:string,deploy:string}>
+	 * @return array<string,array{label:string,description:string,configured:string,summary:string,test:string,deploy:string,keys:string[]}>
 	 */
 	public static function targets() {
 		return array(
@@ -869,6 +895,7 @@ class AOUWAL_Deploy {
 				'summary'     => 'github_summary',
 				'test'        => 'test_github',
 				'deploy'      => 'deploy_github',
+				'keys'        => array( 'github_owner', 'github_repo', 'github_branch', 'github_token' ),
 			),
 			'cloudflare' => array(
 				'label'       => __( 'Cloudflare Pages', 'aouwal-static-site-export' ),
@@ -877,6 +904,7 @@ class AOUWAL_Deploy {
 				'summary'     => 'cloudflare_summary',
 				'test'        => 'test_cloudflare',
 				'deploy'      => 'deploy_cloudflare',
+				'keys'        => array( 'cloudflare_account_id', 'cloudflare_project', 'cloudflare_token' ),
 			),
 			'netlify'    => array(
 				'label'       => __( 'Netlify', 'aouwal-static-site-export' ),
@@ -885,6 +913,7 @@ class AOUWAL_Deploy {
 				'summary'     => 'netlify_summary',
 				'test'        => 'test_netlify',
 				'deploy'      => 'deploy_netlify',
+				'keys'        => array( 'netlify_site_id', 'netlify_token' ),
 			),
 		);
 	}
@@ -919,8 +948,18 @@ class AOUWAL_Deploy {
 			);
 		}
 
+		$check   = self::check( $target );
 		$enabled = (bool) self::get( $target . '_enabled' );
 		$ready   = (bool) call_user_func( array( __CLASS__, $targets[ $target ]['configured'] ) );
+
+		// A failed connection test outranks every other state: the saved values
+		// are known to be wrong, so the card must not look healthy.
+		if ( $check && empty( $check['ok'] ) ) {
+			return array(
+				'state' => 'bad',
+				'label' => __( 'Bad configuration', 'aouwal-static-site-export' ),
+			);
+		}
 
 		if ( $enabled && $ready ) {
 			return array(
@@ -945,6 +984,162 @@ class AOUWAL_Deploy {
 			'state' => 'off',
 			'label' => __( 'Off', 'aouwal-static-site-export' ),
 		);
+	}
+
+	/**
+	 * Last connection test result per target.
+	 *
+	 * @return array<string,array{ok:bool,message:string,time:int,fingerprint:string}>
+	 */
+	public static function checks() {
+		$stored = get_option( self::CHECK_OPTION, array() );
+		return is_array( $stored ) ? $stored : array();
+	}
+
+	/**
+	 * Last connection test result for one target.
+	 *
+	 * @param string $target Target key.
+	 * @return array{ok:bool,message:string,time:int,fingerprint:string}|null
+	 */
+	public static function check( $target ) {
+		$checks = self::checks();
+		if ( ! isset( $checks[ $target ] ) || ! is_array( $checks[ $target ] ) ) {
+			return null;
+		}
+
+		return wp_parse_args(
+			$checks[ $target ],
+			array(
+				'ok'          => false,
+				'message'     => '',
+				'time'        => 0,
+				'fingerprint' => '',
+			)
+		);
+	}
+
+	/**
+	 * Record the outcome of a connection test.
+	 *
+	 * The fingerprint binds the result to the exact values that were tested,
+	 * so changing a credential invalidates it and forces another test.
+	 *
+	 * @param string $target      Target key.
+	 * @param bool   $ok          Whether the test succeeded.
+	 * @param string $message     Result message.
+	 * @param string $fingerprint Hash of the tested values.
+	 * @return void
+	 */
+	public static function record_check( $target, $ok, $message, $fingerprint = '' ) {
+		$checks = self::checks();
+
+		$checks[ $target ] = array(
+			'ok'          => (bool) $ok,
+			'message'     => (string) $message,
+			'time'        => time(),
+			'fingerprint' => (string) $fingerprint,
+		);
+
+		update_option( self::CHECK_OPTION, $checks, false );
+	}
+
+	/**
+	 * Forget the stored test result for one target.
+	 *
+	 * @param string $target Target key.
+	 * @return void
+	 */
+	public static function clear_check( $target ) {
+		$checks = self::checks();
+		if ( ! isset( $checks[ $target ] ) ) {
+			return;
+		}
+
+		unset( $checks[ $target ] );
+		update_option( self::CHECK_OPTION, $checks, false );
+	}
+
+	/**
+	 * Hash of the connection values in one form submission.
+	 *
+	 * Only the fields a connection test actually reads are hashed, so toggling
+	 * automatic deployment does not force another test. The same request data
+	 * reaches both the test and the save, so the hash is stable between them.
+	 *
+	 * @param string $target Target key.
+	 * @param array  $input  Raw submitted values, already unslashed.
+	 * @return string
+	 */
+	public static function fingerprint( $target, array $input ) {
+		$targets = self::targets();
+		if ( ! isset( $targets[ $target ]['keys'] ) ) {
+			return '';
+		}
+
+		$keys   = $targets[ $target ]['keys'];
+		$keys[] = $target . '_clear';
+
+		$row = array();
+		foreach ( $keys as $key ) {
+			$row[ $key ] = isset( $input[ $key ] ) ? trim( (string) $input[ $key ] ) : '';
+		}
+		ksort( $row );
+
+		return md5( (string) wp_json_encode( $row ) );
+	}
+
+	/**
+	 * Refuse a deployment save that no connection test verified.
+	 *
+	 * The browser disables Save until a test passes, but a form can still be
+	 * submitted with Enter, so the same rule is enforced here. Returning the
+	 * stored value leaves the option untouched and shows the reason.
+	 *
+	 * @param array $value     New settings.
+	 * @param array $old_value Stored settings.
+	 * @return array
+	 */
+	public static function guard_save( $value, $old_value ) {
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- options.php verifies the settings nonce before this filter runs.
+		$request = wp_unslash( $_POST );
+
+		if ( ! isset( $request['option_page'], $request['aouwal_deploy'] ) ) {
+			return $value;
+		}
+		if ( 'aouwal_deploy_group' !== sanitize_key( (string) $request['option_page'] ) ) {
+			return $value;
+		}
+
+		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Sanitized by sanitize() before this filter runs.
+		$input = $request['aouwal_deploy'];
+		if ( ! is_array( $input ) ) {
+			return $value;
+		}
+
+		$targets = self::targets();
+		$scope   = isset( $input['_scope'] ) ? sanitize_key( (string) $input['_scope'] ) : '';
+		if ( '' === $scope || ! isset( $targets[ $scope ] ) ) {
+			return $value;
+		}
+
+		$check = self::check( $scope );
+		if ( $check && ! empty( $check['ok'] ) && '' !== $check['fingerprint'] ) {
+			if ( hash_equals( $check['fingerprint'], self::fingerprint( $scope, $input ) ) ) {
+				return $value;
+			}
+		}
+
+		self::notice(
+			'aouwal_deploy_untested',
+			sprintf(
+				/* translators: %s: deployment target name, such as GitHub or Netlify. */
+				__( 'The %s settings were not saved. Run Test connection first, then save the values it verified.', 'aouwal-static-site-export' ),
+				self::target_label( $scope )
+			)
+		);
+
+		return $old_value;
 	}
 
 	/**
@@ -1035,10 +1230,16 @@ class AOUWAL_Deploy {
 	/**
 	 * Test one deployment target.
 	 *
-	 * @param string $target Target key.
+	 * When values are passed the test runs against those values instead of the
+	 * saved ones, so a token can be checked before it is stored. Either way the
+	 * result is recorded, which is what makes a failure visible as a bad
+	 * configuration instead of a silent no-op.
+	 *
+	 * @param string     $target Target key.
+	 * @param array|null $values Raw submitted values, or null for the stored settings.
 	 * @return array Result row with target, ok and message.
 	 */
-	public static function test_target( $target ) {
+	public static function test_target( $target, $values = null ) {
 		$map = self::targets();
 		if ( ! isset( $map[ $target ] ) ) {
 			return array(
@@ -1047,34 +1248,32 @@ class AOUWAL_Deploy {
 				'message' => __( 'Unknown deployment target.', 'aouwal-static-site-export' ),
 			);
 		}
-		if ( ! self::get( $target . '_enabled' ) ) {
-			return array(
-				'target'  => (string) $target,
-				'ok'      => false,
-				'message' => __( 'Enable the target and save its settings first.', 'aouwal-static-site-export' ),
-			);
-		}
-		if ( ! in_array( $target, self::enabled_targets(), true ) ) {
-			return array(
-				'target'  => (string) $target,
-				'ok'      => false,
-				'message' => __( 'Add the credentials for this target and save the settings first.', 'aouwal-static-site-export' ),
-			);
+
+		$previous = self::$preview;
+		$posted   = is_array( $values );
+		if ( $posted ) {
+			self::$preview = self::sanitize( array_merge( $values, array( '_scope' => $target ) ) );
 		}
 
 		$test = call_user_func( array( __CLASS__, $map[ $target ]['test'] ) );
-		if ( is_wp_error( $test ) ) {
-			return array(
-				'target'  => (string) $target,
-				'ok'      => false,
-				'message' => $test->get_error_message(),
-			);
-		}
+
+		$ok      = ! is_wp_error( $test );
+		$message = $ok
+			? ( isset( $test['message'] ) ? (string) $test['message'] : '' )
+			: $test->get_error_message();
+
+		self::record_check( $target, $ok, $message, $posted ? self::fingerprint( $target, $values ) : '' );
+
+		// Read the pill while the tested values are still in effect, so a
+		// verified form shows the state it will have once saved.
+		$status        = self::status( $target );
+		self::$preview = $previous;
 
 		return array(
 			'target'  => (string) $target,
-			'ok'      => true,
-			'message' => isset( $test['message'] ) ? (string) $test['message'] : '',
+			'ok'      => $ok,
+			'message' => $message,
+			'status'  => $status,
 		);
 	}
 
@@ -1138,18 +1337,22 @@ class AOUWAL_Deploy {
 			$test = call_user_func( array( __CLASS__, $map[ $target ]['test'] ) );
 
 			if ( is_wp_error( $test ) ) {
+				$message   = $test->get_error_message();
 				$results[] = array(
 					'target'  => $target,
 					'ok'      => false,
-					'message' => $test->get_error_message(),
+					'message' => $message,
 				);
 			} else {
+				$message   = isset( $test['message'] ) ? (string) $test['message'] : '';
 				$results[] = array(
 					'target'  => $target,
 					'ok'      => true,
-					'message' => isset( $test['message'] ) ? (string) $test['message'] : '',
+					'message' => $message,
 				);
 			}
+
+			self::record_check( $target, ! is_wp_error( $test ), $message );
 		}
 		return $results;
 	}

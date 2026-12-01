@@ -39,6 +39,9 @@ class AOUWAL_Admin {
 		add_action( 'wp_ajax_aouwal_deploy_run', array( $this, 'ajax_deploy_run' ) );
 		add_action( 'admin_post_aouwal_purge_static', array( $this, 'purge_static_cache' ) );
 		add_action( 'admin_post_aouwal_download', array( $this, 'download_zip' ) );
+
+		// A deployment target may only be saved once its connection test passed.
+		add_filter( 'pre_update_option_' . AOUWAL_Deploy::OPTION, array( 'AOUWAL_Deploy', 'guard_save' ), 10, 2 );
 	}
 
 	/**
@@ -154,6 +157,9 @@ class AOUWAL_Admin {
 					'testing'   => __( 'Testing connection…', 'aouwal-static-site-export' ),
 					'enabled'   => __( 'Enabled', 'aouwal-static-site-export' ),
 					'off'       => __( 'Off', 'aouwal-static-site-export' ),
+					'locked'    => __( 'Run Test connection to enable saving.', 'aouwal-static-site-export' ),
+					'tested'    => __( 'Connection verified. Save the settings to keep these values.', 'aouwal-static-site-export' ),
+					'testFail'  => __( 'The connection test failed. Fix the values and test again.', 'aouwal-static-site-export' ),
 					'deploying' => __( 'Deploying…', 'aouwal-static-site-export' ),
 					'confirm'   => __( 'Deploy the last export to every enabled target now?', 'aouwal-static-site-export' ),
 					'error'     => __( 'The request did not reach the server. Try again.', 'aouwal-static-site-export' ),
@@ -242,8 +248,29 @@ class AOUWAL_Admin {
 		echo '</span>';
 		echo '</header>';
 
-		if ( isset( $_GET['settings-updated'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-			echo '<div class="notice notice-success is-dismissible"><p>' . esc_html__( 'Settings saved.', 'aouwal-static-site-export' ) . '</p></div>';
+		// options.php stores "Settings saved." as a success settings error. Show
+		// that one as a toast; keep real errors inline where they need reading.
+		$aouwal_flash  = '';
+		$aouwal_errors = get_settings_errors();
+		if ( ! empty( $aouwal_errors ) ) {
+			$aouwal_only_success = true;
+			foreach ( $aouwal_errors as $aouwal_error ) {
+				if ( ! isset( $aouwal_error['type'] ) || 'success' !== $aouwal_error['type'] ) {
+					$aouwal_only_success = false;
+					break;
+				}
+			}
+
+			if ( $aouwal_only_success ) {
+				$aouwal_flash = (string) $aouwal_errors[0]['message'];
+				delete_transient( 'settings_errors' );
+			} else {
+				settings_errors();
+			}
+		}
+
+		if ( '' !== $aouwal_flash ) {
+			echo '<span class="aouwal-flash" id="aouwal-flash" data-message="' . esc_attr( $aouwal_flash ) . '" data-type="success" hidden></span>';
 		}
 
 		echo '<nav class="nav-tab-wrapper aouwal-tabs" aria-label="' . esc_attr__( 'Static export screens', 'aouwal-static-site-export' ) . '">';
@@ -522,7 +549,11 @@ class AOUWAL_Admin {
 	}
 
 	/**
-	 * AJAX: test the GitHub connection.
+	 * AJAX: test a deployment connection.
+	 *
+	 * The per-target screen posts its whole form, so the test checks the values
+	 * in the form rather than the saved ones. That is what lets a new token be
+	 * verified before it is stored.
 	 *
 	 * @return void
 	 */
@@ -534,11 +565,22 @@ class AOUWAL_Admin {
 
 		$target = isset( $_POST['target'] ) ? sanitize_key( wp_unslash( $_POST['target'] ) ) : '';
 		if ( '' !== $target ) {
-			$result = AOUWAL_Deploy::test_target( $target );
+			$values = null;
+			if ( isset( $_POST['form'] ) ) {
+				$parsed = array();
+				// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Parsed into an array and sanitized by AOUWAL_Deploy::sanitize().
+				wp_parse_str( (string) wp_unslash( $_POST['form'] ), $parsed );
+				if ( isset( $parsed['aouwal_deploy'] ) && is_array( $parsed['aouwal_deploy'] ) ) {
+					$values = $parsed['aouwal_deploy'];
+				}
+			}
+
+			$result = AOUWAL_Deploy::test_target( $target, $values );
 			wp_send_json_success(
 				array(
 					'ok'      => ! empty( $result['ok'] ),
 					'results' => array( $result ),
+					'status'  => isset( $result['status'] ) ? $result['status'] : AOUWAL_Deploy::status( $target ),
 				)
 			);
 		}

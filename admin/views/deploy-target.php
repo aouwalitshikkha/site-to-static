@@ -15,10 +15,17 @@ if ( ! isset( $aouwal_active_target, $aouwal_targets_map ) || ! isset( $aouwal_t
 	return;
 }
 
-$aouwal_target     = $aouwal_targets_map[ $aouwal_active_target ];
-$aouwal_status     = AOUWAL_Deploy::status( $aouwal_active_target );
-$aouwal_is_enabled = (bool) AOUWAL_Deploy::get( $aouwal_active_target . '_enabled' );
-$aouwal_can_run    = $aouwal_can_deploy && in_array( $aouwal_active_target, $aouwal_targets, true );
+$aouwal_target      = $aouwal_targets_map[ $aouwal_active_target ];
+$aouwal_status      = AOUWAL_Deploy::status( $aouwal_active_target );
+$aouwal_check       = AOUWAL_Deploy::check( $aouwal_active_target );
+$aouwal_is_enabled  = (bool) AOUWAL_Deploy::get( $aouwal_active_target . '_enabled' );
+$aouwal_can_run     = $aouwal_can_deploy && in_array( $aouwal_active_target, $aouwal_targets, true );
+$aouwal_check_class = '';
+$aouwal_check_ok    = false;
+if ( $aouwal_check ) {
+	$aouwal_check_ok    = ! empty( $aouwal_check['ok'] );
+	$aouwal_check_class = $aouwal_check_ok ? ' is-success' : ' is-error';
+}
 ?>
 <div class="aouwal-deploy aouwal-deploy-target-view">
 	<p class="aouwal-back-link">
@@ -42,7 +49,7 @@ $aouwal_can_run    = $aouwal_can_deploy && in_array( $aouwal_active_target, $aou
 					?>
 				</h2>
 			</div>
-			<span class="aouwal-deploy-status is-<?php echo esc_attr( $aouwal_status['state'] ); ?>"><?php echo esc_html( $aouwal_status['label'] ); ?></span>
+			<span class="aouwal-deploy-status is-<?php echo esc_attr( $aouwal_status['state'] ); ?>" id="aouwal-deploy-status"><?php echo esc_html( $aouwal_status['label'] ); ?></span>
 		</div>
 		<p class="description"><?php echo esc_html( $aouwal_target['description'] ); ?></p>
 
@@ -228,51 +235,55 @@ $aouwal_can_run    = $aouwal_can_deploy && in_array( $aouwal_active_target, $aou
 				<?php endif; ?>
 			</table>
 
+			<p class="description aouwal-deploy-save-hint" id="aouwal-deploy-save-hint">
+				<?php if ( $aouwal_check_ok ) : ?>
+					<?php esc_html_e( 'The last connection test passed, so these settings can be saved. Change a credential and test again before saving a new configuration.', 'aouwal-static-site-export' ); ?>
+				<?php else : ?>
+					<?php esc_html_e( 'Test connection checks the values in this form, including a new token. Save settings unlocks after a successful test, so a wrong configuration is never stored.', 'aouwal-static-site-export' ); ?>
+				<?php endif; ?>
+			</p>
+			<div class="aouwal-deploy-test-result<?php echo esc_attr( $aouwal_check_class ); ?>" role="status" aria-live="polite">
+				<?php if ( $aouwal_check && '' !== (string) $aouwal_check['message'] ) : ?>
+					<p><?php echo esc_html( $aouwal_check['message'] ); ?></p>
+					<p class="aouwal-deploy-check-time">
+						<?php
+						printf(
+							/* translators: %s: date and time of the last connection test. */
+							esc_html__( 'Last tested %s.', 'aouwal-static-site-export' ),
+							esc_html( wp_date( (string) get_option( 'date_format' ) . ' ' . (string) get_option( 'time_format' ), (int) $aouwal_check['time'] ) )
+						);
+						?>
+					</p>
+				<?php endif; ?>
+			</div>
+
 			<div class="aouwal-deploy-settings-actions">
 				<button type="button" class="button aouwal-deploy-test-target" data-target="<?php echo esc_attr( $aouwal_active_target ); ?>">
 					<?php esc_html_e( 'Test connection', 'aouwal-static-site-export' ); ?>
 				</button>
-				<?php submit_button( __( 'Save settings', 'aouwal-static-site-export' ), 'primary', 'submit', true ); ?>
-				<span class="spinner" id="aouwal-deploy-spinner" aria-hidden="true"></span>
-			</div>
-			<p class="description"><?php esc_html_e( 'Test connection uses the saved values, so save a new token first and then test it.', 'aouwal-static-site-export' ); ?></p>
-			<div class="aouwal-deploy-test-result" role="status" aria-live="polite"></div>
-		</form>
-	</section>
-
-	<section class="aouwal-card">
-		<div class="aouwal-card-head">
-			<div>
-				<p class="aouwal-eyebrow"><?php esc_html_e( 'Publish', 'aouwal-static-site-export' ); ?></p>
-				<h2>
+				<button type="submit" class="button button-primary" id="aouwal-deploy-save" <?php disabled( ! $aouwal_check_ok ); ?>>
+					<?php esc_html_e( 'Save settings', 'aouwal-static-site-export' ); ?>
+				</button>
+				<button type="button" class="button aouwal-deploy-target" data-target="<?php echo esc_attr( $aouwal_active_target ); ?>" data-job="<?php echo $aouwal_can_run ? esc_attr( $aouwal_last['id'] ) : ''; ?>" <?php disabled( ! $aouwal_can_run ); ?>>
 					<?php
 					printf(
 						/* translators: %s: deployment target name, such as GitHub or Netlify. */
-						esc_html__( 'Deploy the latest export to %s', 'aouwal-static-site-export' ),
+						esc_html__( 'Deploy to %s', 'aouwal-static-site-export' ),
 						esc_html( $aouwal_target['label'] )
 					);
 					?>
-				</h2>
+				</button>
+				<span class="spinner" id="aouwal-deploy-spinner" aria-hidden="true"></span>
 			</div>
-		</div>
-		<p>
-			<button type="button" class="button button-primary aouwal-deploy-target" data-target="<?php echo esc_attr( $aouwal_active_target ); ?>" data-job="<?php echo $aouwal_can_run ? esc_attr( $aouwal_last['id'] ) : ''; ?>" <?php disabled( ! $aouwal_can_run ); ?>>
-				<?php
-				printf(
-					/* translators: %s: deployment target name, such as GitHub or Netlify. */
-					esc_html__( 'Deploy to %s', 'aouwal-static-site-export' ),
-					esc_html( $aouwal_target['label'] )
-				);
-				?>
-			</button>
-		</p>
-		<?php if ( ! $aouwal_can_deploy ) : ?>
-			<p class="description"><?php esc_html_e( 'Run and finish an export before deploying.', 'aouwal-static-site-export' ); ?></p>
-		<?php elseif ( ! $aouwal_is_enabled ) : ?>
-			<p class="description"><?php esc_html_e( 'Enable this target and save its settings to deploy.', 'aouwal-static-site-export' ); ?></p>
-		<?php elseif ( ! $aouwal_can_run ) : ?>
-			<p class="description"><?php esc_html_e( 'Add the credentials for this target and save the settings to deploy.', 'aouwal-static-site-export' ); ?></p>
-		<?php endif; ?>
-		<div id="aouwal-deploy-result" role="status" aria-live="polite"></div>
+
+			<?php if ( ! $aouwal_can_deploy ) : ?>
+				<p class="description"><?php esc_html_e( 'Run and finish an export before deploying.', 'aouwal-static-site-export' ); ?></p>
+			<?php elseif ( ! $aouwal_is_enabled ) : ?>
+				<p class="description"><?php esc_html_e( 'Enable this target and save its settings to deploy.', 'aouwal-static-site-export' ); ?></p>
+			<?php elseif ( ! $aouwal_can_run ) : ?>
+				<p class="description"><?php esc_html_e( 'Add the credentials for this target and save the settings to deploy.', 'aouwal-static-site-export' ); ?></p>
+			<?php endif; ?>
+			<div id="aouwal-deploy-result" role="status" aria-live="polite"></div>
+		</form>
 	</section>
 </div>

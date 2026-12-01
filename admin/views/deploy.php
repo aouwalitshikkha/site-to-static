@@ -104,7 +104,7 @@ if ( '' !== $aouwal_active_target ) {
 			</div>
 		</div>
 		<p class="description">
-			<?php esc_html_e( 'Push the finished export to a host from this screen. Deployment targets are off by default, so nothing is sent anywhere until you enable one and save a token.', 'aouwal-static-site-export' ); ?>
+			<?php esc_html_e( 'Push the finished export to a host from this screen. Deployment targets are off by default, so nothing is sent anywhere until you enable one, test the connection and save a token.', 'aouwal-static-site-export' ); ?>
 		</p>
 
 		<div class="aouwal-deploy-targets-grid">
@@ -164,7 +164,7 @@ if ( '' !== $aouwal_active_target ) {
 		<span class="spinner" id="aouwal-deploy-spinner" aria-hidden="true"></span>
 	</p>
 	<?php if ( ! $aouwal_any_ready ) : ?>
-		<p class="description"><?php esc_html_e( 'Enable a target, add its credentials and save the deployment settings to use these actions.', 'aouwal-static-site-export' ); ?></p>
+		<p class="description"><?php esc_html_e( 'Open a target, enable it, run Test connection and save its settings to use these actions.', 'aouwal-static-site-export' ); ?></p>
 	<?php elseif ( ! $aouwal_any_enabled ) : ?>
 		<p class="description"><?php esc_html_e( 'Credentials are saved. Enable a target in its configuration screen to make its button available.', 'aouwal-static-site-export' ); ?></p>
 	<?php elseif ( ! $aouwal_can_deploy ) : ?>
