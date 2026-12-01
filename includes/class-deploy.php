@@ -931,7 +931,7 @@ class AOUWAL_Deploy {
 		if ( $enabled ) {
 			return array(
 				'state' => 'warn',
-				'label' => __( 'Needs setup', 'aouwal-static-site-export' ),
+				'label' => __( 'Not configured', 'aouwal-static-site-export' ),
 			);
 		}
 		if ( $ready ) {
