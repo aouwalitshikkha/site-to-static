@@ -35,7 +35,14 @@ class AOUWAL_Scheduler {
 	 *
 	 * @var string[]
 	 */
-	const MODES = array( 'off', 'publish', 'hourly', 'twicedaily', 'daily' );
+	const MODES = array( 'off', 'publish', 'hourly', 'twicedaily', 'daily', 'custom' );
+
+	/**
+	 * Prefix for a custom interval schedule key.
+	 *
+	 * @var string
+	 */
+	const CUSTOM_SCHEDULE_PREFIX = 'aouwal_custom_';
 
 	/**
 	 * Register hooks.
@@ -43,6 +50,7 @@ class AOUWAL_Scheduler {
 	 * @return void
 	 */
 	public static function init() {
+		add_filter( 'cron_schedules', array( __CLASS__, 'cron_schedules' ) ); // phpcs:ignore WordPress.WP.CronInterval.ChangeDetected -- The interval is returned by cron_schedules() from the schedule_interval setting.
 		add_action( 'init', array( __CLASS__, 'sync' ), 20 );
 		add_action( 'transition_post_status', array( __CLASS__, 'on_post_change' ), 10, 3 );
 		add_action( 'before_delete_post', array( __CLASS__, 'on_delete' ) );
@@ -53,11 +61,53 @@ class AOUWAL_Scheduler {
 	/**
 	 * Saved schedule mode.
 	 *
-	 * @return string off, publish, hourly, twicedaily or daily.
+	 * @return string off, publish, hourly, twicedaily, daily or custom.
 	 */
 	public static function mode() {
 		$mode = (string) AOUWAL_Settings::get( 'schedule_mode', 'off' );
 		return in_array( $mode, self::MODES, true ) ? $mode : 'off';
+	}
+
+	/**
+	 * Custom interval in seconds (1 to 168 hours).
+	 *
+	 * @return int
+	 */
+	public static function interval_seconds() {
+		$hours = (int) AOUWAL_Settings::get( 'schedule_interval', 6 );
+		return min( 168, max( 1, $hours ) ) * HOUR_IN_SECONDS;
+	}
+
+	/**
+	 * Cron schedule key for the current custom interval.
+	 *
+	 * Including the hours in the key means changing the number produces a new
+	 * schedule and forces a reschedule instead of silently keeping the old
+	 * next-run timestamp.
+	 *
+	 * @return string
+	 */
+	public static function custom_schedule_key() {
+		$hours = (int) AOUWAL_Settings::get( 'schedule_interval', 6 );
+		return self::CUSTOM_SCHEDULE_PREFIX . min( 168, max( 1, $hours ) ) . 'h';
+	}
+
+	/**
+	 * Register the custom cron schedule when it is selected.
+	 *
+	 * @param array $schedules Existing schedules.
+	 * @return array
+	 */
+	public static function cron_schedules( $schedules ) {
+		if ( ! is_array( $schedules ) ) {
+			$schedules = array();
+		}
+		$key               = self::custom_schedule_key();
+		$schedules[ $key ] = array(
+			'interval' => self::interval_seconds(),
+			'display'  => __( 'Aouwal custom export interval', 'aouwal-static-site-export' ),
+		);
+		return $schedules;
 	}
 
 	/**
@@ -69,8 +119,13 @@ class AOUWAL_Scheduler {
 	 * @return void
 	 */
 	public static function sync() {
-		$mode      = self::mode();
-		$recur     = in_array( $mode, array( 'hourly', 'twicedaily', 'daily' ), true ) ? $mode : '';
+		$mode  = self::mode();
+		$recur = '';
+		if ( in_array( $mode, array( 'hourly', 'twicedaily', 'daily' ), true ) ) {
+			$recur = $mode;
+		} elseif ( 'custom' === $mode ) {
+			$recur = self::custom_schedule_key();
+		}
 		$current   = wp_get_schedule( self::RECURRING_HOOK );
 		$scheduled = (bool) wp_next_scheduled( self::RECURRING_HOOK );
 
@@ -164,7 +219,7 @@ class AOUWAL_Scheduler {
 	 * @return void
 	 */
 	public static function run_recurring() {
-		if ( ! in_array( self::mode(), array( 'hourly', 'twicedaily', 'daily' ), true ) ) {
+		if ( ! in_array( self::mode(), array( 'hourly', 'twicedaily', 'daily', 'custom' ), true ) ) {
 			return;
 		}
 		self::run_export( self::RECURRING_HOOK );

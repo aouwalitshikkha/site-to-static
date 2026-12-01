@@ -257,6 +257,8 @@ class AOUWAL_Export_State {
 				'generate_robots'      => (int) AOUWAL_Settings::get( 'generate_robots' ),
 				'generate_llms'        => (int) AOUWAL_Settings::get( 'generate_llms' ),
 				'generate_headers'     => (int) AOUWAL_Settings::get( 'generate_headers' ),
+				'generate_htaccess'    => (int) AOUWAL_Settings::get( 'generate_htaccess' ),
+				'custom_headers'       => (string) AOUWAL_Settings::get( 'custom_headers' ),
 				'minify_html'          => (int) AOUWAL_Settings::get( 'minify_html' ),
 				'gzip_static'          => (int) AOUWAL_Settings::get( 'gzip_static' ),
 				'page_404'             => (string) AOUWAL_Settings::get( 'page_404' ),

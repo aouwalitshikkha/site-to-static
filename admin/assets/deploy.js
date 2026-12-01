@@ -114,5 +114,32 @@
 		$( '#aouwal-deploy-run' ).on( 'click', function () {
 			deploy( $( this ).attr( 'data-job' ), '' );
 		} );
+
+		$( document ).on( 'click', '.aouwal-copy', function () {
+			var $btn = $( this );
+			var text = $( '#' + $btn.attr( 'data-target' ) ).val();
+			if ( ! text ) {
+				return;
+			}
+
+			function done() {
+				var label = $btn.text();
+				$btn.text( i18n.copied || 'Copied' );
+				window.setTimeout( function () {
+					$btn.text( label );
+				}, 1500 );
+			}
+
+			if ( navigator.clipboard && navigator.clipboard.writeText ) {
+				navigator.clipboard.writeText( text ).then( done );
+				return;
+			}
+
+			var $temp = $( '<textarea>' ).val( text ).appendTo( document.body );
+			$temp.trigger( 'select' );
+			document.execCommand( 'copy' );
+			$temp.remove();
+			done();
+		} );
 	} );
 }( jQuery ) );

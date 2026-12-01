@@ -44,6 +44,8 @@ Export runs in **resumable phases**: discovery, crawl and packaging. Each phase 
 - Optional direct deployment to GitHub: token-only setup, one commit per deployment, only changed files uploaded. Off by default.
 - Optional direct deployment to Cloudflare Pages: hash-based upload of changed files to a Pages project with an API token. Off by default.
 - Optional direct deployment to Netlify: SHA1 digest deploy, only missing files uploaded, atomic replacement. Off by default.
+- Optional custom `_headers` rules (security, cache overrides) merged before the generated defaults, plus an optional Apache `.htaccess` in the ZIP and copyable nginx rules on the Deploy tab.
+- Custom automatic export interval from 1 to 168 hours, in addition to hourly, twice daily and daily.
 - Optional HTML minification and pre-compressed `.gz` sidecars for nginx `gzip_static`. Both off by default; protected blocks stay byte-identical.
 - Optional WP-CLI command: `wp aouwal-static-export run`. It exits non-zero when items fail, so CI catches incomplete exports. `status`, `cancel` and `resume` cover a crawl that is already running.
 
@@ -120,8 +122,9 @@ wp aouwal-static-export deploy          # push the newest finished export
 | Additional URLs | Extra URLs to export, one per line. |
 | Exclude URLs | Patterns to skip; plain text matches a substring, `/regex/` for a regular expression. |
 | Remove dynamic features | Strip comment sections/forms and search forms (both on by default). |
-| Generated files | Toggle `sitemap.xml`, `robots.txt`, `llms.txt` and the Cloudflare Pages `_redirects` and `_headers` files. |
-| Automatic exports | Off (default), after a post is published/updated/deleted, hourly, twice daily or daily. Publish runs are debounced; automatic runs share the export lock. |
+| Generated files | Toggle `sitemap.xml`, `robots.txt`, `llms.txt`, the Cloudflare Pages `_redirects` and `_headers` files, and an optional Apache `.htaccess` for static hosting. |
+| Custom `_headers` | Optional `_headers` syntax merged before the generated cache rules. Put a path on its own line, then indented `Name: value` lines. |
+| Automatic exports | Off (default), after a post is published/updated/deleted, hourly, twice daily, daily, or a custom interval of 1 to 168 hours. Publish runs are debounced; automatic runs share the export lock. |
 | Static mode | Off by default. Serves the last finished export to anonymous visitors, with a maximum age and a Purge static cache action. Logged-in users, POST, REST, AJAX, previews, feeds and WooCommerce account pages always use WordPress. |
 | 404 page | `Theme template` (default) uses the active theme's 404. `Built-in page` uses a clean standalone page with a home link and no search box or archive widgets. Both add `noindex` and a base URL so CSS works at any 404 depth. |
 | HTML minification | Off by default. Removes whitespace between tags and normal comments; protected blocks stay byte-identical. |
@@ -174,6 +177,10 @@ Optional cache purge: set the zone ID and tick **Purge the zone cache after ever
 5. Press **Deploy last export**, or enable automatic deployment.
 
 The plugin sends a SHA1 manifest, uploads only the hashes Netlify reports as missing, and lets Netlify publish the deploy atomically. Removed files disappear because each deploy replaces the previous file set. If the site returns 401 or a login page, turn off team SSO or the site password for that Netlify project.
+
+### Server rules for Apache and nginx
+
+The Deploy tab shows copyable Apache `.htaccess` and nginx snippets with pretty 404, cache headers, compression and dotfile protection. The `.htaccess` can also be written into the ZIP from **Settings → Cleanup & output → Generated files**. nginx ignores `.htaccess`, so use the nginx snippet instead.
 
 ## Deploy to Cloudflare Pages
 

@@ -4,7 +4,7 @@ Tags: static site generator, static html, wordpress export, cloudflare pages, ja
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.16.0
+Stable tag: 1.17.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -52,7 +52,8 @@ You can export:
 * Pause, resume and cancel controls, so a long export can be stopped without losing progress and a wrong export can be aborted and cleaned up.
 * Optional changed-only export: reuse the last export and re-export only pages, archives and assets that changed. Full export stays the default.
 * Optional on-server static mode: serve anonymous page requests from the last finished export without moving hosting, with a maximum age, a purge button and an automatic background rebuild.
-* Optional automatic exports: after a post is published, updated or deleted, or on an hourly, twice-daily or daily schedule, using WP-Cron and the same chunked exporter.
+* Optional automatic exports: after a post is published, updated or deleted, on an hourly, twice-daily or daily schedule, or a custom 1–168 hour interval, using WP-Cron and the same chunked exporter.
+* Custom `_headers`, an Apache `.htaccess` in the ZIP, and copyable nginx rules.
 * Optional direct deployment to GitHub, Cloudflare Pages or Netlify: one commit or one upload per run, changed files only, encrypted tokens, off by default.
 * Optional, invisible author credit. It is off by default and can be enabled in Settings.
 
@@ -255,9 +256,15 @@ No, not unless you enable it. In Settings, under Attribution, you can turn on an
 
 Yes. The export includes `_redirects` and `_headers` files, which Cloudflare Pages reads automatically, and the Deploy tab gives you the GitHub and Cloudflare Pages steps. Connect the repository once and every new export redeploys the site.
 
+= Can I add custom _headers or server rules? =
+
+Yes. Settings > Cleanup & output > Generated files has a Custom `_headers` box. Enter `_headers` syntax: a path on its own line, then indented `Name: value` lines. The block is written before the generated cache rules, so it can override cache or add security headers; invalid input is rejected with a notice and the previous value is kept.
+
+Tick "Apache .htaccess file" to include a static-hosting `.htaccess` in the ZIP with pretty 404, cache headers, compression and dotfile protection. The Deploy tab also shows copyable Apache and nginx snippets. nginx ignores `.htaccess`, so use the nginx snippet on nginx.
+
 = Can I schedule exports or publish automatically? =
 
-Yes. Settings > Automatic exports has five choices: off (default), after a post is published, updated or deleted, hourly, twice daily or daily. Publish mode waits a couple of minutes after the last change and then runs one export, so a burst of edits produces a single build. Time-based modes use WP-Cron and keep the same chunked exporter, so a large site does not hit a timeout.
+Yes. Settings > Automatic exports has six choices: off (default), after a post is published, updated or deleted, hourly, twice daily, daily, or a custom interval from 1 to 168 hours. Publish mode waits a couple of minutes after the last change and then runs one export, so a burst of edits produces a single build. Time-based modes use WP-Cron and keep the same chunked exporter, so a large site does not hit a timeout.
 
 Automatic runs share the export lock: a manual export, an automatic export and a WP-CLI run never overlap, and a paused export delays the next automatic attempt instead of being replaced. The recurring event is recreated when the plugin is activated and removed when it is deactivated. Direct deployment to GitHub, Cloudflare Pages and Netlify then runs after the export when automatic deploy is enabled for that target.
 
@@ -436,6 +443,13 @@ From the command line, run `wp aouwal-static-export retry`. Add `--batch=5` to l
 3. Deploy with the built-in GitHub and Cloudflare Pages steps, including the generated _redirects and _headers notes.
 
 == Changelog ==
+
+= 1.17.0 =
+* New: custom `_headers` rules. Enter `_headers` syntax in Settings and it is merged before the generated cache rules, so a matching path can override cache, add security headers, `X-Robots-Tag`, CSP or CORS. Invalid input is rejected with a notice and the previous value is kept.
+* New: custom automatic export interval from 1 to 168 hours, in addition to hourly, twice daily and daily. Changing the number reschedules the WP-Cron event.
+* New: Apache `.htaccess` generation for static hosting, optional in the ZIP, with pretty 404, cache headers, compression and dotfile protection.
+* New: copyable Apache and nginx server rules on the Deploy tab. nginx ignores `.htaccess`, so the separate snippet is shown.
+* Readme, README, settings help, changelog, upgrade notice and `.pot` updated.
 
 = 1.16.0 =
 * Large-site reliability: URL discovery now runs in chunks and saves a cursor, so a 10,000-post site no longer needs one huge discovery request. The queue is filled as URLs are found and an interrupted discovery resumes.
@@ -642,6 +656,9 @@ From the command line, run `wp aouwal-static-export retry`. Add `--batch=5` to l
 * Renamed from the pre-release "WP Static Export" (wse_) to "Site to Static" (sts_). Leftover pre-release options and database table are removed automatically on activation.
 
 == Upgrade Notice ==
+
+= 1.17.0 =
+Adds custom `_headers` rules, a custom 1–168 hour export interval, and Apache `.htaccess` / copyable nginx rules for static hosting. All new settings are opt-in; existing exports are unchanged.
 
 = 1.16.0 =
 Makes large exports reliable: discovery, crawl and ZIP packaging now run in resumable chunks. No action needed; existing jobs in progress continue, and no settings change.
