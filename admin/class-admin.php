@@ -160,10 +160,11 @@ class AOUWAL_Admin {
 			'aouwal-ui',
 			'AOUWAL_UI',
 			array(
-				'dismiss'     => __( 'Dismiss this notice.', 'aouwal-static-site-export' ),
-				'expandAll'   => __( 'Expand all', 'aouwal-static-site-export' ),
-				'collapseAll' => __( 'Collapse all', 'aouwal-static-site-export' ),
-				'unsaved'     => __( 'Unsaved changes', 'aouwal-static-site-export' ),
+				'dismiss'        => __( 'Dismiss this notice.', 'aouwal-static-site-export' ),
+				'expandAll'      => __( 'Expand all', 'aouwal-static-site-export' ),
+				'collapseAll'    => __( 'Collapse all', 'aouwal-static-site-export' ),
+				'unsaved'        => __( 'Unsaved changes', 'aouwal-static-site-export' ),
+				'searchSettings' => __( 'Search settings…', 'aouwal-static-site-export' ),
 			)
 		);
 	}
@@ -182,6 +183,8 @@ class AOUWAL_Admin {
 		$tabs = array(
 			'overview' => __( 'Overview', 'aouwal-static-site-export' ),
 			'export'   => __( 'Export', 'aouwal-static-site-export' ),
+			'compare'  => __( 'Compare', 'aouwal-static-site-export' ),
+			'log'      => __( 'Log', 'aouwal-static-site-export' ),
 			'settings' => __( 'Settings', 'aouwal-static-site-export' ),
 			'deploy'   => __( 'Deploy', 'aouwal-static-site-export' ),
 		);
@@ -192,6 +195,8 @@ class AOUWAL_Admin {
 		$descriptions = array(
 			'overview' => __( 'A quick view of your static site, the active snapshot and anything that needs attention.', 'aouwal-static-site-export' ),
 			'export'   => __( 'Run an export, follow its progress and inspect finished builds.', 'aouwal-static-site-export' ),
+			'compare'  => __( 'Compare two finished exports as files or side by side in the browser.', 'aouwal-static-site-export' ),
+			'log'      => __( 'Read the last export log, notices and per-URL build report.', 'aouwal-static-site-export' ),
 			'settings' => __( 'Choose what to export, how to crawl it and how the static site behaves.', 'aouwal-static-site-export' ),
 			'deploy'   => __( 'Publish the finished export and roll back a previous publication.', 'aouwal-static-site-export' ),
 		);
@@ -257,6 +262,12 @@ class AOUWAL_Admin {
 		switch ( $tab ) {
 			case 'export':
 				require AOUWAL_PLUGIN_DIR . 'admin/views/export.php';
+				break;
+			case 'compare':
+				require AOUWAL_PLUGIN_DIR . 'admin/views/compare.php';
+				break;
+			case 'log':
+				require AOUWAL_PLUGIN_DIR . 'admin/views/log.php';
 				break;
 			case 'deploy':
 				require AOUWAL_PLUGIN_DIR . 'admin/views/deploy.php';

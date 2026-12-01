@@ -1333,6 +1333,117 @@ class AOUWAL_Exporter {
 	}
 
 	/**
+	 * Delete one stored export and its files.
+	 *
+	 * @param string $job_id Job ID.
+	 * @param bool   $force  Delete even when the export is a rollback candidate.
+	 * @return array|WP_Error
+	 */
+	public function delete_job( $job_id, $force = false ) {
+		$job = $this->get_job( $job_id );
+		if ( ! $job ) {
+			return new WP_Error( 'aouwal_no_job', __( 'Export job not found.', 'aouwal-static-site-export' ) );
+		}
+
+		if ( in_array( (string) $job['phase'], array( self::PHASE_DISCOVER, self::PHASE_CRAWL, self::PHASE_FINALIZE, self::PHASE_PAUSED ), true ) ) {
+			return new WP_Error( 'aouwal_job_active', __( 'Cancel the running or paused export before deleting it.', 'aouwal-static-site-export' ) );
+		}
+
+		$publications = 0;
+		if ( class_exists( 'AOUWAL_Deploy' ) ) {
+			foreach ( AOUWAL_Deploy::publications() as $publication ) {
+				if ( isset( $publication['job_id'] ) && (string) $publication['job_id'] === (string) $job_id ) {
+					++$publications;
+				}
+			}
+		}
+		if ( $publications > 0 && ! $force ) {
+			return new WP_Error( 'aouwal_job_published', __( 'This export is a rollback candidate. Confirm the force delete to remove it and its publication history.', 'aouwal-static-site-export' ) );
+		}
+
+		$active    = get_option( self::ACTIVE_OPTION, array() );
+		$is_active = is_array( $active ) && ! empty( $active['job_id'] ) && (string) $active['job_id'] === (string) $job_id;
+
+		$baseline    = class_exists( 'AOUWAL_Export_State' ) ? AOUWAL_Export_State::baseline() : null;
+		$is_baseline = is_array( $baseline ) && ! empty( $baseline['job_id'] ) && (string) $baseline['job_id'] === (string) $job_id;
+
+		if ( ! $this->cleanup_output( $job ) ) {
+			return new WP_Error( 'aouwal_delete_files', __( 'Some export files could not be deleted. Check the folder permissions and try again.', 'aouwal-static-site-export' ) );
+		}
+
+		$this->delete_queue( $job_id );
+		$this->release_lock( $job_id );
+
+		if ( $is_active ) {
+			delete_option( self::ACTIVE_OPTION );
+		}
+
+		if ( $is_baseline ) {
+			AOUWAL_Export_State::clear_baseline();
+			$hashes = wp_list_pluck( AOUWAL_Export_State::rows_for_job( $job_id ), 'url_hash' );
+			AOUWAL_Export_State::delete( array_filter( (array) $hashes ) );
+		}
+
+		if ( $publications > 0 && class_exists( 'AOUWAL_Deploy' ) ) {
+			AOUWAL_Deploy::forget_job( $job_id );
+		}
+
+		$jobs = get_option( self::JOBS_OPTION, array() );
+		if ( is_array( $jobs ) && isset( $jobs[ $job_id ] ) ) {
+			unset( $jobs[ $job_id ] );
+			update_option( self::JOBS_OPTION, $jobs );
+		}
+
+		return array(
+			'job_id'       => (string) $job_id,
+			'deleted'      => true,
+			'active'       => $is_active,
+			'baseline'     => $is_baseline,
+			'publications' => $publications,
+		);
+	}
+
+	/**
+	 * Delete every stored export except the active one.
+	 *
+	 * @param bool $force Delete rollback candidates too.
+	 * @return array{deleted:int,kept:string,failed:string[]}
+	 */
+	public function delete_all_except_active( $force = true ) {
+		$active = self::active_job();
+		if ( $active ) {
+			$keep = (string) $active['id'];
+		} else {
+			$latest = self::latest_done_job();
+			$keep   = $latest ? (string) $latest['id'] : '';
+		}
+
+		$jobs    = get_option( self::JOBS_OPTION, array() );
+		$deleted = 0;
+		$failed  = array();
+
+		if ( is_array( $jobs ) ) {
+			foreach ( array_keys( $jobs ) as $id ) {
+				if ( (string) $id === $keep ) {
+					continue;
+				}
+				$result = $this->delete_job( (string) $id, $force );
+				if ( is_wp_error( $result ) ) {
+					$failed[] = (string) $id;
+					continue;
+				}
+				++$deleted;
+			}
+		}
+
+		return array(
+			'deleted' => $deleted,
+			'kept'    => $keep,
+			'failed'  => $failed,
+		);
+	}
+
+	/**
 	 * Pause a running export without losing progress.
 	 *
 	 * Queue rows and the output directory are kept, so resume() continues where
@@ -2122,8 +2233,9 @@ class AOUWAL_Exporter {
 		}
 		$jobs[ $job['id'] ] = $job;
 
-		if ( count( $jobs ) > 5 ) {
-			$recent = array_keys( array_slice( $jobs, -5, 5, true ) );
+		$keep_count = max( 1, min( 50, (int) AOUWAL_Settings::get( 'keep_exports', 5 ) ) );
+		if ( count( $jobs ) > $keep_count ) {
+			$recent = array_keys( array_slice( $jobs, -$keep_count, $keep_count, true ) );
 			$pubs   = class_exists( 'AOUWAL_Deploy' ) ? AOUWAL_Deploy::publication_job_ids() : array();
 			$active = get_option( self::ACTIVE_OPTION, array() );
 			if ( is_array( $active ) && ! empty( $active['job_id'] ) ) {

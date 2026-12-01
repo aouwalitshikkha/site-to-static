@@ -62,6 +62,20 @@
 			} catch ( e ) {}
 		}
 
+		var $log = $( '#aouwal-log' );
+		if ( $log.length ) {
+			try {
+				var savedLog = JSON.parse( window.sessionStorage.getItem( 'aouwalExportLog' ) || '[]' );
+				if ( $.isArray( savedLog ) && savedLog.length ) {
+					$log.empty();
+					savedLog.forEach( function ( line ) {
+						$log.append( $( '<div>' ).text( line ) );
+					} );
+					$log.scrollTop( $log[ 0 ].scrollHeight );
+				}
+			} catch ( e ) {}
+		}
+
 		var $settings = $( 'form.aouwal-settings' );
 		if ( $settings.length ) {
 			var dirty = false;
@@ -87,6 +101,10 @@
 			var $headings = $settings.children( 'h2' );
 			if ( $headings.length && ! $settings.find( '.aouwal-accordion' ).length ) {
 				var $tools = $( '<div class="aouwal-accordion-tools"></div>' )
+					.append(
+						$( '<input type="search" class="aouwal-settings-search" />' )
+							.attr( 'placeholder', config.searchSettings || 'Search settings…' )
+					)
 					.append(
 						$( '<button type="button" class="button button-small" data-aouwal-expand="1"></button>' )
 							.text( config.expandAll || 'Expand all' )
@@ -122,6 +140,17 @@
 				} );
 				$tools.on( 'click', '[data-aouwal-collapse]', function () {
 					$settings.find( 'details.aouwal-accordion' ).removeAttr( 'open' );
+				} );
+				$tools.on( 'input', '.aouwal-settings-search', function () {
+					var query = $.trim( $( this ).val() ).toLowerCase();
+					$settings.find( 'details.aouwal-accordion' ).each( function () {
+						var $details = $( this );
+						var match    = ! query || $details.text().toLowerCase().indexOf( query ) !== -1;
+						$details.toggle( match );
+						if ( query && match ) {
+							$details.attr( 'open', 'open' );
+						}
+					} );
 				} );
 			}
 		}

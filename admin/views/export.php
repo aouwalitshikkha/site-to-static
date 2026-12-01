@@ -9,9 +9,9 @@ defined( 'ABSPATH' ) || exit;
 
 $aouwal_zip_available = AOUWAL_Zip::available();
 
-$aouwal_exporter  = new AOUWAL_Exporter();
-$aouwal_state     = $aouwal_exporter->status();
-$aouwal_health    = ( '' !== $aouwal_state['job_id'] )
+$aouwal_exporter    = new AOUWAL_Exporter();
+$aouwal_state       = $aouwal_exporter->status();
+$aouwal_health      = ( '' !== $aouwal_state['job_id'] )
 	? $aouwal_exporter->health( $aouwal_state['job_id'] )
 	: array(
 		'summary' => array(
@@ -23,9 +23,9 @@ $aouwal_health    = ( '' !== $aouwal_state['job_id'] )
 		'reasons' => array(),
 		'failed'  => array(),
 	);
-$aouwal_is_done   = ( 'done' === $aouwal_state['phase'] );
-$aouwal_jobs      = AOUWAL_Export_Inspector::jobs();
-$aouwal_done      = array_values(
+$aouwal_is_done     = ( 'done' === $aouwal_state['phase'] );
+$aouwal_jobs        = AOUWAL_Export_Inspector::jobs();
+$aouwal_done        = array_values(
 	array_filter(
 		$aouwal_jobs,
 		function ( $job ) {
@@ -33,7 +33,22 @@ $aouwal_done      = array_values(
 		}
 	)
 );
-$aouwal_active_id = isset( $aouwal_state['active_job'] ) ? (string) $aouwal_state['active_job'] : '';
+$aouwal_active_id   = isset( $aouwal_state['active_job'] ) ? (string) $aouwal_state['active_job'] : '';
+$aouwal_latest_done = $aouwal_done ? $aouwal_done[0] : null;
+$aouwal_compare_url = add_query_arg(
+	array(
+		'page' => 'aouwal-static-site-export',
+		'tab'  => 'compare',
+	),
+	admin_url( 'admin.php' )
+);
+$aouwal_log_url     = add_query_arg(
+	array(
+		'page' => 'aouwal-static-site-export',
+		'tab'  => 'log',
+	),
+	admin_url( 'admin.php' )
+);
 ?>
 <div class="aouwal-export">
 	<?php if ( ! $aouwal_zip_available ) : ?>
@@ -62,10 +77,15 @@ $aouwal_active_id = isset( $aouwal_state['active_job'] ) ? (string) $aouwal_stat
 		<?php endif; ?>
 	</p>
 
-	<p>
-		<button type="button" class="button button-primary button-hero" id="aouwal-start" <?php disabled( ! $aouwal_zip_available ); ?>>
+	<div class="aouwal-action-row">
+		<button type="button" class="button button-primary aouwal-button-lg" id="aouwal-start" <?php disabled( ! $aouwal_zip_available ); ?>>
 			<?php esc_html_e( 'Start static export', 'aouwal-static-site-export' ); ?>
 		</button>
+		<?php if ( $aouwal_latest_done && ! empty( $aouwal_latest_done['zip_ok'] ) ) : ?>
+			<a class="button aouwal-button-lg" href="<?php echo esc_url( $aouwal_exporter->get_download_url( $aouwal_latest_done['id'] ) ); ?>">
+				<?php esc_html_e( 'Download latest ZIP', 'aouwal-static-site-export' ); ?>
+			</a>
+		<?php endif; ?>
 		<button type="button" class="button" id="aouwal-pause" hidden>
 			<?php esc_html_e( 'Pause export', 'aouwal-static-site-export' ); ?>
 		</button>
@@ -76,7 +96,21 @@ $aouwal_active_id = isset( $aouwal_state['active_job'] ) ? (string) $aouwal_stat
 			<?php esc_html_e( 'Cancel export', 'aouwal-static-site-export' ); ?>
 		</button>
 		<span class="spinner aouwal-spinner" id="aouwal-spinner"></span>
-	</p>
+	</div>
+
+	<?php if ( $aouwal_latest_done ) : ?>
+		<p class="aouwal-build-meta">
+			<?php
+			printf(
+				/* translators: 1: export ID, 2: finish date, 3: size on disk. */
+				esc_html__( 'Latest build: #%1$s · %2$s · %3$s', 'aouwal-static-site-export' ),
+				esc_html( substr( (string) $aouwal_latest_done['id'], 0, 8 ) ),
+				esc_html( '' !== $aouwal_latest_done['finished'] ? $aouwal_latest_done['finished'] : $aouwal_latest_done['started'] ),
+				esc_html( size_format( (int) $aouwal_latest_done['bytes'] ) )
+			);
+			?>
+		</p>
+	<?php endif; ?>
 
 	<div class="aouwal-progress" id="aouwal-progress" hidden>
 		<div class="aouwal-bar"><span id="aouwal-bar-fill"></span></div>
@@ -170,7 +204,13 @@ $aouwal_active_id = isset( $aouwal_state['active_job'] ) ? (string) $aouwal_stat
 	<?php endif; ?>
 
 	<section class="aouwal-card aouwal-history-card">
-	<h2><?php esc_html_e( 'Previous exports', 'aouwal-static-site-export' ); ?></h2>
+	<div class="aouwal-card-head">
+		<div>
+			<p class="aouwal-eyebrow"><?php esc_html_e( 'History', 'aouwal-static-site-export' ); ?></p>
+			<h2><?php esc_html_e( 'Previous exports', 'aouwal-static-site-export' ); ?></h2>
+		</div>
+		<button type="button" class="button" id="aouwal-delete-old"><?php esc_html_e( 'Delete old exports', 'aouwal-static-site-export' ); ?></button>
+	</div>
 	<p class="description">
 		<?php
 		if ( '' !== $aouwal_active_id ) {
@@ -281,6 +321,9 @@ $aouwal_active_id = isset( $aouwal_state['active_job'] ) ? (string) $aouwal_stat
 								);
 								?>
 																		"><?php esc_html_e( 'JSON', 'aouwal-static-site-export' ); ?></a>
+								<?php if ( ! in_array( $aouwal_job['phase'], array( 'discover', 'crawl', 'finalize', 'paused' ), true ) ) : ?>
+									<button type="button" class="button button-small aouwal-delete-export" data-job="<?php echo esc_attr( $aouwal_id ); ?>" data-size="<?php echo esc_attr( size_format( (int) $aouwal_job['bytes'] ) ); ?>"><?php esc_html_e( 'Delete', 'aouwal-static-site-export' ); ?></button>
+								<?php endif; ?>
 							<?php endif; ?>
 						</td>
 					</tr>
@@ -293,74 +336,25 @@ $aouwal_active_id = isset( $aouwal_state['active_job'] ) ? (string) $aouwal_stat
 	<div class="aouwal-inspect" id="aouwal-inspect" hidden></div>
 	</section>
 
-	<details class="aouwal-card aouwal-accordion" open>
-		<summary><?php esc_html_e( 'Compare and preview exports', 'aouwal-static-site-export' ); ?></summary>
-		<div class="aouwal-accordion-body">
-	<p class="description"><?php esc_html_e( 'Compare the files of two finished exports, or open the same page from both side by side at a chosen viewport width.', 'aouwal-static-site-export' ); ?></p>
-	<p class="description"><?php esc_html_e( 'The side-by-side preview works on every host. A pixel screenshot diff needs a headless browser on the server, so it is not bundled and is not required for the preview.', 'aouwal-static-site-export' ); ?></p>
-
-	<div class="aouwal-compare-controls">
-		<label>
-			<span><?php esc_html_e( 'Export A', 'aouwal-static-site-export' ); ?></span>
-			<select id="aouwal-compare-a">
-				<?php foreach ( $aouwal_done as $aouwal_index => $aouwal_job ) : ?>
-					<option value="<?php echo esc_attr( $aouwal_job['id'] ); ?>" <?php selected( 0, $aouwal_index ); ?>><?php echo esc_html( '#' . substr( $aouwal_job['id'], 0, 8 ) . ' — ' . ( '' !== $aouwal_job['finished'] ? $aouwal_job['finished'] : $aouwal_job['started'] ) ); ?></option>
-				<?php endforeach; ?>
-			</select>
-		</label>
-		<label>
-			<span><?php esc_html_e( 'Export B', 'aouwal-static-site-export' ); ?></span>
-			<select id="aouwal-compare-b">
-				<?php foreach ( $aouwal_done as $aouwal_index => $aouwal_job ) : ?>
-					<option value="<?php echo esc_attr( $aouwal_job['id'] ); ?>" <?php selected( 1, $aouwal_index ); ?>><?php echo esc_html( '#' . substr( $aouwal_job['id'], 0, 8 ) . ' — ' . ( '' !== $aouwal_job['finished'] ? $aouwal_job['finished'] : $aouwal_job['started'] ) ); ?></option>
-				<?php endforeach; ?>
-			</select>
-		</label>
-		<label>
-			<span><?php esc_html_e( 'Page', 'aouwal-static-site-export' ); ?></span>
-			<input type="text" id="aouwal-page-path" list="aouwal-page-list" placeholder="index.html" />
-			<datalist id="aouwal-page-list"></datalist>
-		</label>
-		<label>
-			<span><?php esc_html_e( 'Width', 'aouwal-static-site-export' ); ?></span>
-			<select id="aouwal-preview-width">
-				<option value="1280"><?php esc_html_e( 'Desktop (1280)', 'aouwal-static-site-export' ); ?></option>
-				<option value="782"><?php esc_html_e( 'Tablet (782)', 'aouwal-static-site-export' ); ?></option>
-				<option value="390"><?php esc_html_e( 'Mobile (390)', 'aouwal-static-site-export' ); ?></option>
-			</select>
-		</label>
-		<button type="button" class="button" id="aouwal-compare"><?php esc_html_e( 'Compare files', 'aouwal-static-site-export' ); ?></button>
-		<button type="button" class="button" id="aouwal-preview"><?php esc_html_e( 'Preview side by side', 'aouwal-static-site-export' ); ?></button>
-		<span class="spinner aouwal-spinner" id="aouwal-compare-spinner"></span>
-	</div>
-
-	<p id="aouwal-compare-downloads" hidden>
-		<a class="button button-small" id="aouwal-compare-json" href="#"><?php esc_html_e( 'Download JSON', 'aouwal-static-site-export' ); ?></a>
-		<a class="button button-small" id="aouwal-compare-csv" href="#"><?php esc_html_e( 'Download CSV', 'aouwal-static-site-export' ); ?></a>
-	</p>
-
-	<div id="aouwal-compare-result"></div>
-
-	<div class="aouwal-preview" id="aouwal-preview-panel" hidden>
-		<div class="aouwal-preview-toolbar">
-			<span><strong><?php esc_html_e( 'A:', 'aouwal-static-site-export' ); ?></strong> <span id="aouwal-preview-a-label"></span></span>
-			<span><strong><?php esc_html_e( 'B:', 'aouwal-static-site-export' ); ?></strong> <span id="aouwal-preview-b-label"></span></span>
-			<label><input type="checkbox" id="aouwal-preview-sync" checked /> <?php esc_html_e( 'Sync scroll', 'aouwal-static-site-export' ); ?></label>
-			<label><input type="checkbox" id="aouwal-preview-overlay" /> <?php esc_html_e( 'Overlay', 'aouwal-static-site-export' ); ?></label>
+	<section class="aouwal-card">
+		<div class="aouwal-card-head">
+			<div>
+				<p class="aouwal-eyebrow"><?php esc_html_e( 'Inspect', 'aouwal-static-site-export' ); ?></p>
+				<h2><?php esc_html_e( 'Compare builds', 'aouwal-static-site-export' ); ?></h2>
+			</div>
+			<a class="button" href="<?php echo esc_url( $aouwal_compare_url ); ?>"><?php esc_html_e( 'Open compare', 'aouwal-static-site-export' ); ?></a>
 		</div>
-		<div class="aouwal-preview-stage" id="aouwal-preview-stage">
-			<div class="aouwal-preview-frame aouwal-preview-a"><iframe id="aouwal-preview-a-frame" title="<?php esc_attr_e( 'Export A preview', 'aouwal-static-site-export' ); ?>"></iframe></div>
-			<div class="aouwal-preview-frame aouwal-preview-b"><iframe id="aouwal-preview-b-frame" title="<?php esc_attr_e( 'Export B preview', 'aouwal-static-site-export' ); ?>"></iframe></div>
-		</div>
-	</div>
+		<p class="description"><?php esc_html_e( 'Compare files or preview two exports side by side on the Compare tab.', 'aouwal-static-site-export' ); ?></p>
+	</section>
 
+	<section class="aouwal-card">
+		<div class="aouwal-card-head">
+			<div>
+				<p class="aouwal-eyebrow"><?php esc_html_e( 'Diagnostics', 'aouwal-static-site-export' ); ?></p>
+				<h2><?php esc_html_e( 'Export log', 'aouwal-static-site-export' ); ?></h2>
+			</div>
+			<a class="button" href="<?php echo esc_url( $aouwal_log_url ); ?>"><?php esc_html_e( 'Open log', 'aouwal-static-site-export' ); ?></a>
 		</div>
-	</details>
-
-	<details class="aouwal-card aouwal-accordion">
-		<summary><?php esc_html_e( 'Log', 'aouwal-static-site-export' ); ?></summary>
-		<div class="aouwal-accordion-body">
-	<pre class="aouwal-log" id="aouwal-log"></pre>
-		</div>
-	</details>
+		<p class="description"><?php esc_html_e( 'The live log, notices and per-URL build report now live on the Log tab.', 'aouwal-static-site-export' ); ?></p>
+	</section>
 </div>

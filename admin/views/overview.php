@@ -136,7 +136,7 @@ if ( $aouwal_static_on && ! $aouwal_done_jobs ) {
 				<?php if ( $aouwal_last && ! empty( $aouwal_last['zip_ok'] ) ) : ?>
 					<a class="button" href="<?php echo esc_url( $aouwal_exporter->get_download_url( $aouwal_last['id'] ) ); ?>"><?php esc_html_e( 'Download ZIP', 'aouwal-static-site-export' ); ?></a>
 				<?php endif; ?>
-				<a class="button-link" href="<?php echo esc_url( $aouwal_settings_url ); ?>"><?php esc_html_e( 'Settings', 'aouwal-static-site-export' ); ?></a>
+				<a class="button" href="<?php echo esc_url( $aouwal_settings_url ); ?>"><?php esc_html_e( 'Settings', 'aouwal-static-site-export' ); ?></a>
 			</div>
 		</section>
 

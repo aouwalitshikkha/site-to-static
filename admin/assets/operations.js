@@ -250,6 +250,7 @@
 		var width = parseInt( $( '#aouwal-preview-width' ).val(), 10 ) || 1280;
 		var stage = document.getElementById( 'aouwal-preview-stage' );
 		$( '#aouwal-preview-panel' ).removeAttr( 'hidden' );
+		$( '#aouwal-preview-empty' ).attr( 'hidden', 'hidden' );
 		$( '#aouwal-preview-a-frame' ).attr( 'src', previewUrl( jobA, path ) );
 		$( '#aouwal-preview-b-frame' ).attr( 'src', previewUrl( jobB, path ) );
 		$( '#aouwal-preview-a-frame' ).css( 'width', width + 'px' );
@@ -375,6 +376,67 @@
 		if ( $( '#aouwal-compare-a' ).length ) {
 			loadPages( $( '#aouwal-compare-a' ).val() );
 		}
+
+		$( document ).on( 'click', '.aouwal-delete-export', function () {
+			var $button = $( this );
+			var id      = $button.data( 'job' );
+			var size    = $button.data( 'size' );
+			if ( ! id ) {
+				return;
+			}
+			var message = text( 'delete_confirm', 'Delete this export? The output folder and ZIP are removed. This cannot be undone.' );
+			if ( size ) {
+				message += ' (' + size + ')';
+			}
+			if ( ! window.confirm( message ) ) {
+				return;
+			}
+
+			function send( force ) {
+				$button.prop( 'disabled', true ).text( text( 'deleting', 'Deleting…' ) );
+				post( 'aouwal_delete_export', { job_id: id, force: force ? 1 : 0 } )
+					.done( function ( res ) {
+						if ( ! res || ! res.success ) {
+							$button.prop( 'disabled', false ).text( 'Delete' );
+							if ( res && res.data && 'aouwal_job_published' === res.data.code && window.confirm( text( 'delete_force', 'This export is a rollback candidate. Delete it and its publication history anyway?' ) ) ) {
+								send( true );
+								return;
+							}
+							notify( errorMessage( res ), 'error' );
+							return;
+						}
+						flash( ( res.data && res.data.message ) || text( 'deleted_export', 'Export deleted.' ), 'success' );
+						window.location.reload();
+					} )
+					.fail( function () {
+						$button.prop( 'disabled', false ).text( 'Delete' );
+						notify( text( 'request_failed', 'The request did not reach the server.' ), 'error' );
+					} );
+			}
+
+			send( false );
+		} );
+
+		$( '#aouwal-delete-old' ).on( 'click', function () {
+			if ( ! window.confirm( text( 'delete_old_confirm', 'Delete every stored export except the active one? This frees disk space and cannot be undone.' ) ) ) {
+				return;
+			}
+			var $button = $( this ).prop( 'disabled', true ).text( text( 'deleting', 'Deleting…' ) );
+			post( 'aouwal_delete_old', {} )
+				.done( function ( res ) {
+					$button.prop( 'disabled', false ).text( 'Delete old exports' );
+					if ( ! res || ! res.success ) {
+						notify( errorMessage( res ), 'error' );
+						return;
+					}
+					flash( ( res.data && res.data.message ) || text( 'deleted_export', 'Export deleted.' ), 'success' );
+					window.location.reload();
+				} )
+				.fail( function () {
+					$button.prop( 'disabled', false ).text( 'Delete old exports' );
+					notify( text( 'request_failed', 'The request did not reach the server.' ), 'error' );
+				} );
+		} );
 
 		$( '.aouwal-rollback' ).on( 'click', function () {
 			var $button = $( this );

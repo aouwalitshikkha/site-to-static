@@ -585,6 +585,16 @@
 	color: #b91c1c;
 }
 
+.aouwal-badge-error {
+	background: #fef2f2;
+	color: #b91c1c;
+}
+
+.aouwal-badge-skipped {
+	background: #f1f5f9;
+	color: #475569;
+}
+
 .aouwal-checklist {
 	margin: 0;
 	padding-left: 20px;
@@ -897,6 +907,22 @@
 	border-color: var(--aouwal-indigo-dark);
 }
 
+.aouwal-wrap .aouwal-delete-export,
+.aouwal-wrap #aouwal-delete-old {
+	color: #b91c1c;
+	border-color: #fecaca;
+	background: #fff;
+}
+
+.aouwal-wrap .aouwal-delete-export:hover,
+.aouwal-wrap .aouwal-delete-export:focus,
+.aouwal-wrap #aouwal-delete-old:hover,
+.aouwal-wrap #aouwal-delete-old:focus {
+	color: #991b1b;
+	border-color: #f87171;
+	background: #fef2f2;
+}
+
 .aouwal-wrap input[type="text"],
 .aouwal-wrap input[type="url"],
 .aouwal-wrap input[type="number"],
@@ -920,14 +946,20 @@
 
 /* Settings cards and accordion */
 .aouwal-settings {
-	max-width: 1080px;
+	max-width: none;
 }
 
 .aouwal-accordion-tools {
 	display: flex;
-	justify-content: flex-end;
+	flex-wrap: wrap;
+	align-items: center;
 	gap: 8px;
 	margin: 0 0 12px;
+}
+
+.aouwal-settings-search {
+	margin-right: auto;
+	min-width: min(320px, 100%);
 }
 
 .aouwal-settings > h2 {
@@ -1088,6 +1120,41 @@
 	margin-top: 0;
 	font-size: 15px;
 	line-height: 1.65;
+}
+
+.aouwal-action-row {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 10px;
+	margin: 18px 0 10px;
+}
+
+.aouwal-button-lg {
+	min-height: 42px;
+	padding: 0 20px;
+	font-size: 14px;
+}
+
+.aouwal-build-meta {
+	margin: 0;
+	color: #64748b;
+	font-size: 12px;
+}
+
+.aouwal-log-page .aouwal-log {
+	max-height: 420px;
+	overflow: auto;
+}
+
+.aouwal-log-notices {
+	margin: 0;
+	padding-left: 20px;
+}
+
+.aouwal-log-notices li {
+	margin: 0 0 6px;
+	line-height: 1.55;
 }
 
 .aouwal-card > h2 {

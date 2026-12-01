@@ -316,6 +316,13 @@ unset( $aouwal_post_types['attachment'] );
 				<?php endif; ?>
 			</td>
 		</tr>
+		<tr>
+			<th scope="row"><label for="aouwal_keep_exports"><?php esc_html_e( 'Keep last exports', 'aouwal-static-site-export' ); ?></label></th>
+			<td>
+				<input type="number" min="1" max="50" step="1" id="aouwal_keep_exports" name="aouwal_settings[keep_exports]" value="<?php echo esc_attr( $aouwal['keep_exports'] ); ?>" class="small-text" />
+				<p class="description"><?php esc_html_e( 'Old exports and their ZIP files are removed after a new export finishes. The active snapshot, the changed-only baseline and any rollback candidate are always kept. Lower this on small disks; the default is 5.', 'aouwal-static-site-export' ); ?></p>
+			</td>
+		</tr>
 	</table>
 
 	<h2><?php esc_html_e( 'Static mode', 'aouwal-static-site-export' ); ?></h2>

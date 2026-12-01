@@ -848,6 +848,63 @@ class AOUWAL_CLI {
 	}
 
 	/**
+	 * Delete a stored export and free its disk space.
+	 *
+	 * ## OPTIONS
+	 *
+	 * [<job-id>]
+	 * : Export ID from `history`.
+	 *
+	 * [--all-except-active]
+	 * : Delete every stored export except the active snapshot.
+	 *
+	 * [--force]
+	 * : Delete a rollback candidate and its publication history.
+	 *
+	 * ## EXAMPLES
+	 *
+	 *     wp aouwal-static-export delete 0123456789abcdef0123
+	 *     wp aouwal-static-export delete 0123456789abcdef0123 --force
+	 *     wp aouwal-static-export delete --all-except-active
+	 *
+	 * @param array $args       Positional args.
+	 * @param array $assoc_args Associative args.
+	 * @return void
+	 */
+	public function delete( $args, $assoc_args ) {
+		$exporter = new AOUWAL_Exporter();
+
+		if ( ! empty( $assoc_args['all-except-active'] ) ) {
+			$result = $exporter->delete_all_except_active( ! empty( $assoc_args['force'] ) );
+			WP_CLI::success(
+				sprintf(
+					/* translators: 1: deleted count, 2: kept job ID, 3: failed count. */
+					__( 'Deleted %1$d export(s). Kept %2$s. %3$d failed.', 'aouwal-static-site-export' ),
+					(int) $result['deleted'],
+					'' !== $result['kept'] ? $result['kept'] : __( 'none', 'aouwal-static-site-export' ),
+					count( $result['failed'] )
+				)
+			);
+			if ( $result['failed'] ) {
+				WP_CLI::halt( 1 );
+			}
+			return;
+		}
+
+		$job_id = isset( $args[0] ) ? sanitize_text_field( (string) $args[0] ) : '';
+		if ( 1 !== preg_match( '/^[a-f0-9]{20}$/', $job_id ) ) {
+			WP_CLI::error( 'Pass an export ID from `wp aouwal-static-export history`, or --all-except-active.', 2 );
+		}
+
+		$result = $exporter->delete_job( $job_id, ! empty( $assoc_args['force'] ) );
+		if ( is_wp_error( $result ) ) {
+			WP_CLI::error( $result->get_error_message() );
+		}
+
+		WP_CLI::success( sprintf( 'Export %s deleted.', $job_id ) );
+	}
+
+	/**
 	 * Cancel the newest export and delete its partial files.
 	 *
 	 * ## EXAMPLES

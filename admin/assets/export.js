@@ -4,6 +4,23 @@
 
 	var jobId   = null;
 	var stopped = false;
+	var logKey  = 'aouwalExportLog';
+
+	function storedLines() {
+		try {
+			var raw = window.sessionStorage.getItem( logKey );
+			return raw ? JSON.parse( raw ) : [];
+		} catch ( e ) {
+			return [];
+		}
+	}
+
+	function persistLines( lines ) {
+		try {
+			var stored = storedLines().concat( lines );
+			window.sessionStorage.setItem( logKey, JSON.stringify( stored.slice( -400 ) ) );
+		} catch ( e ) {}
+	}
 
 	function log( lines ) {
 		if ( ! lines ) {
@@ -12,13 +29,18 @@
 		if ( ! $.isArray( lines ) ) {
 			lines = [ lines ];
 		}
-		var $log = $( '#aouwal-log' );
-		lines.forEach( function ( line ) {
-			if ( line ) {
-				$log.append( $( '<div>' ).text( line ) );
-			}
+		var clean = lines.filter( function ( line ) {
+			return !! line;
 		} );
-		$log.scrollTop( $log[ 0 ].scrollHeight );
+		persistLines( clean );
+
+		var $log = $( '#aouwal-log' );
+		clean.forEach( function ( line ) {
+			$log.append( $( '<div>' ).text( line ) );
+		} );
+		if ( $log.length ) {
+			$log.scrollTop( $log[ 0 ].scrollHeight );
+		}
 	}
 
 	function phase( text ) {
@@ -257,6 +279,9 @@
 			}
 			stopped = false;
 			jobId   = null;
+			try {
+				window.sessionStorage.removeItem( logKey );
+			} catch ( e ) {}
 			setButtons( 'starting' );
 			$( '#aouwal-progress' ).removeAttr( 'hidden' );
 			$( '#aouwal-result' ).attr( 'hidden', 'hidden' ).empty();
@@ -366,6 +391,9 @@
 			}
 			stopped = false;
 			jobId   = id;
+			try {
+				window.sessionStorage.removeItem( logKey );
+			} catch ( e ) {}
 			$button.prop( 'disabled', true );
 			$( '#aouwal-progress' ).removeAttr( 'hidden' );
 			$( '#aouwal-result' ).attr( 'hidden', 'hidden' ).empty();

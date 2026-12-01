@@ -761,6 +761,32 @@ class AOUWAL_Deploy {
 	}
 
 	/**
+	 * Remove publication rows for a deleted export.
+	 *
+	 * @param string $job_id Job ID.
+	 * @return int Number of rows removed.
+	 */
+	public static function forget_job( $job_id ) {
+		$all = get_option( self::PUB_OPTION, array() );
+		if ( ! is_array( $all ) ) {
+			return 0;
+		}
+
+		$removed = 0;
+		foreach ( $all as $id => $row ) {
+			if ( is_array( $row ) && isset( $row['job_id'] ) && (string) $row['job_id'] === (string) $job_id ) {
+				unset( $all[ $id ] );
+				++$removed;
+			}
+		}
+
+		if ( $removed ) {
+			update_option( self::PUB_OPTION, $all, false );
+		}
+		return $removed;
+	}
+
+	/**
 	 * Registered deployment targets.
 	 *
 	 * One place decides the order, label, configuration check, test method and

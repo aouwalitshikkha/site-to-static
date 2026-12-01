@@ -86,6 +86,7 @@ class AOUWAL_Settings {
 			'serve_static_ttl'     => 24,
 			'schedule_mode'        => 'off',
 			'schedule_interval'    => 6,
+			'keep_exports'         => 5,
 			'page_404'             => 'theme',
 			'show_credit'          => 0,
 		);
@@ -226,6 +227,7 @@ class AOUWAL_Settings {
 		$out['max_asset_mb'] = min( 1024, max( 1, $max_asset_mb ) );
 
 		$out['serve_static_ttl'] = min( 720, max( 1, isset( $input['serve_static_ttl'] ) ? absint( $input['serve_static_ttl'] ) : $d['serve_static_ttl'] ) );
+		$out['keep_exports']     = min( 50, max( 1, isset( $input['keep_exports'] ) ? absint( $input['keep_exports'] ) : $d['keep_exports'] ) );
 
 		$out['public_url']      = isset( $input['public_url'] ) ? esc_url_raw( trim( (string) $input['public_url'] ) ) : '';
 		$out['additional_urls'] = isset( $input['additional_urls'] ) ? sanitize_textarea_field( (string) $input['additional_urls'] ) : '';

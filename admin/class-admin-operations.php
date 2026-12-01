@@ -24,6 +24,8 @@ class AOUWAL_Admin_Operations {
 		add_action( 'wp_ajax_aouwal_compare', array( __CLASS__, 'ajax_compare' ) );
 		add_action( 'wp_ajax_aouwal_pages', array( __CLASS__, 'ajax_pages' ) );
 		add_action( 'wp_ajax_aouwal_deploy_rollback', array( __CLASS__, 'ajax_deploy_rollback' ) );
+		add_action( 'wp_ajax_aouwal_delete_export', array( __CLASS__, 'ajax_delete_export' ) );
+		add_action( 'wp_ajax_aouwal_delete_old', array( __CLASS__, 'ajax_delete_old' ) );
 		add_action( 'admin_post_aouwal_preview', array( __CLASS__, 'preview_export' ) );
 		add_action( 'admin_post_aouwal_report', array( __CLASS__, 'download_report' ) );
 		add_action( 'admin_post_aouwal_compare_report', array( __CLASS__, 'download_compare_report' ) );
@@ -55,34 +57,39 @@ class AOUWAL_Admin_Operations {
 				'compareNonce' => wp_create_nonce( 'aouwal_compare_report' ),
 				'auditNonce'   => wp_create_nonce( 'aouwal_audit_report' ),
 				'i18n'         => array(
-					'restoring'        => __( 'Restoring export…', 'aouwal-static-site-export' ),
-					'restored'         => __( 'Export restored.', 'aouwal-static-site-export' ),
-					'restore_confirm'  => __( 'Make this export the active snapshot? Static mode will serve it and Deploy will publish it.', 'aouwal-static-site-export' ),
-					'restore_latest'   => __( 'Use the newest export again?', 'aouwal-static-site-export' ),
-					'verifying'        => __( 'Verifying export…', 'aouwal-static-site-export' ),
-					'verify_ok'        => __( 'Integrity check passed.', 'aouwal-static-site-export' ),
-					'verifying_fail'   => __( 'Integrity check found issues.', 'aouwal-static-site-export' ),
-					'auditing'         => __( 'Auditing export…', 'aouwal-static-site-export' ),
-					'audit_ok'         => __( 'No health or SEO issues found.', 'aouwal-static-site-export' ),
-					'audit_fail'       => __( 'Audit found issues.', 'aouwal-static-site-export' ),
-					'comparing'        => __( 'Comparing exports…', 'aouwal-static-site-export' ),
-					'loading_pages'    => __( 'Loading pages…', 'aouwal-static-site-export' ),
-					'rollback_confirm' => __( 'Restore this publication on the live target?', 'aouwal-static-site-export' ),
-					'rolling_back'     => __( 'Rolling back…', 'aouwal-static-site-export' ),
-					'rollback_done'    => __( 'Rollback finished.', 'aouwal-static-site-export' ),
-					'rollback_failed'  => __( 'Rollback failed.', 'aouwal-static-site-export' ),
-					'request_failed'   => __( 'The request did not reach the server. Try again.', 'aouwal-static-site-export' ),
-					'no_pages'         => __( 'No HTML pages were found in this export.', 'aouwal-static-site-export' ),
-					'preview_missing'  => __( 'Choose a page to preview.', 'aouwal-static-site-export' ),
-					'added'            => __( 'Added', 'aouwal-static-site-export' ),
-					'changed'          => __( 'Changed', 'aouwal-static-site-export' ),
-					'deleted'          => __( 'Deleted', 'aouwal-static-site-export' ),
-					'path'             => __( 'Path', 'aouwal-static-site-export' ),
-					'size'             => __( 'Size', 'aouwal-static-site-export' ),
-					'download_json'    => __( 'Download JSON', 'aouwal-static-site-export' ),
-					'download_csv'     => __( 'Download CSV', 'aouwal-static-site-export' ),
+					'restoring'          => __( 'Restoring export…', 'aouwal-static-site-export' ),
+					'restored'           => __( 'Export restored.', 'aouwal-static-site-export' ),
+					'restore_confirm'    => __( 'Make this export the active snapshot? Static mode will serve it and Deploy will publish it.', 'aouwal-static-site-export' ),
+					'restore_latest'     => __( 'Use the newest export again?', 'aouwal-static-site-export' ),
+					'verifying'          => __( 'Verifying export…', 'aouwal-static-site-export' ),
+					'verify_ok'          => __( 'Integrity check passed.', 'aouwal-static-site-export' ),
+					'verifying_fail'     => __( 'Integrity check found issues.', 'aouwal-static-site-export' ),
+					'auditing'           => __( 'Auditing export…', 'aouwal-static-site-export' ),
+					'audit_ok'           => __( 'No health or SEO issues found.', 'aouwal-static-site-export' ),
+					'audit_fail'         => __( 'Audit found issues.', 'aouwal-static-site-export' ),
+					'comparing'          => __( 'Comparing exports…', 'aouwal-static-site-export' ),
+					'loading_pages'      => __( 'Loading pages…', 'aouwal-static-site-export' ),
+					'rollback_confirm'   => __( 'Restore this publication on the live target?', 'aouwal-static-site-export' ),
+					'rolling_back'       => __( 'Rolling back…', 'aouwal-static-site-export' ),
+					'rollback_done'      => __( 'Rollback finished.', 'aouwal-static-site-export' ),
+					'rollback_failed'    => __( 'Rollback failed.', 'aouwal-static-site-export' ),
+					'delete_confirm'     => __( 'Delete this export? The output folder and ZIP are removed. This cannot be undone.', 'aouwal-static-site-export' ),
+					'delete_old_confirm' => __( 'Delete every stored export except the active one? This frees disk space and cannot be undone.', 'aouwal-static-site-export' ),
+					'deleting'           => __( 'Deleting…', 'aouwal-static-site-export' ),
+					'deleted_export'     => __( 'Export deleted.', 'aouwal-static-site-export' ),
+					'delete_force'       => __( 'This export is a rollback candidate. Delete it and its publication history anyway?', 'aouwal-static-site-export' ),
+					'request_failed'     => __( 'The request did not reach the server. Try again.', 'aouwal-static-site-export' ),
+					'no_pages'           => __( 'No HTML pages were found in this export.', 'aouwal-static-site-export' ),
+					'preview_missing'    => __( 'Choose a page to preview.', 'aouwal-static-site-export' ),
+					'added'              => __( 'Added', 'aouwal-static-site-export' ),
+					'changed'            => __( 'Changed', 'aouwal-static-site-export' ),
+					'deleted'            => __( 'Deleted', 'aouwal-static-site-export' ),
+					'path'               => __( 'Path', 'aouwal-static-site-export' ),
+					'size'               => __( 'Size', 'aouwal-static-site-export' ),
+					'download_json'      => __( 'Download JSON', 'aouwal-static-site-export' ),
+					'download_csv'       => __( 'Download CSV', 'aouwal-static-site-export' ),
 					/* translators: %s: number of rows shown. */
-					'showing'          => __( 'Showing the first %s rows. Download the report for the full list.', 'aouwal-static-site-export' ),
+					'showing'            => __( 'Showing the first %s rows. Download the report for the full list.', 'aouwal-static-site-export' ),
 				),
 			)
 		);
@@ -245,6 +252,63 @@ class AOUWAL_Admin_Operations {
 				'ok'      => ! empty( $result['ok'] ),
 				'result'  => $result,
 				'message' => isset( $result['message'] ) ? (string) $result['message'] : '',
+			)
+		);
+	}
+
+	/**
+	 * AJAX: delete one stored export.
+	 *
+	 * @return void
+	 */
+	public static function ajax_delete_export() {
+		check_ajax_referer( 'aouwal_ajax', 'nonce' );
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_send_json_error( array( 'message' => __( 'Permission denied.', 'aouwal-static-site-export' ) ), 403 );
+		}
+		$job_id = isset( $_POST['job_id'] ) ? sanitize_text_field( wp_unslash( $_POST['job_id'] ) ) : '';
+		if ( 1 !== preg_match( '/^[a-f0-9]{20}$/', $job_id ) ) {
+			wp_send_json_error( array( 'message' => __( 'Export job not found.', 'aouwal-static-site-export' ) ), 404 );
+		}
+
+		$force    = ! empty( $_POST['force'] );
+		$exporter = new AOUWAL_Exporter();
+		$result   = $exporter->delete_job( $job_id, $force );
+		if ( is_wp_error( $result ) ) {
+			wp_send_json_error(
+				array(
+					'message' => $result->get_error_message(),
+					'code'    => $result->get_error_code(),
+				)
+			);
+		}
+
+		wp_send_json_success(
+			array(
+				'message' => __( 'Export deleted and disk space freed.', 'aouwal-static-site-export' ),
+				'result'  => $result,
+			)
+		);
+	}
+
+	/**
+	 * AJAX: delete every stored export except the active one.
+	 *
+	 * @return void
+	 */
+	public static function ajax_delete_old() {
+		check_ajax_referer( 'aouwal_ajax', 'nonce' );
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_send_json_error( array( 'message' => __( 'Permission denied.', 'aouwal-static-site-export' ) ), 403 );
+		}
+
+		$exporter = new AOUWAL_Exporter();
+		$result   = $exporter->delete_all_except_active( true );
+		wp_send_json_success(
+			array(
+				/* translators: %d: number of deleted exports. */
+				'message' => sprintf( _n( '%d export deleted.', '%d exports deleted.', (int) $result['deleted'], 'aouwal-static-site-export' ), (int) $result['deleted'] ),
+				'result'  => $result,
 			)
 		);
 	}
