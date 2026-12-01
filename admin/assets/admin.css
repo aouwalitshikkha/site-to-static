@@ -221,3 +221,130 @@
 	border-color: var(--aouwal-indigo-dark);
 	color: #fff;
 }
+
+/* Export history, inspection and preview */
+.aouwal-history .aouwal-actions {
+	white-space: nowrap;
+}
+
+.aouwal-history .aouwal-actions .button {
+	margin: 0 4px 4px 0;
+}
+
+.aouwal-badge {
+	display: inline-block;
+	padding: 2px 8px;
+	border-radius: 999px;
+	font-size: 11px;
+	font-weight: 600;
+	text-transform: uppercase;
+	letter-spacing: 0.04em;
+}
+
+.aouwal-badge-active {
+	background: #dcfce7;
+	color: #166534;
+}
+
+.aouwal-inspect {
+	margin: 16px 0 24px;
+}
+
+.aouwal-inspect table {
+	margin-top: 10px;
+}
+
+.aouwal-compare-controls {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-end;
+	gap: 12px;
+	margin: 12px 0;
+}
+
+.aouwal-compare-controls label {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	font-weight: 600;
+}
+
+.aouwal-compare-controls select,
+.aouwal-compare-controls input[type="text"] {
+	min-width: 150px;
+}
+
+.aouwal-preview {
+	margin-top: 18px;
+	border: 1px solid #dcdcde;
+	border-radius: 8px;
+	padding: 12px;
+	background: #fff;
+}
+
+.aouwal-preview-toolbar {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 16px;
+	align-items: center;
+	margin-bottom: 10px;
+	font-size: 12px;
+}
+
+.aouwal-preview-stage {
+	--aouwal-preview-width: 1280px;
+	display: flex;
+	gap: 16px;
+	overflow: auto;
+	padding-bottom: 8px;
+}
+
+.aouwal-preview-frame {
+	flex: 1 0 auto;
+}
+
+.aouwal-preview-frame iframe {
+	display: block;
+	width: var(--aouwal-preview-width);
+	max-width: 100%;
+	height: 70vh;
+	min-height: 420px;
+	border: 1px solid #c3c4c7;
+	border-radius: 6px;
+	background: #fff;
+}
+
+.aouwal-preview-stage.is-overlay {
+	display: block;
+	position: relative;
+	height: 72vh;
+	min-height: 440px;
+	overflow: hidden;
+}
+
+.aouwal-preview-stage.is-overlay .aouwal-preview-frame {
+	position: absolute;
+	inset: 0;
+}
+
+.aouwal-preview-stage.is-overlay .aouwal-preview-frame iframe {
+	width: 100%;
+	height: 100%;
+}
+
+.aouwal-preview-stage.is-overlay .aouwal-preview-b {
+	clip-path: inset(0 0 0 50%);
+}
+
+.aouwal-preview-stage.is-overlay::after {
+	content: "";
+	position: absolute;
+	top: 0;
+	bottom: 0;
+	left: 50%;
+	width: 2px;
+	margin-left: -1px;
+	background: #4f46e5;
+	pointer-events: none;
+	box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.8);
+}

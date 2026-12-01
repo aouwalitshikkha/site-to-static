@@ -114,8 +114,9 @@ class AOUWAL_Static_Server {
 			return;
 		}
 
-		$age = time() - (int) filemtime( $real );
-		$ttl = self::ttl();
+		$served_at = max( (int) filemtime( $real ), isset( $job['restored_at'] ) ? (int) $job['restored_at'] : 0 );
+		$age       = time() - $served_at;
+		$ttl       = self::ttl();
 		if ( $age > $ttl ) {
 			self::schedule_refresh();
 			return;

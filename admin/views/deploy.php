@@ -42,6 +42,7 @@ $aouwal_targets      = AOUWAL_Deploy::enabled_targets();
 $aouwal_any_enabled  = ! empty( $aouwal_targets );
 $aouwal_deploy_rows  = ( $aouwal_last && is_array( $aouwal_last ) ) ? AOUWAL_Deploy::last_results( $aouwal_last ) : array();
 $aouwal_can_deploy   = $aouwal_last && isset( $aouwal_last['phase'] ) && AOUWAL_Exporter::PHASE_DONE === $aouwal_last['phase'];
+$aouwal_publications = AOUWAL_Deploy::publications();
 ?>
 <div class="aouwal-deploy">
 	<h2><?php esc_html_e( 'Your last export', 'aouwal-static-site-export' ); ?></h2>
@@ -334,6 +335,70 @@ $aouwal_can_deploy   = $aouwal_last && isset( $aouwal_last['phase'] ) && AOUWAL_
 				<?php endforeach; ?>
 			</tbody>
 		</table>
+	<?php endif; ?>
+
+	<h2><?php esc_html_e( 'Publication history', 'aouwal-static-site-export' ); ?></h2>
+	<p class="description"><?php esc_html_e( 'Every successful deployment is recorded per target. Rollback restores a previous publication without crawling the site again. The old export is kept while it can still be rolled back.', 'aouwal-static-site-export' ); ?></p>
+
+	<?php if ( empty( $aouwal_publications ) ) : ?>
+		<p><?php esc_html_e( 'No publication yet. Deploy an export to create the first entry.', 'aouwal-static-site-export' ); ?></p>
+	<?php else : ?>
+		<?php foreach ( AOUWAL_Deploy::targets() as $aouwal_target_key => $aouwal_target ) : ?>
+			<?php
+			$aouwal_rows = array_values(
+				array_filter(
+					$aouwal_publications,
+					function ( $row ) use ( $aouwal_target_key ) {
+						return isset( $row['target'] ) && $aouwal_target_key === $row['target'];
+					}
+				)
+			);
+			?>
+			<?php if ( ! empty( $aouwal_rows ) ) : ?>
+				<h3><?php echo esc_html( $aouwal_target['label'] ); ?></h3>
+				<table class="widefat striped">
+					<thead>
+						<tr>
+							<th scope="col"><?php esc_html_e( 'Published', 'aouwal-static-site-export' ); ?></th>
+							<th scope="col"><?php esc_html_e( 'Export', 'aouwal-static-site-export' ); ?></th>
+							<th scope="col"><?php esc_html_e( 'Reference', 'aouwal-static-site-export' ); ?></th>
+							<th scope="col"><?php esc_html_e( 'Status', 'aouwal-static-site-export' ); ?></th>
+							<th scope="col"><?php esc_html_e( 'Action', 'aouwal-static-site-export' ); ?></th>
+						</tr>
+					</thead>
+					<tbody>
+						<?php foreach ( $aouwal_rows as $aouwal_pub ) : ?>
+							<?php $aouwal_live = ( isset( $aouwal_pub['status'] ) && 'live' === $aouwal_pub['status'] ); ?>
+							<tr>
+								<td><?php echo esc_html( isset( $aouwal_pub['time'] ) ? $aouwal_pub['time'] : '' ); ?></td>
+								<td><code>#<?php echo esc_html( substr( (string) $aouwal_pub['job_id'], 0, 8 ) ); ?></code></td>
+								<td>
+									<?php if ( ! empty( $aouwal_pub['url'] ) ) : ?>
+										<a href="<?php echo esc_url( $aouwal_pub['url'] ); ?>" target="_blank" rel="noopener noreferrer"><code><?php echo esc_html( substr( (string) $aouwal_pub['reference'], 0, 12 ) ); ?></code></a>
+									<?php else : ?>
+										<code><?php echo esc_html( substr( (string) $aouwal_pub['reference'], 0, 12 ) ); ?></code>
+									<?php endif; ?>
+								</td>
+								<td>
+									<?php if ( $aouwal_live ) : ?>
+										<span class="aouwal-badge aouwal-badge-active"><?php esc_html_e( 'Live', 'aouwal-static-site-export' ); ?></span>
+									<?php else : ?>
+										<?php echo esc_html( isset( $aouwal_pub['status'] ) ? $aouwal_pub['status'] : '' ); ?>
+									<?php endif; ?>
+								</td>
+								<td>
+									<?php if ( ! $aouwal_live ) : ?>
+										<button type="button" class="button button-small aouwal-rollback" data-target="<?php echo esc_attr( $aouwal_target_key ); ?>" data-publication="<?php echo esc_attr( $aouwal_pub['id'] ); ?>"><?php esc_html_e( 'Rollback', 'aouwal-static-site-export' ); ?></button>
+									<?php else : ?>
+										&mdash;
+									<?php endif; ?>
+								</td>
+							</tr>
+						<?php endforeach; ?>
+					</tbody>
+				</table>
+			<?php endif; ?>
+		<?php endforeach; ?>
 	<?php endif; ?>
 
 	<h2><?php esc_html_e( 'Server rules for Apache and nginx', 'aouwal-static-site-export' ); ?></h2>

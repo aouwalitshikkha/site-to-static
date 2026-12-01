@@ -27,6 +27,24 @@ class AOUWAL_Deploy {
 	const OPTION = 'aouwal_deploy';
 
 	/**
+	 * Publication history option.
+	 *
+	 * One durable row per successful deployment so a previous publication can
+	 * be restored without re-crawling. Separate from the job rows because old
+	 * jobs are pruned from aouwal_jobs.
+	 *
+	 * @var string
+	 */
+	const PUB_OPTION = 'aouwal_publications';
+
+	/**
+	 * Publication rows kept per target.
+	 *
+	 * @var int
+	 */
+	const PUB_LIMIT = 10;
+
+	/**
 	 * GitHub REST API base.
 	 *
 	 * @var string
@@ -382,6 +400,364 @@ class AOUWAL_Deploy {
 	 */
 	public static function netlify_configured() {
 		return '' !== (string) self::get( 'netlify_site_id', '' ) && self::has_netlify_token();
+	}
+
+	/**
+	 * Publication history, newest first.
+	 *
+	 * @param string $target Optional target filter.
+	 * @return array[]
+	 */
+	public static function publications( $target = '' ) {
+		$all = get_option( self::PUB_OPTION, array() );
+		if ( ! is_array( $all ) ) {
+			return array();
+		}
+
+		$rows = array();
+		foreach ( $all as $id => $row ) {
+			if ( ! is_array( $row ) ) {
+				continue;
+			}
+			if ( '' !== $target && ( ! isset( $row['target'] ) || $target !== $row['target'] ) ) {
+				continue;
+			}
+			$row['id'] = (string) ( isset( $row['id'] ) ? $row['id'] : $id );
+			$rows[]    = $row;
+		}
+
+		usort(
+			$rows,
+			function ( $a, $b ) {
+				return strcmp( (string) ( isset( $b['time'] ) ? $b['time'] : '' ), (string) ( isset( $a['time'] ) ? $a['time'] : '' ) );
+			}
+		);
+		return $rows;
+	}
+
+	/**
+	 * One publication row.
+	 *
+	 * @param string $id Publication ID.
+	 * @return array|null
+	 */
+	public static function publication( $id ) {
+		$all = get_option( self::PUB_OPTION, array() );
+		if ( ! is_array( $all ) || ! isset( $all[ (string) $id ] ) || ! is_array( $all[ (string) $id ] ) ) {
+			return null;
+		}
+		$row       = $all[ (string) $id ];
+		$row['id'] = (string) $id;
+		return $row;
+	}
+
+	/**
+	 * Job IDs referenced by the publication history.
+	 *
+	 * @return string[]
+	 */
+	public static function publication_job_ids() {
+		$ids = array();
+		foreach ( self::publications() as $row ) {
+			if ( ! empty( $row['job_id'] ) ) {
+				$ids[] = (string) $row['job_id'];
+			}
+		}
+		return array_values( array_unique( $ids ) );
+	}
+
+	/**
+	 * Record successful deployments as publications.
+	 *
+	 * Marks the previous live publication for the same target as superseded,
+	 * or rolled back when this run is a rollback. Returns the new publication
+	 * ID per target so callers can link the job result row to it.
+	 *
+	 * @param string $job_id  Job ID.
+	 * @param array  $results Result rows from a deploy method.
+	 * @return array<string,string> Target => publication ID.
+	 */
+	public static function record_publications( $job_id, array $results ) {
+		$all   = get_option( self::PUB_OPTION, array() );
+		$all   = is_array( $all ) ? $all : array();
+		$map   = array();
+		$known = self::targets();
+
+		foreach ( $results as $row ) {
+			if ( empty( $row['ok'] ) || empty( $row['target'] ) || ! isset( $known[ $row['target'] ] ) ) {
+				continue;
+			}
+
+			$target = (string) $row['target'];
+			$ref    = isset( $row['commit'] ) ? (string) $row['commit'] : '';
+			$dupe   = '';
+
+			foreach ( $all as $id => $existing ) {
+				if ( ! is_array( $existing ) || ! isset( $existing['target'] ) || $target !== $existing['target'] || ! isset( $existing['status'] ) || 'live' !== $existing['status'] ) {
+					continue;
+				}
+				if ( (string) $existing['job_id'] === (string) $job_id && (string) ( isset( $existing['reference'] ) ? $existing['reference'] : '' ) === $ref ) {
+					$dupe = (string) $id;
+					continue;
+				}
+				$all[ $id ]['status'] = ! empty( $row['rollback_of'] ) ? 'rolled_back' : 'superseded';
+			}
+
+			if ( '' !== $dupe ) {
+				$map[ $target ] = $dupe;
+				continue;
+			}
+
+			$id = substr( md5( $target . '|' . $job_id . '|' . $ref . '|' . microtime( true ) ), 0, 20 );
+
+			$all[ $id ]     = array(
+				'id'          => $id,
+				'target'      => $target,
+				'job_id'      => (string) $job_id,
+				'time'        => current_time( 'mysql' ),
+				'reference'   => $ref,
+				'tree'        => isset( $row['tree'] ) ? (string) $row['tree'] : '',
+				'url'         => isset( $row['url'] ) ? (string) $row['url'] : '',
+				'files'       => isset( $row['files'] ) ? (int) $row['files'] : 0,
+				'skipped'     => isset( $row['skipped'] ) ? (int) $row['skipped'] : 0,
+				'deleted'     => isset( $row['deleted'] ) ? (int) $row['deleted'] : 0,
+				'status'      => 'live',
+				'rollback_of' => isset( $row['rollback_of'] ) ? (string) $row['rollback_of'] : '',
+			);
+			$map[ $target ] = $id;
+		}
+
+		update_option( self::PUB_OPTION, self::trim_publications( $all ), false );
+		return $map;
+	}
+
+	/**
+	 * Keep the newest rows per target.
+	 *
+	 * @param array $all Publication rows keyed by ID.
+	 * @return array
+	 */
+	protected static function trim_publications( array $all ) {
+		$counts = array();
+		$keep   = array();
+		$sorted = $all;
+		uasort(
+			$sorted,
+			function ( $a, $b ) {
+				return strcmp( (string) ( isset( $b['time'] ) ? $b['time'] : '' ), (string) ( isset( $a['time'] ) ? $a['time'] : '' ) );
+			}
+		);
+
+		foreach ( $sorted as $id => $row ) {
+			$target = isset( $row['target'] ) ? (string) $row['target'] : '';
+			$count  = isset( $counts[ $target ] ) ? (int) $counts[ $target ] : 0;
+			if ( $count >= self::PUB_LIMIT && ( ! isset( $row['status'] ) || 'live' !== $row['status'] ) ) {
+				continue;
+			}
+			$keep[ $id ]       = $row;
+			$counts[ $target ] = $count + 1;
+		}
+
+		return $keep;
+	}
+
+	/**
+	 * Restore a previous publication on its target.
+	 *
+	 * @param string $target         Target key.
+	 * @param string $publication_id Publication ID.
+	 * @return array Result row.
+	 */
+	public static function rollback( $target, $publication_id ) {
+		$known = self::targets();
+		if ( ! isset( $known[ $target ] ) ) {
+			return self::fail_result( 'deploy', __( 'Unknown deployment target.', 'aouwal-static-site-export' ) );
+		}
+		if ( ! in_array( $target, self::enabled_targets(), true ) ) {
+			return self::fail_result( $target, __( 'That deployment target is not enabled.', 'aouwal-static-site-export' ) );
+		}
+
+		$pub = self::publication( $publication_id );
+		if ( ! $pub || ! isset( $pub['target'] ) || $target !== $pub['target'] ) {
+			return self::fail_result( $target, __( 'That publication was not found.', 'aouwal-static-site-export' ) );
+		}
+
+		$exporter = new AOUWAL_Exporter();
+		$job      = $exporter->get_job( (string) $pub['job_id'] );
+		if ( ! $job || AOUWAL_Exporter::PHASE_DONE !== $job['phase'] ) {
+			return self::fail_result( $target, __( 'The export for that publication is no longer available.', 'aouwal-static-site-export' ) );
+		}
+
+		$method = 'rollback_' . $target;
+		if ( ! method_exists( __CLASS__, $method ) ) {
+			return self::fail_result( $target, __( 'Rollback is not available for this target.', 'aouwal-static-site-export' ) );
+		}
+
+		$result = call_user_func( array( __CLASS__, $method ), $pub, $job );
+		if ( ! empty( $result['ok'] ) ) {
+			$result['rollback_of'] = (string) $publication_id;
+			$exporter->record_deploy( (string) $pub['job_id'], array( $result ) );
+		}
+
+		return $result;
+	}
+
+	/**
+	 * Roll GitHub back with a forward commit whose tree is the old export.
+	 *
+	 * @param array $pub Publication row.
+	 * @param array $job Job data.
+	 * @return array Result row.
+	 */
+	protected static function rollback_github( array $pub, array $job ) {
+		$tree = isset( $pub['tree'] ) ? (string) $pub['tree'] : '';
+		if ( '' === $tree ) {
+			$result = self::deploy_github( (string) $job['id'] );
+			if ( ! empty( $result['ok'] ) ) {
+				$result['message'] = __( 'GitHub had no stored tree for that publication, so the old export was pushed again. ', 'aouwal-static-site-export' ) . $result['message'];
+			}
+			return $result;
+		}
+
+		$branch = (string) self::get( 'github_branch', 'main' );
+		$ref    = self::request( 'GET', self::repo_path( '/git/ref/heads/' . self::encode_ref( $branch ) ) );
+		if ( is_wp_error( $ref ) || empty( $ref['object']['sha'] ) ) {
+			$result = self::deploy_github( (string) $job['id'] );
+			if ( ! empty( $result['ok'] ) ) {
+				$result['message'] = __( 'The branch head could not be read, so the old export was pushed again. ', 'aouwal-static-site-export' ) . $result['message'];
+			}
+			return $result;
+		}
+
+		$head   = (string) $ref['object']['sha'];
+		$commit = self::request(
+			'POST',
+			self::repo_path( '/git/commits' ),
+			array(
+				/* translators: %s: export job ID. */
+				'message' => sprintf( __( 'Roll back to export %s', 'aouwal-static-site-export' ), (string) $job['id'] ),
+				'tree'    => $tree,
+				'parents' => array( $head ),
+			)
+		);
+		if ( is_wp_error( $commit ) || empty( $commit['sha'] ) ) {
+			return self::fail_result(
+				'github',
+				sprintf(
+					/* translators: %s: GitHub error text. */
+					__( 'Creating the rollback commit failed: %s', 'aouwal-static-site-export' ),
+					is_wp_error( $commit ) ? self::error_message( $commit ) : __( 'GitHub did not return a commit SHA.', 'aouwal-static-site-export' )
+				)
+			);
+		}
+
+		$updated = self::request(
+			'PATCH',
+			self::repo_path( '/git/refs/heads/' . self::encode_ref( $branch ) ),
+			array(
+				'sha'   => (string) $commit['sha'],
+				'force' => false,
+			)
+		);
+		if ( is_wp_error( $updated ) ) {
+			return self::fail_result(
+				'github',
+				sprintf(
+					/* translators: %s: GitHub error text. */
+					__( 'Updating the branch for the rollback failed: %s', 'aouwal-static-site-export' ),
+					self::error_message( $updated )
+				)
+			);
+		}
+
+		$result            = self::result( 'github' );
+		$result['ok']      = true;
+		$result['commit']  = (string) $commit['sha'];
+		$result['tree']    = $tree;
+		$result['url']     = isset( $commit['html_url'] ) ? (string) $commit['html_url'] : '';
+		$result['message'] = sprintf(
+			/* translators: 1: repository name, 2: branch, 3: short commit SHA, 4: export job ID. */
+			__( 'Rolled %1$s@%2$s back to export %4$s with commit %3$s.', 'aouwal-static-site-export' ),
+			self::repo_slug(),
+			$branch,
+			substr( (string) $commit['sha'], 0, 7 ),
+			(string) $job['id']
+		);
+
+		return $result;
+	}
+
+	/**
+	 * Roll Cloudflare Pages back to a previous deployment.
+	 *
+	 * @param array $pub Publication row.
+	 * @param array $job Job data.
+	 * @return array Result row.
+	 */
+	protected static function rollback_cloudflare( array $pub, array $job ) {
+		$ref = isset( $pub['reference'] ) ? (string) $pub['reference'] : '';
+		if ( '' !== $ref ) {
+			$response = self::cloudflare_request(
+				'POST',
+				self::cloudflare_project_path( '/deployments/' . rawurlencode( $ref ) . '/rollback' )
+			);
+			if ( ! is_wp_error( $response ) ) {
+				$deployed          = isset( $response['result'] ) && is_array( $response['result'] ) ? $response['result'] : array();
+				$result            = self::result( 'cloudflare' );
+				$result['ok']      = true;
+				$result['commit']  = $ref;
+				$result['url']     = isset( $deployed['url'] ) ? (string) $deployed['url'] : ( isset( $pub['url'] ) ? (string) $pub['url'] : '' );
+				$result['message'] = sprintf(
+					/* translators: 1: Pages project name, 2: deployment URL. */
+					__( 'Rolled Cloudflare Pages project %1$s back to the previous deployment. %2$s', 'aouwal-static-site-export' ),
+					(string) self::get( 'cloudflare_project', '' ),
+					$result['url']
+				);
+				return $result;
+			}
+		}
+
+		$result = self::deploy_cloudflare( (string) $job['id'] );
+		if ( ! empty( $result['ok'] ) ) {
+			$result['message'] = __( 'Cloudflare has no native rollback for that deployment, so the old export was uploaded again. ', 'aouwal-static-site-export' ) . $result['message'];
+		}
+		return $result;
+	}
+
+	/**
+	 * Roll Netlify back to a previous deploy.
+	 *
+	 * @param array $pub Publication row.
+	 * @param array $job Job data.
+	 * @return array Result row.
+	 */
+	protected static function rollback_netlify( array $pub, array $job ) {
+		$ref = isset( $pub['reference'] ) ? (string) $pub['reference'] : '';
+		if ( '' !== $ref ) {
+			$response = self::netlify_request(
+				'POST',
+				'/sites/' . rawurlencode( (string) self::get( 'netlify_site_id', '' ) ) . '/deploys/' . rawurlencode( $ref ) . '/restore'
+			);
+			if ( ! is_wp_error( $response ) ) {
+				$result            = self::result( 'netlify' );
+				$result['ok']      = true;
+				$result['commit']  = $ref;
+				$result['url']     = isset( $response['ssl_url'] ) ? (string) $response['ssl_url'] : ( isset( $pub['url'] ) ? (string) $pub['url'] : '' );
+				$result['message'] = sprintf(
+					/* translators: 1: Netlify site ID, 2: deploy URL. */
+					__( 'Rolled Netlify site %1$s back to the previous deploy. %2$s', 'aouwal-static-site-export' ),
+					(string) self::get( 'netlify_site_id', '' ),
+					$result['url']
+				);
+				return $result;
+			}
+		}
+
+		$result = self::deploy_netlify( (string) $job['id'] );
+		if ( ! empty( $result['ok'] ) ) {
+			$result['message'] = __( 'Netlify has no native rollback for that deploy, so the old export was uploaded again. ', 'aouwal-static-site-export' ) . $result['message'];
+		}
+		return $result;
 	}
 
 	/**
@@ -1348,6 +1724,7 @@ class AOUWAL_Deploy {
 
 		$result['ok']      = true;
 		$result['commit']  = $sha;
+		$result['tree']    = $tree_sha;
 		$result['url']     = isset( $commit['html_url'] ) ? (string) $commit['html_url'] : '';
 		$result['files']   = $files;
 		$result['deleted'] = $deleted;

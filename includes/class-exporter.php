@@ -20,6 +20,13 @@ class AOUWAL_Exporter {
 	const JOBS_OPTION = 'aouwal_jobs';
 
 	/**
+	 * Option that stores the restored active job.
+	 *
+	 * @var string
+	 */
+	const ACTIVE_OPTION = 'aouwal_active_job';
+
+	/**
 	 * Job phase while URLs are being discovered.
 	 *
 	 * @var string
@@ -1141,6 +1148,7 @@ class AOUWAL_Exporter {
 		$job['notice']                = $notices;
 		$job['finished']              = current_time( 'mysql' );
 		$this->save_job( $job );
+		delete_option( self::ACTIVE_OPTION );
 
 		$deploy = array();
 		$auto   = AOUWAL_Deploy::auto_targets();
@@ -1570,6 +1578,8 @@ class AOUWAL_Exporter {
 				'reused'      => false,
 				'discover'    => null,
 				'finalize'    => null,
+				'active_job'  => '',
+				'active_at'   => 0,
 			);
 		}
 
@@ -1581,6 +1591,7 @@ class AOUWAL_Exporter {
 
 		$running = in_array( $phase, array( self::PHASE_DISCOVER, self::PHASE_CRAWL, self::PHASE_FINALIZE ), true );
 		$paused  = ( self::PHASE_PAUSED === $phase );
+		$active  = self::active_job();
 
 		$discover = null;
 		if ( isset( $job['discover'] ) && is_array( $job['discover'] ) ) {
@@ -1617,6 +1628,8 @@ class AOUWAL_Exporter {
 			'reused'      => ! empty( $job['reused'] ),
 			'discover'    => $discover,
 			'finalize'    => $finalize,
+			'active_job'  => $active ? (string) $active['id'] : '',
+			'active_at'   => $active ? (int) $active['restored_at'] : 0,
 		);
 	}
 
@@ -2110,7 +2123,23 @@ class AOUWAL_Exporter {
 		$jobs[ $job['id'] ] = $job;
 
 		if ( count( $jobs ) > 5 ) {
-			$jobs = array_slice( $jobs, -5, 5, true );
+			$recent = array_keys( array_slice( $jobs, -5, 5, true ) );
+			$pubs   = class_exists( 'AOUWAL_Deploy' ) ? AOUWAL_Deploy::publication_job_ids() : array();
+			$active = get_option( self::ACTIVE_OPTION, array() );
+			if ( is_array( $active ) && ! empty( $active['job_id'] ) ) {
+				$pubs[] = (string) $active['job_id'];
+			}
+			$keep = array();
+
+			// Keep the newest five plus every job a publication can roll back
+			// to. Rebuilding in the original order matters: status() treats
+			// the last key as the newest job.
+			foreach ( $jobs as $id => $data ) {
+				if ( in_array( $id, $recent, true ) || in_array( (string) $id, $pubs, true ) ) {
+					$keep[ $id ] = $data;
+				}
+			}
+			$jobs = $keep;
 		}
 		update_option( self::JOBS_OPTION, $jobs );
 	}
@@ -2145,6 +2174,47 @@ class AOUWAL_Exporter {
 
 		$job['deploy']   = array_values( $by_target );
 		$job['deployed'] = current_time( 'mysql' );
+
+		if ( class_exists( 'AOUWAL_Deploy' ) ) {
+			AOUWAL_Deploy::record_publications( $job_id, $results );
+		}
+
+		$this->save_job( $job );
+		return true;
+	}
+
+	/**
+	 * Store the last integrity check on a job.
+	 *
+	 * @param string $job_id Job ID.
+	 * @param array  $result Inspector result.
+	 * @return bool Whether the job existed.
+	 */
+	public function record_verify( $job_id, array $result ) {
+		$job = $this->get_job( $job_id );
+		if ( ! $job ) {
+			return false;
+		}
+		$result['checked_at'] = current_time( 'mysql' );
+		$job['verify']        = $result;
+		$this->save_job( $job );
+		return true;
+	}
+
+	/**
+	 * Store the last health audit on a job.
+	 *
+	 * @param string $job_id Job ID.
+	 * @param array  $result Inspector result.
+	 * @return bool Whether the job existed.
+	 */
+	public function record_audit( $job_id, array $result ) {
+		$job = $this->get_job( $job_id );
+		if ( ! $job ) {
+			return false;
+		}
+		$result['checked_at'] = current_time( 'mysql' );
+		$job['audit']         = $result;
 		$this->save_job( $job );
 		return true;
 	}
@@ -2161,7 +2231,82 @@ class AOUWAL_Exporter {
 	}
 
 	/**
-	 * Newest finished job.
+	 * Active restored job, when it is still valid.
+	 *
+	 * @return array|null
+	 */
+	public static function active_job() {
+		$state = get_option( self::ACTIVE_OPTION, array() );
+		if ( ! is_array( $state ) || empty( $state['job_id'] ) ) {
+			return null;
+		}
+
+		$jobs = get_option( self::JOBS_OPTION, array() );
+		$id   = (string) $state['job_id'];
+		if ( ! is_array( $jobs ) || ! isset( $jobs[ $id ] ) || ! is_array( $jobs[ $id ] ) ) {
+			delete_option( self::ACTIVE_OPTION );
+			return null;
+		}
+
+		$job = $jobs[ $id ];
+		if (
+			! isset( $job['phase'], $job['output_dir'] )
+			|| self::PHASE_DONE !== $job['phase']
+			|| '' === (string) $job['output_dir']
+			|| ! is_dir( (string) $job['output_dir'] )
+		) {
+			delete_option( self::ACTIVE_OPTION );
+			return null;
+		}
+
+		$job['restored_at'] = isset( $state['restored_at'] ) ? (int) $state['restored_at'] : 0;
+		$job['active']      = true;
+		return $job;
+	}
+
+	/**
+	 * Make a finished job the active snapshot.
+	 *
+	 * @param string $job_id Job ID.
+	 * @return array|WP_Error
+	 */
+	public static function restore( $job_id ) {
+		$jobs = get_option( self::JOBS_OPTION, array() );
+		$id   = (string) $job_id;
+		if ( ! is_array( $jobs ) || ! isset( $jobs[ $id ] ) || ! is_array( $jobs[ $id ] ) ) {
+			return new WP_Error( 'aouwal_no_job', __( 'Export job not found.', 'aouwal-static-site-export' ) );
+		}
+
+		$job = $jobs[ $id ];
+		if ( self::PHASE_DONE !== ( isset( $job['phase'] ) ? $job['phase'] : '' ) ) {
+			return new WP_Error( 'aouwal_job_not_done', __( 'Only a finished export can be restored.', 'aouwal-static-site-export' ) );
+		}
+		if ( empty( $job['output_dir'] ) || ! is_dir( (string) $job['output_dir'] ) ) {
+			return new WP_Error( 'aouwal_job_missing', __( 'The export folder for this job no longer exists.', 'aouwal-static-site-export' ) );
+		}
+
+		$state = array(
+			'job_id'      => $id,
+			'restored_at' => time(),
+		);
+		update_option( self::ACTIVE_OPTION, $state, false );
+
+		$job['restored_at'] = $state['restored_at'];
+		$job['active']      = true;
+		return $job;
+	}
+
+	/**
+	 * Clear the restored active job.
+	 *
+	 * @return void
+	 */
+	public static function clear_active() {
+		delete_option( self::ACTIVE_OPTION );
+	}
+
+	/**
+	 * Newest finished job, or the restored active job.
 	 *
 	 * The caller checks whether output_dir still exists. This deliberately does
 	 * not walk back to older exports: after a purge a stale previous export must
@@ -2170,6 +2315,11 @@ class AOUWAL_Exporter {
 	 * @return array|null
 	 */
 	public static function latest_done_job() {
+		$active = self::active_job();
+		if ( $active ) {
+			return $active;
+		}
+
 		$jobs = get_option( self::JOBS_OPTION, array() );
 		if ( ! is_array( $jobs ) ) {
 			return null;
@@ -2209,6 +2359,19 @@ class AOUWAL_Exporter {
 		$baseline = AOUWAL_Export_State::baseline();
 		if ( $baseline ) {
 			$keep[] = (string) $baseline['job_id'];
+		}
+
+		$active = get_option( self::ACTIVE_OPTION, array() );
+		if ( is_array( $active ) && ! empty( $active['job_id'] ) ) {
+			$keep[] = (string) $active['job_id'];
+		}
+
+		// Every publication can be rolled back to, so its export directory and
+		// ZIP must survive the normal five-job retention window.
+		if ( class_exists( 'AOUWAL_Deploy' ) ) {
+			foreach ( AOUWAL_Deploy::publication_job_ids() as $published ) {
+				$keep[] = (string) $published;
+			}
 		}
 
 		foreach ( $jobs as $id => $stored ) {
