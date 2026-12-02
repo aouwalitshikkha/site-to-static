@@ -588,6 +588,18 @@
 	color: #92400e;
 }
 
+/* Publication history: only the live row gets the green pill, so the older
+   rows need their own neutral tone instead of falling back to bare text. */
+.aouwal-badge-superseded {
+	background: #f1f5f9;
+	color: #475569;
+}
+
+.aouwal-badge-rolled_back {
+	background: #fef3c7;
+	color: #92400e;
+}
+
 .aouwal-badge-done {
 	background: #ecfdf5;
 	color: #047857;

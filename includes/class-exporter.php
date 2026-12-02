@@ -1160,11 +1160,13 @@ class AOUWAL_Exporter {
 				}
 				$stored = $this->get_job( $job_id );
 				if ( $stored ) {
-					$stored['notice']   = $notices;
-					$stored['deploy']   = $deploy;
-					$stored['deployed'] = current_time( 'mysql' );
+					$stored['notice'] = $notices;
 					$this->save_job( $stored );
 				}
+				// An automatic deployment is a publication like any other: it
+				// has to reach the history, which is also what tells the deploy
+				// screen which commit is live.
+				$this->record_deploy( $job_id, $deploy );
 			}
 		}
 

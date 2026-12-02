@@ -216,7 +216,17 @@ if ( '' !== $aouwal_active_target ) {
 				</thead>
 				<tbody>
 					<?php foreach ( array_slice( $aouwal_publications, 0, 5 ) as $aouwal_pub ) : ?>
-						<?php $aouwal_live = ( isset( $aouwal_pub['status'] ) && 'live' === $aouwal_pub['status'] ); ?>
+						<?php
+						$aouwal_live = ( isset( $aouwal_pub['status'] ) && 'live' === $aouwal_pub['status'] );
+
+						$aouwal_status = isset( $aouwal_pub['status'] ) ? (string) $aouwal_pub['status'] : '';
+						$aouwal_labels = array(
+							'live'        => __( 'Live', 'aouwal-static-site-export' ),
+							'superseded'  => __( 'Superseded', 'aouwal-static-site-export' ),
+							'rolled_back' => __( 'Rolled back', 'aouwal-static-site-export' ),
+						);
+						$aouwal_label  = isset( $aouwal_labels[ $aouwal_status ] ) ? $aouwal_labels[ $aouwal_status ] : ucfirst( str_replace( '_', ' ', $aouwal_status ) );
+						?>
 						<tr>
 							<td><?php echo esc_html( isset( $aouwal_pub['time'] ) ? $aouwal_pub['time'] : '' ); ?></td>
 							<td><?php echo esc_html( AOUWAL_Deploy::target_label( isset( $aouwal_pub['target'] ) ? (string) $aouwal_pub['target'] : '' ) ); ?></td>
@@ -232,7 +242,7 @@ if ( '' !== $aouwal_active_target ) {
 								<?php if ( $aouwal_live ) : ?>
 									<span class="aouwal-badge aouwal-badge-active"><?php esc_html_e( 'Live', 'aouwal-static-site-export' ); ?></span>
 								<?php else : ?>
-									<span class="aouwal-badge aouwal-badge-<?php echo esc_attr( isset( $aouwal_pub['status'] ) ? $aouwal_pub['status'] : 'idle' ); ?>"><?php echo esc_html( isset( $aouwal_pub['status'] ) ? $aouwal_pub['status'] : '' ); ?></span>
+									<span class="aouwal-badge aouwal-badge-<?php echo esc_attr( $aouwal_status ); ?>"><?php echo esc_html( $aouwal_label ); ?></span>
 								<?php endif; ?>
 							</td>
 							<td>

@@ -581,7 +581,16 @@ class AOUWAL_Deploy {
 
 			$target = (string) $row['target'];
 			$ref    = isset( $row['commit'] ) ? (string) $row['commit'] : '';
+			$url    = isset( $row['url'] ) ? (string) $row['url'] : '';
 			$dupe   = '';
+
+			// A run that found the host already holding this export publishes
+			// nothing: no commit, no deployment URL. Recording it would add a
+			// row with an empty reference and mark the publication that really
+			// describes the live copy as superseded.
+			if ( '' === $ref && '' === $url ) {
+				continue;
+			}
 
 			foreach ( $all as $id => $existing ) {
 				if ( ! is_array( $existing ) || ! isset( $existing['target'] ) || $target !== $existing['target'] || ! isset( $existing['status'] ) || 'live' !== $existing['status'] ) {
