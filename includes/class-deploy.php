@@ -1753,6 +1753,78 @@ class AOUWAL_Deploy {
 	}
 
 	/**
+	 * Verify a Netlify token and list the sites it can publish to.
+	 *
+	 * The wizard asks for the token before a site is known, so this runs the
+	 * account half of the check.
+	 *
+	 * @param array $values Raw form values.
+	 * @return array|WP_Error Array with sites, or an error.
+	 */
+	public static function netlify_account( array $values ) {
+		$previous      = self::$preview;
+		self::$preview = self::sanitize( array_merge( $values, array( '_scope' => 'netlify' ) ) );
+
+		$result        = self::netlify_sites();
+		self::$preview = $previous;
+
+		return $result;
+	}
+
+	/**
+	 * Sites the stored token can publish to, cached for five minutes.
+	 *
+	 * @return array|WP_Error
+	 */
+	protected static function netlify_sites() {
+		$token = self::netlify_token();
+		if ( '' === $token ) {
+			return new WP_Error( 'aouwal_netlify_token', __( 'Add a Netlify personal access token first.', 'aouwal-static-site-export' ) );
+		}
+
+		$cache  = 'aouwal_netlify_sites_' . md5( $token );
+		$cached = get_transient( $cache );
+		if ( is_array( $cached ) && isset( $cached['sites'] ) ) {
+			return $cached;
+		}
+
+		$response = self::netlify_request( 'GET', '/sites?per_page=100' );
+		if ( is_wp_error( $response ) ) {
+			return $response;
+		}
+
+		$rows  = (array) $response;
+		$sites = array();
+		foreach ( $rows as $row ) {
+			if ( ! is_array( $row ) || empty( $row['id'] ) ) {
+				continue;
+			}
+
+			$sites[] = array(
+				'id'   => (string) $row['id'],
+				'name' => isset( $row['name'] ) ? (string) $row['name'] : (string) $row['id'],
+				'url'  => isset( $row['ssl_url'] ) ? (string) $row['ssl_url'] : ( isset( $row['url'] ) ? (string) $row['url'] : '' ),
+			);
+		}
+
+		usort(
+			$sites,
+			function ( $a, $b ) {
+				return strcasecmp( $a['name'], $b['name'] );
+			}
+		);
+
+		$result = array(
+			'sites' => $sites,
+			'count' => count( $sites ),
+		);
+
+		set_transient( $cache, $result, 5 * MINUTE_IN_SECONDS );
+
+		return $result;
+	}
+
+	/**
 	 * Upload the export folder to Netlify.
 	 *
 	 * Uses Netlify's file digest deploy: a SHA1 manifest, the missing hashes
@@ -1902,6 +1974,13 @@ class AOUWAL_Deploy {
 			count( $files ) - $uploaded,
 			$result['url']
 		);
+
+		// A deploy that worked proves the token works, so a rejection recorded
+		// by an earlier run no longer describes this target.
+		$check = self::check( 'netlify' );
+		if ( $check && empty( $check['ok'] ) ) {
+			self::record_check( 'netlify', true, $result['message'] );
+		}
 
 		return $result;
 	}
@@ -2658,6 +2737,21 @@ class AOUWAL_Deploy {
 				/* translators: %d: HTTP status code. */
 				$message = sprintf( __( 'Netlify returned HTTP %d.', 'aouwal-static-site-export' ), $code );
 			}
+
+			if ( 401 === $code || 403 === $code ) {
+				// Netlify answers a revoked or mistyped token with the same
+				// short text, so name the likely cause.
+				$auth = sprintf(
+					/* translators: %s: message returned by Netlify. */
+					__( 'Netlify rejected the personal access token: %s. A token can expire or be revoked, so create a new one under Applications > Personal access tokens and check the connection again.', 'aouwal-static-site-export' ),
+					$message
+				);
+
+				self::record_check( 'netlify', false, $auth );
+
+				return new WP_Error( 'aouwal_netlify_auth', $auth, array( 'status' => $code ) );
+			}
+
 			return new WP_Error( 'aouwal_netlify_http', $message, array( 'status' => $code ) );
 		}
 

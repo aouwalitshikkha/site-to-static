@@ -274,7 +274,7 @@
 	}
 
 	function hasStepTwo() {
-		return $( '#aouwal-github-repo-card, #aouwal-cloudflare-step-two' ).length > 0;
+		return $( '#aouwal-github-repo-card, #aouwal-cloudflare-step-two, #aouwal-netlify-step-two' ).length > 0;
 	}
 
 	// Reopen the credential fields after they were verified once.
@@ -569,6 +569,227 @@
 				} ).done( function ( response ) {
 					if ( response && response.success && response.data && response.data.projects && response.data.projects.length ) {
 						fillProjects( response.data.projects, cfSelect().attr( 'data-current' ) || '' );
+					}
+				} );
+			}
+		}
+
+		/* Netlify --------------------------------------------------------- */
+
+		function nfSelect() {
+			return $( '#aouwal_netlify_site_id' );
+		}
+
+		function nfProgress( percent, label, state ) {
+			var $wrap = $( '#aouwal-netlify-progress' );
+			var $bar  = $( '#aouwal-netlify-progress-bar' );
+			var $text = $( '#aouwal-netlify-progress-label' );
+			if ( ! $wrap.length ) {
+				return;
+			}
+			$wrap
+				.prop( 'hidden', false )
+				.removeClass( 'is-waiting is-done is-error' )
+				.addClass( 'waiting' === state ? 'is-waiting' : ( 'done' === state ? 'is-done' : 'is-error' ) );
+			$bar.css( 'width', Math.max( 2, Math.min( 100, percent ) ) + '%' );
+			$text.text( label || '' );
+		}
+
+		function fillSites( sites, current ) {
+			var $select = nfSelect();
+			if ( ! $select.length ) {
+				return 0;
+			}
+
+			$select.empty();
+
+			if ( ! sites.length ) {
+				$( '<option>' ).val( current || '' ).text( i18n.noSites || 'No Netlify site found for this token.' ).appendTo( $select );
+				return 0;
+			}
+
+			var found = false;
+			sites.forEach( function ( site ) {
+				// The API wants the site ID; the name is only the label.
+				if ( site.id === current || site.name === current ) {
+					found = true;
+				}
+				$( '<option>' )
+					.val( site.id )
+					.text( site.name + ( site.url ? ' · ' + site.url.replace( /^https?:\/\//, '' ) : '' ) )
+					.attr( 'data-id', site.id )
+					.appendTo( $select );
+			} );
+
+			if ( current && ! found ) {
+				$( '<option>' ).val( current ).text( current + ' · ' + ( i18n.siteMissing || 'not in this account' ) ).prependTo( $select );
+			}
+
+			if ( current ) {
+				$select.val( current );
+			}
+			if ( ! $select.val() ) {
+				$select.prop( 'selectedIndex', 0 );
+			}
+
+			return sites.length;
+		}
+
+		function verifySite( onDone ) {
+			var site = nfSelect().val();
+			if ( ! site ) {
+				return;
+			}
+			nfProgress( 70, fmt( i18n.verifying || 'Verifying %s…', site ), 'waiting' );
+			runTest( null, function ( ok ) {
+				if ( ok ) {
+					nfProgress( 100, i18n.ready || 'Ready to save.', 'done' );
+					if ( onDone ) {
+						onDone();
+					}
+				} else {
+					nfProgress( 100, '', 'error' );
+				}
+			} );
+		}
+
+		$( document ).on( 'click', '.aouwal-deploy-netlify-check', function () {
+			var $btn  = $( this );
+			var $form = $btn.closest( 'form' );
+			var $box  = $( '.aouwal-netlify-account-result' ).first();
+
+			$btn.prop( 'disabled', true );
+			$( '#aouwal-netlify-check-spinner' ).addClass( 'is-active' );
+			$box.removeClass( 'is-success is-error' ).empty();
+			nfProgress( 10, i18n.checkingNf || 'Checking your Netlify account…', 'waiting' );
+
+			$.post( cfg.ajaxUrl, {
+				action: 'aouwal_deploy_netlify_account',
+				nonce: cfg.nonce,
+				form: $form.serialize()
+			} ).done( function ( response ) {
+				var data = response && response.data ? response.data : {};
+				if ( ! response || ! response.success ) {
+					$box.addClass( 'is-error' ).text( data.message || i18n.failed || 'Failed.' );
+					nfProgress( 100, '', 'error' );
+					return;
+				}
+
+				var sites = data.sites || [];
+				var count = fillSites( sites, nfSelect().attr( 'data-current' ) || '' );
+				$( '#aouwal-netlify-step-two' ).prop( 'hidden', false );
+
+				if ( ! count ) {
+					$box.addClass( 'is-error' ).text( i18n.noSites || 'No Netlify site found for this token.' );
+					nfProgress( 100, '', 'error' );
+					return;
+				}
+
+				$box
+					.addClass( 'is-success' )
+					.text( fmt( i18n.sitesFound || '%s sites loaded.', count ) );
+				verifySite( autoSave );
+			} ).fail( function () {
+				$box.addClass( 'is-error' ).text( i18n.error || 'The request did not reach the server.' );
+				nfProgress( 100, '', 'error' );
+			} ).always( function () {
+				$btn.prop( 'disabled', false );
+				$( '#aouwal-netlify-check-spinner' ).removeClass( 'is-active' );
+			} );
+		} );
+
+		$( document ).on( 'change', '#aouwal_netlify_site_id', function () {
+			verifySite( autoSave );
+		} );
+
+		// Netlify resolves a site by ID or by its full domain; a bare name
+		// returns 404, so ask for one of the two accepted forms instead of
+		// guessing.
+		$( document ).on( 'change', '#aouwal_netlify_site_manual', function () {
+			var $input = $( this );
+			var value  = String( $input.val() || '' ).trim();
+
+			if ( ! value ) {
+				return;
+			}
+			if ( /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test( value ) || value.indexOf( '.' ) > -1 ) {
+				verifySite( autoSave );
+				return;
+			}
+
+			// A listed site with that name can be resolved to its ID.
+			var match = '';
+			nfSelect().find( 'option' ).each( function () {
+				if ( String( $( this ).text() ).split( ' · ' )[0] === value ) {
+					match = String( $( this ).val() );
+				}
+			} );
+
+			if ( match ) {
+				$input.val( match );
+				verifySite( autoSave );
+				return;
+			}
+
+			var $box = testBox();
+			$box.removeClass( 'is-success' ).addClass( 'is-error' ).text(
+				i18n.siteIdNeeded || 'Enter the Site ID or the full domain, not the site name. The Site ID is under Site configuration > General, called Project ID there.'
+			);
+			lockSave( true, i18n.siteIdNeeded || 'Enter the Site ID or the full domain.' );
+		} );
+
+		$( document ).on( 'click', '.aouwal-netlify-site-toggle', function () {
+			var $btn    = $( this );
+			var $select = nfSelect();
+			var $input  = $( '#aouwal_netlify_site_manual' );
+
+			if ( $input.prop( 'hidden' ) ) {
+				$input
+					.val( $select.val() || '' )
+					.prop( 'hidden', false )
+					.prop( 'disabled', false )
+					.trigger( 'focus' );
+				$select.prop( 'hidden', true ).prop( 'disabled', true );
+				$btn.text( i18n.useList || 'Choose from the list' );
+				return;
+			}
+
+			var typed = $input.val();
+			if ( typed && ! $select.find( 'option' ).filter( function () {
+				return this.value === typed;
+			} ).length ) {
+				$( '<option>' ).val( typed ).text( typed ).prependTo( $select );
+			}
+			if ( typed ) {
+				$select.val( typed );
+			}
+			$select.prop( 'hidden', false ).prop( 'disabled', false );
+			$input.prop( 'hidden', true ).prop( 'disabled', true );
+			$btn.text( i18n.typeSite || 'Type the site name or ID instead' );
+
+			if ( typed ) {
+				verifySite( autoSave );
+			}
+		} );
+
+		$( document ).on( 'click', '.aouwal-netlify-change-credentials', function () {
+			$( '#aouwal-netlify-credentials' ).prop( 'hidden', false );
+			$( '#aouwal-netlify-credentials-actions' ).prop( 'hidden', false );
+			$( '#aouwal-netlify-credentials-summary' ).prop( 'hidden', true );
+			$( '#aouwal_netlify_token' ).trigger( 'focus' );
+		} );
+
+		var $nfCard = $( '#aouwal-netlify-step-two' );
+		if ( $nfCard.length && ! $nfCard.prop( 'hidden' ) ) {
+			var $nfForm = $nfCard.closest( 'form' );
+			if ( '1' === $nfForm.attr( 'data-has-token' ) ) {
+				$.post( cfg.ajaxUrl, {
+					action: 'aouwal_deploy_netlify_account',
+					nonce: cfg.nonce,
+					form: $nfForm.serialize()
+				} ).done( function ( response ) {
+					if ( response && response.success && response.data && response.data.sites && response.data.sites.length ) {
+						fillSites( response.data.sites, nfSelect().attr( 'data-current' ) || '' );
 					}
 				} );
 			}

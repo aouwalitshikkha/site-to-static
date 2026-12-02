@@ -33,10 +33,12 @@ if ( $aouwal_check ) {
 
 $aouwal_is_github          = ( 'github' === $aouwal_active_target );
 $aouwal_is_cloudflare      = ( 'cloudflare' === $aouwal_active_target );
+$aouwal_is_netlify         = ( 'netlify' === $aouwal_active_target );
 $aouwal_github_repo        = $aouwal_is_github ? (string) $aouwal_deploy['github_repo'] : '';
 $aouwal_cloudflare_project = $aouwal_is_cloudflare ? (string) $aouwal_deploy['cloudflare_project'] : '';
+$aouwal_netlify_site       = $aouwal_is_netlify ? (string) $aouwal_deploy['netlify_site_id'] : '';
 $aouwal_has_token          = AOUWAL_Deploy::has_token();
-$aouwal_has_credentials    = $aouwal_is_github ? $aouwal_has_token : ( $aouwal_is_cloudflare ? AOUWAL_Deploy::has_cloudflare_token() : false );
+$aouwal_has_credentials    = $aouwal_is_github ? $aouwal_has_token : ( $aouwal_is_cloudflare ? AOUWAL_Deploy::has_cloudflare_token() : ( $aouwal_is_netlify ? AOUWAL_Deploy::has_netlify_token() : false ) );
 // Once the credentials have been verified they stay out of the way: the
 // account is shown as one line with a link that reopens the fields.
 $aouwal_credentials_ready = $aouwal_has_credentials && $aouwal_check_ok;
@@ -44,7 +46,7 @@ $aouwal_credentials_ready = $aouwal_has_credentials && $aouwal_check_ok;
 // the check has passed, so nothing about the destination can be edited against
 // credentials that are not verified.
 $aouwal_check_failed = $aouwal_check && empty( $aouwal_check['ok'] );
-$aouwal_step_two     = ( ! $aouwal_is_github && ! $aouwal_is_cloudflare ) || $aouwal_credentials_ready;
+$aouwal_step_two     = $aouwal_credentials_ready;
 ?>
 <div class="aouwal-deploy aouwal-deploy-target-view">
 	<p class="aouwal-back-link">
@@ -104,6 +106,15 @@ $aouwal_step_two     = ( ! $aouwal_is_github && ! $aouwal_is_cloudflare ) || $ao
 					</span>
 					<button type="button" class="button-link aouwal-cloudflare-change-credentials">
 						<?php esc_html_e( 'Change token or account', 'aouwal-static-site-export' ); ?>
+					</button>
+				</p>
+			<?php elseif ( $aouwal_is_netlify ) : ?>
+				<p class="aouwal-github-credentials-summary" id="aouwal-netlify-credentials-summary" <?php echo $aouwal_credentials_ready ? '' : 'hidden'; ?>>
+					<span class="aouwal-github-credentials-account">
+						<?php esc_html_e( 'The Netlify token is saved and encrypted.', 'aouwal-static-site-export' ); ?>
+					</span>
+					<button type="button" class="button-link aouwal-netlify-change-credentials">
+						<?php esc_html_e( 'Change token', 'aouwal-static-site-export' ); ?>
 					</button>
 				</p>
 			<?php endif; ?>
@@ -172,17 +183,11 @@ $aouwal_step_two     = ( ! $aouwal_is_github && ! $aouwal_is_cloudflare ) || $ao
 					</tr>
 					</tbody>
 				<?php elseif ( 'netlify' === $aouwal_active_target ) : ?>
-					<tr>
-						<th scope="row"><label for="aouwal_netlify_site_id"><?php esc_html_e( 'Site ID', 'aouwal-static-site-export' ); ?></label></th>
-						<td>
-							<input type="text" class="regular-text code" id="aouwal_netlify_site_id" name="aouwal_deploy[netlify_site_id]" value="<?php echo esc_attr( $aouwal_deploy['netlify_site_id'] ); ?>" autocomplete="off" placeholder="3970e0fe-8564-4903-9a55-c5f8de49fb8b" />
-							<p class="description"><?php esc_html_e( 'Project configuration > General > Project details > Project information > Project ID. The site domain, such as mysite.netlify.app, also works.', 'aouwal-static-site-export' ); ?></p>
-						</td>
-					</tr>
+					<tbody id="aouwal-netlify-credentials" <?php echo $aouwal_credentials_ready ? 'hidden' : ''; ?>>
 					<tr>
 						<th scope="row"><label for="aouwal_netlify_token"><?php esc_html_e( 'Personal access token', 'aouwal-static-site-export' ); ?></label></th>
 						<td>
-							<input type="password" class="regular-text" id="aouwal_netlify_token" name="aouwal_deploy[netlify_token]" value="" autocomplete="new-password" placeholder="<?php echo AOUWAL_Deploy::has_netlify_token() ? esc_attr__( 'Saved', 'aouwal-static-site-export' ) : ''; ?>" />
+							<input type="password" class="regular-text aouwal-connection-field" id="aouwal_netlify_token" name="aouwal_deploy[netlify_token]" value="" autocomplete="new-password" placeholder="<?php echo AOUWAL_Deploy::has_netlify_token() ? esc_attr__( 'Saved', 'aouwal-static-site-export' ) : ''; ?>" />
 							<p class="description"><?php esc_html_e( 'Create one at Netlify: Applications > Personal access tokens > New access token. Stored encrypted, never shown again and never written to the export or the log. Leave blank to keep the saved token.', 'aouwal-static-site-export' ); ?></p>
 							<?php if ( AOUWAL_Deploy::has_netlify_token() ) : ?>
 								<p>
@@ -191,17 +196,7 @@ $aouwal_step_two     = ( ! $aouwal_is_github && ! $aouwal_is_cloudflare ) || $ao
 							<?php endif; ?>
 						</td>
 					</tr>
-					<tr>
-						<th scope="row"><?php esc_html_e( 'Options', 'aouwal-static-site-export' ); ?></th>
-						<td>
-							<label class="aouwal-inline">
-								<input type="checkbox" name="aouwal_deploy[netlify_on_export]" value="1" <?php checked( $aouwal_deploy['netlify_on_export'] ); ?>
-								/>
-								<?php esc_html_e( 'Deploy automatically after every successful export', 'aouwal-static-site-export' ); ?>
-							</label>
-							<p class="description"><?php esc_html_e( 'Netlify deploys are atomic: the new deploy replaces the previous file set, so content removed from the export disappears from the site.', 'aouwal-static-site-export' ); ?></p>
-						</td>
-					</tr>
+					</tbody>
 				<?php endif; ?>
 			</table>
 
@@ -243,56 +238,25 @@ $aouwal_step_two     = ( ! $aouwal_is_github && ! $aouwal_is_cloudflare ) || $ao
 						<?php esc_html_e( 'Enter the account ID and an API token with the Cloudflare Pages permission set to Edit, then check the connection. The project list appears once Cloudflare accepts the token, and the settings are saved as soon as the check passes.', 'aouwal-static-site-export' ); ?>
 					</p>
 				</div>
-			<?php else : ?>
-				<p class="description aouwal-deploy-save-hint" id="aouwal-deploy-save-hint">
-					<?php if ( $aouwal_check_ok ) : ?>
-						<?php esc_html_e( 'The last connection test passed, so these settings can be saved. Change a credential and test again before saving a new configuration.', 'aouwal-static-site-export' ); ?>
-					<?php else : ?>
-						<?php esc_html_e( 'Test connection checks the values in this form, including a new token. Save settings unlocks after a successful test, so a wrong configuration is never stored.', 'aouwal-static-site-export' ); ?>
-					<?php endif; ?>
-				</p>
-				<div class="aouwal-deploy-test-result<?php echo esc_attr( $aouwal_check_class ); ?>" role="status" aria-live="polite">
-					<?php if ( $aouwal_check && '' !== (string) $aouwal_check['message'] ) : ?>
-						<p><?php echo esc_html( $aouwal_check['message'] ); ?></p>
-						<p class="aouwal-deploy-check-time">
-							<?php
-							printf(
-								/* translators: %s: date and time of the last connection test. */
-								esc_html__( 'Last tested %s.', 'aouwal-static-site-export' ),
-								esc_html( wp_date( (string) get_option( 'date_format' ) . ' ' . (string) get_option( 'time_format' ), (int) $aouwal_check['time'] ) )
-							);
-							?>
-						</p>
-					<?php endif; ?>
-				</div>
+			<?php elseif ( $aouwal_is_netlify ) : ?>
+				<div id="aouwal-netlify-credentials-actions" <?php echo $aouwal_credentials_ready ? 'hidden' : ''; ?>>
+					<div class="aouwal-deploy-settings-actions">
+						<button type="button" class="button button-primary aouwal-deploy-netlify-check">
+							<?php esc_html_e( 'Check connection', 'aouwal-static-site-export' ); ?>
+						</button>
+						<span class="spinner" id="aouwal-netlify-check-spinner" aria-hidden="true"></span>
+					</div>
 
-				<div class="aouwal-deploy-settings-actions">
-					<button type="button" class="button aouwal-deploy-test-target" data-target="<?php echo esc_attr( $aouwal_active_target ); ?>">
-						<?php esc_html_e( 'Test connection', 'aouwal-static-site-export' ); ?>
-					</button>
-					<button type="submit" class="button button-primary" id="aouwal-deploy-save" <?php disabled( ! $aouwal_check_ok ); ?>>
-						<?php esc_html_e( 'Save settings', 'aouwal-static-site-export' ); ?>
-					</button>
-					<button type="button" class="button aouwal-deploy-target" data-target="<?php echo esc_attr( $aouwal_active_target ); ?>" data-job="<?php echo $aouwal_can_run ? esc_attr( $aouwal_last['id'] ) : ''; ?>" <?php disabled( ! $aouwal_can_run ); ?>>
-						<?php
-						printf(
-							/* translators: %s: deployment target name, such as GitHub or Netlify. */
-							esc_html_e( 'Deploy to %s', 'aouwal-static-site-export' ),
-							esc_html( $aouwal_target['label'] )
-						);
-						?>
-					</button>
-					<span class="spinner" id="aouwal-deploy-spinner" aria-hidden="true"></span>
-				</div>
+					<div class="aouwal-deploy-progress" id="aouwal-netlify-progress" hidden>
+						<div class="aouwal-deploy-progress-bar" id="aouwal-netlify-progress-bar"></div>
+					</div>
+					<p class="aouwal-deploy-progress-label" id="aouwal-netlify-progress-label" role="status" aria-live="polite"></p>
 
-				<?php if ( ! $aouwal_can_deploy ) : ?>
-					<p class="description"><?php esc_html_e( 'Run and finish an export before deploying.', 'aouwal-static-site-export' ); ?></p>
-				<?php elseif ( ! $aouwal_is_enabled ) : ?>
-					<p class="description"><?php esc_html_e( 'Enable this target and save its settings to deploy.', 'aouwal-static-site-export' ); ?></p>
-				<?php elseif ( ! $aouwal_can_run ) : ?>
-					<p class="description"><?php esc_html_e( 'Add the credentials for this target and save the settings to deploy.', 'aouwal-static-site-export' ); ?></p>
-				<?php endif; ?>
-				<div id="aouwal-deploy-result" role="status" aria-live="polite"></div>
+					<div class="aouwal-deploy-test-result aouwal-netlify-account-result" role="status" aria-live="polite"></div>
+					<p class="description">
+						<?php esc_html_e( 'Enter a personal access token, then check the connection. The site list appears once Netlify accepts the token, and the settings are saved as soon as the check passes.', 'aouwal-static-site-export' ); ?>
+					</p>
+				</div>
 			<?php endif; ?>
 		</section>
 
@@ -507,6 +471,86 @@ $aouwal_step_two     = ( ! $aouwal_is_github && ! $aouwal_is_cloudflare ) || $ao
 					</button>
 					<button type="button" class="button aouwal-deploy-target" data-target="<?php echo esc_attr( $aouwal_active_target ); ?>" data-job="<?php echo $aouwal_can_run ? esc_attr( $aouwal_last['id'] ) : ''; ?>" <?php disabled( ! $aouwal_can_run ); ?>>
 						<?php esc_html_e( 'Deploy to Cloudflare Pages', 'aouwal-static-site-export' ); ?>
+					</button>
+					<span class="spinner" id="aouwal-deploy-spinner" aria-hidden="true"></span>
+				</div>
+
+				<?php if ( ! $aouwal_can_deploy ) : ?>
+					<p class="description"><?php esc_html_e( 'Run and finish an export before deploying.', 'aouwal-static-site-export' ); ?></p>
+				<?php elseif ( ! $aouwal_is_enabled ) : ?>
+					<p class="description"><?php esc_html_e( 'Enable this target and save its settings to deploy.', 'aouwal-static-site-export' ); ?></p>
+				<?php elseif ( ! $aouwal_can_run ) : ?>
+					<p class="description"><?php esc_html_e( 'Add the credentials for this target and save the settings to deploy.', 'aouwal-static-site-export' ); ?></p>
+				<?php endif; ?>
+				<div id="aouwal-deploy-result" role="status" aria-live="polite"></div>
+			</section>
+		<?php elseif ( $aouwal_is_netlify ) : ?>
+			<section class="aouwal-card" id="aouwal-netlify-step-two" <?php echo $aouwal_step_two ? '' : 'hidden'; ?>>
+				<div class="aouwal-card-head">
+					<div>
+						<p class="aouwal-eyebrow"><?php esc_html_e( 'Step 2', 'aouwal-static-site-export' ); ?></p>
+						<h2><?php esc_html_e( 'Site and options', 'aouwal-static-site-export' ); ?></h2>
+					</div>
+				</div>
+
+				<table class="form-table" role="presentation">
+					<tr>
+						<th scope="row"><label for="aouwal_netlify_site_id"><?php esc_html_e( 'Site', 'aouwal-static-site-export' ); ?></label></th>
+						<td>
+							<select id="aouwal_netlify_site_id" name="aouwal_deploy[netlify_site_id]" class="aouwal-cloudflare-project aouwal-connection-field" data-current="<?php echo esc_attr( $aouwal_netlify_site ); ?>">
+								<?php if ( '' !== $aouwal_netlify_site ) : ?>
+									<option value="<?php echo esc_attr( $aouwal_netlify_site ); ?>" selected="selected"><?php echo esc_html( $aouwal_netlify_site ); ?></option>
+								<?php else : ?>
+									<option value=""><?php esc_html_e( 'Check the connection to load your sites', 'aouwal-static-site-export' ); ?></option>
+								<?php endif; ?>
+							</select>
+							<input type="text" class="regular-text code aouwal-netlify-site-manual aouwal-connection-field" id="aouwal_netlify_site_manual" name="aouwal_deploy[netlify_site_id]" value="<?php echo esc_attr( $aouwal_netlify_site ); ?>" autocomplete="off" placeholder="mysite.netlify.app" hidden disabled />
+							<p class="description">
+								<button type="button" class="button-link aouwal-netlify-site-toggle"><?php esc_html_e( 'Type the site name or ID instead', 'aouwal-static-site-export' ); ?></button>
+							</p>
+							<p class="description"><?php esc_html_e( 'Pick one of the sites this token can deploy. To type it instead, use the Site ID from Site configuration > General (Netlify calls it Project ID) or the full domain such as mysite.netlify.app. A bare name is not enough: Netlify only resolves the ID or the domain. Sites with SSO or a site password reject API deploys; that is a project setting, not a plugin error.', 'aouwal-static-site-export' ); ?></p>
+						</td>
+					</tr>
+					<tr>
+						<th scope="row"><?php esc_html_e( 'Options', 'aouwal-static-site-export' ); ?></th>
+						<td>
+							<label class="aouwal-inline">
+								<input type="checkbox" name="aouwal_deploy[netlify_on_export]" value="1" <?php checked( $aouwal_deploy['netlify_on_export'] ); ?> />
+								<?php esc_html_e( 'Deploy automatically after every successful export', 'aouwal-static-site-export' ); ?>
+							</label>
+							<p class="description"><?php esc_html_e( 'Netlify deploys are atomic: the new deploy replaces the previous file set, so content removed from the export disappears from the site.', 'aouwal-static-site-export' ); ?></p>
+						</td>
+					</tr>
+				</table>
+
+				<p class="description aouwal-deploy-save-hint" id="aouwal-deploy-save-hint">
+					<?php if ( $aouwal_check_ok ) : ?>
+						<?php esc_html_e( 'The connection is verified. Save the settings to keep these values.', 'aouwal-static-site-export' ); ?>
+					<?php else : ?>
+						<?php esc_html_e( 'Pick a site and the connection is verified automatically. Save settings unlocks after a successful test, so a wrong configuration is never stored.', 'aouwal-static-site-export' ); ?>
+					<?php endif; ?>
+				</p>
+				<div class="aouwal-deploy-test-result<?php echo esc_attr( $aouwal_check_class ); ?>" role="status" aria-live="polite">
+					<?php if ( $aouwal_check && '' !== (string) $aouwal_check['message'] ) : ?>
+						<p><?php echo esc_html( $aouwal_check['message'] ); ?></p>
+						<p class="aouwal-deploy-check-time">
+							<?php
+							printf(
+								/* translators: %s: date and time of the last connection test. */
+								esc_html__( 'Last tested %s.', 'aouwal-static-site-export' ),
+								esc_html( wp_date( (string) get_option( 'date_format' ) . ' ' . (string) get_option( 'time_format' ), (int) $aouwal_check['time'] ) )
+							);
+							?>
+						</p>
+					<?php endif; ?>
+				</div>
+
+				<div class="aouwal-deploy-settings-actions">
+					<button type="submit" class="button button-primary" id="aouwal-deploy-save" <?php disabled( ! $aouwal_check_ok ); ?>>
+						<?php esc_html_e( 'Save settings', 'aouwal-static-site-export' ); ?>
+					</button>
+					<button type="button" class="button aouwal-deploy-target" data-target="<?php echo esc_attr( $aouwal_active_target ); ?>" data-job="<?php echo $aouwal_can_run ? esc_attr( $aouwal_last['id'] ) : ''; ?>" <?php disabled( ! $aouwal_can_run ); ?>>
+						<?php esc_html_e( 'Deploy to Netlify', 'aouwal-static-site-export' ); ?>
 					</button>
 					<span class="spinner" id="aouwal-deploy-spinner" aria-hidden="true"></span>
 				</div>

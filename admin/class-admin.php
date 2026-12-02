@@ -38,6 +38,7 @@ class AOUWAL_Admin {
 		add_action( 'wp_ajax_aouwal_deploy_test', array( $this, 'ajax_deploy_test' ) );
 		add_action( 'wp_ajax_aouwal_deploy_github_account', array( $this, 'ajax_deploy_github_account' ) );
 		add_action( 'wp_ajax_aouwal_deploy_cloudflare_account', array( $this, 'ajax_deploy_cloudflare_account' ) );
+		add_action( 'wp_ajax_aouwal_deploy_netlify_account', array( $this, 'ajax_deploy_netlify_account' ) );
 		add_action( 'wp_ajax_aouwal_deploy_run', array( $this, 'ajax_deploy_run' ) );
 		add_action( 'admin_post_aouwal_purge_static', array( $this, 'purge_static_cache' ) );
 		add_action( 'admin_post_aouwal_download', array( $this, 'download_zip' ) );
@@ -156,41 +157,48 @@ class AOUWAL_Admin {
 				),
 				'activeTarget' => isset( $_GET['target'] ) ? sanitize_key( wp_unslash( $_GET['target'] ) ) : '', // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 				'i18n'         => array(
-					'testing'      => __( 'Testing connection…', 'aouwal-static-site-export' ),
-					'checking'     => __( 'Checking your GitHub account…', 'aouwal-static-site-export' ),
+					'testing'        => __( 'Testing connection…', 'aouwal-static-site-export' ),
+					'checking'       => __( 'Checking your GitHub account…', 'aouwal-static-site-export' ),
 					/* translators: %s: GitHub account name. */
-					'accountOk'    => __( 'Connected as @%s.', 'aouwal-static-site-export' ),
+					'accountOk'      => __( 'Connected as @%s.', 'aouwal-static-site-export' ),
 					/* translators: %s: number of repositories. */
-					'reposFound'   => __( '%s repositories loaded.', 'aouwal-static-site-export' ),
+					'reposFound'     => __( '%s repositories loaded.', 'aouwal-static-site-export' ),
 					/* translators: %s: repository name, such as owner/repository. */
-					'verifying'    => __( 'Verifying %s…', 'aouwal-static-site-export' ),
-					'ready'        => __( 'Ready to save.', 'aouwal-static-site-export' ),
-					'noRepos'      => __( 'No repository found for this token. Check the token scopes and try again.', 'aouwal-static-site-export' ),
-					'checkingCf'   => __( 'Checking your Cloudflare account…', 'aouwal-static-site-export' ),
+					'verifying'      => __( 'Verifying %s…', 'aouwal-static-site-export' ),
+					'ready'          => __( 'Ready to save.', 'aouwal-static-site-export' ),
+					'noRepos'        => __( 'No repository found for this token. Check the token scopes and try again.', 'aouwal-static-site-export' ),
+					'checkingCf'     => __( 'Checking your Cloudflare account…', 'aouwal-static-site-export' ),
 					/* translators: %s: Cloudflare account name. */
-					'cfOk'         => __( 'Connected to %s.', 'aouwal-static-site-export' ),
+					'cfOk'           => __( 'Connected to %s.', 'aouwal-static-site-export' ),
 					/* translators: %s: number of Pages projects. */
-					'projectsFound' => __( '%s projects loaded.', 'aouwal-static-site-export' ),
-					'noProjects'   => __( 'No Pages project found for this token. Check the token permissions and try again.', 'aouwal-static-site-export' ),
-					'projectGit'   => __( 'connected to Git', 'aouwal-static-site-export' ),
+					'projectsFound'  => __( '%s projects loaded.', 'aouwal-static-site-export' ),
+					'noProjects'     => __( 'No Pages project found for this token. Check the token permissions and try again.', 'aouwal-static-site-export' ),
+					'projectGit'     => __( 'connected to Git', 'aouwal-static-site-export' ),
 					'projectMissing' => __( 'not in this account', 'aouwal-static-site-export' ),
-					'repoPrivate'  => __( 'private', 'aouwal-static-site-export' ),
-					'repoReadOnly' => __( 'read only', 'aouwal-static-site-export' ),
-					'repoMissing'  => __( 'not in this account', 'aouwal-static-site-export' ),
-					'typeName'     => __( 'Type the repository name instead', 'aouwal-static-site-export' ),
-					'useList'      => __( 'Choose from the list', 'aouwal-static-site-export' ),
-					'enabled'      => __( 'Enabled', 'aouwal-static-site-export' ),
-					'off'          => __( 'Off', 'aouwal-static-site-export' ),
-					'locked'       => __( 'Run Test connection to enable saving.', 'aouwal-static-site-export' ),
-					'tested'       => __( 'Connection verified. Save the settings to keep these values.', 'aouwal-static-site-export' ),
-					'testFail'     => __( 'The connection test failed. Fix the values and test again.', 'aouwal-static-site-export' ),
-					'deploying'    => __( 'Deploying…', 'aouwal-static-site-export' ),
-					'confirm'      => __( 'Deploy the last export to every enabled target now?', 'aouwal-static-site-export' ),
-					'error'        => __( 'The request did not reach the server. Try again.', 'aouwal-static-site-export' ),
-					'done'         => __( 'Deployment finished.', 'aouwal-static-site-export' ),
-					'failed'       => __( 'Deployment failed.', 'aouwal-static-site-export' ),
-					'copy'         => __( 'Copy', 'aouwal-static-site-export' ),
-					'copied'       => __( 'Copied', 'aouwal-static-site-export' ),
+					'checkingNf'     => __( 'Checking your Netlify account…', 'aouwal-static-site-export' ),
+					/* translators: %s: number of Netlify sites. */
+					'sitesFound'     => __( '%s sites loaded.', 'aouwal-static-site-export' ),
+					'noSites'        => __( 'No Netlify site found for this token. Check the token and try again.', 'aouwal-static-site-export' ),
+					'siteMissing'    => __( 'not in this account', 'aouwal-static-site-export' ),
+					'typeSite'       => __( 'Type the site name or ID instead', 'aouwal-static-site-export' ),
+					'siteIdNeeded'   => __( 'Enter the Site ID or the full domain, not the site name. Netlify shows the Site ID under Site configuration > General, labelled Project ID.', 'aouwal-static-site-export' ),
+					'repoPrivate'    => __( 'private', 'aouwal-static-site-export' ),
+					'repoReadOnly'   => __( 'read only', 'aouwal-static-site-export' ),
+					'repoMissing'    => __( 'not in this account', 'aouwal-static-site-export' ),
+					'typeName'       => __( 'Type the repository name instead', 'aouwal-static-site-export' ),
+					'useList'        => __( 'Choose from the list', 'aouwal-static-site-export' ),
+					'enabled'        => __( 'Enabled', 'aouwal-static-site-export' ),
+					'off'            => __( 'Off', 'aouwal-static-site-export' ),
+					'locked'         => __( 'Run Test connection to enable saving.', 'aouwal-static-site-export' ),
+					'tested'         => __( 'Connection verified. Save the settings to keep these values.', 'aouwal-static-site-export' ),
+					'testFail'       => __( 'The connection test failed. Fix the values and test again.', 'aouwal-static-site-export' ),
+					'deploying'      => __( 'Deploying…', 'aouwal-static-site-export' ),
+					'confirm'        => __( 'Deploy the last export to every enabled target now?', 'aouwal-static-site-export' ),
+					'error'          => __( 'The request did not reach the server. Try again.', 'aouwal-static-site-export' ),
+					'done'           => __( 'Deployment finished.', 'aouwal-static-site-export' ),
+					'failed'         => __( 'Deployment failed.', 'aouwal-static-site-export' ),
+					'copy'           => __( 'Copy', 'aouwal-static-site-export' ),
+					'copied'         => __( 'Copied', 'aouwal-static-site-export' ),
 				),
 			)
 		);
@@ -649,6 +657,32 @@ class AOUWAL_Admin {
 				'account'  => isset( $result['account'] ) ? (string) $result['account'] : '',
 				'projects' => isset( $result['projects'] ) ? (array) $result['projects'] : array(),
 				'count'    => isset( $result['projects'] ) ? count( (array) $result['projects'] ) : 0,
+			)
+		);
+	}
+
+	/**
+	 * AJAX: verify a Netlify token and list the sites it can publish to.
+	 *
+	 * @return void
+	 */
+	public function ajax_deploy_netlify_account() {
+		check_ajax_referer( 'aouwal_ajax', 'nonce' );
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_send_json_error( array( 'message' => __( 'Permission denied.', 'aouwal-static-site-export' ) ), 403 );
+		}
+
+		$values = $this->posted_deploy_values();
+		$result = AOUWAL_Deploy::netlify_account( is_array( $values ) ? $values : array() );
+
+		if ( is_wp_error( $result ) ) {
+			wp_send_json_error( array( 'message' => $result->get_error_message() ) );
+		}
+
+		wp_send_json_success(
+			array(
+				'sites' => isset( $result['sites'] ) ? (array) $result['sites'] : array(),
+				'count' => isset( $result['sites'] ) ? count( (array) $result['sites'] ) : 0,
 			)
 		);
 	}
