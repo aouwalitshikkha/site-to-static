@@ -190,19 +190,14 @@ if ( $aouwal_static_on && ! $aouwal_done_jobs ) {
 	</div>
 
 	<?php if ( $aouwal_warnings ) : ?>
-		<section class="aouwal-card aouwal-card-warning">
-			<div class="aouwal-card-head">
-				<div>
-					<p class="aouwal-eyebrow"><?php esc_html_e( 'Needs attention', 'aouwal-static-site-export' ); ?></p>
-					<h2><?php esc_html_e( 'Before the next export', 'aouwal-static-site-export' ); ?></h2>
-				</div>
-			</div>
-			<ul class="aouwal-checklist">
+		<div class="aouwal-message aouwal-message-warning" role="status">
+			<strong><?php esc_html_e( 'Needs attention', 'aouwal-static-site-export' ); ?></strong>
+			<ul class="aouwal-message-list">
 				<?php foreach ( $aouwal_warnings as $aouwal_warning ) : ?>
 					<li><?php echo esc_html( $aouwal_warning ); ?></li>
 				<?php endforeach; ?>
 			</ul>
-		</section>
+		</div>
 	<?php endif; ?>
 
 	<?php

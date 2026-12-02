@@ -623,6 +623,36 @@
 	margin-top: 18px;
 }
 
+/* A warning shown as a message, not a card: the Overview already carries the
+   work, so this only needs to read as something to notice. */
+.aouwal-message {
+	padding: 12px 16px;
+	border-radius: 12px;
+	border-left: 4px solid #d97706;
+	background: #fffbeb;
+	color: #78350f;
+	font-size: 13px;
+}
+
+.aouwal-message strong {
+	display: block;
+	margin-bottom: 4px;
+	font-size: 13px;
+	letter-spacing: 0.02em;
+	text-transform: uppercase;
+	color: #92400e;
+}
+
+.aouwal-message-list {
+	margin: 0;
+	padding: 0 0 0 18px;
+	list-style: disc;
+}
+
+.aouwal-message-list li {
+	margin: 2px 0;
+}
+
 /* Export phases that are work in progress, used by the History table. */
 .aouwal-badge-crawl,
 .aouwal-badge-discover,

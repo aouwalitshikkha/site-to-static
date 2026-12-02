@@ -280,8 +280,8 @@
 		}
 
 		if ( state.zip ) {
-			var $notice = notice( AOUWAL.i18n.download_last + ' ', 'notice-success' );
-			downloadLink( $notice, state.zip );
+			notice( AOUWAL.i18n.done + ' ', 'notice-success' );
+			$( '#aouwal-download-latest' ).attr( 'href', state.zip ).prop( 'hidden', false );
 			jobId = null;
 		}
 	}
