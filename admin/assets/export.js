@@ -51,11 +51,15 @@
 	function setCounts( counts ) {
 		counts = counts || {};
 		var done  = counts.done || 0;
+		var skip  = counts.skipped || 0;
+		var err   = counts.error || 0;
 		var total = counts.total || 0;
-		$( '#aouwal-processed' ).text( done );
+		// Skipped items are finished work too, so they count as progress.
+		var processed = done + skip;
+		$( '#aouwal-processed' ).text( processed );
 		$( '#aouwal-total' ).text( total );
-		$( '#aouwal-errors' ).text( counts.error || 0 );
-		var pct = total > 0 ? Math.min( 100, Math.round( ( done / total ) * 100 ) ) : 0;
+		$( '#aouwal-errors' ).text( err );
+		var pct = total > 0 ? Math.min( 100, Math.round( ( ( processed + err ) / total ) * 100 ) ) : 0;
 		$( '#aouwal-bar-fill' ).css( 'width', pct + '%' );
 	}
 
@@ -174,6 +178,9 @@
 				setButtons( 'idle' );
 				phase( AOUWAL.i18n.done );
 				log( res.data.log );
+				// The crawl is over, so the bar is full regardless of how the
+				// totals were counted.
+				$( '#aouwal-bar-fill' ).css( 'width', '100%' );
 				var hasErrors = res.data.counts && res.data.counts.error > 0;
 				// One download control lives at the top of the screen, so the
 				// completion notice is only the result, not a second button.
