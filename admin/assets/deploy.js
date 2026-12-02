@@ -890,6 +890,15 @@
 			} );
 		}
 
+		// Overview: the Deploy button reveals the hosts that are ready.
+		$( document ).on( 'click', '.aouwal-overview-deploy-toggle', function () {
+			var $btn   = $( this );
+			var $panel = $( '#aouwal-overview-deploy-panel' );
+			var open   = $panel.prop( 'hidden' );
+			$panel.prop( 'hidden', ! open );
+			$btn.attr( 'aria-expanded', open ? 'true' : 'false' );
+		} );
+
 		$( '.aouwal-deploy-target' ).on( 'click', function () {
 			var $btn  = $( this );
 			var label = $btn.text().trim().replace( /^Deploy to /, '' );

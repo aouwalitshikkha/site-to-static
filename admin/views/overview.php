@@ -205,6 +205,196 @@ if ( $aouwal_static_on && ! $aouwal_done_jobs ) {
 		</section>
 	<?php endif; ?>
 
+	<?php
+	$aouwal_export_mode = 'changed' === (string) AOUWAL_Settings::get( 'export_mode', 'full' ) ? __( 'Changed pages and assets only', 'aouwal-static-site-export' ) : __( 'Full export', 'aouwal-static-site-export' );
+	$aouwal_ready_hosts = array();
+	$aouwal_all_targets = AOUWAL_Deploy::targets();
+	foreach ( (array) $aouwal_targets as $aouwal_target_key ) {
+		if ( ! isset( $aouwal_all_targets[ $aouwal_target_key ] ) ) {
+			continue;
+		}
+		$aouwal_status = AOUWAL_Deploy::status( $aouwal_target_key );
+		if ( in_array( $aouwal_status['state'], array( 'on', 'bad' ), true ) ) {
+			$aouwal_ready_hosts[ $aouwal_target_key ] = $aouwal_all_targets[ $aouwal_target_key ]['label'];
+		}
+	}
+	$aouwal_deployable_job = AOUWAL_Exporter::latest_done_job();
+	$aouwal_deploy_rows    = $aouwal_deployable_job ? AOUWAL_Deploy::last_results( $aouwal_deployable_job ) : array();
+	$aouwal_all_pubs       = AOUWAL_Deploy::publications();
+	?>
+
+	<div class="aouwal-grid aouwal-grid-two">
+		<section class="aouwal-card">
+			<div class="aouwal-card-head">
+				<div>
+					<p class="aouwal-eyebrow"><?php esc_html_e( 'Build', 'aouwal-static-site-export' ); ?></p>
+					<h2><?php esc_html_e( 'Export', 'aouwal-static-site-export' ); ?></h2>
+				</div>
+			</div>
+			<p class="aouwal-card-lead"><?php echo esc_html( $aouwal_export_mode ); ?></p>
+			<p class="aouwal-card-lead">
+				<?php
+				printf(
+					/* translators: 1: schedule description, 2: batch size. */
+					esc_html__( 'Runs %1$s, crawling %2$s URLs per request.', 'aouwal-static-site-export' ),
+					esc_html( 'off' === $aouwal_schedule ? __( 'on demand', 'aouwal-static-site-export' ) : $aouwal_schedule ),
+					esc_html( number_format_i18n( (int) AOUWAL_Settings::get( 'batch_size', 5 ) ) )
+				);
+				?>
+			</p>
+			<div class="aouwal-card-actions">
+				<a class="button button-primary" href="<?php echo esc_url( add_query_arg( 'autostart', '1', $aouwal_export_url ) ); ?>"><?php esc_html_e( 'Run export', 'aouwal-static-site-export' ); ?></a>
+				<?php if ( $aouwal_last && ! empty( $aouwal_last['zip_ok'] ) ) : ?>
+					<a class="button" href="<?php echo esc_url( $aouwal_exporter->get_download_url( $aouwal_last['id'] ) ); ?>"><?php esc_html_e( 'Download ZIP', 'aouwal-static-site-export' ); ?></a>
+				<?php endif; ?>
+			</div>
+		</section>
+
+		<section class="aouwal-card">
+			<div class="aouwal-card-head">
+				<div>
+					<p class="aouwal-eyebrow"><?php esc_html_e( 'Publish', 'aouwal-static-site-export' ); ?></p>
+					<h2><?php esc_html_e( 'Deploy', 'aouwal-static-site-export' ); ?></h2>
+				</div>
+			</div>
+			<?php if ( $aouwal_ready_hosts ) : ?>
+				<p class="aouwal-card-lead">
+					<?php
+					printf(
+						/* translators: %s: list of host names. */
+						esc_html__( 'Ready to publish to %s.', 'aouwal-static-site-export' ),
+						esc_html( implode( ', ', $aouwal_ready_hosts ) )
+					);
+					?>
+				</p>
+				<div class="aouwal-card-actions">
+					<button type="button" class="button button-primary aouwal-overview-deploy-toggle" aria-expanded="false" aria-controls="aouwal-overview-deploy-panel" <?php disabled( ! $aouwal_deployable_job ); ?>>
+						<?php esc_html_e( 'Deploy now', 'aouwal-static-site-export' ); ?>
+					</button>
+					<a class="button" href="<?php echo esc_url( $aouwal_deploy_url ); ?>"><?php esc_html_e( 'Host settings', 'aouwal-static-site-export' ); ?></a>
+				</div>
+				<div id="aouwal-overview-deploy-panel" hidden>
+					<p class="description"><?php esc_html_e( 'Each host receives one deployment of the newest finished export.', 'aouwal-static-site-export' ); ?></p>
+					<div class="aouwal-card-actions">
+						<?php foreach ( $aouwal_ready_hosts as $aouwal_target_key => $aouwal_target_label ) : ?>
+							<button type="button" class="button aouwal-deploy-target" data-target="<?php echo esc_attr( $aouwal_target_key ); ?>" data-job="<?php echo $aouwal_deployable_job ? esc_attr( $aouwal_deployable_job['id'] ) : ''; ?>" <?php disabled( ! $aouwal_deployable_job ); ?>>
+								<?php
+								printf(
+									/* translators: %s: deployment target name. */
+									esc_html__( 'Deploy to %s', 'aouwal-static-site-export' ),
+									esc_html( $aouwal_target_label )
+								);
+								?>
+							</button>
+						<?php endforeach; ?>
+						<span class="spinner" id="aouwal-deploy-spinner" aria-hidden="true"></span>
+					</div>
+					<div id="aouwal-deploy-result" role="status" aria-live="polite"></div>
+					<?php if ( ! $aouwal_deployable_job ) : ?>
+						<p class="description"><?php esc_html_e( 'Run and finish an export before deploying.', 'aouwal-static-site-export' ); ?></p>
+					<?php endif; ?>
+				</div>
+			<?php else : ?>
+				<p class="aouwal-card-lead"><?php esc_html_e( 'No host is enabled and configured yet. Add a host, check the connection and save it to publish from here.', 'aouwal-static-site-export' ); ?></p>
+				<div class="aouwal-card-actions">
+					<a class="button" href="<?php echo esc_url( $aouwal_deploy_url ); ?>"><?php esc_html_e( 'Configure a host', 'aouwal-static-site-export' ); ?></a>
+				</div>
+			<?php endif; ?>
+		</section>
+	</div>
+
+	<div class="aouwal-grid aouwal-grid-two">
+		<section class="aouwal-card">
+			<div class="aouwal-card-head">
+				<div>
+					<p class="aouwal-eyebrow"><?php esc_html_e( 'History', 'aouwal-static-site-export' ); ?></p>
+					<h2><?php esc_html_e( 'Latest deployments', 'aouwal-static-site-export' ); ?></h2>
+				</div>
+				<a class="button button-small" href="<?php echo esc_url( $aouwal_deploy_url ); ?>"><?php esc_html_e( 'View all', 'aouwal-static-site-export' ); ?></a>
+			</div>
+			<?php if ( $aouwal_deploy_rows ) : ?>
+				<table class="widefat striped aouwal-table">
+					<thead>
+						<tr>
+							<th scope="col"><?php esc_html_e( 'Host', 'aouwal-static-site-export' ); ?></th>
+							<th scope="col"><?php esc_html_e( 'Result', 'aouwal-static-site-export' ); ?></th>
+						</tr>
+					</thead>
+					<tbody>
+						<?php foreach ( $aouwal_deploy_rows as $aouwal_row ) : ?>
+							<tr>
+								<td><?php echo esc_html( AOUWAL_Deploy::target_label( isset( $aouwal_row['target'] ) ? (string) $aouwal_row['target'] : '' ) ); ?></td>
+								<td>
+									<?php if ( ! empty( $aouwal_row['ok'] ) ) : ?>
+										<span class="aouwal-badge aouwal-badge-active"><?php esc_html_e( 'Deployed', 'aouwal-static-site-export' ); ?></span>
+									<?php else : ?>
+										<span class="aouwal-badge aouwal-badge-error"><?php esc_html_e( 'Failed', 'aouwal-static-site-export' ); ?></span>
+									<?php endif; ?>
+									<?php echo esc_html( isset( $aouwal_row['message'] ) ? wp_trim_words( (string) $aouwal_row['message'], 14 ) : '' ); ?>
+								</td>
+							</tr>
+						<?php endforeach; ?>
+					</tbody>
+				</table>
+			<?php else : ?>
+				<p class="description"><?php esc_html_e( 'No deployment yet. The result of each deployment appears here.', 'aouwal-static-site-export' ); ?></p>
+			<?php endif; ?>
+		</section>
+
+		<section class="aouwal-card">
+			<div class="aouwal-card-head">
+				<div>
+					<p class="aouwal-eyebrow"><?php esc_html_e( 'History', 'aouwal-static-site-export' ); ?></p>
+					<h2><?php esc_html_e( 'Publication history', 'aouwal-static-site-export' ); ?></h2>
+				</div>
+				<a class="button button-small" href="<?php echo esc_url( $aouwal_deploy_url ); ?>"><?php esc_html_e( 'Rollback', 'aouwal-static-site-export' ); ?></a>
+			</div>
+			<?php if ( $aouwal_all_pubs ) : ?>
+				<table class="widefat striped aouwal-table">
+					<thead>
+						<tr>
+							<th scope="col"><?php esc_html_e( 'Published', 'aouwal-static-site-export' ); ?></th>
+							<th scope="col"><?php esc_html_e( 'Host', 'aouwal-static-site-export' ); ?></th>
+							<th scope="col"><?php esc_html_e( 'Reference', 'aouwal-static-site-export' ); ?></th>
+							<th scope="col"><?php esc_html_e( 'Status', 'aouwal-static-site-export' ); ?></th>
+						</tr>
+					</thead>
+					<tbody>
+						<?php foreach ( array_slice( $aouwal_all_pubs, 0, 5 ) as $aouwal_pub ) : ?>
+							<?php
+							$aouwal_pub_live   = isset( $aouwal_pub['status'] ) && 'live' === $aouwal_pub['status'];
+							$aouwal_pub_status = isset( $aouwal_pub['status'] ) ? (string) $aouwal_pub['status'] : '';
+							$aouwal_pub_labels = array(
+								'live'        => __( 'Live', 'aouwal-static-site-export' ),
+								'superseded'  => __( 'Superseded', 'aouwal-static-site-export' ),
+								'rolled_back' => __( 'Rolled back', 'aouwal-static-site-export' ),
+							);
+							?>
+							<tr>
+								<td><?php echo esc_html( isset( $aouwal_pub['time'] ) ? (string) $aouwal_pub['time'] : '' ); ?></td>
+								<td><?php echo esc_html( AOUWAL_Deploy::target_label( isset( $aouwal_pub['target'] ) ? (string) $aouwal_pub['target'] : '' ) ); ?></td>
+								<td>
+									<?php if ( ! empty( $aouwal_pub['url'] ) ) : ?>
+										<a href="<?php echo esc_url( $aouwal_pub['url'] ); ?>" target="_blank" rel="noopener noreferrer"><code><?php echo esc_html( substr( (string) $aouwal_pub['reference'], 0, 12 ) ); ?></code></a>
+									<?php else : ?>
+										<code><?php echo esc_html( substr( (string) $aouwal_pub['reference'], 0, 12 ) ); ?></code>
+									<?php endif; ?>
+								</td>
+								<td>
+									<span class="aouwal-badge aouwal-badge-<?php echo esc_attr( $aouwal_pub_live ? 'active' : $aouwal_pub_status ); ?>">
+										<?php echo esc_html( isset( $aouwal_pub_labels[ $aouwal_pub_status ] ) ? $aouwal_pub_labels[ $aouwal_pub_status ] : ucfirst( str_replace( '_', ' ', $aouwal_pub_status ) ) ); ?>
+									</span>
+								</td>
+							</tr>
+						<?php endforeach; ?>
+					</tbody>
+				</table>
+			<?php else : ?>
+				<p class="description"><?php esc_html_e( 'No publication yet. Deploy an export to create the first entry.', 'aouwal-static-site-export' ); ?></p>
+			<?php endif; ?>
+		</section>
+	</div>
+
 	<section class="aouwal-card">
 		<div class="aouwal-card-head">
 			<div>

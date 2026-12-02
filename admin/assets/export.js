@@ -277,6 +277,17 @@
 			if ( ! window.confirm( AOUWAL.i18n.confirm ) ) {
 				return;
 			}
+			startRun();
+		} );
+
+		// The Overview tab links here with autostart=1 so one click there starts
+		// an export with the saved settings.
+		if ( /[?&]autostart=1\b/.test( window.location.search ) && $( '#aouwal-start' ).length && ! $( '#aouwal-start' ).prop( 'disabled' ) ) {
+			window.history.replaceState( {}, '', window.location.pathname + window.location.search.replace( /([?&])autostart=1(&|$)/, '$1' ).replace( /[?&]$/, '' ) );
+			startRun();
+		}
+
+		function startRun() {
 			stopped = false;
 			jobId   = null;
 			try {
@@ -307,7 +318,7 @@
 				.fail( function () {
 					fail();
 				} );
-		} );
+		}
 
 		$( '#aouwal-pause' ).on( 'click', function () {
 			if ( ! jobId ) {
