@@ -600,6 +600,14 @@
 	color: #92400e;
 }
 
+/* Export phases that are work in progress, used by the History table. */
+.aouwal-badge-crawl,
+.aouwal-badge-discover,
+.aouwal-badge-finalize {
+	background: #eef2ff;
+	color: #4338ca;
+}
+
 .aouwal-badge-done {
 	background: #ecfdf5;
 	color: #047857;

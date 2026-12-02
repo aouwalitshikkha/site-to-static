@@ -185,7 +185,7 @@ if ( $aouwal_static_on && ! $aouwal_done_jobs ) {
 		<div class="aouwal-stat">
 			<span class="aouwal-stat-label"><?php esc_html_e( 'Stored exports', 'aouwal-static-site-export' ); ?></span>
 			<strong><?php echo esc_html( number_format_i18n( count( $aouwal_jobs ) ) ); ?></strong>
-			<span class="aouwal-stat-hint"><?php esc_html_e( 'The newest five are kept, plus rollback candidates.', 'aouwal-static-site-export' ); ?></span>
+			<span class="aouwal-stat-hint"><?php esc_html_e( 'The newest are kept up to the retention limit, plus rollback candidates.', 'aouwal-static-site-export' ); ?></span>
 		</div>
 	</div>
 
@@ -221,6 +221,15 @@ if ( $aouwal_static_on && ! $aouwal_done_jobs ) {
 	$aouwal_deployable_job = AOUWAL_Exporter::latest_done_job();
 	$aouwal_deploy_rows    = $aouwal_deployable_job ? AOUWAL_Deploy::last_results( $aouwal_deployable_job ) : array();
 	$aouwal_all_pubs       = AOUWAL_Deploy::publications();
+	$aouwal_history_url    = add_query_arg(
+		array(
+			'page' => 'aouwal-static-site-export',
+			'tab'  => 'history',
+		),
+		admin_url( 'admin.php' )
+	);
+	$aouwal_exports_show   = max( 1, min( 20, (int) AOUWAL_Settings::get( 'history_show', 3 ) ) );
+	$aouwal_pubs_show      = max( 1, min( 20, (int) AOUWAL_Settings::get( 'publications_show', 3 ) ) );
 	?>
 
 	<div class="aouwal-grid aouwal-grid-two">
@@ -310,7 +319,7 @@ if ( $aouwal_static_on && ! $aouwal_done_jobs ) {
 					<p class="aouwal-eyebrow"><?php esc_html_e( 'History', 'aouwal-static-site-export' ); ?></p>
 					<h2><?php esc_html_e( 'Latest deployments', 'aouwal-static-site-export' ); ?></h2>
 				</div>
-				<a class="button button-small" href="<?php echo esc_url( $aouwal_deploy_url ); ?>"><?php esc_html_e( 'View all', 'aouwal-static-site-export' ); ?></a>
+				<a class="button button-small" href="<?php echo esc_url( $aouwal_deploy_url ); ?>"><?php esc_html_e( 'Host settings', 'aouwal-static-site-export' ); ?></a>
 			</div>
 			<?php if ( $aouwal_deploy_rows ) : ?>
 				<table class="widefat striped aouwal-table">
@@ -347,7 +356,7 @@ if ( $aouwal_static_on && ! $aouwal_done_jobs ) {
 					<p class="aouwal-eyebrow"><?php esc_html_e( 'History', 'aouwal-static-site-export' ); ?></p>
 					<h2><?php esc_html_e( 'Publication history', 'aouwal-static-site-export' ); ?></h2>
 				</div>
-				<a class="button button-small" href="<?php echo esc_url( $aouwal_deploy_url ); ?>"><?php esc_html_e( 'Rollback', 'aouwal-static-site-export' ); ?></a>
+				<a class="button button-small" href="<?php echo esc_url( $aouwal_history_url ); ?>#publications"><?php esc_html_e( 'View all', 'aouwal-static-site-export' ); ?></a>
 			</div>
 			<?php if ( $aouwal_all_pubs ) : ?>
 				<table class="widefat striped aouwal-table">
@@ -360,7 +369,7 @@ if ( $aouwal_static_on && ! $aouwal_done_jobs ) {
 						</tr>
 					</thead>
 					<tbody>
-						<?php foreach ( array_slice( $aouwal_all_pubs, 0, 5 ) as $aouwal_pub ) : ?>
+						<?php foreach ( array_slice( $aouwal_all_pubs, 0, $aouwal_pubs_show ) as $aouwal_pub ) : ?>
 							<?php
 							$aouwal_pub_live   = isset( $aouwal_pub['status'] ) && 'live' === $aouwal_pub['status'];
 							$aouwal_pub_status = isset( $aouwal_pub['status'] ) ? (string) $aouwal_pub['status'] : '';
@@ -401,7 +410,7 @@ if ( $aouwal_static_on && ! $aouwal_done_jobs ) {
 				<p class="aouwal-eyebrow"><?php esc_html_e( 'Recent builds', 'aouwal-static-site-export' ); ?></p>
 				<h2><?php esc_html_e( 'Latest exports', 'aouwal-static-site-export' ); ?></h2>
 			</div>
-			<a class="button button-small" href="<?php echo esc_url( $aouwal_export_url ); ?>"><?php esc_html_e( 'View all', 'aouwal-static-site-export' ); ?></a>
+			<a class="button button-small" href="<?php echo esc_url( $aouwal_history_url ); ?>#exports"><?php esc_html_e( 'View all', 'aouwal-static-site-export' ); ?></a>
 		</div>
 		<?php if ( $aouwal_jobs ) : ?>
 			<div class="aouwal-table-scroll">
@@ -416,7 +425,7 @@ if ( $aouwal_static_on && ! $aouwal_done_jobs ) {
 						</tr>
 					</thead>
 					<tbody>
-						<?php foreach ( array_slice( $aouwal_jobs, 0, 3 ) as $aouwal_job ) : ?>
+						<?php foreach ( array_slice( $aouwal_jobs, 0, $aouwal_exports_show ) as $aouwal_job ) : ?>
 							<tr>
 								<td><code>#<?php echo esc_html( substr( (string) $aouwal_job['id'], 0, 8 ) ); ?></code></td>
 								<td><?php echo esc_html( '' !== $aouwal_job['finished'] ? $aouwal_job['finished'] : $aouwal_job['started'] ); ?></td>

@@ -87,6 +87,9 @@ class AOUWAL_Settings {
 			'schedule_mode'        => 'off',
 			'schedule_interval'    => 6,
 			'keep_exports'         => 5,
+			'history_show'         => 3,
+			'publications_show'    => 3,
+			'publications_keep'    => 10,
 			'page_404'             => 'theme',
 			'show_credit'          => 0,
 		);
@@ -226,8 +229,11 @@ class AOUWAL_Settings {
 		$max_asset_mb        = isset( $input['max_asset_mb'] ) ? absint( $input['max_asset_mb'] ) : $d['max_asset_mb'];
 		$out['max_asset_mb'] = min( 1024, max( 1, $max_asset_mb ) );
 
-		$out['serve_static_ttl'] = min( 720, max( 1, isset( $input['serve_static_ttl'] ) ? absint( $input['serve_static_ttl'] ) : $d['serve_static_ttl'] ) );
-		$out['keep_exports']     = min( 50, max( 1, isset( $input['keep_exports'] ) ? absint( $input['keep_exports'] ) : $d['keep_exports'] ) );
+		$out['serve_static_ttl']  = min( 720, max( 1, isset( $input['serve_static_ttl'] ) ? absint( $input['serve_static_ttl'] ) : $d['serve_static_ttl'] ) );
+		$out['keep_exports']      = min( 50, max( 1, isset( $input['keep_exports'] ) ? absint( $input['keep_exports'] ) : $d['keep_exports'] ) );
+		$out['history_show']      = min( 20, max( 1, isset( $input['history_show'] ) ? absint( $input['history_show'] ) : $d['history_show'] ) );
+		$out['publications_show'] = min( 20, max( 1, isset( $input['publications_show'] ) ? absint( $input['publications_show'] ) : $d['publications_show'] ) );
+		$out['publications_keep'] = min( 100, max( 1, isset( $input['publications_keep'] ) ? absint( $input['publications_keep'] ) : $d['publications_keep'] ) );
 
 		$out['public_url']      = isset( $input['public_url'] ) ? esc_url_raw( trim( (string) $input['public_url'] ) ) : '';
 		$out['additional_urls'] = isset( $input['additional_urls'] ) ? sanitize_textarea_field( (string) $input['additional_urls'] ) : '';

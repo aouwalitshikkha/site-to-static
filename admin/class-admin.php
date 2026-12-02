@@ -233,6 +233,7 @@ class AOUWAL_Admin {
 			'export'   => __( 'Export', 'aouwal-static-site-export' ),
 			'compare'  => __( 'Compare', 'aouwal-static-site-export' ),
 			'log'      => __( 'Log', 'aouwal-static-site-export' ),
+			'history'  => __( 'History', 'aouwal-static-site-export' ),
 			'settings' => __( 'Settings', 'aouwal-static-site-export' ),
 			'deploy'   => __( 'Deploy', 'aouwal-static-site-export' ),
 			'help'     => __( 'Help', 'aouwal-static-site-export' ),
@@ -246,6 +247,7 @@ class AOUWAL_Admin {
 			'export'   => __( 'Run an export, follow its progress and inspect finished builds.', 'aouwal-static-site-export' ),
 			'compare'  => __( 'Compare two finished exports as files or side by side in the browser.', 'aouwal-static-site-export' ),
 			'log'      => __( 'Read the last export log, notices and per-URL build report.', 'aouwal-static-site-export' ),
+			'history'  => __( 'Every stored export and every publication the plugin still keeps.', 'aouwal-static-site-export' ),
 			'settings' => __( 'Choose what to export, how to crawl it and how the static site behaves.', 'aouwal-static-site-export' ),
 			'deploy'   => __( 'Publish the finished export and roll back a previous publication.', 'aouwal-static-site-export' ),
 			'help'     => __( 'Server rules, hosting guides and setup notes for the exported site.', 'aouwal-static-site-export' ),
@@ -339,6 +341,9 @@ class AOUWAL_Admin {
 				break;
 			case 'log':
 				require AOUWAL_PLUGIN_DIR . 'admin/views/log.php';
+				break;
+			case 'history':
+				require AOUWAL_PLUGIN_DIR . 'admin/views/history.php';
 				break;
 			case 'deploy':
 				require AOUWAL_PLUGIN_DIR . 'admin/views/deploy.php';

@@ -638,6 +638,8 @@ class AOUWAL_Deploy {
 	 * @return array
 	 */
 	protected static function trim_publications( array $all ) {
+		$limit  = (int) AOUWAL_Settings::get( 'publications_keep', 10 );
+		$limit  = max( 1, min( 100, $limit ) );
 		$counts = array();
 		$keep   = array();
 		$sorted = $all;
@@ -651,7 +653,7 @@ class AOUWAL_Deploy {
 		foreach ( $sorted as $id => $row ) {
 			$target = isset( $row['target'] ) ? (string) $row['target'] : '';
 			$count  = isset( $counts[ $target ] ) ? (int) $counts[ $target ] : 0;
-			if ( $count >= self::PUB_LIMIT && ( ! isset( $row['status'] ) || 'live' !== $row['status'] ) ) {
+			if ( $count >= $limit && ( ! isset( $row['status'] ) || 'live' !== $row['status'] ) ) {
 				continue;
 			}
 			$keep[ $id ]       = $row;

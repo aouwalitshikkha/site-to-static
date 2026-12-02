@@ -323,6 +323,27 @@ unset( $aouwal_post_types['attachment'] );
 				<p class="description"><?php esc_html_e( 'Old exports and their ZIP files are removed after a new export finishes. The active snapshot, the changed-only baseline and any rollback candidate are always kept. Lower this on small disks; the default is 5.', 'aouwal-static-site-export' ); ?></p>
 			</td>
 		</tr>
+		<tr>
+			<th scope="row"><label for="aouwal_history_show"><?php esc_html_e( 'Exports on Overview', 'aouwal-static-site-export' ); ?></label></th>
+			<td>
+				<input type="number" min="1" max="20" step="1" id="aouwal_history_show" name="aouwal_settings[history_show]" value="<?php echo esc_attr( $aouwal['history_show'] ); ?>" class="small-text" />
+				<p class="description"><?php esc_html_e( 'How many exports the Overview list shows. Every kept export stays on the History tab. The default is 3.', 'aouwal-static-site-export' ); ?></p>
+			</td>
+		</tr>
+		<tr>
+			<th scope="row"><label for="aouwal_publications_show"><?php esc_html_e( 'Publications on Overview', 'aouwal-static-site-export' ); ?></label></th>
+			<td>
+				<input type="number" min="1" max="20" step="1" id="aouwal_publications_show" name="aouwal_settings[publications_show]" value="<?php echo esc_attr( $aouwal['publications_show'] ); ?>" class="small-text" />
+				<p class="description"><?php esc_html_e( 'How many publications the Overview list shows. Every kept publication stays on the History tab. The default is 3.', 'aouwal-static-site-export' ); ?></p>
+			</td>
+		</tr>
+		<tr>
+			<th scope="row"><label for="aouwal_publications_keep"><?php esc_html_e( 'Keep last publications', 'aouwal-static-site-export' ); ?></label></th>
+			<td>
+				<input type="number" min="1" max="100" step="1" id="aouwal_publications_keep" name="aouwal_settings[publications_keep]" value="<?php echo esc_attr( $aouwal['publications_keep'] ); ?>" class="small-text" />
+				<p class="description"><?php esc_html_e( 'How many publications are remembered per host for rollback. The live publication is always kept. The default is 10.', 'aouwal-static-site-export' ); ?></p>
+			</td>
+		</tr>
 	</table>
 
 	<h2><?php esc_html_e( 'Static mode', 'aouwal-static-site-export' ); ?></h2>
