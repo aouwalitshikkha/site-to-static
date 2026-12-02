@@ -1112,6 +1112,46 @@ class AOUWAL_Deploy {
 	}
 
 	/**
+	 * Whether a submission leaves the connection values as they are stored.
+	 *
+	 * A blank token field keeps the saved token, so only a typed token or the
+	 * clear checkbox counts as a change.
+	 *
+	 * @param string $target   Target key.
+	 * @param array  $input    Raw submitted values.
+	 * @param array  $stored   Stored values.
+	 * @return bool
+	 */
+	protected static function connection_unchanged( $target, array $input, array $stored ) {
+		$targets = self::targets();
+		if ( ! isset( $targets[ $target ]['keys'] ) ) {
+			return false;
+		}
+
+		if ( ! empty( $input[ $target . '_clear' ] ) ) {
+			return false;
+		}
+
+		foreach ( $targets[ $target ]['keys'] as $key ) {
+			if ( $target . '_token' === $key ) {
+				if ( '' !== trim( (string) ( isset( $input[ $key ] ) ? $input[ $key ] : '' ) ) ) {
+					return false;
+				}
+				continue;
+			}
+
+			$submitted = trim( (string) ( isset( $input[ $key ] ) ? $input[ $key ] : '' ) );
+			$current   = trim( (string) ( isset( $stored[ $key ] ) ? $stored[ $key ] : '' ) );
+
+			if ( $submitted !== $current ) {
+				return false;
+			}
+		}
+
+		return true;
+	}
+
+	/**
 	 * Refuse a deployment save that no connection test verified.
 	 *
 	 * The browser disables Save until a test passes, but a form can still be
@@ -1148,6 +1188,24 @@ class AOUWAL_Deploy {
 		$check = self::check( $scope );
 		if ( $check && ! empty( $check['ok'] ) && '' !== $check['fingerprint'] ) {
 			if ( hash_equals( $check['fingerprint'], self::fingerprint( $scope, $input ) ) ) {
+				return $value;
+			}
+		}
+
+		// A check recorded by a successful deployment carries no fingerprint.
+		// It still proves the connection, so saving is allowed as long as the
+		// submitted connection values are the ones already stored.
+		if ( $check && ! empty( $check['ok'] ) && '' === $check['fingerprint'] && self::connection_unchanged( $scope, $input, $old_value ) ) {
+			return $value;
+		}
+
+		// Saving values that are already stored cannot break anything.
+		if ( is_array( $old_value ) && is_array( $value ) ) {
+			$new = $value;
+			$old = $old_value;
+			ksort( $new );
+			ksort( $old );
+			if ( $new === $old ) {
 				return $value;
 			}
 		}
@@ -1563,6 +1621,104 @@ class AOUWAL_Deploy {
 			'subdomain'         => $sub,
 			'message'           => $message,
 		);
+	}
+
+	/**
+	 * Verify a Cloudflare account and list its Pages projects.
+	 *
+	 * The connection wizard asks for the account ID and token before a project
+	 * is known, so this runs the account half of the check: whether the token
+	 * works and which projects it can deploy.
+	 *
+	 * @param array $values Raw form values.
+	 * @return array|WP_Error Array with account and projects, or an error.
+	 */
+	public static function cloudflare_account( array $values ) {
+		$previous      = self::$preview;
+		self::$preview = self::sanitize( array_merge( $values, array( '_scope' => 'cloudflare' ) ) );
+
+		$result        = self::cloudflare_projects();
+		self::$preview = $previous;
+
+		return $result;
+	}
+
+	/**
+	 * Pages projects the stored credentials can see, cached for five minutes.
+	 *
+	 * @return array|WP_Error
+	 */
+	protected static function cloudflare_projects() {
+		$account = (string) self::get( 'cloudflare_account_id', '' );
+		if ( '' === $account ) {
+			return new WP_Error( 'aouwal_cloudflare_account', __( 'Add the Cloudflare account ID first.', 'aouwal-static-site-export' ) );
+		}
+
+		$token = self::cloudflare_token();
+		if ( '' === $token ) {
+			return new WP_Error( 'aouwal_cloudflare_token', __( 'Add a Cloudflare API token first.', 'aouwal-static-site-export' ) );
+		}
+
+		$cache  = 'aouwal_cloudflare_projects_' . md5( $token . '|' . $account );
+		$cached = get_transient( $cache );
+		if ( is_array( $cached ) && isset( $cached['projects'] ) ) {
+			return $cached;
+		}
+
+		// A Pages-scoped token cannot read /accounts/{id} (that needs Account
+		// read), so the project list itself is the proof that it works.
+		$projects = array();
+		$name     = $account;
+		for ( $page = 1; $page <= 5; $page++ ) {
+			// The Pages API rejects per_page above its own limit, so ask for a
+			// plain page and stop when a page comes back short.
+			$batch = self::cloudflare_request(
+				'GET',
+				'/accounts/' . rawurlencode( $account ) . '/pages/projects?page=' . $page
+			);
+			if ( is_wp_error( $batch ) ) {
+				return $batch;
+			}
+
+			$rows = isset( $batch['result'] ) && is_array( $batch['result'] ) ? $batch['result'] : array();
+			if ( empty( $rows ) ) {
+				break;
+			}
+
+			foreach ( $rows as $row ) {
+				if ( ! is_array( $row ) || empty( $row['name'] ) ) {
+					continue;
+				}
+
+				$projects[] = array(
+					'name'              => (string) $row['name'],
+					'production_branch' => isset( $row['production_branch'] ) ? (string) $row['production_branch'] : '',
+					'subdomain'         => isset( $row['subdomain'] ) ? (string) $row['subdomain'] : '',
+					'git'               => ! empty( $row['source'] ),
+				);
+			}
+
+			if ( count( $rows ) < 20 ) {
+				break;
+			}
+		}
+
+		usort(
+			$projects,
+			function ( $a, $b ) {
+				return strcasecmp( $a['name'], $b['name'] );
+			}
+		);
+
+		$result = array(
+			'account'  => $name,
+			'projects' => $projects,
+			'count'    => count( $projects ),
+		);
+
+		set_transient( $cache, $result, 5 * MINUTE_IN_SECONDS );
+
+		return $result;
 	}
 
 	/**
@@ -2012,6 +2168,13 @@ class AOUWAL_Deploy {
 			}
 		}
 
+		// A deployment that worked proves the token works, so a rejection
+		// recorded by an earlier run no longer describes this target.
+		$check = self::check( 'cloudflare' );
+		if ( $check && empty( $check['ok'] ) ) {
+			self::record_check( 'cloudflare', true, $result['message'] );
+		}
+
 		return $result;
 	}
 
@@ -2307,7 +2470,7 @@ class AOUWAL_Deploy {
 		// an earlier run no longer describes this target.
 		$check = self::check( 'github' );
 		if ( $check && empty( $check['ok'] ) ) {
-			self::clear_check( 'github' );
+			self::record_check( 'github', true, $result['message'] );
 		}
 
 		return $result;
@@ -2406,7 +2569,24 @@ class AOUWAL_Deploy {
 				/* translators: %d: HTTP status code. */
 				$messages[] = sprintf( __( 'Cloudflare returned HTTP %d.', 'aouwal-static-site-export' ), $code );
 			}
-			return new WP_Error( 'aouwal_cloudflare_http', implode( '; ', $messages ), array( 'status' => $code ) );
+
+			$text = implode( '; ', $messages );
+
+			if ( 401 === $code || 403 === $code ) {
+				// Cloudflare uses 401 for a bad token and 403 for one that
+				// cannot reach this account, so name both causes.
+				$auth = sprintf(
+					/* translators: %s: message returned by Cloudflare. */
+					__( 'Cloudflare rejected the API token: %s. A token can expire or be revoked, and it needs the Cloudflare Pages permission set to Edit for this account.', 'aouwal-static-site-export' ),
+					$text
+				);
+
+				self::record_check( 'cloudflare', false, $auth );
+
+				return new WP_Error( 'aouwal_cloudflare_auth', $auth, array( 'status' => $code ) );
+			}
+
+			return new WP_Error( 'aouwal_cloudflare_http', $text, array( 'status' => $code ) );
 		}
 
 		return is_array( $data ) ? $data : array();

@@ -37,6 +37,7 @@ class AOUWAL_Admin {
 		add_action( 'wp_ajax_aouwal_retry', array( $this, 'ajax_retry' ) );
 		add_action( 'wp_ajax_aouwal_deploy_test', array( $this, 'ajax_deploy_test' ) );
 		add_action( 'wp_ajax_aouwal_deploy_github_account', array( $this, 'ajax_deploy_github_account' ) );
+		add_action( 'wp_ajax_aouwal_deploy_cloudflare_account', array( $this, 'ajax_deploy_cloudflare_account' ) );
 		add_action( 'wp_ajax_aouwal_deploy_run', array( $this, 'ajax_deploy_run' ) );
 		add_action( 'admin_post_aouwal_purge_static', array( $this, 'purge_static_cache' ) );
 		add_action( 'admin_post_aouwal_download', array( $this, 'download_zip' ) );
@@ -165,6 +166,14 @@ class AOUWAL_Admin {
 					'verifying'    => __( 'Verifying %s…', 'aouwal-static-site-export' ),
 					'ready'        => __( 'Ready to save.', 'aouwal-static-site-export' ),
 					'noRepos'      => __( 'No repository found for this token. Check the token scopes and try again.', 'aouwal-static-site-export' ),
+					'checkingCf'   => __( 'Checking your Cloudflare account…', 'aouwal-static-site-export' ),
+					/* translators: %s: Cloudflare account name. */
+					'cfOk'         => __( 'Connected to %s.', 'aouwal-static-site-export' ),
+					/* translators: %s: number of Pages projects. */
+					'projectsFound' => __( '%s projects loaded.', 'aouwal-static-site-export' ),
+					'noProjects'   => __( 'No Pages project found for this token. Check the token permissions and try again.', 'aouwal-static-site-export' ),
+					'projectGit'   => __( 'connected to Git', 'aouwal-static-site-export' ),
+					'projectMissing' => __( 'not in this account', 'aouwal-static-site-export' ),
 					'repoPrivate'  => __( 'private', 'aouwal-static-site-export' ),
 					'repoReadOnly' => __( 'read only', 'aouwal-static-site-export' ),
 					'repoMissing'  => __( 'not in this account', 'aouwal-static-site-export' ),
@@ -610,6 +619,36 @@ class AOUWAL_Admin {
 				'login' => isset( $result['login'] ) ? (string) $result['login'] : '',
 				'repos' => isset( $result['repos'] ) ? (array) $result['repos'] : array(),
 				'count' => isset( $result['repos'] ) ? count( (array) $result['repos'] ) : 0,
+			)
+		);
+	}
+
+	/**
+	 * AJAX: verify a Cloudflare account and list its Pages projects.
+	 *
+	 * This is the first step of the Cloudflare connection form, before a
+	 * project is chosen.
+	 *
+	 * @return void
+	 */
+	public function ajax_deploy_cloudflare_account() {
+		check_ajax_referer( 'aouwal_ajax', 'nonce' );
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_send_json_error( array( 'message' => __( 'Permission denied.', 'aouwal-static-site-export' ) ), 403 );
+		}
+
+		$values = $this->posted_deploy_values();
+		$result = AOUWAL_Deploy::cloudflare_account( is_array( $values ) ? $values : array() );
+
+		if ( is_wp_error( $result ) ) {
+			wp_send_json_error( array( 'message' => $result->get_error_message() ) );
+		}
+
+		wp_send_json_success(
+			array(
+				'account'  => isset( $result['account'] ) ? (string) $result['account'] : '',
+				'projects' => isset( $result['projects'] ) ? (array) $result['projects'] : array(),
+				'count'    => isset( $result['projects'] ) ? count( (array) $result['projects'] ) : 0,
 			)
 		);
 	}

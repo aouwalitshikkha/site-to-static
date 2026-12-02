@@ -183,7 +183,8 @@
 	}
 
 	function testBox() {
-		var $box = $( '#aouwal-github-repo-card' ).find( '.aouwal-deploy-test-result' );
+		var $step = $( '#aouwal-github-repo-card, #aouwal-cloudflare-step-two' );
+		var $box  = $step.find( '.aouwal-deploy-test-result' );
 		return $box.length ? $box.first() : $( '.aouwal-deploy-test-result' ).first();
 	}
 
@@ -265,15 +266,15 @@
 	function autoSave() {
 		var $form = $( 'form.aouwal-deploy-target-form' );
 		var $save = $( '#aouwal-deploy-save' );
-		if ( autoSaving || ! $form.length || ! isGithubForm() || ! $save.length || $save.prop( 'disabled' ) ) {
+		if ( autoSaving || ! $form.length || ! hasStepTwo() || ! $save.length || $save.prop( 'disabled' ) ) {
 			return;
 		}
 		autoSaving = true;
 		$form[0].submit();
 	}
 
-	function isGithubForm() {
-		return $( '#aouwal-github-repo-card' ).length > 0;
+	function hasStepTwo() {
+		return $( '#aouwal-github-repo-card, #aouwal-cloudflare-step-two' ).length > 0;
 	}
 
 	// Reopen the credential fields after they were verified once.
@@ -295,8 +296,10 @@
 				.text( this.checked ? ( i18n.enabled || 'Enabled' ) : ( i18n.off || 'Off' ) );
 		} );
 
-		// Editing any value invalidates the result of the last test.
-		$( document ).on( 'input change', 'form.aouwal-deploy-target-form input, form.aouwal-deploy-target-form select, form.aouwal-deploy-target-form textarea', function () {
+		// Editing a connection value invalidates the result of the last test.
+		// Other fields (message, folder, options) do not affect the test, so
+		// they must not lock saving.
+		$( document ).on( 'input change', 'form.aouwal-deploy-target-form .aouwal-connection-field', function () {
 			lockSave( true, i18n.locked || 'Run Test connection to enable saving.' );
 		} );
 
@@ -376,6 +379,200 @@
 			revealCredentials();
 			$( '#aouwal_github_token' ).trigger( 'focus' );
 		} );
+
+		/* Cloudflare ------------------------------------------------------ */
+
+		function cfSelect() {
+			return $( '#aouwal_cloudflare_project' );
+		}
+
+		function cfProgress( percent, label, state ) {
+			var $wrap = $( '#aouwal-cloudflare-progress' );
+			var $bar  = $( '#aouwal-cloudflare-progress-bar' );
+			var $text = $( '#aouwal-cloudflare-progress-label' );
+			if ( ! $wrap.length ) {
+				return;
+			}
+			$wrap
+				.prop( 'hidden', false )
+				.removeClass( 'is-waiting is-done is-error' )
+				.addClass( 'waiting' === state ? 'is-waiting' : ( 'done' === state ? 'is-done' : 'is-error' ) );
+			$bar.css( 'width', Math.max( 2, Math.min( 100, percent ) ) + '%' );
+			$text.text( label || '' );
+		}
+
+		// Fill the project dropdown, keeping a stored project the token cannot
+		// see so the form never silently changes its value.
+		function fillProjects( projects, current ) {
+			var $select = cfSelect();
+			if ( ! $select.length ) {
+				return 0;
+			}
+
+			$select.empty();
+
+			if ( ! projects.length ) {
+				$( '<option>' ).val( current || '' ).text( i18n.noProjects || 'No Pages project found for this token.' ).appendTo( $select );
+				return 0;
+			}
+
+			var found = false;
+			projects.forEach( function ( project ) {
+				if ( project.name === current ) {
+					found = true;
+				}
+				var label = project.name;
+				if ( project.git ) {
+					label += ' · ' + ( i18n.projectGit || 'connected to Git' );
+				}
+				$( '<option>' ).val( project.name ).text( label ).appendTo( $select );
+			} );
+
+			if ( current && ! found ) {
+				$( '<option>' ).val( current ).text( current + ' · ' + ( i18n.projectMissing || 'not in this account' ) ).prependTo( $select );
+			}
+
+			if ( current ) {
+				$select.val( current );
+			}
+			if ( ! $select.val() ) {
+				$select.prop( 'selectedIndex', 0 );
+			}
+
+			return projects.length;
+		}
+
+		function verifyProject( onDone ) {
+			var project = cfSelect().val();
+			if ( ! project ) {
+				return;
+			}
+			cfProgress( 70, fmt( i18n.verifying || 'Verifying %s…', project ), 'waiting' );
+			runTest( null, function ( ok ) {
+				if ( ok ) {
+					cfProgress( 100, i18n.ready || 'Ready to save.', 'done' );
+					if ( onDone ) {
+						onDone();
+					}
+				} else {
+					cfProgress( 100, '', 'error' );
+				}
+			} );
+		}
+
+		// Step 1: verify the account and load its Pages projects.
+		$( document ).on( 'click', '.aouwal-deploy-cloudflare-check', function () {
+			var $btn  = $( this );
+			var $form = $btn.closest( 'form' );
+			var $box  = $( '.aouwal-cloudflare-account-result' ).first();
+
+			$btn.prop( 'disabled', true );
+			$( '#aouwal-cloudflare-check-spinner' ).addClass( 'is-active' );
+			$box.removeClass( 'is-success is-error' ).empty();
+			cfProgress( 10, i18n.checkingCf || 'Checking your Cloudflare account…', 'waiting' );
+
+			$.post( cfg.ajaxUrl, {
+				action: 'aouwal_deploy_cloudflare_account',
+				nonce: cfg.nonce,
+				form: $form.serialize()
+			} ).done( function ( response ) {
+				var data = response && response.data ? response.data : {};
+				if ( ! response || ! response.success ) {
+					$box.addClass( 'is-error' ).text( data.message || i18n.failed || 'Failed.' );
+					cfProgress( 100, '', 'error' );
+					return;
+				}
+
+				var projects = data.projects || [];
+				var count    = fillProjects( projects, cfSelect().attr( 'data-current' ) || '' );
+				$( '#aouwal-cloudflare-step-two' ).prop( 'hidden', false );
+
+				if ( ! count ) {
+					$box.addClass( 'is-error' ).text( i18n.noProjects || 'No Pages project found for this token.' );
+					cfProgress( 100, '', 'error' );
+					return;
+				}
+
+				$box
+					.addClass( 'is-success' )
+					.text( fmt( i18n.cfOk || 'Connected to %s.', data.account ) + ' ' + fmt( i18n.projectsFound || '%s projects loaded.', count ) );
+				verifyProject( autoSave );
+			} ).fail( function () {
+				$box.addClass( 'is-error' ).text( i18n.error || 'The request did not reach the server.' );
+				cfProgress( 100, '', 'error' );
+			} ).always( function () {
+				$btn.prop( 'disabled', false );
+				$( '#aouwal-cloudflare-check-spinner' ).removeClass( 'is-active' );
+			} );
+		} );
+
+		$( document ).on( 'change', '#aouwal_cloudflare_project', function () {
+			verifyProject( autoSave );
+		} );
+
+		$( document ).on( 'change', '#aouwal_cloudflare_branch', function () {
+			if ( cfSelect().val() ) {
+				verifyProject( autoSave );
+			}
+		} );
+
+		$( document ).on( 'click', '.aouwal-cloudflare-project-toggle', function () {
+			var $btn   = $( this );
+			var $select = cfSelect();
+			var $input = $( '#aouwal_cloudflare_project_manual' );
+
+			if ( $input.prop( 'hidden' ) ) {
+				$input
+					.val( $select.val() || '' )
+					.prop( 'hidden', false )
+					.prop( 'disabled', false )
+					.trigger( 'focus' );
+				$select.prop( 'hidden', true ).prop( 'disabled', true );
+				$btn.text( i18n.useList || 'Choose from the list' );
+				return;
+			}
+
+			var typed = $input.val();
+			if ( typed && ! $select.find( 'option' ).filter( function () {
+				return this.value === typed;
+			} ).length ) {
+				$( '<option>' ).val( typed ).text( typed ).prependTo( $select );
+			}
+			if ( typed ) {
+				$select.val( typed );
+			}
+			$select.prop( 'hidden', false ).prop( 'disabled', false );
+			$input.prop( 'hidden', true ).prop( 'disabled', true );
+			$btn.text( i18n.typeName || 'Type the project name instead' );
+
+			if ( typed ) {
+				verifyProject( autoSave );
+			}
+		} );
+
+		$( document ).on( 'click', '.aouwal-cloudflare-change-credentials', function () {
+			$( '#aouwal-cloudflare-credentials' ).prop( 'hidden', false );
+			$( '#aouwal-cloudflare-credentials-actions' ).prop( 'hidden', false );
+			$( '#aouwal-cloudflare-credentials-summary' ).prop( 'hidden', true );
+			$( '#aouwal_cloudflare_token' ).trigger( 'focus' );
+		} );
+
+		// Fill the project dropdown quietly when step 2 is already open.
+		var $cfCard = $( '#aouwal-cloudflare-step-two' );
+		if ( $cfCard.length && ! $cfCard.prop( 'hidden' ) ) {
+			var $cfForm = $cfCard.closest( 'form' );
+			if ( '1' === $cfForm.attr( 'data-has-token' ) ) {
+				$.post( cfg.ajaxUrl, {
+					action: 'aouwal_deploy_cloudflare_account',
+					nonce: cfg.nonce,
+					form: $cfForm.serialize()
+				} ).done( function ( response ) {
+					if ( response && response.success && response.data && response.data.projects && response.data.projects.length ) {
+						fillProjects( response.data.projects, cfSelect().attr( 'data-current' ) || '' );
+					}
+				} );
+			}
+		}
 
 		// Accept "owner/repository" in the free-text field.
 		$( document ).on( 'change', '#aouwal_github_repo_manual', function () {
