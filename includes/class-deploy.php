@@ -53,7 +53,6 @@ class AOUWAL_Deploy {
 	 *
 	 * @var int
 	 */
-	const PUB_LIMIT = 10;
 
 	/**
 	 * GitHub REST API base.

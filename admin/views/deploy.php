@@ -32,26 +32,15 @@ if ( empty( $aouwal_uploads['error'] ) && ! empty( $aouwal_uploads['baseurl'] ) 
 		$aouwal_export_rel    = trailingslashit( (string) wp_parse_url( $aouwal_uploads['baseurl'], PHP_URL_PATH ) ) . 'aouwal-static-site-export/';
 	}
 }
-$aouwal_is_nginx = false !== stripos( isset( $_SERVER['SERVER_SOFTWARE'] ) ? sanitize_text_field( wp_unslash( $_SERVER['SERVER_SOFTWARE'] ) ) : '', 'nginx' );
-
 $aouwal_deploy       = AOUWAL_Deploy::all();
 $aouwal_targets_map  = AOUWAL_Deploy::targets();
 $aouwal_targets      = AOUWAL_Deploy::enabled_targets();
-$aouwal_deploy_rows  = ( $aouwal_last && is_array( $aouwal_last ) ) ? AOUWAL_Deploy::last_results( $aouwal_last ) : array();
 $aouwal_can_deploy   = $aouwal_last && isset( $aouwal_last['phase'] ) && AOUWAL_Exporter::PHASE_DONE === $aouwal_last['phase'];
-$aouwal_publications = AOUWAL_Deploy::publications();
 
 $aouwal_deploy_url = add_query_arg(
 	array(
 		'page' => 'aouwal-static-site-export',
 		'tab'  => 'deploy',
-	),
-	admin_url( 'admin.php' )
-);
-$aouwal_help_url   = add_query_arg(
-	array(
-		'page' => 'aouwal-static-site-export',
-		'tab'  => 'help',
 	),
 	admin_url( 'admin.php' )
 );

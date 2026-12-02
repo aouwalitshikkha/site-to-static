@@ -600,6 +600,12 @@
 	color: #92400e;
 }
 
+/* History stacks its cards directly, so give them the gap the grids supply
+   elsewhere. */
+.aouwal-history .aouwal-card + .aouwal-card {
+	margin-top: 20px;
+}
+
 /* Export phases that are work in progress, used by the History table. */
 .aouwal-badge-crawl,
 .aouwal-badge-discover,
