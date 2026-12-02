@@ -1186,17 +1186,19 @@ class AOUWAL_Deploy {
 		}
 
 		$check = self::check( $scope );
-		if ( $check && ! empty( $check['ok'] ) && '' !== $check['fingerprint'] ) {
-			if ( hash_equals( $check['fingerprint'], self::fingerprint( $scope, $input ) ) ) {
+		if ( $check && ! empty( $check['ok'] ) ) {
+			// The tested values, exactly as they were submitted for the test.
+			if ( '' !== $check['fingerprint'] && hash_equals( $check['fingerprint'], self::fingerprint( $scope, $input ) ) ) {
 				return $value;
 			}
-		}
 
-		// A check recorded by a successful deployment carries no fingerprint.
-		// It still proves the connection, so saving is allowed as long as the
-		// submitted connection values are the ones already stored.
-		if ( $check && ! empty( $check['ok'] ) && '' === $check['fingerprint'] && self::connection_unchanged( $scope, $input, $old_value ) ) {
-			return $value;
+			// A later save usually leaves the token field blank (it keeps the
+			// stored token), so its hash differs from the tested one. The
+			// connection is still the one that was verified as long as the
+			// submitted connection values match what is stored.
+			if ( self::connection_unchanged( $scope, $input, $old_value ) ) {
+				return $value;
+			}
 		}
 
 		// Saving values that are already stored cannot break anything.
