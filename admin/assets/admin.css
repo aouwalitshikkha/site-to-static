@@ -1358,6 +1358,12 @@
 	display: none !important;
 }
 
+/* Configuration and repository cards are siblings on this screen, so they need
+   the gap the other card layouts get from their grid. */
+.aouwal-deploy-target-view .aouwal-card + .aouwal-card {
+	margin-top: 20px;
+}
+
 /* GitHub check progress: the account call, the repository list and the
    repository verification each take a moment, so the bar shows the stage and
    keeps moving while a request is in flight. */
