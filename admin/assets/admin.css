@@ -1,4 +1,4 @@
-/* Aouwal Static Site Export – Static Site Generator — branding: Abdul Aouwal (abdulaouwal.com)
+﻿/* Aouwal Static Site Export â€“ Static Site Generator â€” branding: Abdul Aouwal (abdulaouwal.com)
    Palette: slate dark (#0f172a / #1e293b) + indigo accent (#4f46e5) */
 
 .aouwal-wrap {
@@ -465,6 +465,23 @@
 	margin-bottom: 18px;
 }
 
+.aouwal-grid-two {
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+/* The Overview, Compare, Log and History screens stack cards and grids
+   directly, so space every block from the one above it. Cards inside a grid are
+   spaced by the grid gap instead. */
+.aouwal-overview > * + *,
+.aouwal-compare > * + *,
+.aouwal-log-page > * + *,
+.aouwal-history > * + *,
+.aouwal-help > * + *,
+.aouwal-export > * + *,
+.aouwal-deploy > * + * {
+	margin-top: 18px;
+}
+
 .aouwal-card {
 	background: #fff;
 	border: 1px solid #dcdcde;
@@ -603,7 +620,7 @@
 /* History stacks its cards directly, so give them the gap the grids supply
    elsewhere. */
 .aouwal-history .aouwal-card + .aouwal-card {
-	margin-top: 20px;
+	margin-top: 18px;
 }
 
 /* Export phases that are work in progress, used by the History table. */
@@ -1138,7 +1155,7 @@
 }
 
 .aouwal-accordion[open] > summary::after {
-	content: "−";
+	content: "âˆ’";
 }
 
 .aouwal-accordion > summary:hover {
@@ -1375,7 +1392,7 @@
 /* Configuration and repository cards are siblings on this screen, so they need
    the gap the other card layouts get from their grid. */
 .aouwal-deploy-target-view .aouwal-card + .aouwal-card {
-	margin-top: 20px;
+	margin-top: 18px;
 }
 
 /* GitHub check progress: the account call, the repository list and the
