@@ -5,6 +5,7 @@
 	var jobId   = null;
 	var stopped = false;
 	var logKey  = 'aouwalExportLog';
+	var watchTimer = null;
 
 	function storedLines() {
 		try {
@@ -174,11 +175,13 @@
 				phase( AOUWAL.i18n.done );
 				log( res.data.log );
 				var hasErrors = res.data.counts && res.data.counts.error > 0;
-				var $notice = notice(
+				// One download control lives at the top of the screen, so the
+				// completion notice is only the result, not a second button.
+				notice(
 					( hasErrors ? AOUWAL.i18n.done_with_errors : AOUWAL.i18n.done ) + ' ',
 					hasErrors ? 'notice-warning' : 'notice-success'
 				);
-				downloadLink( $notice, res.data.zip );
+				$( '#aouwal-download-latest' ).attr( 'href', res.data.zip || '#download' ).prop( 'hidden', ! res.data.zip );
 			} )
 			.fail( function () {
 				if ( ! stopped ) {
@@ -254,6 +257,10 @@
 				setButtons( 'running' );
 				phase( AOUWAL.i18n.running_elsewhere );
 				log( AOUWAL.i18n.running_elsewhere );
+				// The server only calls a job stale after five quiet minutes.
+				// Watch it here so a job whose tab is gone shows Resume much
+				// sooner instead of looking frozen.
+				watchProgress();
 			}
 			return;
 		}
@@ -290,6 +297,7 @@
 		function startRun() {
 			stopped = false;
 			jobId   = null;
+			stopWatching();
 			try {
 				window.sessionStorage.removeItem( logKey );
 			} catch ( e ) {}
@@ -340,10 +348,76 @@
 				} );
 		} );
 
+		// Watch a job that another tab is supposedly driving.
+		//
+		// Polls the status every 15 s and, when the processed count has not
+		// moved for 90 s, offers Resume. Resuming is safe: the server refuses
+		// it while another process holds a fresh lock.
+		function watchProgress() {
+			stopWatching();
+			if ( ! jobId ) {
+				return;
+			}
+
+			var lastCount   = -1;
+			var lastChanged = Date.now();
+
+			watchTimer = window.setInterval( function () {
+				if ( ! jobId ) {
+					stopWatching();
+					return;
+				}
+
+				$.post( AOUWAL.ajaxUrl, { action: 'aouwal_status', nonce: AOUWAL.nonce } )
+					.done( function ( res ) {
+						if ( ! res || ! res.success || ! res.data || ! res.data.job_id ) {
+							return;
+						}
+
+						var state = res.data;
+
+						if ( state.stale ) {
+							stopWatching();
+							setButtons( 'paused' );
+							phase( AOUWAL.i18n.interrupted );
+							log( AOUWAL.i18n.interrupted );
+							return;
+						}
+
+						if ( ! state.running ) {
+							stopWatching();
+							return;
+						}
+
+						var done = state.counts && state.counts.done ? state.counts.done : 0;
+						if ( done !== lastCount ) {
+							lastCount   = done;
+							lastChanged = Date.now();
+							return;
+						}
+
+						if ( Date.now() - lastChanged > 90000 ) {
+							stopWatching();
+							setButtons( 'paused' );
+							phase( AOUWAL.i18n.interrupted );
+							log( AOUWAL.i18n.interrupted );
+						}
+					} );
+			}, 15000 );
+		}
+
+		function stopWatching() {
+			if ( watchTimer ) {
+				window.clearInterval( watchTimer );
+				watchTimer = null;
+			}
+		}
+
 		$( '#aouwal-resume' ).on( 'click', function () {
 			if ( ! jobId ) {
 				return;
 			}
+			stopWatching();
 			stopped = false;
 			$( '#aouwal-resume' ).prop( 'disabled', true );
 			$( '#aouwal-cancel' ).prop( 'disabled', true );

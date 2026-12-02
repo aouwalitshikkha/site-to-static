@@ -82,7 +82,11 @@ $aouwal_log_url     = add_query_arg(
 			<?php esc_html_e( 'Start static export', 'aouwal-static-site-export' ); ?>
 		</button>
 		<?php if ( $aouwal_latest_done && ! empty( $aouwal_latest_done['zip_ok'] ) ) : ?>
-			<a class="button aouwal-button-lg" href="<?php echo esc_url( $aouwal_exporter->get_download_url( $aouwal_latest_done['id'] ) ); ?>">
+			<a class="button aouwal-button-lg" id="aouwal-download-latest" href="<?php echo esc_url( $aouwal_exporter->get_download_url( $aouwal_latest_done['id'] ) ); ?>">
+				<?php esc_html_e( 'Download latest ZIP', 'aouwal-static-site-export' ); ?>
+			</a>
+		<?php else : ?>
+			<a class="button aouwal-button-lg" id="aouwal-download-latest" href="#download" hidden>
 				<?php esc_html_e( 'Download latest ZIP', 'aouwal-static-site-export' ); ?>
 			</a>
 		<?php endif; ?>
