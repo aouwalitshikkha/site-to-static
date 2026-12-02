@@ -3,7 +3,7 @@
  * Plugin Name:       Aouwal Static Site Export – Static Site Generator
  * Plugin URI:        https://github.com/aouwalitshikkha/site-to-static
  * Description:       Turn WordPress into a fast static HTML site. Export pages, CSS, JS, images, fonts and sitemap.xml for Cloudflare Pages, GitHub Pages or Netlify.
- * Version:           1.17.0
+ * Version:           2.0.0
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            Abdul Aouwal
@@ -18,12 +18,26 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'AOUWAL_VERSION', '1.17.0' );
+define( 'AOUWAL_VERSION', '2.0.0' );
 define( 'AOUWAL_DB_VERSION', '3' );
 define( 'AOUWAL_PLUGIN_FILE', __FILE__ );
 define( 'AOUWAL_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'AOUWAL_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
 define( 'AOUWAL_PLUGIN_BASENAME', plugin_basename( __FILE__ ) );
+
+/**
+ * Cache-busting version for an admin asset.
+ *
+ * The plugin version only changes on release, so a development build would
+ * otherwise keep serving the previous CSS or JS from the browser cache.
+ *
+ * @param string $relative Path relative to the plugin root.
+ * @return string
+ */
+function aouwal_asset_version( $relative ) {
+	$file = AOUWAL_PLUGIN_DIR . ltrim( (string) $relative, '/' );
+	return AOUWAL_VERSION . ( file_exists( $file ) ? '.' . filemtime( $file ) : '' );
+}
 
 require_once AOUWAL_PLUGIN_DIR . 'includes/class-brand.php';
 require_once AOUWAL_PLUGIN_DIR . 'includes/class-settings.php';
@@ -39,6 +53,7 @@ require_once AOUWAL_PLUGIN_DIR . 'includes/class-html-processor.php';
 require_once AOUWAL_PLUGIN_DIR . 'includes/class-asset-processor.php';
 require_once AOUWAL_PLUGIN_DIR . 'includes/class-zip.php';
 require_once AOUWAL_PLUGIN_DIR . 'includes/class-exporter.php';
+require_once AOUWAL_PLUGIN_DIR . 'includes/class-export-inspector.php';
 require_once AOUWAL_PLUGIN_DIR . 'includes/class-scheduler.php';
 require_once AOUWAL_PLUGIN_DIR . 'includes/class-static-server.php';
 
@@ -47,6 +62,8 @@ AOUWAL_Static_Server::init();
 
 if ( is_admin() ) {
 	require_once AOUWAL_PLUGIN_DIR . 'admin/class-admin.php';
+	require_once AOUWAL_PLUGIN_DIR . 'admin/class-admin-operations.php';
+	AOUWAL_Admin_Operations::init();
 }
 
 if ( defined( 'WP_CLI' ) && WP_CLI ) {

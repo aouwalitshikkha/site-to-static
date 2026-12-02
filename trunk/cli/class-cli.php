@@ -752,6 +752,11 @@ class AOUWAL_CLI {
 		$job    = $exporter->get_job( $state['job_id'] );
 		WP_CLI::log( sprintf( 'Job:       %s', $state['job_id'] ) );
 		WP_CLI::log( sprintf( 'Mode:      %s', ( $job && isset( $job['mode'] ) ) ? $job['mode'] : 'full' ) );
+		if ( ! empty( $state['active_job'] ) ) {
+			WP_CLI::log( sprintf( 'Active:    %s (restored %s)', $state['active_job'], wp_date( 'Y-m-d H:i', (int) $state['active_at'] ) ) );
+		} else {
+			WP_CLI::log( 'Active:    newest finished export' );
+		}
 		WP_CLI::log( sprintf( 'Phase:     %s', $state['phase'] ) );
 		if ( ! empty( $state['discover'] ) && empty( $state['discover']['done'] ) ) {
 			WP_CLI::log( sprintf( 'Discovered: %d of ~%d', (int) $state['discover']['urls'], (int) $state['discover']['estimate'] ) );
@@ -803,7 +808,8 @@ class AOUWAL_CLI {
 	public function deploy( $args, $assoc_args ) {
 		$exporter = new AOUWAL_Exporter();
 		$state    = $exporter->status();
-		$job_id   = isset( $assoc_args['job'] ) ? sanitize_text_field( (string) $assoc_args['job'] ) : $state['job_id'];
+		$default  = ! empty( $state['active_job'] ) ? $state['active_job'] : $state['job_id'];
+		$job_id   = isset( $assoc_args['job'] ) ? sanitize_text_field( (string) $assoc_args['job'] ) : $default;
 
 		if ( '' === $job_id ) {
 			WP_CLI::error( 'No export to deploy.' );
@@ -839,6 +845,63 @@ class AOUWAL_CLI {
 		}
 
 		WP_CLI::success( 'Deployment complete.' );
+	}
+
+	/**
+	 * Delete a stored export and free its disk space.
+	 *
+	 * ## OPTIONS
+	 *
+	 * [<job-id>]
+	 * : Export ID from `history`.
+	 *
+	 * [--all-except-active]
+	 * : Delete every stored export except the active snapshot.
+	 *
+	 * [--force]
+	 * : Delete a rollback candidate and its publication history.
+	 *
+	 * ## EXAMPLES
+	 *
+	 *     wp aouwal-static-export delete 0123456789abcdef0123
+	 *     wp aouwal-static-export delete 0123456789abcdef0123 --force
+	 *     wp aouwal-static-export delete --all-except-active
+	 *
+	 * @param array $args       Positional args.
+	 * @param array $assoc_args Associative args.
+	 * @return void
+	 */
+	public function delete( $args, $assoc_args ) {
+		$exporter = new AOUWAL_Exporter();
+
+		if ( ! empty( $assoc_args['all-except-active'] ) ) {
+			$result = $exporter->delete_all_except_active( ! empty( $assoc_args['force'] ) );
+			WP_CLI::success(
+				sprintf(
+					/* translators: 1: deleted count, 2: kept job ID, 3: failed count. */
+					__( 'Deleted %1$d export(s). Kept %2$s. %3$d failed.', 'aouwal-static-site-export' ),
+					(int) $result['deleted'],
+					'' !== $result['kept'] ? $result['kept'] : __( 'none', 'aouwal-static-site-export' ),
+					count( $result['failed'] )
+				)
+			);
+			if ( $result['failed'] ) {
+				WP_CLI::halt( 1 );
+			}
+			return;
+		}
+
+		$job_id = isset( $args[0] ) ? sanitize_text_field( (string) $args[0] ) : '';
+		if ( 1 !== preg_match( '/^[a-f0-9]{20}$/', $job_id ) ) {
+			WP_CLI::error( 'Pass an export ID from `wp aouwal-static-export history`, or --all-except-active.', 2 );
+		}
+
+		$result = $exporter->delete_job( $job_id, ! empty( $assoc_args['force'] ) );
+		if ( is_wp_error( $result ) ) {
+			WP_CLI::error( $result->get_error_message() );
+		}
+
+		WP_CLI::success( sprintf( 'Export %s deleted.', $job_id ) );
 	}
 
 	/**
@@ -905,6 +968,361 @@ class AOUWAL_CLI {
 		WP_CLI::log( sprintf( 'Resuming job %s at %d of %d.', $state['job_id'], $result['counts']['done'] + $result['counts']['error'], $result['total'] ) );
 
 		$this->finish_human( $exporter, $state['job_id'], $this->run_batches( $exporter, $state['job_id'], $batch, (int) $result['total'] ) );
+	}
+	/**
+	 * List finished and running exports.
+	 *
+	 * ## OPTIONS
+	 *
+	 * [--format=<format>]
+	 * : table or json.
+	 * ---
+	 * default: table
+	 * ---
+	 *
+	 * ## EXAMPLES
+	 *
+	 *     wp aouwal-static-export history
+	 *     wp aouwal-static-export history --format=json
+	 *
+	 * @param array $args       Positional args.
+	 * @param array $assoc_args Associative args.
+	 * @return void
+	 */
+	public function history( $args, $assoc_args ) {
+		$format = isset( $assoc_args['format'] ) ? strtolower( (string) $assoc_args['format'] ) : 'table';
+		$rows   = array();
+
+		foreach ( AOUWAL_Export_Inspector::jobs() as $job ) {
+			$rows[] = array(
+				'id'       => $job['id'],
+				'phase'    => $job['phase'],
+				'mode'     => $job['mode'],
+				'finished' => '' !== $job['finished'] ? $job['finished'] : $job['started'],
+				'done'     => (int) $job['counts']['done'] + (int) $job['counts']['skipped'],
+				'error'    => (int) $job['counts']['error'],
+				'bytes'    => (int) $job['bytes'],
+				'active'   => ! empty( $job['active'] ) ? 'yes' : 'no',
+				'output'   => ! empty( $job['output_ok'] ) ? 'yes' : 'no',
+			);
+		}
+
+		if ( 'json' === $format ) {
+			fwrite( STDOUT, (string) wp_json_encode( $rows ) . "\n" ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fwrite -- JSON CLI output to stdout.
+			return;
+		}
+
+		if ( empty( $rows ) ) {
+			WP_CLI::log( 'No export has run yet.' );
+			return;
+		}
+		\WP_CLI\Utils\format_items( 'table', $rows, array( 'id', 'phase', 'mode', 'finished', 'done', 'error', 'bytes', 'active' ) );
+	}
+
+	/**
+	 * Restore a finished export as the active snapshot.
+	 *
+	 * ## OPTIONS
+	 *
+	 * [<job-id>]
+	 * : Export ID, or use --latest.
+	 *
+	 * [--latest]
+	 * : Clear the restored snapshot and use the newest finished export.
+	 *
+	 * ## EXAMPLES
+	 *
+	 *     wp aouwal-static-export restore 0123456789abcdef0123
+	 *     wp aouwal-static-export restore --latest
+	 *
+	 * @param array $args       Positional args.
+	 * @param array $assoc_args Associative args.
+	 * @return void
+	 */
+	public function restore( $args, $assoc_args ) {
+		if ( ! empty( $assoc_args['latest'] ) ) {
+			AOUWAL_Exporter::clear_active();
+			WP_CLI::success( 'The newest finished export is active again.' );
+			return;
+		}
+
+		$job_id = isset( $args[0] ) ? sanitize_text_field( (string) $args[0] ) : '';
+		if ( 1 !== preg_match( '/^[a-f0-9]{20}$/', $job_id ) ) {
+			WP_CLI::error( 'The job id is not valid.' );
+		}
+
+		$result = AOUWAL_Exporter::restore( $job_id );
+		if ( is_wp_error( $result ) ) {
+			WP_CLI::error( $result->get_error_message() );
+		}
+
+		WP_CLI::success( sprintf( 'Export %s is now the active snapshot.', $job_id ) );
+	}
+
+	/**
+	 * Verify the integrity of a finished export.
+	 *
+	 * ## OPTIONS
+	 *
+	 * [<job-id>]
+	 * : Export ID. Defaults to the active or newest finished export.
+	 *
+	 * ## EXAMPLES
+	 *
+	 *     wp aouwal-static-export verify
+	 *     wp aouwal-static-export verify 0123456789abcdef0123
+	 *
+	 * @param array $args       Positional args.
+	 * @param array $assoc_args Associative args.
+	 * @return void
+	 */
+	public function verify( $args, $assoc_args ) {
+		unset( $assoc_args );
+		$job_id = isset( $args[0] ) ? sanitize_text_field( (string) $args[0] ) : $this->default_job_id();
+		if ( '' === $job_id ) {
+			WP_CLI::error( 'No finished export to verify.' );
+		}
+
+		$result = AOUWAL_Export_Inspector::integrity( $job_id );
+		if ( is_wp_error( $result ) ) {
+			WP_CLI::error( $result->get_error_message() );
+		}
+
+		$exporter = new AOUWAL_Exporter();
+		$exporter->record_verify( $job_id, $result );
+
+		WP_CLI::log( sprintf( '%d pages, %d files, %d issue(s).', (int) $result['pages'], (int) $result['files'], count( $result['issues'] ) ) );
+		foreach ( $result['issues'] as $issue ) {
+			WP_CLI::warning( sprintf( '%s: %s (%s)', $issue['type'], $issue['path'], $issue['message'] ) );
+		}
+
+		if ( empty( $result['ok'] ) ) {
+			WP_CLI::halt( 1 );
+		}
+		WP_CLI::success( 'Integrity check passed.' );
+	}
+
+	/**
+	 * Audit a finished export for broken links, SEO and sitemap problems.
+	 *
+	 * ## OPTIONS
+	 *
+	 * [<job-id>]
+	 * : Export ID. Defaults to the active or newest finished export.
+	 *
+	 * ## EXAMPLES
+	 *
+	 *     wp aouwal-static-export audit
+	 *
+	 * @param array $args       Positional args.
+	 * @param array $assoc_args Associative args.
+	 * @return void
+	 */
+	public function audit( $args, $assoc_args ) {
+		unset( $assoc_args );
+		$job_id = isset( $args[0] ) ? sanitize_text_field( (string) $args[0] ) : $this->default_job_id();
+		if ( '' === $job_id ) {
+			WP_CLI::error( 'No finished export to audit.' );
+		}
+
+		$result = AOUWAL_Export_Inspector::health( $job_id );
+		if ( is_wp_error( $result ) ) {
+			WP_CLI::error( $result->get_error_message() );
+		}
+
+		$exporter = new AOUWAL_Exporter();
+		$exporter->record_audit( $job_id, $result );
+
+		WP_CLI::log( sprintf( '%d pages, %d files, %d issue(s).', (int) $result['pages'], (int) $result['files'], count( $result['issues'] ) ) );
+		foreach ( $result['issues'] as $issue ) {
+			WP_CLI::warning( sprintf( '%s: %s (%s)', $issue['type'], $issue['path'], $issue['message'] ) );
+		}
+
+		if ( empty( $result['ok'] ) ) {
+			WP_CLI::halt( 1 );
+		}
+		WP_CLI::success( 'No health or SEO issues found.' );
+	}
+
+	/**
+	 * Compare two finished exports.
+	 *
+	 * ## OPTIONS
+	 *
+	 * [<job-a>]
+	 * : First export ID. Defaults to the second newest finished export.
+	 *
+	 * [<job-b>]
+	 * : Second export ID. Defaults to the newest finished export.
+	 *
+	 * [--format=<format>]
+	 * : table, json or csv.
+	 * ---
+	 * default: table
+	 * ---
+	 *
+	 * ## EXAMPLES
+	 *
+	 *     wp aouwal-static-export compare
+	 *     wp aouwal-static-export compare <id-a> <id-b> --format=json
+	 *
+	 * @param array $args       Positional args.
+	 * @param array $assoc_args Associative args.
+	 * @return void
+	 */
+	public function compare( $args, $assoc_args ) {
+		$done = array_values(
+			array_filter(
+				AOUWAL_Export_Inspector::jobs(),
+				function ( $job ) {
+					return 'done' === $job['phase'] && ! empty( $job['output_ok'] );
+				}
+			)
+		);
+
+		$job_a = isset( $args[0] ) ? sanitize_text_field( (string) $args[0] ) : ( isset( $done[1] ) ? $done[1]['id'] : '' );
+		$job_b = isset( $args[1] ) ? sanitize_text_field( (string) $args[1] ) : ( isset( $done[0] ) ? $done[0]['id'] : '' );
+
+		if ( '' === $job_a || '' === $job_b ) {
+			WP_CLI::error( 'Two finished exports are needed to compare.' );
+		}
+
+		$result = AOUWAL_Export_Inspector::compare( $job_a, $job_b );
+		if ( is_wp_error( $result ) ) {
+			WP_CLI::error( $result->get_error_message() );
+		}
+
+		$format = isset( $assoc_args['format'] ) ? strtolower( (string) $assoc_args['format'] ) : 'table';
+		if ( 'json' === $format ) {
+			fwrite( STDOUT, AOUWAL_Export_Inspector::compare_json( $result ) . "\n" ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fwrite -- JSON CLI output to stdout.
+			return;
+		}
+		if ( 'csv' === $format ) {
+			fwrite( STDOUT, AOUWAL_Export_Inspector::compare_csv( $result ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fwrite -- CSV CLI output to stdout.
+			return;
+		}
+
+		WP_CLI::log( sprintf( 'Added: %d, changed: %d, deleted: %d.', $result['summary']['added'], $result['summary']['changed'], $result['summary']['deleted'] ) );
+		$rows = array();
+		foreach ( array( 'added', 'changed', 'deleted' ) as $type ) {
+			foreach ( $result[ $type ] as $path => $info ) {
+				$rows[] = array(
+					'change' => $type,
+					'path'   => $path,
+					'size'   => isset( $info['size_b'] ) ? (int) $info['size_b'] : ( isset( $info['size'] ) ? (int) $info['size'] : 0 ),
+				);
+			}
+		}
+		if ( $rows ) {
+			\WP_CLI\Utils\format_items( 'table', $rows, array( 'change', 'path', 'size' ) );
+		}
+	}
+
+	/**
+	 * List recorded publications per deployment target.
+	 *
+	 * ## OPTIONS
+	 *
+	 * [--target=<target>]
+	 * : Only this target.
+	 *
+	 * [--format=<format>]
+	 * : table or json.
+	 * ---
+	 * default: table
+	 * ---
+	 *
+	 * @param array $args       Positional args.
+	 * @param array $assoc_args Associative args.
+	 * @return void
+	 */
+	public function publications( $args, $assoc_args ) {
+		unset( $args );
+		$target = isset( $assoc_args['target'] ) ? sanitize_key( (string) $assoc_args['target'] ) : '';
+		$rows   = AOUWAL_Deploy::publications( $target );
+
+		if ( 'json' === ( isset( $assoc_args['format'] ) ? $assoc_args['format'] : 'table' ) ) {
+			fwrite( STDOUT, (string) wp_json_encode( $rows ) . "\n" ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fwrite -- JSON CLI output to stdout.
+			return;
+		}
+		if ( empty( $rows ) ) {
+			WP_CLI::log( 'No publications yet.' );
+			return;
+		}
+
+		$items = array();
+		foreach ( $rows as $row ) {
+			$items[] = array(
+				'id'        => $row['id'],
+				'target'    => $row['target'],
+				'job_id'    => $row['job_id'],
+				'time'      => $row['time'],
+				'reference' => substr( (string) $row['reference'], 0, 12 ),
+				'status'    => $row['status'],
+			);
+		}
+		\WP_CLI\Utils\format_items( 'table', $items, array( 'target', 'job_id', 'time', 'reference', 'status', 'id' ) );
+	}
+
+	/**
+	 * Roll a deployment target back to a previous publication.
+	 *
+	 * ## OPTIONS
+	 *
+	 * --target=<target>
+	 * : github, cloudflare or netlify.
+	 *
+	 * [--to=<publication-id>]
+	 * : Publication ID from the publications command.
+	 *
+	 * [--previous]
+	 * : Use the newest non-live publication for the target.
+	 *
+	 * ## EXAMPLES
+	 *
+	 *     wp aouwal-static-export rollback --target=github --previous
+	 *     wp aouwal-static-export rollback --target=netlify --to=0123456789abcdef0123
+	 *
+	 * @param array $args       Positional args.
+	 * @param array $assoc_args Associative args.
+	 * @return void
+	 */
+	public function rollback( $args, $assoc_args ) {
+		unset( $args );
+		$target = isset( $assoc_args['target'] ) ? sanitize_key( (string) $assoc_args['target'] ) : '';
+		if ( '' === $target ) {
+			WP_CLI::error( 'Use --target=github, cloudflare or netlify.' );
+		}
+
+		$publication_id = isset( $assoc_args['to'] ) ? sanitize_text_field( (string) $assoc_args['to'] ) : '';
+		if ( '' === $publication_id && ! empty( $assoc_args['previous'] ) ) {
+			foreach ( AOUWAL_Deploy::publications( $target ) as $row ) {
+				if ( isset( $row['status'] ) && 'live' !== $row['status'] ) {
+					$publication_id = (string) $row['id'];
+					break;
+				}
+			}
+		}
+		if ( '' === $publication_id ) {
+			WP_CLI::error( 'No previous publication is available for that target.' );
+		}
+
+		$result = AOUWAL_Deploy::rollback( $target, $publication_id );
+		if ( empty( $result['ok'] ) ) {
+			WP_CLI::error( isset( $result['message'] ) ? $result['message'] : 'Rollback failed.' );
+		}
+
+		WP_CLI::success( isset( $result['message'] ) ? $result['message'] : 'Rollback complete.' );
+	}
+
+	/**
+	 * Active job, or the newest finished job.
+	 *
+	 * @return string
+	 */
+	protected function default_job_id() {
+		$job = AOUWAL_Exporter::latest_done_job();
+		return ( $job && ! empty( $job['id'] ) ) ? (string) $job['id'] : '';
 	}
 }
 

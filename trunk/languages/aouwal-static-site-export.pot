@@ -2,21 +2,21 @@
 # This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Aouwal Static Site Export – Static Site Generator 1.17.0\n"
+"Project-Id-Version: Aouwal Static Site Export 2.0.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/aouwal-static-site-export\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-01T08:18:46+01:00\n"
+"POT-Creation-Date: 2026-12-02T15:26:53+01:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: aouwal-static-site-export\n"
 
 #. Plugin Name of the plugin
 #: aouwal-static-site-export.php
-#: admin/class-admin.php:183
+#: admin/class-admin.php:272
 msgid "Aouwal Static Site Export – Static Site Generator"
 msgstr ""
 
@@ -32,7 +32,7 @@ msgstr ""
 
 #. Author of the plugin
 #: aouwal-static-site-export.php
-#: admin/class-admin.php:187
+#: admin/class-admin.php:276
 msgid "Abdul Aouwal"
 msgstr ""
 
@@ -41,674 +41,1886 @@ msgstr ""
 msgid "https://abdulaouwal.com"
 msgstr ""
 
-#: admin/class-admin.php:51
-#: admin/class-admin.php:52
+#: admin/class-admin-operations.php:60
+msgid "Restoring export…"
+msgstr ""
+
+#: admin/class-admin-operations.php:61
+msgid "Export restored."
+msgstr ""
+
+#: admin/class-admin-operations.php:62
+msgid "Make this export the active snapshot? Static mode will serve it and Deploy will publish it."
+msgstr ""
+
+#: admin/class-admin-operations.php:63
+msgid "Use the newest export again?"
+msgstr ""
+
+#: admin/class-admin-operations.php:64
+msgid "Verifying export…"
+msgstr ""
+
+#: admin/class-admin-operations.php:65
+msgid "Integrity check passed."
+msgstr ""
+
+#: admin/class-admin-operations.php:66
+msgid "Integrity check found issues."
+msgstr ""
+
+#: admin/class-admin-operations.php:67
+msgid "Auditing export…"
+msgstr ""
+
+#: admin/class-admin-operations.php:68
+msgid "No health or SEO issues found."
+msgstr ""
+
+#: admin/class-admin-operations.php:69
+msgid "Audit found issues."
+msgstr ""
+
+#: admin/class-admin-operations.php:70
+msgid "Comparing exports…"
+msgstr ""
+
+#: admin/class-admin-operations.php:71
+msgid "Loading pages…"
+msgstr ""
+
+#: admin/class-admin-operations.php:72
+msgid "Restore this publication on the live target?"
+msgstr ""
+
+#: admin/class-admin-operations.php:73
+msgid "Rolling back…"
+msgstr ""
+
+#: admin/class-admin-operations.php:74
+msgid "Rollback finished."
+msgstr ""
+
+#: admin/class-admin-operations.php:75
+msgid "Rollback failed."
+msgstr ""
+
+#: admin/class-admin-operations.php:76
+msgid "Delete this export? The output folder and ZIP are removed. This cannot be undone."
+msgstr ""
+
+#: admin/class-admin-operations.php:77
+msgid "Delete every stored export except the active one? This frees disk space and cannot be undone."
+msgstr ""
+
+#: admin/class-admin-operations.php:78
+msgid "Deleting…"
+msgstr ""
+
+#: admin/class-admin-operations.php:79
+msgid "Export deleted."
+msgstr ""
+
+#: admin/class-admin-operations.php:80
+msgid "This export is a rollback candidate. Delete it and its publication history anyway?"
+msgstr ""
+
+#: admin/class-admin-operations.php:81
+#: admin/class-admin.php:197
+msgid "The request did not reach the server. Try again."
+msgstr ""
+
+#: admin/class-admin-operations.php:82
+msgid "No HTML pages were found in this export."
+msgstr ""
+
+#: admin/class-admin-operations.php:83
+msgid "Choose a page to preview."
+msgstr ""
+
+#: admin/class-admin-operations.php:84
+msgid "Added"
+msgstr ""
+
+#: admin/class-admin-operations.php:85
+#: admin/views/export.php:288
+#: admin/views/history.php:76
+msgid "Changed"
+msgstr ""
+
+#: admin/class-admin-operations.php:86
+msgid "Deleted"
+msgstr ""
+
+#: admin/class-admin-operations.php:87
+msgid "Path"
+msgstr ""
+
+#: admin/class-admin-operations.php:88
+#: admin/views/export.php:268
+#: admin/views/history.php:66
+msgid "Size"
+msgstr ""
+
+#: admin/class-admin-operations.php:89
+#: admin/views/compare.php:67
+#: admin/views/log.php:100
+msgid "Download JSON"
+msgstr ""
+
+#: admin/class-admin-operations.php:90
+#: admin/views/compare.php:68
+#: admin/views/log.php:83
+msgid "Download CSV"
+msgstr ""
+
+#. translators: %s: number of rows shown.
+#: admin/class-admin-operations.php:92
+#, php-format
+msgid "Showing the first %s rows. Download the report for the full list."
+msgstr ""
+
+#: admin/class-admin-operations.php:106
+#: admin/class-admin-operations.php:147
+#: admin/class-admin-operations.php:172
+#: admin/class-admin-operations.php:197
+#: admin/class-admin-operations.php:223
+#: admin/class-admin-operations.php:241
+#: admin/class-admin-operations.php:267
+#: admin/class-admin-operations.php:302
+#: admin/class-admin.php:430
+#: admin/class-admin.php:448
+#: admin/class-admin.php:469
+#: admin/class-admin.php:489
+#: admin/class-admin.php:512
+#: admin/class-admin.php:535
+#: admin/class-admin.php:558
+#: admin/class-admin.php:573
+#: admin/class-admin.php:620
+#: admin/class-admin.php:650
+#: admin/class-admin.php:677
+#: admin/class-admin.php:707
+#: admin/class-admin.php:750
+msgid "Permission denied."
+msgstr ""
+
+#: admin/class-admin-operations.php:115
+msgid "The newest export is active again."
+msgstr ""
+
+#: admin/class-admin-operations.php:122
+#: admin/class-admin-operations.php:151
+#: admin/class-admin-operations.php:176
+#: admin/class-admin-operations.php:227
+#: admin/class-admin-operations.php:271
+#: admin/class-admin-operations.php:328
+#: admin/class-admin-operations.php:376
+#: admin/class-admin-operations.php:426
+#: admin/class-admin.php:493
+#: admin/class-admin.php:516
+#: admin/class-admin.php:539
+#: admin/class-admin.php:577
+#: admin/class-admin.php:754
+#: admin/class-admin.php:833
+#: admin/class-admin.php:839
+#: admin/class-admin.php:852
+#: includes/class-deploy.php:1847
+#: includes/class-deploy.php:2009
+#: includes/class-deploy.php:2279
+#: includes/class-exporter.php:578
+#: includes/class-exporter.php:707
+#: includes/class-exporter.php:774
+#: includes/class-exporter.php:887
+#: includes/class-exporter.php:1037
+#: includes/class-exporter.php:1288
+#: includes/class-exporter.php:1347
+#: includes/class-exporter.php:1460
+#: includes/class-exporter.php:1496
+#: includes/class-exporter.php:1545
+#: includes/class-exporter.php:2391
+msgid "Export job not found."
+msgstr ""
+
+#: admin/class-admin-operations.php:134
+msgid "Export restored. Static mode now serves this snapshot."
+msgstr ""
+
+#: admin/class-admin-operations.php:202
+#: admin/class-admin-operations.php:399
+msgid "Choose two finished exports to compare."
+msgstr ""
+
+#: admin/class-admin-operations.php:205
+msgid "Choose two different exports."
+msgstr ""
+
+#: admin/class-admin-operations.php:246
+#: includes/class-deploy.php:683
+msgid "That publication was not found."
+msgstr ""
+
+#: admin/class-admin-operations.php:288
+msgid "Export deleted and disk space freed."
+msgstr ""
+
+#. translators: %d: number of deleted exports.
+#: admin/class-admin-operations.php:310
+#, php-format
+msgid "%d export deleted."
+msgid_plural "%d exports deleted."
+msgstr[0] ""
+msgstr[1] ""
+
+#: admin/class-admin-operations.php:325
+msgid "You do not have permission to preview this export."
+msgstr ""
+
+#: admin/class-admin-operations.php:334
+msgid "That file is not part of this export."
+msgstr ""
+
+#: admin/class-admin-operations.php:339
+msgid "Could not read the export files."
+msgstr ""
+
+#: admin/class-admin-operations.php:342
+msgid "This file is too large to preview."
+msgstr ""
+
+#: admin/class-admin-operations.php:347
+#: admin/class-admin.php:866
+msgid "Could not read the export file."
+msgstr ""
+
+#: admin/class-admin-operations.php:373
+#: admin/class-admin-operations.php:396
+#: admin/class-admin-operations.php:423
+msgid "You do not have permission to access this report."
+msgstr ""
+
+#: admin/class-admin.php:57
+#: admin/class-admin.php:58
 msgid "Static Export"
 msgstr ""
 
-#: admin/class-admin.php:108
+#: admin/class-admin.php:114
 msgid "Discovering URLs…"
 msgstr ""
 
-#: admin/class-admin.php:109
+#: admin/class-admin.php:115
 msgid "Processing"
 msgstr ""
 
-#: admin/class-admin.php:110
+#: admin/class-admin.php:116
 msgid "Packaging export…"
 msgstr ""
 
 #. translators: 1: files packed, 2: total files.
-#: admin/class-admin.php:112
+#: admin/class-admin.php:118
 #, php-format
 msgid "Packing %1$s of %2$s files…"
 msgstr ""
 
-#: admin/class-admin.php:113
+#: admin/class-admin.php:119
 msgid "Export complete."
 msgstr ""
 
-#: admin/class-admin.php:114
+#: admin/class-admin.php:120
 msgid "Export finished with errors."
 msgstr ""
 
-#: admin/class-admin.php:115
+#: admin/class-admin.php:121
 msgid "An error occurred."
 msgstr ""
 
-#: admin/class-admin.php:116
+#: admin/class-admin.php:122
 msgid "Start a new static export?"
 msgstr ""
 
-#: admin/class-admin.php:117
-#: admin/views/deploy.php:51
+#: admin/class-admin.php:123
+#: admin/views/deploy.php:72
 msgid "Download export ZIP"
 msgstr ""
 
 #. translators: %s: number of discovered URLs.
-#: admin/class-admin.php:119
+#: admin/class-admin.php:125
 #, php-format
 msgid "Discovered %s URLs."
 msgstr ""
 
-#: admin/class-admin.php:120
-#: admin/views/export.php:52
+#: admin/class-admin.php:126
+#: admin/views/export.php:94
 msgid "Pause export"
 msgstr ""
 
-#: admin/class-admin.php:121
-#: admin/views/export.php:55
+#: admin/class-admin.php:127
+#: admin/views/export.php:97
 msgid "Resume export"
 msgstr ""
 
-#: admin/class-admin.php:122
-#: admin/views/export.php:58
+#: admin/class-admin.php:128
+#: admin/views/export.php:100
 msgid "Cancel export"
 msgstr ""
 
-#: admin/class-admin.php:123
+#: admin/class-admin.php:129
 msgid "Cancel this export? Partial files will be deleted."
 msgstr ""
 
-#: admin/class-admin.php:124
+#: admin/class-admin.php:130
 msgid "Cancelling…"
 msgstr ""
 
-#: admin/class-admin.php:125
+#: admin/class-admin.php:131
 msgid "Export cancelled."
 msgstr ""
 
-#: admin/class-admin.php:126
+#: admin/class-admin.php:132
 msgid "The cancel request did not reach the server. Try again."
 msgstr ""
 
-#: admin/class-admin.php:127
+#: admin/class-admin.php:133
 msgid "Export paused."
 msgstr ""
 
-#: admin/class-admin.php:128
+#: admin/class-admin.php:134
 msgid "Resuming…"
 msgstr ""
 
-#: admin/class-admin.php:129
+#: admin/class-admin.php:135
 msgid "An export is running in another tab."
 msgstr ""
 
-#: admin/class-admin.php:130
+#: admin/class-admin.php:136
 msgid "The previous export was interrupted."
 msgstr ""
 
-#: admin/class-admin.php:131
+#: admin/class-admin.php:137
 msgid "Download the last export"
 msgstr ""
 
-#: admin/class-admin.php:132
+#: admin/class-admin.php:138
 msgid "Retrying failed items…"
 msgstr ""
 
-#: admin/class-admin.php:133
+#: admin/class-admin.php:139
 msgid "Retry failed"
 msgstr ""
 
-#: admin/class-admin.php:146
+#: admin/class-admin.php:160
 msgid "Testing connection…"
 msgstr ""
 
-#: admin/class-admin.php:147
-msgid "Deploying…"
+#: admin/class-admin.php:161
+msgid "Checking your GitHub account…"
 msgstr ""
 
-#: admin/class-admin.php:148
-msgid "Deploy the last export to GitHub now?"
+#. translators: %s: GitHub account name.
+#: admin/class-admin.php:163
+#, php-format
+msgid "Connected as @%s."
 msgstr ""
 
-#: admin/class-admin.php:149
-msgid "The request did not reach the server. Try again."
+#. translators: %s: number of repositories.
+#: admin/class-admin.php:165
+#, php-format
+msgid "%s repositories loaded."
 msgstr ""
 
-#: admin/class-admin.php:150
-msgid "Deployment finished."
+#. translators: %s: repository name, such as owner/repository.
+#: admin/class-admin.php:167
+#, php-format
+msgid "Verifying %s…"
 msgstr ""
 
-#: admin/class-admin.php:151
-msgid "Deployment failed."
+#: admin/class-admin.php:168
+msgid "Ready to save."
 msgstr ""
 
-#: admin/class-admin.php:152
-msgid "Copy"
+#: admin/class-admin.php:169
+msgid "No repository found for this token. Check the token scopes and try again."
 msgstr ""
 
-#: admin/class-admin.php:153
-msgid "Copied"
+#: admin/class-admin.php:170
+msgid "Checking your Cloudflare account…"
 msgstr ""
 
-#: admin/class-admin.php:166
-#: admin/class-admin.php:508
-msgid "You do not have permission to access this page."
-msgstr ""
-
-#: admin/class-admin.php:171
-msgid "Settings"
-msgstr ""
-
+#. translators: %s: Cloudflare account name.
 #: admin/class-admin.php:172
-msgid "Export"
+#, php-format
+msgid "Connected to %s."
 msgstr ""
 
-#: admin/class-admin.php:173
-msgid "Deploy"
+#. translators: %s: number of Pages projects.
+#: admin/class-admin.php:174
+#, php-format
+msgid "%s projects loaded."
+msgstr ""
+
+#: admin/class-admin.php:175
+msgid "No Pages project found for this token. Check the token permissions and try again."
+msgstr ""
+
+#: admin/class-admin.php:176
+msgid "connected to Git"
+msgstr ""
+
+#: admin/class-admin.php:177
+#: admin/class-admin.php:182
+#: admin/class-admin.php:187
+msgid "not in this account"
+msgstr ""
+
+#: admin/class-admin.php:178
+msgid "Checking your Netlify account…"
+msgstr ""
+
+#. translators: %s: number of Netlify sites.
+#: admin/class-admin.php:180
+#, php-format
+msgid "%s sites loaded."
+msgstr ""
+
+#: admin/class-admin.php:181
+msgid "No Netlify site found for this token. Check the token and try again."
+msgstr ""
+
+#: admin/class-admin.php:183
+#: admin/views/deploy-target.php:509
+msgid "Type the site name or ID instead"
+msgstr ""
+
+#: admin/class-admin.php:184
+msgid "Enter the Site ID or the full domain, not the site name. Netlify shows the Site ID under Site configuration > General, labelled Project ID."
+msgstr ""
+
+#: admin/class-admin.php:185
+msgid "private"
 msgstr ""
 
 #: admin/class-admin.php:186
-msgid "by"
+msgid "read only"
+msgstr ""
+
+#: admin/class-admin.php:188
+#: admin/views/deploy-target.php:285
+msgid "Type the repository name instead"
+msgstr ""
+
+#: admin/class-admin.php:189
+msgid "Choose from the list"
+msgstr ""
+
+#: admin/class-admin.php:190
+#: includes/class-deploy.php:990
+msgid "Enabled"
+msgstr ""
+
+#: admin/class-admin.php:191
+#: admin/views/overview.php:177
+#: includes/class-deploy.php:970
+#: includes/class-deploy.php:1008
+msgid "Off"
+msgstr ""
+
+#: admin/class-admin.php:192
+msgid "Run Test connection to enable saving."
+msgstr ""
+
+#: admin/class-admin.php:193
+msgid "Connection verified. Save the settings to keep these values."
 msgstr ""
 
 #: admin/class-admin.php:194
-msgid "Settings saved."
+msgid "The connection test failed. Fix the values and test again."
+msgstr ""
+
+#: admin/class-admin.php:195
+msgid "Deploying…"
+msgstr ""
+
+#: admin/class-admin.php:196
+msgid "Deploy the last export to every enabled target now?"
+msgstr ""
+
+#: admin/class-admin.php:198
+msgid "Deployment finished."
+msgstr ""
+
+#: admin/class-admin.php:199
+msgid "Deployment failed."
+msgstr ""
+
+#: admin/class-admin.php:200
+msgid "Copy"
+msgstr ""
+
+#: admin/class-admin.php:201
+msgid "Copied"
+msgstr ""
+
+#: admin/class-admin.php:211
+msgid "Dismiss this notice."
+msgstr ""
+
+#: admin/class-admin.php:212
+msgid "Expand all"
+msgstr ""
+
+#: admin/class-admin.php:213
+msgid "Collapse all"
+msgstr ""
+
+#: admin/class-admin.php:214
+msgid "Unsaved changes"
+msgstr ""
+
+#: admin/class-admin.php:215
+msgid "Search settings…"
+msgstr ""
+
+#: admin/class-admin.php:227
+#: admin/class-admin.php:830
+msgid "You do not have permission to access this page."
+msgstr ""
+
+#: admin/class-admin.php:232
+msgid "Overview"
+msgstr ""
+
+#: admin/class-admin.php:233
+#: admin/views/export.php:264
+#: admin/views/history.php:62
+#: admin/views/history.php:132
+#: admin/views/overview.php:235
+#: admin/views/overview.php:415
+msgid "Export"
 msgstr ""
 
 #: admin/class-admin.php:234
+#: admin/views/compare.php:24
+msgid "Compare"
+msgstr ""
+
+#: admin/class-admin.php:235
+msgid "Log"
+msgstr ""
+
+#: admin/class-admin.php:236
+#: admin/views/export.php:237
+#: admin/views/overview.php:314
+#: admin/views/overview.php:351
+msgid "History"
+msgstr ""
+
+#: admin/class-admin.php:237
+#: admin/views/overview.php:139
+msgid "Settings"
+msgstr ""
+
+#: admin/class-admin.php:238
+#: admin/views/overview.php:261
+msgid "Deploy"
+msgstr ""
+
+#: admin/class-admin.php:239
+msgid "Help"
+msgstr ""
+
+#: admin/class-admin.php:246
+msgid "A quick view of your static site, the active snapshot and anything that needs attention."
+msgstr ""
+
+#: admin/class-admin.php:247
+msgid "Run an export, follow its progress and inspect finished builds."
+msgstr ""
+
+#: admin/class-admin.php:248
+msgid "Compare two finished exports as files or side by side in the browser."
+msgstr ""
+
+#: admin/class-admin.php:249
+msgid "Read the last export log, notices and per-URL build report."
+msgstr ""
+
+#: admin/class-admin.php:250
+msgid "Every stored export and every publication the plugin still keeps."
+msgstr ""
+
+#: admin/class-admin.php:251
+msgid "Choose what to export, how to crawl it and how the static site behaves."
+msgstr ""
+
 #: admin/class-admin.php:252
-#: admin/class-admin.php:273
-#: admin/class-admin.php:293
-#: admin/class-admin.php:316
-#: admin/class-admin.php:339
-#: admin/class-admin.php:362
-#: admin/class-admin.php:377
+msgid "Publish the finished export and roll back a previous publication."
+msgstr ""
+
+#: admin/class-admin.php:253
+msgid "Server rules, hosting guides and setup notes for the exported site."
+msgstr ""
+
+#: admin/class-admin.php:266
+#: admin/views/overview.php:134
+msgid "View progress"
+msgstr ""
+
+#: admin/class-admin.php:266
+msgid "Go to export"
+msgstr ""
+
+#: admin/class-admin.php:275
+msgid "by"
+msgstr ""
+
+#: admin/class-admin.php:310
+msgid "Static export screens"
+msgstr ""
+
+#: admin/class-admin.php:376
+msgid "Exporting"
+msgstr ""
+
+#: admin/class-admin.php:382
+msgid "Paused"
+msgstr ""
+
+#: admin/class-admin.php:388
+msgid "Restored snapshot"
+msgstr ""
+
+#: admin/class-admin.php:394
+msgid "No export yet"
+msgstr ""
+
 #: admin/class-admin.php:400
-#: admin/class-admin.php:431
-msgid "Permission denied."
+#: admin/views/overview.php:194
+msgid "Needs attention"
 msgstr ""
 
-#: admin/class-admin.php:297
-#: admin/class-admin.php:320
-#: admin/class-admin.php:343
-#: admin/class-admin.php:381
-#: admin/class-admin.php:435
-#: admin/class-admin.php:511
-#: admin/class-admin.php:517
-#: admin/class-admin.php:530
-#: includes/class-deploy.php:691
-#: includes/class-deploy.php:846
-#: includes/class-deploy.php:1109
-#: includes/class-exporter.php:571
-#: includes/class-exporter.php:700
-#: includes/class-exporter.php:767
-#: includes/class-exporter.php:880
-#: includes/class-exporter.php:1030
-#: includes/class-exporter.php:1278
-#: includes/class-exporter.php:1339
-#: includes/class-exporter.php:1375
-#: includes/class-exporter.php:1424
-msgid "Export job not found."
+#: admin/class-admin.php:406
+msgid "Cancelled"
 msgstr ""
 
-#: admin/class-admin.php:405
-#: admin/class-admin.php:451
+#: admin/class-admin.php:412
+#: admin/class-admin.php:417
+#: admin/views/overview.php:97
+#: includes/class-deploy.php:1002
+msgid "Ready"
+msgstr ""
+
+#: admin/class-admin.php:724
+#: admin/class-admin.php:770
 msgid "No deployment target is enabled. Enable a target and save its settings first."
 msgstr ""
 
-#: admin/class-admin.php:440
+#: admin/class-admin.php:759
+#: includes/class-deploy.php:678
 msgid "That deployment target is not enabled."
 msgstr ""
 
-#: admin/class-admin.php:446
+#: admin/class-admin.php:765
 msgid "Run the export first, then deploy the finished result."
 msgstr ""
 
-#: admin/class-admin.php:479
+#: admin/class-admin.php:801
 msgid "You do not have permission to do this."
 msgstr ""
 
-#: admin/class-admin.php:533
+#: admin/class-admin.php:855
 msgid "Export file not found. Run a new export."
 msgstr ""
 
-#: admin/class-admin.php:544
-msgid "Could not read the export file."
+#: admin/views/compare.php:25
+msgid "Choose two finished exports"
 msgstr ""
 
-#: admin/views/deploy.php:47
-msgid "Your last export"
+#: admin/views/compare.php:28
+msgid "Compare the files of two finished exports, or open the same page from both side by side at a chosen viewport width."
 msgstr ""
 
-#: admin/views/deploy.php:56
-msgid "No export yet. Run an export from the Export tab first."
+#: admin/views/compare.php:29
+msgid "The side-by-side preview works on every host. A pixel screenshot diff needs a headless browser on the server, so it is not bundled and is not required for the preview."
 msgstr ""
 
-#: admin/views/deploy.php:59
-msgid "Direct deployment"
+#: admin/views/compare.php:33
+msgid "Export A"
 msgstr ""
 
-#: admin/views/deploy.php:61
-msgid "Push the finished export to a host from this screen. Deployment targets are off by default, so nothing is sent anywhere until you enable one and save a token."
+#: admin/views/compare.php:41
+msgid "Export B"
 msgstr ""
 
-#: admin/views/deploy.php:69
-#: includes/class-deploy.php:399
-msgid "GitHub"
+#: admin/views/compare.php:49
+#: admin/views/export.php:175
+msgid "Page"
 msgstr ""
 
-#: admin/views/deploy.php:73
-msgid "Enable direct deployment to GitHub"
+#: admin/views/compare.php:54
+msgid "Width"
 msgstr ""
 
-#: admin/views/deploy.php:75
-msgid "Uses a personal access token with contents write access for one repository. No GitHub App or OAuth connection is required."
+#: admin/views/compare.php:56
+msgid "Desktop (1280)"
 msgstr ""
 
-#: admin/views/deploy.php:83
-msgid "Repository owner"
+#: admin/views/compare.php:57
+msgid "Tablet (782)"
 msgstr ""
 
-#: admin/views/deploy.php:89
-msgid "Repository name"
+#: admin/views/compare.php:58
+msgid "Mobile (390)"
 msgstr ""
 
-#: admin/views/deploy.php:95
-#: admin/views/deploy.php:186
-msgid "Branch"
+#: admin/views/compare.php:61
+msgid "Compare files"
 msgstr ""
 
-#: admin/views/deploy.php:98
-msgid "The branch receives one commit per deployment. A missing branch is created from the default branch on the first push."
+#: admin/views/compare.php:62
+msgid "Preview side by side"
 msgstr ""
 
-#: admin/views/deploy.php:102
-msgid "Repository folder"
+#: admin/views/compare.php:75
+msgid "Files"
 msgstr ""
 
-#: admin/views/deploy.php:105
-msgid "Optional. Deploy into this subfolder instead of the repository root. Leave blank to use the root."
+#: admin/views/compare.php:76
+msgid "File changes"
 msgstr ""
 
-#: admin/views/deploy.php:109
+#: admin/views/compare.php:85
+msgid "Visual"
+msgstr ""
+
+#: admin/views/compare.php:86
+msgid "Side-by-side preview"
+msgstr ""
+
+#: admin/views/compare.php:91
+msgid "A:"
+msgstr ""
+
+#: admin/views/compare.php:92
+msgid "B:"
+msgstr ""
+
+#: admin/views/compare.php:93
+msgid "Sync scroll"
+msgstr ""
+
+#: admin/views/compare.php:94
+msgid "Overlay"
+msgstr ""
+
+#: admin/views/compare.php:97
+msgid "Export A preview"
+msgstr ""
+
+#: admin/views/compare.php:98
+msgid "Export B preview"
+msgstr ""
+
+#: admin/views/compare.php:101
+msgid "Choose two exports and a page, then use \"Preview side by side\"."
+msgstr ""
+
+#: admin/views/deploy-target.php:55
+msgid "All deployment targets"
+msgstr ""
+
+#: admin/views/deploy-target.php:66
+msgid "Host configuration"
+msgstr ""
+
+#. translators: %s: deployment target name, such as GitHub or Netlify.
+#: admin/views/deploy-target.php:71
+#: admin/views/deploy.php:117
+#, php-format
+msgid "Configure %s"
+msgstr ""
+
+#. translators: %s: GitHub account name.
+#: admin/views/deploy-target.php:87
+#, php-format
+msgid "Signed in as @%s. The token is saved and encrypted."
+msgstr ""
+
+#: admin/views/deploy-target.php:93
+msgid "Change token or username"
+msgstr ""
+
+#. translators: %s: Cloudflare account ID.
+#: admin/views/deploy-target.php:102
+#, php-format
+msgid "Connected to Cloudflare account %s. The token is saved and encrypted."
+msgstr ""
+
+#: admin/views/deploy-target.php:108
+msgid "Change token or account"
+msgstr ""
+
+#: admin/views/deploy-target.php:114
+msgid "The Netlify token is saved and encrypted."
+msgstr ""
+
+#: admin/views/deploy-target.php:117
+msgid "Change token"
+msgstr ""
+
+#: admin/views/deploy-target.php:125
+#: admin/views/deploy-target.php:311
+#: admin/views/export.php:269
+#: admin/views/history.php:67
+#: admin/views/history.php:134
+#: admin/views/log.php:112
+#: admin/views/overview.php:363
+#: admin/views/overview.php:418
+msgid "Status"
+msgstr ""
+
+#. translators: %s: deployment target name, such as GitHub or Netlify.
+#: admin/views/deploy-target.php:132
+#, php-format
+msgid "Enable direct deployment to %s"
+msgstr ""
+
+#: admin/views/deploy-target.php:144
+msgid "GitHub username"
+msgstr ""
+
+#: admin/views/deploy-target.php:147
+msgid "The account or organisation that owns the repository. Leave it blank to use the account the token belongs to."
+msgstr ""
+
+#: admin/views/deploy-target.php:151
 msgid "Access token"
 msgstr ""
 
-#: admin/views/deploy.php:111
-#: admin/views/deploy.php:176
-#: admin/views/deploy.php:254
+#: admin/views/deploy-target.php:153
+#: admin/views/deploy-target.php:175
+#: admin/views/deploy-target.php:190
 #: admin/views/settings.php:199
 msgid "Saved"
 msgstr ""
 
-#: admin/views/deploy.php:112
-msgid "A fine-grained or classic token with contents read and write access for this repository. The token is stored encrypted, never shown again and never written to the export or the log. Leave it blank to keep the saved token."
+#: admin/views/deploy-target.php:154
+msgid "A fine-grained or classic token with contents read and write access. The token is stored encrypted, never shown again and never written to the export or the log. Leave it blank to keep the saved token."
 msgstr ""
 
-#: admin/views/deploy.php:115
-#: admin/views/deploy.php:180
-#: admin/views/deploy.php:258
+#: admin/views/deploy-target.php:157
+#: admin/views/deploy-target.php:179
+#: admin/views/deploy-target.php:194
 msgid "Remove the stored token"
 msgstr ""
 
-#: admin/views/deploy.php:121
-msgid "Commit message"
-msgstr ""
-
-#: admin/views/deploy.php:124
-#: admin/views/deploy.php:213
-msgid "Use {date} for the deployment time. Example: Static export {date}"
-msgstr ""
-
-#: admin/views/deploy.php:128
-#: admin/views/deploy.php:217
-#: admin/views/deploy.php:264
-msgid "Options"
-msgstr ""
-
-#: admin/views/deploy.php:132
-#: admin/views/deploy.php:221
-#: admin/views/deploy.php:268
-msgid "Deploy automatically after every successful export"
-msgstr ""
-
-#: admin/views/deploy.php:136
-msgid "Delete repository files that are no longer in the export"
-msgstr ""
-
-#: admin/views/deploy.php:138
-msgid "Removal only touches the selected folder and is off by default. Turn it on for a branch dedicated to the static site; leave it off when the branch also holds workflows or documentation."
-msgstr ""
-
-#: admin/views/deploy.php:146
-#: includes/class-deploy.php:405
-msgid "Cloudflare Pages"
-msgstr ""
-
-#: admin/views/deploy.php:150
-msgid "Enable direct deployment to Cloudflare Pages"
-msgstr ""
-
-#: admin/views/deploy.php:152
-msgid "Uploads the export to a Pages project with the direct upload API. The project must not be connected to a Git repository. An account ID and a Pages API token with edit access are required."
-msgstr ""
-
-#: admin/views/deploy.php:160
+#: admin/views/deploy-target.php:166
 msgid "Account ID"
 msgstr ""
 
-#: admin/views/deploy.php:163
+#: admin/views/deploy-target.php:169
 msgid "The 32-character account ID from the Cloudflare dashboard URL or the account overview page."
 msgstr ""
 
-#: admin/views/deploy.php:167
-msgid "Pages project"
-msgstr ""
-
-#: admin/views/deploy.php:170
-msgid "The project name from Workers &amp; Pages, not the .pages.dev hostname. Direct upload projects only."
-msgstr ""
-
-#: admin/views/deploy.php:174
+#: admin/views/deploy-target.php:173
 msgid "API token"
 msgstr ""
 
-#: admin/views/deploy.php:177
+#: admin/views/deploy-target.php:176
 msgid "A Cloudflare API token with the Cloudflare Pages permission set to Edit for this account. Stored encrypted, never shown again and never written to the export or the log. Leave blank to keep the saved token."
 msgstr ""
 
-#: admin/views/deploy.php:189
-msgid "Optional. Leave blank to deploy to the production branch. Set a branch name for a preview deployment."
-msgstr ""
-
-#: admin/views/deploy.php:193
-msgid "Zone ID (optional)"
-msgstr ""
-
-#: admin/views/deploy.php:196
-msgid "Only needed for cache purging. The 32-character zone ID from the domain overview page, not the account ID."
-msgstr ""
-
-#: admin/views/deploy.php:200
-msgid "Cache purge"
-msgstr ""
-
-#: admin/views/deploy.php:204
-msgid "Purge the zone cache after every Cloudflare deployment"
-msgstr ""
-
-#: admin/views/deploy.php:206
-msgid "Runs a purge-everything request after a successful deploy, so a removed file stops being served from cache. The API token then also needs Zone > Cache Purge permission, and the zone ID above must be set."
-msgstr ""
-
-#: admin/views/deploy.php:210
-msgid "Deployment message"
-msgstr ""
-
-#: admin/views/deploy.php:223
-msgid "Only changed files are uploaded. Pages keeps every deployment as a preview, so removing content from the export does not delete the old deployment."
-msgstr ""
-
-#: admin/views/deploy.php:231
-#: includes/class-deploy.php:411
-msgid "Netlify"
-msgstr ""
-
-#: admin/views/deploy.php:235
-msgid "Enable direct deployment to Netlify"
-msgstr ""
-
-#: admin/views/deploy.php:237
-msgid "Uses the Netlify file digest API. Only files Netlify does not already have are uploaded. A site ID and a personal access token with access to that site are required."
-msgstr ""
-
-#: admin/views/deploy.php:245
-msgid "Site ID"
-msgstr ""
-
-#: admin/views/deploy.php:248
-msgid "Project configuration > General > Project details > Project information > Project ID. The site domain, such as mysite.netlify.app, also works."
-msgstr ""
-
-#: admin/views/deploy.php:252
+#: admin/views/deploy-target.php:188
 msgid "Personal access token"
 msgstr ""
 
-#: admin/views/deploy.php:255
+#: admin/views/deploy-target.php:191
 msgid "Create one at Netlify: Applications > Personal access tokens > New access token. Stored encrypted, never shown again and never written to the export or the log. Leave blank to keep the saved token."
 msgstr ""
 
-#: admin/views/deploy.php:270
+#: admin/views/deploy-target.php:207
+#: admin/views/deploy-target.php:226
+#: admin/views/deploy-target.php:245
+msgid "Check connection"
+msgstr ""
+
+#: admin/views/deploy-target.php:219
+msgid "Enter your GitHub username and a personal access token, then check the connection. The repository list appears once GitHub accepts the token, and the settings are saved as soon as the check passes."
+msgstr ""
+
+#: admin/views/deploy-target.php:238
+msgid "Enter the account ID and an API token with the Cloudflare Pages permission set to Edit, then check the connection. The project list appears once Cloudflare accepts the token, and the settings are saved as soon as the check passes."
+msgstr ""
+
+#: admin/views/deploy-target.php:257
+msgid "Enter a personal access token, then check the connection. The site list appears once Netlify accepts the token, and the settings are saved as soon as the check passes."
+msgstr ""
+
+#: admin/views/deploy-target.php:267
+#: admin/views/deploy-target.php:380
+#: admin/views/deploy-target.php:491
+msgid "Step 2"
+msgstr ""
+
+#: admin/views/deploy-target.php:268
+msgid "Repository and options"
+msgstr ""
+
+#: admin/views/deploy-target.php:274
+msgid "Repository"
+msgstr ""
+
+#: admin/views/deploy-target.php:280
+msgid "Check the connection to load your repositories"
+msgstr ""
+
+#: admin/views/deploy-target.php:290
+#: admin/views/deploy-target.php:404
+msgid "Branch"
+msgstr ""
+
+#: admin/views/deploy-target.php:293
+msgid "Prefilled from the repository default branch. The branch receives one commit per deployment, and a missing branch is created from the default branch on the first push."
+msgstr ""
+
+#: admin/views/deploy-target.php:297
+msgid "Repository folder"
+msgstr ""
+
+#: admin/views/deploy-target.php:300
+msgid "Optional. Deploy into this subfolder instead of the repository root. Leave blank to use the root."
+msgstr ""
+
+#: admin/views/deploy-target.php:304
+msgid "Commit message"
+msgstr ""
+
+#: admin/views/deploy-target.php:307
+#: admin/views/deploy-target.php:431
+msgid "Use {date} for the deployment time. Example: Static export {date}"
+msgstr ""
+
+#: admin/views/deploy-target.php:315
+msgid "Enable direct deployment to GitHub"
+msgstr ""
+
+#: admin/views/deploy-target.php:320
+#: admin/views/deploy-target.php:435
+#: admin/views/deploy-target.php:515
+msgid "Options"
+msgstr ""
+
+#: admin/views/deploy-target.php:324
+#: admin/views/deploy-target.php:439
+#: admin/views/deploy-target.php:519
+msgid "Deploy automatically after every successful export"
+msgstr ""
+
+#: admin/views/deploy-target.php:328
+msgid "Delete repository files that are no longer in the export"
+msgstr ""
+
+#: admin/views/deploy-target.php:330
+msgid "Removal only touches the selected folder and is off by default. Turn it on for a branch dedicated to the static site; leave it off when the branch also holds workflows or documentation."
+msgstr ""
+
+#: admin/views/deploy-target.php:337
+msgid "The last connection test passed, so these settings can be saved. Change a credential and test again before saving a new configuration."
+msgstr ""
+
+#: admin/views/deploy-target.php:339
+msgid "Pick a repository and the connection is verified automatically. Save settings unlocks after a successful test, so a wrong configuration is never stored."
+msgstr ""
+
+#. translators: %s: date and time of the last connection test.
+#: admin/views/deploy-target.php:349
+#: admin/views/deploy-target.php:460
+#: admin/views/deploy-target.php:540
+#, php-format
+msgid "Last tested %s."
+msgstr ""
+
+#: admin/views/deploy-target.php:359
+#: admin/views/deploy-target.php:470
+#: admin/views/deploy-target.php:550
+msgid "Save settings"
+msgstr ""
+
+#: admin/views/deploy-target.php:362
+msgid "Deploy to GitHub"
+msgstr ""
+
+#: admin/views/deploy-target.php:368
+#: admin/views/deploy-target.php:479
+#: admin/views/deploy-target.php:559
+#: admin/views/overview.php:298
+msgid "Run and finish an export before deploying."
+msgstr ""
+
+#: admin/views/deploy-target.php:370
+#: admin/views/deploy-target.php:481
+#: admin/views/deploy-target.php:561
+msgid "Enable this target and save its settings to deploy."
+msgstr ""
+
+#: admin/views/deploy-target.php:372
+#: admin/views/deploy-target.php:483
+#: admin/views/deploy-target.php:563
+msgid "Add the credentials for this target and save the settings to deploy."
+msgstr ""
+
+#: admin/views/deploy-target.php:381
+msgid "Project and options"
+msgstr ""
+
+#: admin/views/deploy-target.php:387
+msgid "Pages project"
+msgstr ""
+
+#: admin/views/deploy-target.php:393
+msgid "Check the connection to load your projects"
+msgstr ""
+
+#: admin/views/deploy-target.php:398
+msgid "Type the project name instead"
+msgstr ""
+
+#: admin/views/deploy-target.php:400
+msgid "The project name from Workers &amp; Pages, not the .pages.dev hostname. Direct upload projects only; a project connected to Git cannot be deployed by the plugin."
+msgstr ""
+
+#: admin/views/deploy-target.php:407
+msgid "Optional. Leave blank to deploy to the production branch. Set a branch name for a preview deployment."
+msgstr ""
+
+#: admin/views/deploy-target.php:411
+msgid "Zone ID (optional)"
+msgstr ""
+
+#: admin/views/deploy-target.php:414
+msgid "Only needed for cache purging. The 32-character zone ID from the domain overview page, not the account ID."
+msgstr ""
+
+#: admin/views/deploy-target.php:418
+msgid "Cache purge"
+msgstr ""
+
+#: admin/views/deploy-target.php:422
+msgid "Purge the zone cache after every Cloudflare deployment"
+msgstr ""
+
+#: admin/views/deploy-target.php:424
+msgid "Runs a purge-everything request after a successful deploy, so a removed file stops being served from cache. The API token then also needs Zone > Cache Purge permission, and the zone ID above must be set."
+msgstr ""
+
+#: admin/views/deploy-target.php:428
+msgid "Deployment message"
+msgstr ""
+
+#: admin/views/deploy-target.php:441
+msgid "Only changed files are uploaded. Pages keeps every deployment as a preview, so removing content from the export does not delete the old deployment."
+msgstr ""
+
+#: admin/views/deploy-target.php:448
+#: admin/views/deploy-target.php:528
+msgid "The connection is verified. Save the settings to keep these values."
+msgstr ""
+
+#: admin/views/deploy-target.php:450
+msgid "Pick a project and the connection is verified automatically. Save settings unlocks after a successful test, so a wrong configuration is never stored."
+msgstr ""
+
+#: admin/views/deploy-target.php:473
+msgid "Deploy to Cloudflare Pages"
+msgstr ""
+
+#: admin/views/deploy-target.php:492
+msgid "Site and options"
+msgstr ""
+
+#: admin/views/deploy-target.php:498
+msgid "Site"
+msgstr ""
+
+#: admin/views/deploy-target.php:504
+msgid "Check the connection to load your sites"
+msgstr ""
+
+#: admin/views/deploy-target.php:511
+msgid "Pick one of the sites this token can deploy. To type it instead, use the Site ID from Site configuration > General (Netlify calls it Project ID) or the full domain such as mysite.netlify.app. A bare name is not enough: Netlify only resolves the ID or the domain. Sites with SSO or a site password reject API deploys; that is a project setting, not a plugin error."
+msgstr ""
+
+#: admin/views/deploy-target.php:521
 msgid "Netlify deploys are atomic: the new deploy replaces the previous file set, so content removed from the export disappears from the site."
 msgstr ""
 
-#: admin/views/deploy.php:276
-msgid "Save deployment settings"
+#: admin/views/deploy-target.php:530
+msgid "Pick a site and the connection is verified automatically. Save settings unlocks after a successful test, so a wrong configuration is never stored."
 msgstr ""
 
-#: admin/views/deploy.php:279
-msgid "Deployment actions"
+#: admin/views/deploy-target.php:553
+msgid "Deploy to Netlify"
 msgstr ""
 
-#: admin/views/deploy.php:282
-msgid "Test connection"
+#: admin/views/deploy.php:62
+msgid "Latest build"
+msgstr ""
+
+#: admin/views/deploy.php:63
+msgid "Your last export"
+msgstr ""
+
+#: admin/views/deploy.php:66
+msgid "Ready to deploy"
+msgstr ""
+
+#: admin/views/deploy.php:77
+msgid "No export yet. Run an export from the Export tab first."
+msgstr ""
+
+#: admin/views/deploy.php:84
+msgid "Hosts"
+msgstr ""
+
+#: admin/views/deploy.php:85
+msgid "Deployment targets"
+msgstr ""
+
+#: admin/views/deploy.php:89
+msgid "Push the finished export to a host from this screen. Deployment targets are off by default, so nothing is sent anywhere until you enable one, test the connection and save a token."
+msgstr ""
+
+#: admin/views/deploy.php:102
+#: admin/views/history.php:131
+#: admin/views/overview.php:323
+#: admin/views/overview.php:361
+msgid "Host"
 msgstr ""
 
 #. translators: %s: deployment target name, such as GitHub or Netlify.
-#: admin/views/deploy.php:289
+#: admin/views/deploy.php:127
+#: admin/views/overview.php:288
 #, php-format
 msgid "Deploy to %s"
 msgstr ""
 
-#: admin/views/deploy.php:297
-msgid "Deploy all enabled"
-msgstr ""
-
-#: admin/views/deploy.php:303
-msgid "Enable a target, add its credentials and save the deployment settings to use these actions."
-msgstr ""
-
-#: admin/views/deploy.php:305
-msgid "Credentials are saved. Tick a target and save the deployment settings to enable its buttons."
-msgstr ""
-
-#: admin/views/deploy.php:307
-msgid "Run and finish an export before deploying."
-msgstr ""
-
-#: admin/views/deploy.php:312
-msgid "Last deployment result"
-msgstr ""
-
-#: admin/views/deploy.php:316
-msgid "Target"
-msgstr ""
-
-#: admin/views/deploy.php:317
-msgid "Result"
-msgstr ""
-
-#: admin/views/deploy.php:318
-msgid "Time"
-msgstr ""
-
-#: admin/views/deploy.php:326
-msgid "Succeeded"
-msgstr ""
-
-#: admin/views/deploy.php:326
-msgid "Failed"
-msgstr ""
-
-#: admin/views/deploy.php:329
-msgid "View commit"
-msgstr ""
-
-#: admin/views/deploy.php:339
-msgid "Server rules for Apache and nginx"
-msgstr ""
-
-#: admin/views/deploy.php:340
-msgid "Copy these rules when the export is hosted on a normal Apache or nginx server. The Apache file is also written into the ZIP when \"Apache .htaccess file\" is enabled in Settings. nginx ignores .htaccess, so use the nginx snippet instead."
-msgstr ""
-
-#: admin/views/deploy.php:343
-msgid "Apache .htaccess"
-msgstr ""
-
-#: admin/views/deploy.php:345
-msgid "Copy Apache rules"
-msgstr ""
-
-#: admin/views/deploy.php:347
-msgid "nginx"
-msgstr ""
-
-#: admin/views/deploy.php:349
-msgid "Copy nginx rules"
-msgstr ""
-
-#: admin/views/deploy.php:350
-msgid "The nginx snippet assumes the export is the document root. For a subdirectory install, adjust the try_files and error_page paths to match the Public URL path."
-msgstr ""
-
-#: admin/views/deploy.php:353
-msgid "Deploy to Cloudflare Pages via GitHub"
-msgstr ""
-
-#: admin/views/deploy.php:356
-msgid "Download the export and unzip it into a new folder."
-msgstr ""
-
-#: admin/views/deploy.php:359
-msgid "Create a GitHub repository and push the files."
-msgstr ""
-
-#: admin/views/deploy.php:369
-msgid "Connect the repository to Cloudflare Pages."
-msgstr ""
-
-#: admin/views/deploy.php:371
-msgid "Open the Cloudflare dashboard → Workers &amp; Pages → Create → Pages → Connect to Git."
-msgstr ""
-
-#: admin/views/deploy.php:372
-msgid "Select your repository."
-msgstr ""
-
-#: admin/views/deploy.php:373
-msgid "Build command: leave blank."
-msgstr ""
-
-#: admin/views/deploy.php:374
-msgid "Build output directory: / (the repository root)."
-msgstr ""
-
-#: admin/views/deploy.php:375
-msgid "Click Save and Deploy."
-msgstr ""
-
-#: admin/views/deploy.php:379
-msgid "Every future push redeploys automatically."
-msgstr ""
-
-#: admin/views/deploy.php:385
-msgid "When enabled in Settings, the export includes a _redirects file (Cloudflare Pages) and a _headers file for caching. Query-string URLs such as /?p=123 cannot be redirected by Cloudflare Pages; use path-based URLs going forward."
-msgstr ""
-
-#: admin/views/deploy.php:392
-msgid "Export files are stored in a subdirectory of your uploads folder, protected from browsing with an index.php file and, on Apache, a .htaccess deny rule. The ZIP is downloadable only through the signed link above, which expires and stops working when the job is pruned."
-msgstr ""
-
-#: admin/views/deploy.php:396
-msgid "This server runs Nginx, which ignores .htaccess. To block direct access to the export folder, add this to your server block and reload Nginx, or move exports outside the web root with the aouwal_export_dir filter:"
-msgstr ""
-
-#: admin/views/deploy.php:404
-msgid "Export files are stored outside the web root, so they cannot be reached by any direct URL on this server. The ZIP is downloadable only through the signed link above, which expires and stops working when the job is pruned."
-msgstr ""
-
-#: admin/views/export.php:31
+#: admin/views/export.php:56
 msgid "The PHP zip extension is not available. The export is disabled because Aouwal Static Site Export – Static Site Generator cannot package the exported files without it. Ask your host to enable the zip extension, then reload this page."
 msgstr ""
 
-#: admin/views/export.php:36
-msgid "Generate a static copy of your site. The plugin crawls every page, downloads and localizes all assets, then packages everything into a ZIP you can push to GitHub and deploy on Cloudflare Pages."
+#: admin/views/export.php:63
+#: admin/views/overview.php:234
+msgid "Build"
 msgstr ""
 
-#: admin/views/export.php:41
-msgid "Changed-only export is on: the next export starts from the last one and re-exports only what changed."
-msgstr ""
-
-#: admin/views/export.php:43
-msgid "Full export is on: every page and asset is crawled again on each run."
-msgstr ""
-
-#: admin/views/export.php:49
-msgid "Start static export"
-msgstr ""
-
-#: admin/views/export.php:66
-msgid "Phase:"
-msgstr ""
-
-#: admin/views/export.php:67
-msgid "Processed:"
-msgstr ""
-
-#: admin/views/export.php:68
-msgid "Total:"
+#: admin/views/export.php:64
+#: admin/views/overview.php:250
+msgid "Run export"
 msgstr ""
 
 #: admin/views/export.php:69
-msgid "Errors:"
+msgid "Generate a static copy of your site. The plugin crawls every page, downloads and localizes all assets, then packages everything into a ZIP you can push to GitHub and deploy on Cloudflare Pages."
+msgstr ""
+
+#: admin/views/export.php:74
+msgid "Changed-only export is on: the next export starts from the last one and re-exports only what changed."
 msgstr ""
 
 #: admin/views/export.php:76
+msgid "Full export is on: every page and asset is crawled again on each run."
+msgstr ""
+
+#: admin/views/export.php:82
+msgid "Start static export"
+msgstr ""
+
+#: admin/views/export.php:86
+#: admin/views/export.php:90
+msgid "Download latest ZIP"
+msgstr ""
+
+#. translators: 1: export ID, 2: finish date, 3: size on disk.
+#: admin/views/export.php:110
+#, php-format
+msgid "Latest build: #%1$s · %2$s · %3$s"
+msgstr ""
+
+#: admin/views/export.php:122
+msgid "Phase:"
+msgstr ""
+
+#: admin/views/export.php:123
+msgid "Processed:"
+msgstr ""
+
+#: admin/views/export.php:124
+msgid "Total:"
+msgstr ""
+
+#: admin/views/export.php:125
+msgid "Errors:"
+msgstr ""
+
+#: admin/views/export.php:135
 msgid "Crawl health"
 msgstr ""
 
 #. translators: 1: number of exported items, 2: number of skipped items, 3: number of failed items.
-#: admin/views/export.php:82
+#: admin/views/export.php:141
 #, php-format
 msgid "%1$s exported, %2$s skipped, %3$s failed."
 msgstr ""
 
 #. translators: 1: number of failed items, 2: failure reason such as "HTTP 503" or "timeout".
-#: admin/views/export.php:96
-#: includes/class-exporter.php:1069
+#: admin/views/export.php:155
+#: includes/class-exporter.php:1076
 #, php-format
 msgid "%1$d× %2$s"
 msgstr ""
 
-#: admin/views/export.php:105
+#: admin/views/export.php:164
+#: admin/views/log.php:110
 msgid "URL"
 msgstr ""
 
-#: admin/views/export.php:106
+#: admin/views/export.php:165
+#: admin/views/log.php:111
 msgid "Type"
 msgstr ""
 
-#: admin/views/export.php:107
+#: admin/views/export.php:166
 msgid "Reason"
 msgstr ""
 
-#: admin/views/export.php:108
+#: admin/views/export.php:167
+#: admin/views/log.php:115
 msgid "Tries"
 msgstr ""
 
-#: admin/views/export.php:109
+#: admin/views/export.php:168
 msgid "Found on"
 msgstr ""
 
-#: admin/views/export.php:116
-msgid "Page"
-msgstr ""
-
-#: admin/views/export.php:116
+#: admin/views/export.php:175
 msgid "Asset"
 msgstr ""
 
 #. translators: %s: number of failed items.
-#: admin/views/export.php:141
+#: admin/views/export.php:200
 #, php-format
 msgid "Retry failed (%s)"
 msgstr ""
 
-#: admin/views/export.php:151
-msgid "Log"
+#: admin/views/export.php:214
+msgid "Inspect"
+msgstr ""
+
+#: admin/views/export.php:215
+msgid "Compare builds"
+msgstr ""
+
+#: admin/views/export.php:218
+msgid "Compare files or preview two exports side by side on the Compare tab."
+msgstr ""
+
+#: admin/views/export.php:219
+msgid "Open compare"
+msgstr ""
+
+#: admin/views/export.php:225
+msgid "Diagnostics"
+msgstr ""
+
+#: admin/views/export.php:226
+#: admin/views/log.php:28
+msgid "Export log"
+msgstr ""
+
+#: admin/views/export.php:229
+msgid "Read the live log, notices and per-URL build report on the Log tab."
+msgstr ""
+
+#: admin/views/export.php:230
+msgid "Open log"
+msgstr ""
+
+#: admin/views/export.php:238
+msgid "Previous exports"
+msgstr ""
+
+#: admin/views/export.php:240
+msgid "Delete old exports"
+msgstr ""
+
+#. translators: 1: export ID, 2: restore date.
+#: admin/views/export.php:247
+#, php-format
+msgid "Active snapshot: %1$s (restored %2$s). Static mode serves it and Deploy publishes it."
+msgstr ""
+
+#: admin/views/export.php:252
+msgid "Use newest export"
+msgstr ""
+
+#: admin/views/export.php:255
+msgid "The newest finished export is active. Restore an older export to serve it again without crawling the site."
+msgstr ""
+
+#: admin/views/export.php:265
+#: admin/views/history.php:63
+#: admin/views/overview.php:416
+msgid "Finished"
+msgstr ""
+
+#: admin/views/export.php:266
+#: admin/views/history.php:64
+msgid "Mode"
+msgstr ""
+
+#: admin/views/export.php:267
+#: admin/views/history.php:65
+#: admin/views/overview.php:417
+msgid "Pages"
+msgstr ""
+
+#: admin/views/export.php:270
+#: admin/views/history.php:68
+#: admin/views/overview.php:419
+msgid "Actions"
+msgstr ""
+
+#: admin/views/export.php:275
+msgid "No exports yet."
+msgstr ""
+
+#: admin/views/export.php:288
+#: admin/views/history.php:76
+msgid "Full"
+msgstr ""
+
+#. translators: 1: finished pages, 2: failed pages.
+#: admin/views/export.php:293
+#: admin/views/history.php:81
+#, php-format
+msgid "%1$s done, %2$s failed"
+msgstr ""
+
+#: admin/views/export.php:302
+#: admin/views/overview.php:430
+msgid "Active"
+msgstr ""
+
+#: admin/views/export.php:309
+#: admin/views/history.php:91
+#: admin/views/overview.php:437
+msgid "ZIP"
+msgstr ""
+
+#: admin/views/export.php:314
+#: admin/views/history.php:94
+msgid "Restore"
+msgstr ""
+
+#: admin/views/export.php:316
+msgid "Verify"
+msgstr ""
+
+#: admin/views/export.php:317
+msgid "Audit"
+msgstr ""
+
+#: admin/views/export.php:334
+msgid "CSV"
+msgstr ""
+
+#: admin/views/export.php:351
+msgid "JSON"
+msgstr ""
+
+#: admin/views/export.php:353
+msgid "Delete"
+msgstr ""
+
+#: admin/views/help.php:26
+msgid "Server"
+msgstr ""
+
+#: admin/views/help.php:27
+msgid "Server rules for Apache and nginx"
+msgstr ""
+
+#: admin/views/help.php:30
+msgid "Copy these rules when the export is hosted on a normal Apache or nginx server. The Apache file is also written into the ZIP when \"Apache .htaccess file\" is enabled in Settings. nginx ignores .htaccess, so use the nginx snippet instead."
+msgstr ""
+
+#: admin/views/help.php:33
+msgid "Apache .htaccess"
+msgstr ""
+
+#: admin/views/help.php:35
+msgid "Copy Apache rules"
+msgstr ""
+
+#: admin/views/help.php:37
+msgid "nginx"
+msgstr ""
+
+#: admin/views/help.php:39
+msgid "Copy nginx rules"
+msgstr ""
+
+#: admin/views/help.php:40
+msgid "The nginx snippet assumes the export is the document root. For a subdirectory install, adjust the try_files and error_page paths to match the Public URL path."
+msgstr ""
+
+#: admin/views/help.php:45
+msgid "Deploy to Cloudflare Pages via GitHub"
+msgstr ""
+
+#: admin/views/help.php:49
+msgid "Download the export and unzip it into a new folder."
+msgstr ""
+
+#: admin/views/help.php:52
+msgid "Create a GitHub repository and push the files."
+msgstr ""
+
+#: admin/views/help.php:62
+msgid "Connect the repository to Cloudflare Pages."
+msgstr ""
+
+#: admin/views/help.php:64
+msgid "Open the Cloudflare dashboard → Workers &amp; Pages → Create → Pages → Connect to Git."
+msgstr ""
+
+#: admin/views/help.php:65
+msgid "Select your repository."
+msgstr ""
+
+#: admin/views/help.php:66
+msgid "Build command: leave blank."
+msgstr ""
+
+#: admin/views/help.php:67
+msgid "Build output directory: / (the repository root)."
+msgstr ""
+
+#: admin/views/help.php:68
+msgid "Click Save and Deploy."
+msgstr ""
+
+#: admin/views/help.php:72
+msgid "Every future push redeploys automatically."
+msgstr ""
+
+#: admin/views/help.php:81
+msgid "Notes"
+msgstr ""
+
+#: admin/views/help.php:82
+msgid "Hosting notes"
+msgstr ""
+
+#: admin/views/help.php:86
+msgid "When enabled in Settings, the export includes a _redirects file (Cloudflare Pages) and a _headers file for caching. Query-string URLs such as /?p=123 cannot be redirected by Cloudflare Pages; use path-based URLs going forward."
+msgstr ""
+
+#: admin/views/help.php:90
+msgid "Export files are stored in a subdirectory of your uploads folder, protected from browsing with an index.php file and, on Apache, a .htaccess deny rule. The ZIP is downloadable only through the signed link on the Export tab, which expires and stops working when the job is pruned."
+msgstr ""
+
+#: admin/views/help.php:92
+msgid "This server runs Nginx, which ignores .htaccess. To block direct access to the export folder, add this to your server block and reload Nginx, or move exports outside the web root with the aouwal_export_dir filter:"
+msgstr ""
+
+#: admin/views/help.php:98
+msgid "Export files are stored outside the web root, so they cannot be reached by any direct URL on this server. The ZIP is downloadable only through the signed link on the Export tab, which expires and stops working when the job is pruned."
+msgstr ""
+
+#: admin/views/history.php:35
+msgid "Exports"
+msgstr ""
+
+#: admin/views/history.php:36
+msgid "All exports"
+msgstr ""
+
+#: admin/views/history.php:38
+msgid "Run an export"
+msgstr ""
+
+#. translators: %d: number of stored exports.
+#: admin/views/history.php:44
+#, php-format
+msgid "%d export is stored."
+msgid_plural "%d exports are stored."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %d: retention limit.
+#: admin/views/history.php:51
+#, php-format
+msgid "The %d newest are kept; change that under Settings > Retention."
+msgstr ""
+
+#: admin/views/history.php:103
+msgid "No export has been stored yet."
+msgstr ""
+
+#: admin/views/history.php:110
+msgid "Deployments"
+msgstr ""
+
+#: admin/views/history.php:111
+msgid "All publications"
+msgstr ""
+
+#: admin/views/history.php:113
+msgid "Deployment settings"
+msgstr ""
+
+#. translators: %d: number of publications kept.
+#: admin/views/history.php:119
+#, php-format
+msgid "%d publication is kept."
+msgid_plural "%d publications are kept."
+msgstr[0] ""
+msgstr[1] ""
+
+#: admin/views/history.php:130
+#: admin/views/overview.php:360
+msgid "Published"
+msgstr ""
+
+#: admin/views/history.php:133
+#: admin/views/overview.php:362
+msgid "Reference"
+msgstr ""
+
+#: admin/views/history.php:135
+msgid "Action"
+msgstr ""
+
+#: admin/views/history.php:144
+#: admin/views/overview.php:372
+msgid "Live"
+msgstr ""
+
+#: admin/views/history.php:145
+#: admin/views/overview.php:373
+msgid "Superseded"
+msgstr ""
+
+#: admin/views/history.php:146
+#: admin/views/overview.php:374
+msgid "Rolled back"
+msgstr ""
+
+#: admin/views/history.php:167
+msgid "Rollback"
+msgstr ""
+
+#: admin/views/history.php:178
+#: admin/views/overview.php:397
+msgid "No publication yet. Deploy an export to create the first entry."
+msgstr ""
+
+#: admin/views/log.php:27
+msgid "Live output"
+msgstr ""
+
+#: admin/views/log.php:34
+msgid "Log lines from the current browser session appear here. Start an export from the Export tab and return to this tab to read the captured output."
+msgstr ""
+
+#: admin/views/log.php:37
+msgid "An export is running. Keep the Export tab open so the browser can drive the batches; this tab shows the log captured so far."
+msgstr ""
+
+#: admin/views/log.php:44
+msgid "Notices"
+msgstr ""
+
+#: admin/views/log.php:45
+msgid "Last export notices"
+msgstr ""
+
+#: admin/views/log.php:55
+msgid "No notices for the current export."
+msgstr ""
+
+#: admin/views/log.php:62
+msgid "Build report"
+msgstr ""
+
+#: admin/views/log.php:63
+msgid "Per-URL results"
+msgstr ""
+
+#: admin/views/log.php:113
+msgid "HTTP"
+msgstr ""
+
+#: admin/views/log.php:114
+msgid "Message"
+msgstr ""
+
+#: admin/views/log.php:133
+msgid "Showing the first 200 rows. Download the report for the complete list."
+msgstr ""
+
+#: admin/views/log.php:136
+msgid "No build report yet. Run an export first."
+msgstr ""
+
+#: admin/views/overview.php:59
+msgid "No finished export yet. Run the first export to create a static copy."
+msgstr ""
+
+#. translators: %s: number of failed items.
+#: admin/views/overview.php:64
+#, php-format
+msgid "%s item failed during the last export. Open the export screen to retry it."
+msgid_plural "%s items failed during the last export. Open the export screen to retry them."
+msgstr[0] ""
+msgstr[1] ""
+
+#: admin/views/overview.php:69
+msgid "Automatic exports are enabled but no next run is scheduled. Check that WP-Cron is working on this host."
+msgstr ""
+
+#: admin/views/overview.php:72
+msgid "Static mode is on but there is no finished export to serve. WordPress will render pages until the first export finishes."
+msgstr ""
+
+#: admin/views/overview.php:80
+msgid "Current status"
+msgstr ""
+
+#: admin/views/overview.php:84
+msgid "Export in progress"
+msgstr ""
+
+#: admin/views/overview.php:86
+msgid "Export paused"
+msgstr ""
+
+#: admin/views/overview.php:88
+#: admin/views/settings.php:367
+msgid "Last export"
+msgstr ""
+
+#: admin/views/overview.php:90
+msgid "Create your first static export"
+msgstr ""
+
+#: admin/views/overview.php:97
+msgid "Done with errors"
+msgstr ""
+
+#. translators: 1: processed items, 2: total items, 3: phase name.
+#: admin/views/overview.php:107
+#, php-format
+msgid "%1$s of %2$s items processed. Current phase: %3$s."
+msgstr ""
+
+#. translators: 1: finish date, 2: number of pages, 3: size on disk, 4: number of failed items.
+#: admin/views/overview.php:120
+#, php-format
+msgid "Finished %1$s with %2$s pages, %3$s on disk and %4$s failed items."
+msgstr ""
+
+#: admin/views/overview.php:129
+msgid "The plugin crawls your site, localizes assets and packages everything into a ZIP. The first export is the only step needed to get started."
+msgstr ""
+
+#: admin/views/overview.php:134
+msgid "Open export controls"
+msgstr ""
+
+#: admin/views/overview.php:137
+#: admin/views/overview.php:252
+msgid "Download ZIP"
+msgstr ""
+
+#: admin/views/overview.php:146
+msgid "Active snapshot"
+msgstr ""
+
+#: admin/views/overview.php:147
+msgid "Newest finished export"
+msgstr ""
+
+#. translators: %s: restore date.
+#: admin/views/overview.php:155
+#, php-format
+msgid "Restored %s. Static mode serves this snapshot and Deploy publishes it."
+msgstr ""
+
+#: admin/views/overview.php:161
+msgid "The newest finished export is active. Restore an older build from the export history when you need to roll back."
+msgstr ""
+
+#: admin/views/overview.php:163
+msgid "No active snapshot yet."
+msgstr ""
+
+#: admin/views/overview.php:165
+msgid "Open export history"
+msgstr ""
+
+#: admin/views/overview.php:171
+msgid "Next scheduled run"
+msgstr ""
+
+#: admin/views/overview.php:172
+msgid "Not scheduled"
+msgstr ""
+
+#: admin/views/overview.php:173
+msgid "Automatic exports are off."
+msgstr ""
+
+#: admin/views/overview.php:173
+msgid "Automatic exports are on."
+msgstr ""
+
+#: admin/views/overview.php:176
+#: admin/views/settings.php:349
+msgid "Static mode"
+msgstr ""
+
+#: admin/views/overview.php:177
+msgid "On"
+msgstr ""
+
+#. translators: %d: hours.
+#: admin/views/overview.php:178
+#, php-format
+msgid "Files older than %d hours fall back to WordPress."
+msgstr ""
+
+#. translators: %d: hours.
+#: admin/views/overview.php:178
+msgid "WordPress renders every request."
+msgstr ""
+
+#: admin/views/overview.php:181
+msgid "Deployment"
+msgstr ""
+
+#. translators: %d: number of deployment targets.
+#: admin/views/overview.php:182
+#, php-format
+msgid "%d target ready"
+msgid_plural "%d targets ready"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %d: number of deployment targets.
+#: admin/views/overview.php:182
+msgid "None enabled"
+msgstr ""
+
+#. translators: %d: number of deployment targets.
+#: admin/views/overview.php:183
+msgid "Open deployment settings"
+msgstr ""
+
+#: admin/views/overview.php:186
+msgid "Stored exports"
+msgstr ""
+
+#: admin/views/overview.php:188
+msgid "The newest are kept up to the retention limit, plus rollback candidates."
+msgstr ""
+
+#: admin/views/overview.php:204
+msgid "Changed pages and assets only"
+msgstr ""
+
+#: admin/views/overview.php:204
+msgid "Full export"
+msgstr ""
+
+#. translators: 1: schedule description, 2: batch size.
+#: admin/views/overview.php:243
+#, php-format
+msgid "Runs %1$s, crawling %2$s URLs per request."
+msgstr ""
+
+#: admin/views/overview.php:244
+msgid "on demand"
+msgstr ""
+
+#: admin/views/overview.php:260
+msgid "Publish"
+msgstr ""
+
+#. translators: %s: list of host names.
+#: admin/views/overview.php:269
+#, php-format
+msgid "Ready to publish to %s."
+msgstr ""
+
+#: admin/views/overview.php:276
+msgid "Deploy now"
+msgstr ""
+
+#: admin/views/overview.php:278
+#: admin/views/overview.php:317
+msgid "Host settings"
+msgstr ""
+
+#: admin/views/overview.php:281
+msgid "Each host receives one deployment of the newest finished export."
+msgstr ""
+
+#: admin/views/overview.php:302
+msgid "No host is enabled and configured yet. Add a host, check the connection and save it to publish from here."
+msgstr ""
+
+#: admin/views/overview.php:304
+msgid "Configure a host"
+msgstr ""
+
+#: admin/views/overview.php:315
+msgid "Latest deployments"
+msgstr ""
+
+#: admin/views/overview.php:324
+msgid "Result"
+msgstr ""
+
+#: admin/views/overview.php:333
+msgid "Deployed"
+msgstr ""
+
+#: admin/views/overview.php:335
+msgid "Failed"
+msgstr ""
+
+#: admin/views/overview.php:344
+msgid "No deployment yet. The result of each deployment appears here."
+msgstr ""
+
+#: admin/views/overview.php:352
+msgid "Publication history"
+msgstr ""
+
+#: admin/views/overview.php:354
+#: admin/views/overview.php:408
+msgid "View all"
+msgstr ""
+
+#: admin/views/overview.php:405
+msgid "Recent builds"
+msgstr ""
+
+#: admin/views/overview.php:406
+msgid "Latest exports"
+msgstr ""
+
+#: admin/views/overview.php:446
+msgid "No exports yet. The first build will appear here."
 msgstr ""
 
 #: admin/views/settings.php:19
@@ -1063,139 +2275,163 @@ msgstr ""
 msgid "Optional _headers syntax. Put a path on its own line, then indented \"Name: value\" lines. These rules are written before the default cache rules, so a matching path can override them. Leave blank to use only the defaults."
 msgstr ""
 
-#: admin/views/settings.php:274
+#: admin/views/settings.php:272
 msgid "404 page"
 msgstr ""
 
-#: admin/views/settings.php:277
+#: admin/views/settings.php:275
 msgid "Theme template (uses the active theme 404 page)"
 msgstr ""
 
-#: admin/views/settings.php:278
+#: admin/views/settings.php:276
 msgid "Built-in page (same clean page on every theme)"
 msgstr ""
 
-#: admin/views/settings.php:280
+#: admin/views/settings.php:278
 msgid "The built-in page has a clear message, a link home and no search box or archive widgets. It works at any URL depth. Both modes add a noindex robots tag and a base URL so relative CSS keeps working on /2026/11/ and similar paths."
 msgstr ""
 
-#: admin/views/settings.php:284
+#: admin/views/settings.php:282
 msgid "Attribution"
 msgstr ""
 
-#: admin/views/settings.php:286
+#: admin/views/settings.php:284
 msgid "Include an invisible author credit comment in exported files"
 msgstr ""
 
-#: admin/views/settings.php:287
+#: admin/views/settings.php:285
 msgid "Optional and off by default. Adds a source-code-only credit for Aouwal Static Site Export – Static Site Generator. It never appears in the browser."
 msgstr ""
 
-#: admin/views/settings.php:292
+#: admin/views/settings.php:290
 msgid "Automatic exports"
 msgstr ""
 
-#: admin/views/settings.php:295
+#: admin/views/settings.php:293
 msgid "Schedule"
 msgstr ""
 
-#: admin/views/settings.php:298
+#: admin/views/settings.php:296
 msgid "Off (default)"
 msgstr ""
 
-#: admin/views/settings.php:299
+#: admin/views/settings.php:297
 msgid "After a post is published, updated or deleted"
 msgstr ""
 
-#: admin/views/settings.php:300
+#: admin/views/settings.php:298
 msgid "Hourly"
 msgstr ""
 
-#: admin/views/settings.php:301
+#: admin/views/settings.php:299
 msgid "Twice daily"
 msgstr ""
 
-#: admin/views/settings.php:302
+#: admin/views/settings.php:300
 msgid "Daily"
 msgstr ""
 
-#: admin/views/settings.php:303
+#: admin/views/settings.php:301
 msgid "Custom interval"
 msgstr ""
 
-#: admin/views/settings.php:306
+#: admin/views/settings.php:304
 msgid "Every"
 msgstr ""
 
-#: admin/views/settings.php:308
+#: admin/views/settings.php:306
 msgid "hours (used by Custom interval)"
 msgstr ""
 
-#: admin/views/settings.php:310
+#: admin/views/settings.php:308
 msgid "Publish mode waits a couple of minutes after the last change and then runs one export, so a burst of edits produces a single build. Time-based modes use WP-Cron and the first run starts about five minutes after you save. Custom interval accepts 1 to 168 hours. Only one export runs at a time: a locked or paused export delays the next attempt instead of replacing it. Keep WP-Cron working on your host."
 msgstr ""
 
-#: admin/views/settings.php:313
+#: admin/views/settings.php:311
 msgid "Next scheduled run:"
 msgstr ""
 
-#: admin/views/settings.php:317
+#: admin/views/settings.php:315
 msgid "Queued after the last change:"
 msgstr ""
 
+#: admin/views/settings.php:320
+msgid "Keep last exports"
+msgstr ""
+
 #: admin/views/settings.php:323
-msgid "Static mode"
+msgid "Old exports and their ZIP files are removed after a new export finishes. The active snapshot, the changed-only baseline and any rollback candidate are always kept. Lower this on small disks; the default is 5."
 msgstr ""
 
-#: admin/views/settings.php:326
-msgid "Serve from WordPress"
+#: admin/views/settings.php:327
+msgid "Exports on Overview"
 msgstr ""
 
-#: admin/views/settings.php:328
-msgid "Serve anonymous page requests from the last finished export"
+#: admin/views/settings.php:330
+msgid "How many exports the Overview list shows. Every kept export stays on the History tab. The default is 3."
 msgstr ""
 
-#: admin/views/settings.php:329
-msgid "Logged-in users, POST requests, REST, previews, admin, AJAX, feeds, password-protected posts, WooCommerce cart/checkout/account and any request with a query string still use WordPress. If no static file exists or it is older than the TTL, WordPress renders the page and a background rebuild is scheduled."
-msgstr ""
-
-#: admin/views/settings.php:333
-msgid "Maximum age"
-msgstr ""
-
-#: admin/views/settings.php:336
-msgid "hours"
+#: admin/views/settings.php:334
+msgid "Publications on Overview"
 msgstr ""
 
 #: admin/views/settings.php:337
-msgid "After this age the file is not served; WordPress handles the request and a WP-Cron rebuild refreshes the export in batches. Keep WP-Cron working for automatic refresh."
+msgid "How many publications the Overview list shows. Every kept publication stays on the History tab. The default is 3."
 msgstr ""
 
 #: admin/views/settings.php:341
-msgid "Last export"
+msgid "Keep last publications"
+msgstr ""
+
+#: admin/views/settings.php:344
+msgid "How many publications are remembered per host for rollback. The live publication is always kept. The default is 10."
+msgstr ""
+
+#: admin/views/settings.php:352
+msgid "Serve from WordPress"
+msgstr ""
+
+#: admin/views/settings.php:354
+msgid "Serve anonymous page requests from the last finished export"
+msgstr ""
+
+#: admin/views/settings.php:355
+msgid "Logged-in users, POST requests, REST, previews, admin, AJAX, feeds, password-protected posts, WooCommerce cart/checkout/account and any request with a query string still use WordPress. If no static file exists or it is older than the TTL, WordPress renders the page and a background rebuild is scheduled."
+msgstr ""
+
+#: admin/views/settings.php:359
+msgid "Maximum age"
+msgstr ""
+
+#: admin/views/settings.php:362
+msgid "hours"
+msgstr ""
+
+#: admin/views/settings.php:363
+msgid "After this age the file is not served; WordPress handles the request and a WP-Cron rebuild refreshes the export in batches. Keep WP-Cron working for automatic refresh."
 msgstr ""
 
 #. translators: 1: number of exported pages, 2: language-independent file size such as 12.4 MB.
-#: admin/views/settings.php:359
+#: admin/views/settings.php:385
 #, php-format
 msgid "%1$s page, %2$s on disk."
 msgid_plural "%1$s pages, %2$s on disk."
 msgstr[0] ""
 msgstr[1] ""
 
-#: admin/views/settings.php:368
+#: admin/views/settings.php:394
 msgid "Purge static cache"
 msgstr ""
 
-#: admin/views/settings.php:371
+#: admin/views/settings.php:397
 msgid "Purge removes the served copy and schedules a rebuild. The downloaded ZIP is kept."
 msgstr ""
 
-#: admin/views/settings.php:373
+#: admin/views/settings.php:399
 msgid "The served copy is not on disk right now. A background rebuild is scheduled; until it finishes WordPress renders every page."
 msgstr ""
 
-#: admin/views/settings.php:376
+#: admin/views/settings.php:402
 msgid "No finished export yet. Run an export first."
 msgstr ""
 
@@ -1269,9 +2505,19 @@ msgstr ""
 msgid "--output-dir points at a file."
 msgstr ""
 
+#. translators: 1: deleted count, 2: kept job ID, 3: failed count.
+#: cli/class-cli.php:882
+#, php-format
+msgid "Deleted %1$d export(s). Kept %2$s. %3$d failed."
+msgstr ""
+
+#: cli/class-cli.php:884
+msgid "none"
+msgstr ""
+
 #. translators: %s: local file path.
 #: includes/class-asset-processor.php:100
-#: includes/class-exporter.php:1946
+#: includes/class-exporter.php:2072
 #, php-format
 msgid "Could not write %s"
 msgstr ""
@@ -1293,7 +2539,7 @@ msgid "[retry %1$d/%2$d] %3$s %4$s (%5$d ms)"
 msgstr ""
 
 #: includes/class-crawler.php:299
-#: includes/class-exporter.php:1541
+#: includes/class-exporter.php:1662
 msgid "network error"
 msgstr ""
 
@@ -1335,310 +2581,552 @@ msgstr ""
 msgid "The host name resolves to a private, reserved or loopback address."
 msgstr ""
 
-#: includes/class-deploy.php:161
+#: includes/class-deploy.php:253
 msgid "The Cloudflare account ID was ignored. It is the 32-character hexadecimal value from the dashboard URL or the overview page."
 msgstr ""
 
-#: includes/class-deploy.php:171
+#: includes/class-deploy.php:263
 msgid "The Cloudflare zone ID was ignored. It is the 32-character hexadecimal value on the zone overview page."
 msgstr ""
 
 #. translators: %s: deployment target, such as GitHub or Cloudflare.
-#: includes/class-deploy.php:231
+#: includes/class-deploy.php:339
 #, php-format
 msgid "The %s token was not saved: it contains characters a token never contains, such as spaces or newlines."
 msgstr ""
 
 #. translators: %s: deployment target, such as GitHub or Cloudflare.
-#: includes/class-deploy.php:244
+#: includes/class-deploy.php:352
 #, php-format
 msgid "The %s token could not be stored securely because this server has neither the sodium extension nor OpenSSL support."
 msgstr ""
 
-#: includes/class-deploy.php:280
+#: includes/class-deploy.php:388
 msgid "The repository path was ignored. Use a relative folder with letters, numbers, dashes, underscores and slashes only."
 msgstr ""
 
-#: includes/class-deploy.php:491
+#: includes/class-deploy.php:675
+#: includes/class-deploy.php:1331
+msgid "Unknown deployment target."
+msgstr ""
+
+#: includes/class-deploy.php:689
+msgid "The export for that publication is no longer available."
+msgstr ""
+
+#: includes/class-deploy.php:694
+msgid "Rollback is not available for this target."
+msgstr ""
+
+#: includes/class-deploy.php:716
+msgid "GitHub had no stored tree for that publication, so the old export was pushed again. Files that are not in it are left in place. "
+msgstr ""
+
+#: includes/class-deploy.php:722
+msgid "The branch head could not be read, so the old export was pushed again. Files that are not in it are left in place. "
+msgstr ""
+
+#. translators: %s: export job ID.
+#: includes/class-deploy.php:731
+#, php-format
+msgid "Roll back to export %s"
+msgstr ""
+
+#. translators: %s: GitHub error text.
+#: includes/class-deploy.php:741
+#, php-format
+msgid "Creating the rollback commit failed: %s"
+msgstr ""
+
+#: includes/class-deploy.php:742
+#: includes/class-deploy.php:2499
+msgid "GitHub did not return a commit SHA."
+msgstr ""
+
+#. translators: %s: GitHub error text.
+#: includes/class-deploy.php:760
+#, php-format
+msgid "Updating the branch for the rollback failed: %s"
+msgstr ""
+
+#. translators: 1: repository name, 2: branch, 3: short commit SHA, 4: export job ID.
+#: includes/class-deploy.php:773
+#, php-format
+msgid "Rolled %1$s@%2$s back to export %4$s with commit %3$s."
+msgstr ""
+
+#. translators: 1: Pages project name, 2: deployment URL.
+#: includes/class-deploy.php:826
+#, php-format
+msgid "Rolled Cloudflare Pages project %1$s back to the previous deployment. %2$s"
+msgstr ""
+
+#: includes/class-deploy.php:836
+msgid "Cloudflare has no native rollback for that deployment, so the old export was uploaded again. "
+msgstr ""
+
+#. translators: 1: Netlify site ID, 2: deploy URL.
+#: includes/class-deploy.php:862
+#, php-format
+msgid "Rolled Netlify site %1$s back to the previous deploy. %2$s"
+msgstr ""
+
+#: includes/class-deploy.php:872
+msgid "Netlify has no native rollback for that deploy, so the old export was uploaded again. "
+msgstr ""
+
+#: includes/class-deploy.php:915
+msgid "GitHub"
+msgstr ""
+
+#: includes/class-deploy.php:916
+msgid "Push the export to a GitHub repository with one commit per deployment."
+msgstr ""
+
+#: includes/class-deploy.php:924
+msgid "Cloudflare Pages"
+msgstr ""
+
+#: includes/class-deploy.php:925
+msgid "Upload the export to a Cloudflare Pages project with the direct upload API."
+msgstr ""
+
+#: includes/class-deploy.php:933
+msgid "Netlify"
+msgstr ""
+
+#: includes/class-deploy.php:934
+msgid "Upload only the files Netlify does not already have, then publish them atomically."
+msgstr ""
+
+#: includes/class-deploy.php:983
+msgid "Bad configuration"
+msgstr ""
+
+#: includes/class-deploy.php:996
+msgid "Not configured"
+msgstr ""
+
+#. translators: %s: deployment target name, such as GitHub or Netlify.
+#: includes/class-deploy.php:1220
+#, php-format
+msgid "The %s settings were not saved. Run Test connection first, then save the values it verified."
+msgstr ""
+
+#: includes/class-deploy.php:1382
 msgid "A deployment for this export is already running."
 msgstr ""
 
-#: includes/class-deploy.php:557
+#: includes/class-deploy.php:1472
+msgid "Add a GitHub access token first."
+msgstr ""
+
+#: includes/class-deploy.php:1543
 msgid "Add the repository owner, the repository name and a token first."
 msgstr ""
 
 #. translators: 1: repository name, 2: branch name.
-#: includes/class-deploy.php:580
+#: includes/class-deploy.php:1566
 #, php-format
 msgid "Connected to %1$s. Branch %2$s exists."
 msgstr ""
 
 #. translators: 1: repository name, 2: branch name.
-#: includes/class-deploy.php:583
+#: includes/class-deploy.php:1569
 #, php-format
 msgid "Connected to %1$s. Branch %2$s does not exist yet and will be created on the first deployment."
 msgstr ""
 
-#: includes/class-deploy.php:607
+#: includes/class-deploy.php:1593
 msgid "Add the Cloudflare account ID, the Pages project name and an API token first."
 msgstr ""
 
 #. translators: 1: Pages project name, 2: production branch.
-#: includes/class-deploy.php:622
+#: includes/class-deploy.php:1608
 #, php-format
 msgid "Connected to Cloudflare Pages project %1$s (production branch %2$s)."
 msgstr ""
 
 #. translators: %s: pages.dev hostname.
-#: includes/class-deploy.php:629
+#: includes/class-deploy.php:1615
 #, php-format
 msgid "Preview URL: https://%s."
 msgstr ""
 
-#: includes/class-deploy.php:632
+#: includes/class-deploy.php:1618
 msgid "This project is connected to Git, so direct uploads are not supported. Use the GitHub target instead."
 msgstr ""
 
-#: includes/class-deploy.php:652
+#: includes/class-deploy.php:1657
+msgid "Add the Cloudflare account ID first."
+msgstr ""
+
+#: includes/class-deploy.php:1662
+msgid "Add a Cloudflare API token first."
+msgstr ""
+
+#: includes/class-deploy.php:1736
 msgid "Add the Netlify site ID and a personal access token first."
 msgstr ""
 
 #. translators: 1: Netlify site name, 2: site URL.
-#: includes/class-deploy.php:665
+#: includes/class-deploy.php:1749
 #, php-format
 msgid "Connected to Netlify site %1$s (%2$s)."
 msgstr ""
 
-#: includes/class-deploy.php:685
+#: includes/class-deploy.php:1785
+msgid "Add a Netlify personal access token first."
+msgstr ""
+
+#: includes/class-deploy.php:1841
 msgid "Netlify is not configured. Add a site ID and a personal access token."
 msgstr ""
 
-#: includes/class-deploy.php:694
-#: includes/class-deploy.php:849
-#: includes/class-deploy.php:1112
+#: includes/class-deploy.php:1850
+#: includes/class-deploy.php:2012
+#: includes/class-deploy.php:2282
 msgid "Only a finished export can be deployed."
 msgstr ""
 
-#: includes/class-deploy.php:700
-#: includes/class-deploy.php:855
-#: includes/class-deploy.php:1118
+#: includes/class-deploy.php:1856
+#: includes/class-deploy.php:2018
+#: includes/class-deploy.php:2288
 msgid "The export files are missing. Run the export again."
 msgstr ""
 
-#: includes/class-deploy.php:706
-#: includes/class-deploy.php:861
-#: includes/class-deploy.php:1127
+#: includes/class-deploy.php:1862
+#: includes/class-deploy.php:2024
+#: includes/class-deploy.php:2297
 msgid "The export folder is empty."
 msgstr ""
 
-#: includes/class-deploy.php:726
+#: includes/class-deploy.php:1882
 msgid "Netlify did not return a deploy ID."
 msgstr ""
 
 #. translators: %s: file path inside the export.
-#: includes/class-deploy.php:743
-#: includes/class-deploy.php:967
-#: includes/class-deploy.php:1195
+#: includes/class-deploy.php:1899
+#: includes/class-deploy.php:2130
+#: includes/class-deploy.php:2379
 #, php-format
 msgid "Could not read %s from the export folder."
 msgstr ""
 
-#. translators: 1: file path, 2: Netlify error text.
-#. translators: 1: file path, 2: GitHub error text.
-#: includes/class-deploy.php:756
-#: includes/class-deploy.php:1214
+#. translators: 1: file path, 2: upload error text.
+#: includes/class-deploy.php:1912
+#: includes/class-deploy.php:2398
 #, php-format
 msgid "Uploading %1$s failed: %2$s"
 msgstr ""
 
 #. translators: 1: Netlify site ID, 2: deploy URL.
-#: includes/class-deploy.php:808
+#: includes/class-deploy.php:1964
 #, php-format
 msgid "Netlify accepted the deploy for %1$s but processing failed. Check the Netlify deploy log: %2$s"
 msgstr ""
 
 #. translators: 1: number of uploaded files, 2: Netlify site ID, 3: number of unchanged files, 4: deploy URL.
-#: includes/class-deploy.php:818
+#: includes/class-deploy.php:1974
 #, php-format
 msgid "Deployed %1$d file(s) to Netlify site %2$s. %3$d unchanged. %4$s"
 msgstr ""
 
-#: includes/class-deploy.php:840
+#: includes/class-deploy.php:2003
 msgid "Cloudflare Pages is not configured. Add an account ID, a project name and a token."
 msgstr ""
 
-#: includes/class-deploy.php:864
+#: includes/class-deploy.php:2027
 msgid "Cloudflare Pages accepts up to 20,000 files in a deployment. Exclude some content or use Git integration instead."
 msgstr ""
 
-#: includes/class-deploy.php:882
+#: includes/class-deploy.php:2045
 msgid "This Pages project is connected to Git, so Cloudflare builds it from the repository and rejects direct uploads. Use the GitHub target, or create a Direct Upload project."
 msgstr ""
 
 #. translators: %s: file path inside the export.
-#: includes/class-deploy.php:894
+#: includes/class-deploy.php:2057
 #, php-format
 msgid "Cloudflare Pages accepts files up to 25 MB, and %s is larger. Lower the Maximum asset size setting or exclude the file."
 msgstr ""
 
-#: includes/class-deploy.php:909
+#: includes/class-deploy.php:2072
 msgid "Cloudflare did not return an upload token for this project."
 msgstr ""
 
 #. translators: %s: Cloudflare error text.
-#: includes/class-deploy.php:987
+#: includes/class-deploy.php:2150
 #, php-format
 msgid "Uploading the assets failed: %s"
 msgstr ""
 
 #. translators: %s: Cloudflare error text.
-#: includes/class-deploy.php:1031
+#: includes/class-deploy.php:2194
 #, php-format
 msgid "Creating the Pages deployment failed: %s"
 msgstr ""
 
 #. translators: 1: Pages project name, 2: deployment URL.
-#: includes/class-deploy.php:1051
+#: includes/class-deploy.php:2214
 #, php-format
 msgid "Cloudflare accepted the upload for %1$s but the deployment failed. Check the Pages dashboard: %2$s"
 msgstr ""
 
 #. translators: 1: number of uploaded files, 2: Pages project name, 3: number of unchanged files, 4: deployment URL.
-#: includes/class-deploy.php:1061
+#: includes/class-deploy.php:2224
 #, php-format
 msgid "Deployed %1$d file(s) to Cloudflare Pages project %2$s. %3$d unchanged. %4$s"
 msgstr ""
 
 #. translators: %s: Cloudflare error text.
-#: includes/class-deploy.php:1082
+#: includes/class-deploy.php:2245
 #, php-format
 msgid "Cache purge failed: %s"
 msgstr ""
 
-#: includes/class-deploy.php:1086
+#: includes/class-deploy.php:2249
 msgid "Cloudflare cache purged."
 msgstr ""
 
-#: includes/class-deploy.php:1103
+#: includes/class-deploy.php:2273
 msgid "GitHub is not configured. Add an owner, a repository and a token."
 msgstr ""
 
-#: includes/class-deploy.php:1164
+#: includes/class-deploy.php:2334
 msgid "GitHub did not return a tree for the branch head."
 msgstr ""
 
+#. translators: %s: GitHub error text.
+#: includes/class-deploy.php:2346
+#, php-format
+msgid "Reading the repository file list failed: %s"
+msgstr ""
+
 #. translators: %s: file path.
-#: includes/class-deploy.php:1225
+#: includes/class-deploy.php:2409
 #, php-format
 msgid "GitHub did not return a blob for %s."
 msgstr ""
 
 #. translators: 1: repository name, 2: branch name.
-#: includes/class-deploy.php:1268
+#: includes/class-deploy.php:2452
 #, php-format
 msgid "Already up to date on %1$s@%2$s. No commit was created."
 msgstr ""
 
 #. translators: %s: GitHub error text.
-#: includes/class-deploy.php:1284
+#: includes/class-deploy.php:2468
 #, php-format
 msgid "Building the commit tree failed: %s"
 msgstr ""
 
-#: includes/class-deploy.php:1291
+#: includes/class-deploy.php:2475
 msgid "GitHub did not return a tree SHA."
 msgstr ""
 
 #. translators: %s: GitHub error text.
-#: includes/class-deploy.php:1309
+#: includes/class-deploy.php:2493
 #, php-format
 msgid "Creating the commit failed: %s"
 msgstr ""
 
-#: includes/class-deploy.php:1315
-msgid "GitHub did not return a commit SHA."
-msgstr ""
-
 #. translators: %s: GitHub error text.
-#: includes/class-deploy.php:1343
+#: includes/class-deploy.php:2527
 #, php-format
 msgid "Updating the branch failed: %s"
 msgstr ""
 
 #. translators: 1: number of uploaded files, 2: repository name, 3: branch, 4: short commit SHA, 5: number of unchanged files, 6: number of removed files.
-#: includes/class-deploy.php:1357
+#: includes/class-deploy.php:2542
 #, php-format
 msgid "Pushed %1$d file(s) to %2$s@%3$s in commit %4$s. %5$d unchanged, %6$d removed."
 msgstr ""
 
-#: includes/class-deploy.php:1414
+#: includes/class-deploy.php:2606
 msgid "No Cloudflare token is saved."
 msgstr ""
 
 #. translators: %d: HTTP status code.
-#: includes/class-deploy.php:1460
+#: includes/class-deploy.php:2652
 #, php-format
 msgid "Cloudflare returned HTTP %d."
 msgstr ""
 
-#: includes/class-deploy.php:1492
+#. translators: %s: message returned by Cloudflare.
+#: includes/class-deploy.php:2662
+#, php-format
+msgid "Cloudflare rejected the API token: %s. A token can expire or be revoked, and it needs the Cloudflare Pages permission set to Edit for this account."
+msgstr ""
+
+#: includes/class-deploy.php:2701
 msgid "No Netlify token is saved."
 msgstr ""
 
 #. translators: %d: HTTP status code.
-#: includes/class-deploy.php:1532
+#: includes/class-deploy.php:2741
 #, php-format
 msgid "Netlify returned HTTP %d."
 msgstr ""
 
-#: includes/class-deploy.php:1726
+#. translators: %s: message returned by Netlify.
+#: includes/class-deploy.php:2749
+#, php-format
+msgid "Netlify rejected the personal access token: %s. A token can expire or be revoked, so create a new one under Applications > Personal access tokens and check the connection again."
+msgstr ""
+
+#: includes/class-deploy.php:2950
 msgid "No GitHub token is saved."
 msgstr ""
 
 #. translators: %d: HTTP status code.
-#: includes/class-deploy.php:1758
+#: includes/class-deploy.php:2982
 #, php-format
 msgid "GitHub returned HTTP %d."
 msgstr ""
 
+#. translators: %s: message returned by GitHub.
+#: includes/class-deploy.php:3005
+#, php-format
+msgid "GitHub rejected the access token: %s. A personal access token can expire or be revoked, so create a new token and check the connection again."
+msgstr ""
+
+#. translators: %s: message returned by GitHub.
+#: includes/class-deploy.php:3019
+#, php-format
+msgid "GitHub refused the request: %s. The token may be missing a permission it needs, such as contents read and write, or it may not have access to this repository."
+msgstr ""
+
+#: includes/class-export-inspector.php:166
+msgid "One of the exports was not found."
+msgstr ""
+
+#: includes/class-export-inspector.php:169
+msgid "One of the export folders no longer exists."
+msgstr ""
+
+#: includes/class-export-inspector.php:228
+msgid "Verify needs a finished export."
+msgstr ""
+
+#: includes/class-export-inspector.php:231
+#: includes/class-export-inspector.php:311
+msgid "The export folder no longer exists."
+msgstr ""
+
+#: includes/class-export-inspector.php:247
+msgid "Empty page file."
+msgstr ""
+
+#: includes/class-export-inspector.php:255
+msgid "Empty text file."
+msgstr ""
+
+#: includes/class-export-inspector.php:264
+msgid "404.html is missing."
+msgstr ""
+
+#. translators: 1: ZIP entry count, 2: file count.
+#: includes/class-export-inspector.php:279
+#, php-format
+msgid "ZIP has %1$d entries but the folder has %2$d files."
+msgstr ""
+
+#: includes/class-export-inspector.php:308
+msgid "Audit needs a finished export."
+msgstr ""
+
+#. translators: %s: canonical host name.
+#: includes/class-export-inspector.php:359
+#, php-format
+msgid "Canonical points at %s."
+msgstr ""
+
+#: includes/class-export-inspector.php:366
+msgid "Canonical contains localhost."
+msgstr ""
+
+#. translators: %s: hreflang target path.
+#: includes/class-export-inspector.php:383
+#, php-format
+msgid "hreflang target missing: %s"
+msgstr ""
+
+#. translators: %s: missing link target path.
+#: includes/class-export-inspector.php:409
+#, php-format
+msgid "Missing target: %s"
+msgstr ""
+
+#: includes/class-export-inspector.php:422
+msgid "Invalid JSON-LD."
+msgstr ""
+
+#: includes/class-export-inspector.php:446
+msgid "Duplicate sitemap URL."
+msgstr ""
+
+#: includes/class-export-inspector.php:455
+msgid "Sitemap URL has no exported file."
+msgstr ""
+
+#. translators: %s: redirect destination path.
+#: includes/class-export-inspector.php:484
+#, php-format
+msgid "Redirect destination is not in the export: %s"
+msgstr ""
+
+#: includes/class-export-inspector.php:494
+msgid "robots.txt was requested but is missing."
+msgstr ""
+
+#: includes/class-export-inspector.php:503
+msgid "robots.txt does not link to the sitemap."
+msgstr ""
+
+#. translators: %s: path used in the _headers file.
+#: includes/class-export-inspector.php:521
+#, php-format
+msgid "A _headers rule points at a missing path: %s"
+msgstr ""
+
 #. translators: 1: job ID, 2: human time difference.
-#: includes/class-exporter.php:268
+#: includes/class-exporter.php:275
 #, php-format
 msgid "Another export is already running (job %1$s, started %2$s ago). Wait for it to finish or cancel it first."
 msgstr ""
 
-#: includes/class-exporter.php:335
+#: includes/class-exporter.php:342
 #: includes/class-zip.php:90
 #: includes/class-zip.php:212
 msgid "The PHP zip extension is not available."
 msgstr ""
 
-#: includes/class-exporter.php:342
+#: includes/class-exporter.php:349
 msgid "Could not determine the export directory."
 msgstr ""
 
-#: includes/class-exporter.php:349
+#: includes/class-exporter.php:356
 msgid "Could not create the export directory."
 msgstr ""
 
 #. translators: %s: number of links in llms.txt.
-#: includes/class-exporter.php:957
+#: includes/class-exporter.php:964
 #, php-format
 msgid "llms.txt lists %s page for AI crawlers."
 msgid_plural "llms.txt lists %s pages for AI crawlers."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/class-exporter.php:1038
+#: includes/class-exporter.php:1045
 msgid "The ZIP archive did not contain every exported file."
 msgstr ""
 
-#: includes/class-exporter.php:1062
+#: includes/class-exporter.php:1069
 msgid "No pages were exported. Check your post type settings."
 msgstr ""
 
 #. translators: 1: number of failed pages or assets, 2: comma-separated list of failure reasons.
-#: includes/class-exporter.php:1073
+#: includes/class-exporter.php:1080
 #, php-format
 msgid "%1$s item could not be exported (%2$s). See the health report on the Export screen for each URL."
 msgid_plural "%1$s items could not be exported (%2$s). See the health report on the Export screen for each URL."
@@ -1646,13 +3134,13 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: comma-separated list of file names.
-#: includes/class-exporter.php:1087
+#: includes/class-exporter.php:1094
 #, php-format
 msgid "These files could not be written: %s"
 msgstr ""
 
 #. translators: %s: number of removed files.
-#: includes/class-exporter.php:1096
+#: includes/class-exporter.php:1103
 #, php-format
 msgid "%s file from the previous export is no longer part of the site and was removed."
 msgid_plural "%s files from the previous export are no longer part of the site and were removed."
@@ -1660,82 +3148,102 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: 1: original HTML size, 2: minified size, 3: percentage saved.
-#: includes/class-exporter.php:1123
+#: includes/class-exporter.php:1130
 #, php-format
 msgid "HTML minified: %1$s → %2$s (%3$d%% smaller)."
 msgstr ""
 
 #. translators: 1: number of .gz files, 2: total compressed size.
-#: includes/class-exporter.php:1132
+#: includes/class-exporter.php:1139
 #, php-format
 msgid "Pre-compressed: %1$d .gz file(s) (%2$s)."
 msgstr ""
 
-#: includes/class-exporter.php:1295
+#: includes/class-exporter.php:1305
 msgid "This export already finished, so there is nothing to cancel."
 msgstr ""
 
 #. translators: 1: last processed URL, 2: number of processed items, 3: total number of items.
-#: includes/class-exporter.php:1302
+#: includes/class-exporter.php:1312
 #, php-format
 msgid "Export cancelled after %1$s (%2$s of %3$s items processed)."
 msgstr ""
 
-#: includes/class-exporter.php:1307
+#: includes/class-exporter.php:1317
 msgid "Export cancelled before any item was processed."
 msgstr ""
 
-#: includes/class-exporter.php:1343
-#: includes/class-exporter.php:1379
+#: includes/class-exporter.php:1351
+msgid "Cancel the running or paused export before deleting it."
+msgstr ""
+
+#: includes/class-exporter.php:1363
+msgid "This export is a rollback candidate. Confirm the force delete to remove it and its publication history."
+msgstr ""
+
+#: includes/class-exporter.php:1373
+msgid "Some export files could not be deleted. Check the folder permissions and try again."
+msgstr ""
+
+#: includes/class-exporter.php:1464
+#: includes/class-exporter.php:1500
 msgid "This export was cancelled. Start a new export."
 msgstr ""
 
-#: includes/class-exporter.php:1347
-#: includes/class-exporter.php:1383
+#: includes/class-exporter.php:1468
+#: includes/class-exporter.php:1504
 msgid "This export already finished."
 msgstr ""
 
-#: includes/class-exporter.php:1428
+#: includes/class-exporter.php:1549
 msgid "Only a finished export can retry its failed items."
 msgstr ""
 
-#: includes/class-exporter.php:1433
+#: includes/class-exporter.php:1554
 msgid "There are no failed items to retry."
 msgstr ""
 
-#: includes/class-exporter.php:1535
+#: includes/class-exporter.php:1656
 msgid "timeout"
 msgstr ""
 
-#: includes/class-exporter.php:1543
+#: includes/class-exporter.php:1664
 msgid "failed"
 msgstr ""
 
-#: includes/class-exporter.php:2371
+#: includes/class-exporter.php:2396
+msgid "Only a finished export can be restored."
+msgstr ""
+
+#: includes/class-exporter.php:2399
+msgid "The export folder for this job no longer exists."
+msgstr ""
+
+#: includes/class-exporter.php:2648
 msgid "The site did not return a 404 for unknown URLs, so a generic 404 page was generated instead of the theme template."
 msgstr ""
 
 #. translators: %s: site name.
-#: includes/class-exporter.php:2406
+#: includes/class-exporter.php:2683
 #, php-format
 msgid "Page not found – %s"
 msgstr ""
 
-#: includes/class-exporter.php:2426
+#: includes/class-exporter.php:2703
 msgid "Page not found"
 msgstr ""
 
-#: includes/class-exporter.php:2427
+#: includes/class-exporter.php:2704
 msgid "The page you are looking for does not exist or has moved."
 msgstr ""
 
 #. translators: %s: site name.
-#: includes/class-exporter.php:2430
+#: includes/class-exporter.php:2707
 #, php-format
 msgid "Back to %s"
 msgstr ""
 
-#: includes/class-exporter.php:2701
+#: includes/class-exporter.php:2978
 msgid "(no title)"
 msgstr ""
 
@@ -1752,23 +3260,23 @@ msgstr ""
 msgid "Aouwal custom export interval"
 msgstr ""
 
-#: includes/class-settings.php:194
+#: includes/class-settings.php:198
 msgid "Pre-compressed .gz files need the PHP zlib extension, which is not available on this server."
 msgstr ""
 
-#: includes/class-settings.php:243
+#: includes/class-settings.php:251
 msgid "The custom crawl origin was ignored. Use an http:// or https:// URL with a host, without credentials, a query string or a fragment."
 msgstr ""
 
-#: includes/class-settings.php:256
+#: includes/class-settings.php:264
 msgid "The CA bundle path is empty or not readable, so certificates are verified against the system bundle instead."
 msgstr ""
 
-#: includes/class-settings.php:303
+#: includes/class-settings.php:311
 msgid "Custom headers were not saved: the block is larger than 20 KB."
 msgstr ""
 
-#: includes/class-settings.php:332
+#: includes/class-settings.php:340
 msgid "Custom headers were not saved. Use a path such as /assets/* on its own line, then indented lines such as \"  Cache-Control: public, max-age=31536000\"."
 msgstr ""
 

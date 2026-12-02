@@ -4,6 +4,24 @@
 
 	var jobId   = null;
 	var stopped = false;
+	var logKey  = 'aouwalExportLog';
+	var watchTimer = null;
+
+	function storedLines() {
+		try {
+			var raw = window.sessionStorage.getItem( logKey );
+			return raw ? JSON.parse( raw ) : [];
+		} catch ( e ) {
+			return [];
+		}
+	}
+
+	function persistLines( lines ) {
+		try {
+			var stored = storedLines().concat( lines );
+			window.sessionStorage.setItem( logKey, JSON.stringify( stored.slice( -400 ) ) );
+		} catch ( e ) {}
+	}
 
 	function log( lines ) {
 		if ( ! lines ) {
@@ -12,13 +30,18 @@
 		if ( ! $.isArray( lines ) ) {
 			lines = [ lines ];
 		}
-		var $log = $( '#aouwal-log' );
-		lines.forEach( function ( line ) {
-			if ( line ) {
-				$log.append( $( '<div>' ).text( line ) );
-			}
+		var clean = lines.filter( function ( line ) {
+			return !! line;
 		} );
-		$log.scrollTop( $log[ 0 ].scrollHeight );
+		persistLines( clean );
+
+		var $log = $( '#aouwal-log' );
+		clean.forEach( function ( line ) {
+			$log.append( $( '<div>' ).text( line ) );
+		} );
+		if ( $log.length ) {
+			$log.scrollTop( $log[ 0 ].scrollHeight );
+		}
 	}
 
 	function phase( text ) {
@@ -28,11 +51,15 @@
 	function setCounts( counts ) {
 		counts = counts || {};
 		var done  = counts.done || 0;
+		var skip  = counts.skipped || 0;
+		var err   = counts.error || 0;
 		var total = counts.total || 0;
-		$( '#aouwal-processed' ).text( done );
+		// Skipped items are finished work too, so they count as progress.
+		var processed = done + skip;
+		$( '#aouwal-processed' ).text( processed );
 		$( '#aouwal-total' ).text( total );
-		$( '#aouwal-errors' ).text( counts.error || 0 );
-		var pct = total > 0 ? Math.min( 100, Math.round( ( done / total ) * 100 ) ) : 0;
+		$( '#aouwal-errors' ).text( err );
+		var pct = total > 0 ? Math.min( 100, Math.round( ( ( processed + err ) / total ) * 100 ) ) : 0;
 		$( '#aouwal-bar-fill' ).css( 'width', pct + '%' );
 	}
 
@@ -151,12 +178,17 @@
 				setButtons( 'idle' );
 				phase( AOUWAL.i18n.done );
 				log( res.data.log );
+				// The crawl is over, so the bar is full regardless of how the
+				// totals were counted.
+				$( '#aouwal-bar-fill' ).css( 'width', '100%' );
 				var hasErrors = res.data.counts && res.data.counts.error > 0;
-				var $notice = notice(
+				// One download control lives at the top of the screen, so the
+				// completion notice is only the result, not a second button.
+				notice(
 					( hasErrors ? AOUWAL.i18n.done_with_errors : AOUWAL.i18n.done ) + ' ',
 					hasErrors ? 'notice-warning' : 'notice-success'
 				);
-				downloadLink( $notice, res.data.zip );
+				$( '#aouwal-download-latest' ).attr( 'href', res.data.zip || '#download' ).prop( 'hidden', ! res.data.zip );
 			} )
 			.fail( function () {
 				if ( ! stopped ) {
@@ -232,6 +264,10 @@
 				setButtons( 'running' );
 				phase( AOUWAL.i18n.running_elsewhere );
 				log( AOUWAL.i18n.running_elsewhere );
+				// The server only calls a job stale after five quiet minutes.
+				// Watch it here so a job whose tab is gone shows Resume much
+				// sooner instead of looking frozen.
+				watchProgress();
 			}
 			return;
 		}
@@ -244,8 +280,9 @@
 		}
 
 		if ( state.zip ) {
-			var $notice = notice( AOUWAL.i18n.download_last + ' ', 'notice-success' );
-			downloadLink( $notice, state.zip );
+			// A finished job from an earlier visit needs no completion notice:
+			// only point the existing download link at its archive.
+			$( '#aouwal-download-latest' ).attr( 'href', state.zip ).prop( 'hidden', false );
 			jobId = null;
 		}
 	}
@@ -255,8 +292,23 @@
 			if ( ! window.confirm( AOUWAL.i18n.confirm ) ) {
 				return;
 			}
+			startRun();
+		} );
+
+		// The Overview tab links here with autostart=1 so one click there starts
+		// an export with the saved settings.
+		if ( /[?&]autostart=1\b/.test( window.location.search ) && $( '#aouwal-start' ).length && ! $( '#aouwal-start' ).prop( 'disabled' ) ) {
+			window.history.replaceState( {}, '', window.location.pathname + window.location.search.replace( /([?&])autostart=1(&|$)/, '$1' ).replace( /[?&]$/, '' ) );
+			startRun();
+		}
+
+		function startRun() {
 			stopped = false;
 			jobId   = null;
+			stopWatching();
+			try {
+				window.sessionStorage.removeItem( logKey );
+			} catch ( e ) {}
 			setButtons( 'starting' );
 			$( '#aouwal-progress' ).removeAttr( 'hidden' );
 			$( '#aouwal-result' ).attr( 'hidden', 'hidden' ).empty();
@@ -282,7 +334,7 @@
 				.fail( function () {
 					fail();
 				} );
-		} );
+		}
 
 		$( '#aouwal-pause' ).on( 'click', function () {
 			if ( ! jobId ) {
@@ -304,10 +356,76 @@
 				} );
 		} );
 
+		// Watch a job that another tab is supposedly driving.
+		//
+		// Polls the status every 15 s and, when the processed count has not
+		// moved for 90 s, offers Resume. Resuming is safe: the server refuses
+		// it while another process holds a fresh lock.
+		function watchProgress() {
+			stopWatching();
+			if ( ! jobId ) {
+				return;
+			}
+
+			var lastCount   = -1;
+			var lastChanged = Date.now();
+
+			watchTimer = window.setInterval( function () {
+				if ( ! jobId ) {
+					stopWatching();
+					return;
+				}
+
+				$.post( AOUWAL.ajaxUrl, { action: 'aouwal_status', nonce: AOUWAL.nonce } )
+					.done( function ( res ) {
+						if ( ! res || ! res.success || ! res.data || ! res.data.job_id ) {
+							return;
+						}
+
+						var state = res.data;
+
+						if ( state.stale ) {
+							stopWatching();
+							setButtons( 'paused' );
+							phase( AOUWAL.i18n.interrupted );
+							log( AOUWAL.i18n.interrupted );
+							return;
+						}
+
+						if ( ! state.running ) {
+							stopWatching();
+							return;
+						}
+
+						var done = state.counts && state.counts.done ? state.counts.done : 0;
+						if ( done !== lastCount ) {
+							lastCount   = done;
+							lastChanged = Date.now();
+							return;
+						}
+
+						if ( Date.now() - lastChanged > 90000 ) {
+							stopWatching();
+							setButtons( 'paused' );
+							phase( AOUWAL.i18n.interrupted );
+							log( AOUWAL.i18n.interrupted );
+						}
+					} );
+			}, 15000 );
+		}
+
+		function stopWatching() {
+			if ( watchTimer ) {
+				window.clearInterval( watchTimer );
+				watchTimer = null;
+			}
+		}
+
 		$( '#aouwal-resume' ).on( 'click', function () {
 			if ( ! jobId ) {
 				return;
 			}
+			stopWatching();
 			stopped = false;
 			$( '#aouwal-resume' ).prop( 'disabled', true );
 			$( '#aouwal-cancel' ).prop( 'disabled', true );
@@ -366,6 +484,9 @@
 			}
 			stopped = false;
 			jobId   = id;
+			try {
+				window.sessionStorage.removeItem( logKey );
+			} catch ( e ) {}
 			$button.prop( 'disabled', true );
 			$( '#aouwal-progress' ).removeAttr( 'hidden' );
 			$( '#aouwal-result' ).attr( 'hidden', 'hidden' ).empty();
