@@ -2711,6 +2711,32 @@ class AOUWAL_Deploy {
 				}
 			}
 
+			if ( 401 === $code ) {
+				// GitHub answers an expired, revoked or mistyped token with the
+				// same terse "Bad credentials", so name the likely cause.
+				return new WP_Error(
+					'aouwal_github_auth',
+					sprintf(
+						/* translators: %s: message returned by GitHub. */
+						__( 'GitHub rejected the access token: %s. A personal access token can expire or be revoked, so create a new token and check the connection again.', 'aouwal-static-site-export' ),
+						$message
+					),
+					array( 'status' => $code )
+				);
+			}
+
+			if ( 403 === $code ) {
+				return new WP_Error(
+					'aouwal_github_scope',
+					sprintf(
+						/* translators: %s: message returned by GitHub. */
+						__( 'GitHub refused the request: %s. The token may be missing a permission it needs, such as contents read and write, or it may not have access to this repository.', 'aouwal-static-site-export' ),
+						$message
+					),
+					array( 'status' => $code )
+				);
+			}
+
 			return new WP_Error( 'aouwal_github_http', $message, array( 'status' => $code ) );
 		}
 

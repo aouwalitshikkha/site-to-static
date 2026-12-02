@@ -78,8 +78,10 @@
 		progress( 100, label, 'done' );
 	}
 
-	function progressError( label ) {
-		progress( 100, label, 'error' );
+	// The result box already prints the failure text, so the bar turns red
+	// without repeating the same sentence underneath it.
+	function progressError() {
+		progress( 100, '', 'error' );
 	}
 
 	function repoSelect() {
