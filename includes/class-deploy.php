@@ -712,21 +712,13 @@ class AOUWAL_Deploy {
 	protected static function rollback_github( array $pub, array $job ) {
 		$tree = isset( $pub['tree'] ) ? (string) $pub['tree'] : '';
 		if ( '' === $tree ) {
-			$result = self::deploy_github( (string) $job['id'] );
-			if ( ! empty( $result['ok'] ) ) {
-				$result['message'] = __( 'GitHub had no stored tree for that publication, so the old export was pushed again. ', 'aouwal-static-site-export' ) . $result['message'];
-			}
-			return $result;
+			return self::repush_export( (string) $job['id'], __( 'GitHub had no stored tree for that publication, so the old export was pushed again. Files that are not in it are left in place. ', 'aouwal-static-site-export' ) );
 		}
 
 		$branch = (string) self::get( 'github_branch', 'main' );
 		$ref    = self::request( 'GET', self::repo_path( '/git/ref/heads/' . self::encode_ref( $branch ) ) );
 		if ( is_wp_error( $ref ) || empty( $ref['object']['sha'] ) ) {
-			$result = self::deploy_github( (string) $job['id'] );
-			if ( ! empty( $result['ok'] ) ) {
-				$result['message'] = __( 'The branch head could not be read, so the old export was pushed again. ', 'aouwal-static-site-export' ) . $result['message'];
-			}
-			return $result;
+			return self::repush_export( (string) $job['id'], __( 'The branch head could not be read, so the old export was pushed again. Files that are not in it are left in place. ', 'aouwal-static-site-export' ) );
 		}
 
 		$head   = (string) $ref['object']['sha'];
@@ -783,6 +775,27 @@ class AOUWAL_Deploy {
 			substr( (string) $commit['sha'], 0, 7 ),
 			(string) $job['id']
 		);
+
+		return $result;
+	}
+
+	/**
+	 * Re-push an old export for a publication without a usable tree.
+	 *
+	 * Pruning is deliberately left alone here. Deleting every remote file that
+	 * is not in the export would also remove files the repository owns, such as
+	 * a README, so a fallback rollback keeps them and says so instead.
+	 *
+	 * @param string $job_id Job ID of the publication.
+	 * @param string $prefix Message prepended to the push result.
+	 * @return array Result row.
+	 */
+	protected static function repush_export( $job_id, $prefix ) {
+		$result = self::deploy_github( $job_id );
+
+		if ( ! empty( $result['ok'] ) ) {
+			$result['message'] = $prefix . $result['message'];
+		}
 
 		return $result;
 	}
