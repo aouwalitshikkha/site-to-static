@@ -170,7 +170,13 @@
 			$select.prop( 'selectedIndex', 0 );
 		}
 
-		syncRepoFields();
+		// Only adopt the repository defaults when no repository was stored.
+		// On a reload the saved owner and branch must survive, otherwise a
+		// custom branch would silently snap back to the repository default.
+		if ( ! current ) {
+			syncRepoFields();
+		}
+
 		return repos.length;
 	}
 
@@ -233,7 +239,7 @@
 	}
 
 	// Verify the repository that is currently selected.
-	function verifyRepo() {
+	function verifyRepo( onDone ) {
 		var repo = repoSelect().val();
 		if ( ! repo ) {
 			return;
@@ -242,10 +248,37 @@
 		runTest( null, function ( ok, message ) {
 			if ( ok ) {
 				progressDone( i18n.ready || 'Ready to save.' );
+				if ( onDone ) {
+					onDone();
+				}
 			} else {
 				progressError( message || i18n.testFail || 'The connection test failed.' );
 			}
 		} );
+	}
+
+	// A successful check is the confirmation: save without asking for a click.
+	var autoSaving = false;
+
+	function autoSave() {
+		var $form = $( 'form.aouwal-deploy-target-form' );
+		var $save = $( '#aouwal-deploy-save' );
+		if ( autoSaving || ! $form.length || ! isGithubForm() || ! $save.length || $save.prop( 'disabled' ) ) {
+			return;
+		}
+		autoSaving = true;
+		$form[0].submit();
+	}
+
+	function isGithubForm() {
+		return $( '#aouwal-github-repo-card' ).length > 0;
+	}
+
+	// Reopen the credential fields after they were verified once.
+	function revealCredentials() {
+		$( '#aouwal-github-credentials' ).prop( 'hidden', false );
+		$( '#aouwal-github-credentials-actions' ).prop( 'hidden', false );
+		$( '#aouwal-github-credentials-summary' ).prop( 'hidden', true );
 	}
 
 	$( function () {
@@ -312,7 +345,8 @@
 				$box
 					.addClass( 'is-success' )
 					.text( fmt( i18n.accountOk || 'Connected as @%s.', login ) + ' ' + fmt( i18n.reposFound || '%s repositories loaded.', count ) );
-				verifyRepo();
+				// Credentials are proven, so save them and let the card collapse.
+				verifyRepo( autoSave );
 			} ).fail( function () {
 				$box.addClass( 'is-error' ).text( i18n.error || 'The request did not reach the server.' );
 				progressError( i18n.error || 'The request did not reach the server.' );
@@ -322,10 +356,23 @@
 			} );
 		} );
 
-		// Picking another repository re-verifies it.
+		// Picking another repository re-verifies it and saves just that change.
 		$( document ).on( 'change', '#aouwal_github_repo', function () {
 			syncRepoFields();
-			verifyRepo();
+			verifyRepo( autoSave );
+		} );
+
+		// A new branch name is verified and saved the same way.
+		$( document ).on( 'change', '#aouwal_github_branch', function () {
+			if ( repoSelect().val() ) {
+				verifyRepo( autoSave );
+			}
+		} );
+
+		// The verified credentials collapse into one line; this reopens them.
+		$( document ).on( 'click', '.aouwal-github-change-credentials', function () {
+			revealCredentials();
+			$( '#aouwal_github_token' ).trigger( 'focus' );
 		} );
 
 		// Accept "owner/repository" in the free-text field.

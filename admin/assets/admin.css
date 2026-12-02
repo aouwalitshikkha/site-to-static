@@ -1334,6 +1334,30 @@
 	margin: 16px 0 0;
 }
 
+/* Verified credentials collapse into one line; the link reopens the fields. */
+.aouwal-github-credentials-summary {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px 12px;
+	margin: 14px 0 6px;
+	padding: 10px 14px;
+	border-radius: 10px;
+	background: #ecfdf5;
+	color: #065f46;
+	font-size: 13px;
+}
+
+.aouwal-github-credentials-summary .button-link {
+	color: #065f46;
+	text-decoration: underline;
+}
+
+/* The hidden attribute has to win over the table display rules. */
+.aouwal-deploy-target-view [hidden] {
+	display: none !important;
+}
+
 /* GitHub check progress: the account call, the repository list and the
    repository verification each take a moment, so the bar shows the stage and
    keeps moving while a request is in flight. */

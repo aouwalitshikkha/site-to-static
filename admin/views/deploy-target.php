@@ -35,6 +35,9 @@ $aouwal_is_github   = ( 'github' === $aouwal_active_target );
 $aouwal_github_repo = $aouwal_is_github ? (string) $aouwal_deploy['github_repo'] : '';
 $aouwal_step_two    = ! $aouwal_is_github || '' !== $aouwal_github_repo || $aouwal_check_ok;
 $aouwal_has_token   = AOUWAL_Deploy::has_token();
+// Once the credentials have been verified they stay out of the way: the
+// account is shown as one line with a link that reopens the fields.
+$aouwal_credentials_ready = $aouwal_is_github && $aouwal_has_token && $aouwal_check_ok;
 ?>
 <div class="aouwal-deploy aouwal-deploy-target-view">
 	<p class="aouwal-back-link">
@@ -66,6 +69,23 @@ $aouwal_has_token   = AOUWAL_Deploy::has_token();
 			</div>
 			<p class="description"><?php echo esc_html( $aouwal_target['description'] ); ?></p>
 
+			<?php if ( $aouwal_is_github ) : ?>
+				<p class="aouwal-github-credentials-summary" id="aouwal-github-credentials-summary" <?php echo $aouwal_credentials_ready ? '' : 'hidden'; ?>>
+					<span class="aouwal-github-credentials-account">
+						<?php
+						printf(
+							/* translators: %s: GitHub account name. */
+							esc_html__( 'Signed in as @%s. The token is saved and encrypted.', 'aouwal-static-site-export' ),
+							esc_html( (string) $aouwal_deploy['github_owner'] )
+						);
+						?>
+					</span>
+					<button type="button" class="button-link aouwal-github-change-credentials">
+						<?php esc_html_e( 'Change token or username', 'aouwal-static-site-export' ); ?>
+					</button>
+				</p>
+			<?php endif; ?>
+
 			<table class="form-table" role="presentation">
 				<?php if ( ! $aouwal_is_github ) : ?>
 					<tr>
@@ -86,6 +106,7 @@ $aouwal_has_token   = AOUWAL_Deploy::has_token();
 				<?php endif; ?>
 
 				<?php if ( $aouwal_is_github ) : ?>
+					<tbody id="aouwal-github-credentials" <?php echo $aouwal_credentials_ready ? 'hidden' : ''; ?>>
 					<tr>
 						<th scope="row"><label for="aouwal_github_owner"><?php esc_html_e( 'GitHub username', 'aouwal-static-site-export' ); ?></label></th>
 						<td>
@@ -105,6 +126,7 @@ $aouwal_has_token   = AOUWAL_Deploy::has_token();
 							<?php endif; ?>
 						</td>
 					</tr>
+					</tbody>
 				<?php elseif ( 'cloudflare' === $aouwal_active_target ) : ?>
 					<tr>
 						<th scope="row"><label for="aouwal_cloudflare_account_id"><?php esc_html_e( 'Account ID', 'aouwal-static-site-export' ); ?></label></th>
@@ -208,22 +230,24 @@ $aouwal_has_token   = AOUWAL_Deploy::has_token();
 			</table>
 
 			<?php if ( $aouwal_is_github ) : ?>
-				<div class="aouwal-deploy-settings-actions">
-					<button type="button" class="button button-primary aouwal-deploy-github-check">
-						<?php esc_html_e( 'Check connection', 'aouwal-static-site-export' ); ?>
-					</button>
-					<span class="spinner" id="aouwal-github-check-spinner" aria-hidden="true"></span>
-				</div>
+				<div id="aouwal-github-credentials-actions" <?php echo $aouwal_credentials_ready ? 'hidden' : ''; ?>>
+					<div class="aouwal-deploy-settings-actions">
+						<button type="button" class="button button-primary aouwal-deploy-github-check">
+							<?php esc_html_e( 'Check connection', 'aouwal-static-site-export' ); ?>
+						</button>
+						<span class="spinner" id="aouwal-github-check-spinner" aria-hidden="true"></span>
+					</div>
 
-				<div class="aouwal-deploy-progress" id="aouwal-github-progress" hidden>
-					<div class="aouwal-deploy-progress-bar" id="aouwal-github-progress-bar"></div>
-				</div>
-				<p class="aouwal-deploy-progress-label" id="aouwal-github-progress-label" role="status" aria-live="polite"></p>
+					<div class="aouwal-deploy-progress" id="aouwal-github-progress" hidden>
+						<div class="aouwal-deploy-progress-bar" id="aouwal-github-progress-bar"></div>
+					</div>
+					<p class="aouwal-deploy-progress-label" id="aouwal-github-progress-label" role="status" aria-live="polite"></p>
 
-				<div class="aouwal-deploy-test-result aouwal-github-account-result" role="status" aria-live="polite"></div>
-				<p class="description">
-					<?php esc_html_e( 'Enter your GitHub username and a personal access token, then check the connection. The repository list appears once GitHub accepts the token, so nothing is stored until you save.', 'aouwal-static-site-export' ); ?>
-				</p>
+					<div class="aouwal-deploy-test-result aouwal-github-account-result" role="status" aria-live="polite"></div>
+					<p class="description">
+						<?php esc_html_e( 'Enter your GitHub username and a personal access token, then check the connection. The repository list appears once GitHub accepts the token, and the settings are saved as soon as the check passes.', 'aouwal-static-site-export' ); ?>
+					</p>
+				</div>
 			<?php else : ?>
 				<p class="description aouwal-deploy-save-hint" id="aouwal-deploy-save-hint">
 					<?php if ( $aouwal_check_ok ) : ?>
