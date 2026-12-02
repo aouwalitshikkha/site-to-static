@@ -4,7 +4,7 @@ Tags: static site generator, static html, cloudflare pages, jamstack, netlify
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.17.0
+Stable tag: 2.0.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -33,42 +33,42 @@ You keep WordPress as the editing tool and publish the result as a static site.
 
 = What the plugin does =
 
-| Capability | Where | What it does |
+| Capability | Available | What it does |
 | --- | --- | --- |
-| Full export | Export | Crawls every page and asset into static HTML. |
-| Changed-only export | Settings | Re-exports only modified posts, their archives and changed assets. |
-| URL discovery | Settings | Posts, pages, CPTs, taxonomy, author and date archives, extra URLs. |
-| Asset localization | Automatic | Downloads CSS, JS, images and fonts, rewrites `url()` and `@import`. |
-| HTML cleanup | Settings | Removes API links, generator tags, comment forms, disabled archive and feed links. |
-| 404 page | Settings | Theme 404 or a built-in page, both with `noindex`. |
-| sitemap.xml and robots.txt | Automatic | Written from the URLs that were actually exported. |
-| llms.txt | Settings | AI-readable index of the exported pages. |
-| Custom `_headers` | Settings | Merged ahead of the generated cache rules. |
-| `.htaccess` and nginx rules | Settings | Apache file in the ZIP plus a copyable nginx snippet. |
-| Minify and gzip | Settings | Conservative HTML minifier and `.gz` sidecars. |
-| Deploy to GitHub | Deploy | Verified setup, one commit per deployment, optional prune. |
-| Deploy to Cloudflare Pages | Deploy | Direct upload, changed assets only, optional zone cache purge. |
-| Deploy to Netlify | Deploy | Digest deploy, uploads only what Netlify lacks. |
-| Rollback | History | Restores an earlier publication on its host. |
-| Export history | History | Every kept export with its ZIP and status. |
-| Restore | History | Makes an older export the active snapshot without crawling. |
-| Verify | Export | Checks the output folder against the ZIP manifest. |
-| Audit | Export | Reports broken links, missing assets and redirect problems. |
-| Compare | Compare | File diff and side-by-side preview of two exports. |
-| Scheduled exports | Settings | Publish-triggered, hourly, twice daily, daily or every 1-168 hours. |
-| Static mode | Settings | Serves the last export from WordPress, with a maximum age. |
-| Pause, resume, cancel | Export | Stops and continues a crawl without losing finished pages. |
-| WP-CLI | Terminal | Full automation of export, history and deployment. |
-| Additional URLs | Settings | Include pages that are not in the WordPress URL set. |
-| URL exclusions | Settings | Skip paths, prefixes or patterns. |
-| Redirect files | Automatic | `_redirects` and `_headers` for Cloudflare Pages and Netlify. |
-| Manifest icons | Automatic | Web app manifest icons are localized like other assets. |
-| Responsive images | Automatic | `srcset`, `sizes` and `picture`/`source` kept and rewritten. |
-| SEO tags kept | Automatic | Canonical, hreflang, Open Graph, Twitter cards and JSON-LD survive the export. |
-| Export lock | Automatic | A second run cannot start while one is running. |
-| Network controls | Settings | Timeout, delay between requests, TLS mode, custom origin and Basic Auth. |
-| SSRF guard | Automatic | Every redirect hop and resolved A/AAAA record is validated before a fetch. |
-| File writing | Automatic | Every write is checked, so an unwritable page is reported, not marked done. |
+| Full export | Yes | Crawls every page and asset into static HTML. |
+| Changed-only export | Yes | Re-exports only modified posts, their archives and changed assets. |
+| URL discovery | Yes | Posts, pages, CPTs, taxonomy, author and date archives, extra URLs. |
+| Asset localization | Yes | Downloads CSS, JS, images and fonts, rewrites `url()` and `@import`. |
+| HTML cleanup | Yes | Removes API links, generator tags, comment forms, disabled archive and feed links. |
+| 404 page | Yes | Theme 404 or a built-in page, both with `noindex`. |
+| sitemap.xml and robots.txt | Yes | Written from the URLs that were actually exported. |
+| llms.txt | Yes | AI-readable index of the exported pages. |
+| Custom `_headers` | Yes | Merged ahead of the generated cache rules. |
+| `.htaccess` and nginx rules | Yes | Apache file in the ZIP plus a copyable nginx snippet. |
+| Minify and gzip | Yes | Conservative HTML minifier and `.gz` sidecars. |
+| Deploy to GitHub | Yes | Verified setup, one commit per deployment, optional prune. |
+| Deploy to Cloudflare Pages | Yes | Direct upload, changed assets only, optional zone cache purge. |
+| Deploy to Netlify | Yes | Digest deploy, uploads only what Netlify lacks. |
+| Rollback | Yes | Restores an earlier publication on its host. |
+| Export history | Yes | Every kept export with its ZIP and status. |
+| Restore | Yes | Makes an older export the active snapshot without crawling. |
+| Verify | Yes | Checks the output folder against the ZIP manifest. |
+| Audit | Yes | Reports broken links, missing assets and redirect problems. |
+| Compare | Yes | File diff and side-by-side preview of two exports. |
+| Scheduled exports | Yes | Publish-triggered, hourly, twice daily, daily or every 1-168 hours. |
+| Static mode | Yes | Serves the last export from WordPress, with a maximum age. |
+| Pause, resume, cancel | Yes | Stops and continues a crawl without losing finished pages. |
+| WP-CLI | Yes | Full automation of export, history and deployment. |
+| Additional URLs | Yes | Include pages that are not in the WordPress URL set. |
+| URL exclusions | Yes | Skip paths, prefixes or patterns. |
+| Redirect files | Yes | `_redirects` and `_headers` for Cloudflare Pages and Netlify. |
+| Manifest icons | Yes | Web app manifest icons are localized like other assets. |
+| Responsive images | Yes | `srcset`, `sizes` and `picture`/`source` kept and rewritten. |
+| SEO tags kept | Yes | Canonical, hreflang, Open Graph, Twitter cards and JSON-LD survive the export. |
+| Export lock | Yes | A second run cannot start while one is running. |
+| Network controls | Yes | Timeout, delay between requests, TLS mode, custom origin and Basic Auth. |
+| SSRF guard | Yes | Every redirect hop and resolved A/AAAA record is validated before a fetch. |
+| File writing | Yes | Every write is checked, so an unwritable page is reported, not marked done. |
 
 = Export WordPress to static HTML =
 
@@ -390,6 +390,20 @@ From the command line, run `wp aouwal-static-export retry`. Add `--batch=5` to l
 
 == Changelog ==
 
+= 2.0.0 =
+
+* New: rebuilt admin with eight screens (Overview, Export, Compare, Log, History, Settings, Deploy, Help), full-width cards and toast notices.
+* New: Overview is a working hub. Run an export with the saved settings, deploy to any configured host, and see the latest deployments, publication history and recent builds.
+* New: History tab lists every kept export (ZIP, restore) and every publication (status, rollback).
+* New: verified two-step deployment for GitHub, Cloudflare Pages and Netlify. Credentials are proven first, then the destination appears; a passing check saves the settings.
+* New: export operations in the admin and WP-CLI: restore, integrity verify, audit, compare and publication rollback.
+* New: settings for 'Exports on Overview', 'Publications on Overview' and 'Keep last publications'.
+* Improved: export progress counts skipped items, Resume is offered after 90 seconds without progress, and the completion notice appears once per run.
+* Fixed: automatic deployments are recorded in the publication history, and deployments that change nothing no longer create entries.
+* Fixed: a failed repository tree read reported an error instead of uploading the whole export again.
+* Fixed: an expired or revoked token is explained, marks the host 'Bad configuration' and hides the destination step until it is proven again.
+* Fixed: consistent spacing between cards on every screen.
+* Readme, README and the translation template updated.
 = 1.17.0 =
 * New: custom `_headers` rules. Enter `_headers` syntax in Settings and it is merged before the generated cache rules, so a matching path can override cache, add security headers, `X-Robots-Tag`, CSP or CORS. Invalid input is rejected with a notice and the previous value is kept.
 * New: custom automatic export interval from 1 to 168 hours, in addition to hourly, twice daily and daily. Changing the number reschedules the WP-Cron event.
@@ -603,6 +617,9 @@ From the command line, run `wp aouwal-static-export retry`. Add `--batch=5` to l
 
 == Upgrade Notice ==
 
+= 2.0.0 =
+
+The admin is rebuilt around Overview, Export, History, Settings and Deploy. No action needed: settings, jobs and deployments carry over, there is no database change, and the new options default to the current behaviour.
 = 1.17.0 =
 Adds custom `_headers` rules, a custom 1-168 hour export interval, and Apache `.htaccess` / copyable nginx rules for static hosting. All new settings are opt-in; existing exports are unchanged.
 

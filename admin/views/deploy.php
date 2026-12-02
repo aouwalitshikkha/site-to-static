@@ -32,10 +32,10 @@ if ( empty( $aouwal_uploads['error'] ) && ! empty( $aouwal_uploads['baseurl'] ) 
 		$aouwal_export_rel    = trailingslashit( (string) wp_parse_url( $aouwal_uploads['baseurl'], PHP_URL_PATH ) ) . 'aouwal-static-site-export/';
 	}
 }
-$aouwal_deploy       = AOUWAL_Deploy::all();
-$aouwal_targets_map  = AOUWAL_Deploy::targets();
-$aouwal_targets      = AOUWAL_Deploy::enabled_targets();
-$aouwal_can_deploy   = $aouwal_last && isset( $aouwal_last['phase'] ) && AOUWAL_Exporter::PHASE_DONE === $aouwal_last['phase'];
+$aouwal_deploy      = AOUWAL_Deploy::all();
+$aouwal_targets_map = AOUWAL_Deploy::targets();
+$aouwal_targets     = AOUWAL_Deploy::enabled_targets();
+$aouwal_can_deploy  = $aouwal_last && isset( $aouwal_last['phase'] ) && AOUWAL_Exporter::PHASE_DONE === $aouwal_last['phase'];
 
 $aouwal_deploy_url = add_query_arg(
 	array(

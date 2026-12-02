@@ -284,7 +284,7 @@ if ( $aouwal_static_on && ! $aouwal_done_jobs ) {
 							<button type="button" class="button aouwal-deploy-target" data-target="<?php echo esc_attr( $aouwal_target_key ); ?>" data-job="<?php echo $aouwal_deployable_job ? esc_attr( $aouwal_deployable_job['id'] ) : ''; ?>" <?php disabled( ! $aouwal_deployable_job ); ?>>
 								<?php
 								printf(
-									/* translators: %s: deployment target name. */
+									/* translators: %s: deployment target name, such as GitHub or Netlify. */
 									esc_html__( 'Deploy to %s', 'aouwal-static-site-export' ),
 									esc_html( $aouwal_target_label )
 								);

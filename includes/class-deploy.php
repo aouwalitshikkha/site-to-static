@@ -1908,7 +1908,7 @@ class AOUWAL_Deploy {
 				return self::fail_result(
 					'netlify',
 					sprintf(
-						/* translators: 1: file path, 2: Netlify error text. */
+						/* translators: 1: file path, 2: upload error text. */
 						__( 'Uploading %1$s failed: %2$s', 'aouwal-static-site-export' ),
 						$relative,
 						self::netlify_error( $write )
@@ -2394,7 +2394,7 @@ class AOUWAL_Deploy {
 				return self::fail_result(
 					'github',
 					sprintf(
-					/* translators: 1: file path, 2: GitHub error text. */
+					/* translators: 1: file path, 2: upload error text. */
 						__( 'Uploading %1$s failed: %2$s', 'aouwal-static-site-export' ),
 						$relative,
 						self::error_message( $blob )

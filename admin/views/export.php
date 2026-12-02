@@ -289,7 +289,7 @@ $aouwal_log_url     = add_query_arg(
 						<td>
 							<?php
 							printf(
-								/* translators: 1: exported pages, 2: failed items. */
+								/* translators: 1: finished pages, 2: failed pages. */
 								esc_html__( '%1$s done, %2$s failed', 'aouwal-static-site-export' ),
 								esc_html( number_format_i18n( (int) $aouwal_counts['done'] + (int) $aouwal_counts['skipped'] ) ),
 								esc_html( number_format_i18n( (int) $aouwal_counts['error'] ) )
