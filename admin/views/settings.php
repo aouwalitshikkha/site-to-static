@@ -268,8 +268,6 @@ unset( $aouwal_post_types['attachment'] );
 				<p class="description"><?php esc_html_e( 'Optional _headers syntax. Put a path on its own line, then indented "Name: value" lines. These rules are written before the default cache rules, so a matching path can override them. Leave blank to use only the defaults.', 'aouwal-static-site-export' ); ?></p>
 			</td>
 		</tr>
-			</td>
-		</tr>
 		<tr>
 			<th scope="row"><?php esc_html_e( '404 page', 'aouwal-static-site-export' ); ?></th>
 			<td>
@@ -316,6 +314,34 @@ unset( $aouwal_post_types['attachment'] );
 				<?php if ( $aouwal_pending_run ) : ?>
 					<p><strong><?php esc_html_e( 'Queued after the last change:', 'aouwal-static-site-export' ); ?></strong> <?php echo esc_html( wp_date( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), (int) $aouwal_pending_run ) ); ?></p>
 				<?php endif; ?>
+			</td>
+		</tr>
+		<tr>
+			<th scope="row"><label for="aouwal_keep_exports"><?php esc_html_e( 'Keep last exports', 'aouwal-static-site-export' ); ?></label></th>
+			<td>
+				<input type="number" min="1" max="50" step="1" id="aouwal_keep_exports" name="aouwal_settings[keep_exports]" value="<?php echo esc_attr( $aouwal['keep_exports'] ); ?>" class="small-text" />
+				<p class="description"><?php esc_html_e( 'Old exports and their ZIP files are removed after a new export finishes. The active snapshot, the changed-only baseline and any rollback candidate are always kept. Lower this on small disks; the default is 5.', 'aouwal-static-site-export' ); ?></p>
+			</td>
+		</tr>
+		<tr>
+			<th scope="row"><label for="aouwal_history_show"><?php esc_html_e( 'Exports on Overview', 'aouwal-static-site-export' ); ?></label></th>
+			<td>
+				<input type="number" min="1" max="20" step="1" id="aouwal_history_show" name="aouwal_settings[history_show]" value="<?php echo esc_attr( $aouwal['history_show'] ); ?>" class="small-text" />
+				<p class="description"><?php esc_html_e( 'How many exports the Overview list shows. Every kept export stays on the History tab. The default is 3.', 'aouwal-static-site-export' ); ?></p>
+			</td>
+		</tr>
+		<tr>
+			<th scope="row"><label for="aouwal_publications_show"><?php esc_html_e( 'Publications on Overview', 'aouwal-static-site-export' ); ?></label></th>
+			<td>
+				<input type="number" min="1" max="20" step="1" id="aouwal_publications_show" name="aouwal_settings[publications_show]" value="<?php echo esc_attr( $aouwal['publications_show'] ); ?>" class="small-text" />
+				<p class="description"><?php esc_html_e( 'How many publications the Overview list shows. Every kept publication stays on the History tab. The default is 3.', 'aouwal-static-site-export' ); ?></p>
+			</td>
+		</tr>
+		<tr>
+			<th scope="row"><label for="aouwal_publications_keep"><?php esc_html_e( 'Keep last publications', 'aouwal-static-site-export' ); ?></label></th>
+			<td>
+				<input type="number" min="1" max="100" step="1" id="aouwal_publications_keep" name="aouwal_settings[publications_keep]" value="<?php echo esc_attr( $aouwal['publications_keep'] ); ?>" class="small-text" />
+				<p class="description"><?php esc_html_e( 'How many publications are remembered per host for rollback. The live publication is always kept. The default is 10.', 'aouwal-static-site-export' ); ?></p>
 			</td>
 		</tr>
 	</table>
