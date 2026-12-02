@@ -1,6 +1,6 @@
 # Aouwal Static Site Export – Static Site Generator
 
-**By [Abdul Aouwal](https://abdulaouwal.com) – Technical SEO Consultant**
+**By [Abdul Aouwal](https://abdulaouwal.com) - Technical SEO Consultant**
 
 [![WordPress.org](https://img.shields.io/badge/WordPress.org-Aouwal%20Static%20Site%20Export-21759b?logo=wordpress&logoColor=white)](https://wordpress.org/plugins/aouwal-static-site-export/)
 [![License](https://img.shields.io/badge/license-GPL--2.0--or--later-blue)](https://www.gnu.org/licenses/gpl-2.0.html)
@@ -38,28 +38,28 @@ You keep WordPress as the editing tool and publish the result as a static site. 
 | Capability | Where | What it does |
 | --- | --- | --- |
 | Full export | Export | Crawls every page and asset into static HTML. |
-| Changed-only export | Settings → Export mode | Re-exports only modified posts, their archives and changed assets. |
-| URL discovery | Settings → Assets & URLs | Posts, pages, CPTs, taxonomy, author and date archives, extra URLs. |
+| Changed-only export | Settings > Export mode | Re-exports only modified posts, their archives and changed assets. |
+| URL discovery | Settings > Assets & URLs | Posts, pages, CPTs, taxonomy, author and date archives, extra URLs. |
 | Asset localization | Automatic | Downloads CSS, JS, images and fonts, rewrites `url()`, `@import` and `srcset`. |
-| Uploads path rewrite | Settings → Paths | Serves media from a shorter folder instead of `/wp-content/uploads/`. |
-| HTML cleanup | Settings → Cleanup | Removes API links, generator tags, comment forms, disabled archive and feed links. |
-| 404 page | Settings → 404 page | Theme 404 or a built-in page, both with `noindex` and a working base path. |
+| Uploads path rewrite | Settings > Paths | Serves media from a shorter folder instead of `/wp-content/uploads/`. |
+| HTML cleanup | Settings > Cleanup | Removes API links, generator tags, comment forms, disabled archive and feed links. |
+| 404 page | Settings > 404 page | Theme 404 or a built-in page, both with `noindex` and a working base path. |
 | `sitemap.xml` / `robots.txt` | Automatic | Written from the URLs that were actually exported. |
 | `llms.txt` | Settings | AI-readable index of the exported pages. |
-| Custom `_headers` | Settings → Output | `_headers` syntax merged ahead of the generated cache rules. |
-| `.htaccess` and nginx rules | Settings → Server rules | Apache file in the ZIP plus a copyable nginx snippet for 404, cache and compression. |
-| Minify and gzip | Settings → Performance | Conservative HTML minifier and `.gz` sidecars for static hosting. |
+| Custom `_headers` | Settings > Output | `_headers` syntax merged ahead of the generated cache rules. |
+| `.htaccess` and nginx rules | Settings > Server rules | Apache file in the ZIP plus a copyable nginx snippet for 404, cache and compression. |
+| Minify and gzip | Settings > Performance | Conservative HTML minifier and `.gz` sidecars for static hosting. |
 | Deploy to GitHub | Deploy | Verified setup, one commit per deployment, optional prune. |
 | Deploy to Cloudflare Pages | Deploy | Direct upload, only changed assets, optional zone cache purge. |
 | Deploy to Netlify | Deploy | Digest deploy, uploads only what Netlify does not already have. |
 | Rollback | History | Restores an earlier publication on its host. |
 | Export history | History | Every kept export with its ZIP and status. |
 | Restore | History | Makes an older export the active snapshot without crawling. |
-| Verify | Export → Previous exports | Checks the output folder against the ZIP manifest. |
-| Audit | Export → Previous exports | Reports broken links, missing assets and redirect problems. |
+| Verify | Export > Previous exports | Checks the output folder against the ZIP manifest. |
+| Audit | Export > Previous exports | Reports broken links, missing assets and redirect problems. |
 | Compare | Compare | File diff and side-by-side browser preview of two exports. |
-| Scheduled exports | Settings → Automatic exports | Publish-triggered, hourly, twice daily, daily or every 1–168 hours. |
-| Static mode | Settings → Static mode | Serves the last export from WordPress itself, with a TTL. |
+| Scheduled exports | Settings > Automatic exports | Publish-triggered, hourly, twice daily, daily or every 1-168 hours. |
+| Static mode | Settings > Static mode | Serves the last export from WordPress itself, with a TTL. |
 | Pause, resume, cancel | Export | Stops and continues a crawl without losing finished pages. |
 | Retry failed items | Export | Re-queues the URLs that failed in the last run. |
 | WP-CLI | Terminal | Full export, history, integrity and deployment automation. |
@@ -73,11 +73,11 @@ You keep WordPress as the editing tool and publish the result as a static site. 
 
 ## Installation
 
-1. In WordPress, go to **Plugins → Add New** and search for **Aouwal Static Site Export**.
+1. In WordPress, go to **Plugins > Add New** and search for **Aouwal Static Site Export**.
 2. Install and activate it.
-3. Open **Static Export → Overview** and run your first export.
+3. Open **Static Export > Overview** and run your first export.
 
-From a ZIP: **Plugins → Add New → Upload Plugin**, choose the archive, install and activate.
+From a ZIP: **Plugins > Add New > Upload Plugin**, choose the archive, install and activate.
 
 From Git:
 
@@ -88,9 +88,9 @@ git clone https://github.com/aouwalitshikkha/site-to-static.git aouwal-static-si
 
 ## Quick start
 
-1. **Overview → Run export.** The crawl works through your pages in batches; progress, log and per-URL results are one click away.
+1. **Overview > Run export.** The crawl works through your pages in batches; progress, log and per-URL results are one click away.
 2. **Download ZIP**, or keep the build for deploy and static mode.
-3. **Deploy → Configure a host**, prove the credentials, pick the destination, save and deploy.
+3. **Deploy**: configure a host, prove the credentials, pick the destination, save and deploy.
 
 ## Admin screens
 
@@ -109,8 +109,8 @@ git clone https://github.com/aouwalitshikkha/site-to-static.git aouwal-static-si
 
 Each host is configured in two steps on its own page:
 
-1. **Credentials** — the token (and account, for Cloudflare). *Check connection* proves it against the API.
-2. **Destination** — repository or project, branch, folder, options. The step only appears once the credentials pass, and a passing check saves the form for you.
+1. **Credentials**: the token (and account, for Cloudflare). *Check connection* proves it against the API.
+2. **Destination**: repository or project, branch, folder, options. The step only appears once the credentials pass, and a passing check saves the form for you.
 
 | Host | Credential | Destination | Notes |
 | --- | --- | --- | --- |
@@ -166,10 +166,10 @@ wp aouwal-static-export run --batch=10 --zip=/var/www/static/site.zip && unzip -
 | Archives | On | Taxonomy, author and date archives, and RSS feeds. |
 | Additional URLs / Exclusions | Empty | Extra pages to include, or paths to skip. |
 | Public URL | Empty | Base URL written into the export when it differs from the site URL. |
-| Batch size | 5 | URLs crawled per request, 1–50. |
-| Request timeout | 60 s | Per-request timeout, 1–120. |
-| Request delay | 0 ms | Pause between requests, 0–3000. |
-| Retries | 2 | Retries for timeouts, 408, 425, 429 and 5xx, 0–5. |
+| Batch size | 5 | URLs crawled per request, 1-50. |
+| Request timeout | 60 s | Per-request timeout, 1-120. |
+| Request delay | 0 ms | Pause between requests, 0-3000. |
+| Retries | 2 | Retries for timeouts, 408, 425, 429 and 5xx, 0-5. |
 | Maximum asset size | 25 MB | Larger assets fail instead of being written. |
 | Uploads path rewrite | Off | Serves media from a shorter folder. |
 | Minify HTML | Off | Conservative minifier; `<pre>`, `<textarea>` and scripts untouched. |
@@ -182,13 +182,13 @@ wp aouwal-static-export run --batch=10 --zip=/var/www/static/site.zip && unzip -
 | Exports on Overview | 3 | Rows in the Overview export list. |
 | Publications on Overview | 3 | Rows in the Overview publication list. |
 | Keep last publications | 10 | Publications remembered per host for rollback. |
-| Schedule | Off | Publish-triggered, hourly, twice daily, daily, or 1–168 hours. |
-| Static mode | Off | Serve the last export from WordPress, with a TTL of 1–720 hours. |
+| Schedule | Off | Publish-triggered, hourly, twice daily, daily, or 1-168 hours. |
+| Static mode | Off | Serve the last export from WordPress, with a TTL of 1-720 hours. |
 | Credit link | Off | Optional footer credit. |
 
 ## Large sites
 
-Discovery, crawl and ZIP packaging run in resumable chunks, so a 10,000-page site does not need one long request. Use changed-only exports after the first run, keep the batch size at 5–10 on shared hosting, and run from WP-CLI on a server with 512 MB or more.
+Discovery, crawl and ZIP packaging run in resumable chunks, so a 10,000-page site does not need one long request. Use changed-only exports after the first run, keep the batch size at 5-10 on shared hosting, and run from WP-CLI on a server with 512 MB or more.
 
 ## Not suitable for
 
@@ -199,10 +199,10 @@ Discovery, crawl and ZIP packaging run in resumable chunks, so a 10,000-page sit
 ## FAQ
 
 **How do I export WordPress to static HTML?**
-Open Static Export → Export, run the crawl, then download the ZIP or deploy it. The export contains `path/index.html` files plus localized assets.
+Open Static Export > Export, run the crawl, then download the ZIP or deploy it. The export contains `path/index.html` files plus localized assets.
 
 **Can I deploy to Netlify or Cloudflare Pages?**
-Yes. Deploy → Configure host → prove the token → pick the site or project. Both upload only what the host is missing.
+Yes. Deploy > Configure host > prove the token > pick the site or project. Both upload only what the host is missing.
 
 **What is a static site generator?**
 A tool that renders your pages to HTML once, ahead of time, so they can be served as files instead of being built on every request.
@@ -211,7 +211,7 @@ A tool that renders your pages to HTML once, ahead of time, so they can be serve
 Yes. Discovery, crawl and packaging are chunked and resumable; the readme on WordPress.org covers the numbers.
 
 **How do I roll back a bad deployment?**
-History → Rollback on the publication you want live. No crawl is involved.
+History > Rollback on the publication you want live. No crawl is involved.
 
 **Does it work with page builders like Elementor?**
 The plugin exports the rendered HTML, so builder output is included. Test your templates once; some widgets inject markup at runtime.
@@ -255,7 +255,7 @@ GPL-2.0-or-later. See [LICENSE](LICENSE).
 
 ## Author
 
-**Abdul Aouwal** — Technical SEO consultant.
+**Abdul Aouwal**, Technical SEO consultant.
 Website: <https://abdulaouwal.com>
 Plugin: <https://wordpress.org/plugins/aouwal-static-site-export/>
 Issues: <https://github.com/aouwalitshikkha/site-to-static/issues>
