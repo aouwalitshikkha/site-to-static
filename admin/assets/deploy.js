@@ -457,6 +457,11 @@
 			} ).done( function ( response ) {
 				if ( response && response.success && response.data ) {
 					showResults( response.data.results );
+					// A rejected token turns the card label to Bad configuration
+					// straight away instead of still claiming Enabled.
+					if ( response.data.status ) {
+						setStatus( response.data.status );
+					}
 				} else {
 					show( ( response && response.data && response.data.message ) || i18n.failed || 'Failed.', false );
 				}

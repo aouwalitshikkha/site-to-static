@@ -705,6 +705,9 @@ class AOUWAL_Admin {
 			array(
 				'ok'      => $ok,
 				'results' => $results,
+				// Lets the card label change from Enabled to Bad configuration
+				// without a reload when the host rejects the credentials.
+				'status'  => '' !== $target ? AOUWAL_Deploy::status( $target ) : null,
 			)
 		);
 	}

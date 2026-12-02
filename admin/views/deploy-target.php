@@ -33,8 +33,12 @@ if ( $aouwal_check ) {
 
 $aouwal_is_github   = ( 'github' === $aouwal_active_target );
 $aouwal_github_repo = $aouwal_is_github ? (string) $aouwal_deploy['github_repo'] : '';
-$aouwal_step_two    = ! $aouwal_is_github || '' !== $aouwal_github_repo || $aouwal_check_ok;
 $aouwal_has_token   = AOUWAL_Deploy::has_token();
+// Step 2 belongs to a connection that is known to work. It stays hidden until
+// a token exists and the last check did not fail, so nothing about the
+// repository can be edited against credentials that are known to be wrong.
+$aouwal_check_failed = $aouwal_check && empty( $aouwal_check['ok'] );
+$aouwal_step_two     = ! $aouwal_is_github || ( $aouwal_has_token && ! $aouwal_check_failed );
 // Once the credentials have been verified they stay out of the way: the
 // account is shown as one line with a link that reopens the fields.
 $aouwal_credentials_ready = $aouwal_is_github && $aouwal_has_token && $aouwal_check_ok;
@@ -396,9 +400,6 @@ $aouwal_credentials_ready = $aouwal_is_github && $aouwal_has_token && $aouwal_ch
 				</div>
 
 				<div class="aouwal-deploy-settings-actions">
-					<button type="button" class="button aouwal-deploy-test-target" data-target="<?php echo esc_attr( $aouwal_active_target ); ?>">
-						<?php esc_html_e( 'Test connection', 'aouwal-static-site-export' ); ?>
-					</button>
 					<button type="submit" class="button button-primary" id="aouwal-deploy-save" <?php disabled( ! $aouwal_check_ok ); ?>>
 						<?php esc_html_e( 'Save settings', 'aouwal-static-site-export' ); ?>
 					</button>

@@ -2303,6 +2303,13 @@ class AOUWAL_Deploy {
 			$deleted
 		);
 
+		// A push that worked proves the token works, so a rejection recorded by
+		// an earlier run no longer describes this target.
+		$check = self::check( 'github' );
+		if ( $check && empty( $check['ok'] ) ) {
+			self::clear_check( 'github' );
+		}
+
 		return $result;
 	}
 
@@ -2713,16 +2720,18 @@ class AOUWAL_Deploy {
 
 			if ( 401 === $code ) {
 				// GitHub answers an expired, revoked or mistyped token with the
-				// same terse "Bad credentials", so name the likely cause.
-				return new WP_Error(
-					'aouwal_github_auth',
-					sprintf(
-						/* translators: %s: message returned by GitHub. */
-						__( 'GitHub rejected the access token: %s. A personal access token can expire or be revoked, so create a new token and check the connection again.', 'aouwal-static-site-export' ),
-						$message
-					),
-					array( 'status' => $code )
+				// same terse "Bad credentials", so name the likely cause. The
+				// stored result is marked failed too, because a token that was
+				// accepted at setup is now known to be useless.
+				$auth = sprintf(
+					/* translators: %s: message returned by GitHub. */
+					__( 'GitHub rejected the access token: %s. A personal access token can expire or be revoked, so create a new token and check the connection again.', 'aouwal-static-site-export' ),
+					$message
 				);
+
+				self::record_check( 'github', false, $auth );
+
+				return new WP_Error( 'aouwal_github_auth', $auth, array( 'status' => $code ) );
 			}
 
 			if ( 403 === $code ) {
