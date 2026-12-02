@@ -2068,7 +2068,21 @@ class AOUWAL_Deploy {
 			}
 
 			$tree = self::request( 'GET', self::repo_path( '/git/trees/' . rawurlencode( $base_tree ) . '?recursive=1' ) );
-			if ( ! is_wp_error( $tree ) && empty( $tree['truncated'] ) && ! empty( $tree['tree'] ) && is_array( $tree['tree'] ) ) {
+			if ( is_wp_error( $tree ) ) {
+				// Without the remote file list every file looks new, which would
+				// upload the whole export again and commit an empty tree. Fail
+				// with the GitHub error instead so a retry is obvious.
+				return self::fail_result(
+					'github',
+					sprintf(
+						/* translators: %s: GitHub error text. */
+						__( 'Reading the repository file list failed: %s', 'aouwal-static-site-export' ),
+						self::error_message( $tree )
+					)
+				);
+			}
+
+			if ( empty( $tree['truncated'] ) && ! empty( $tree['tree'] ) && is_array( $tree['tree'] ) ) {
 				foreach ( $tree['tree'] as $entry ) {
 					if ( isset( $entry['type'], $entry['path'], $entry['sha'] ) && 'blob' === $entry['type'] ) {
 						$remote[ (string) $entry['path'] ] = (string) $entry['sha'];
