@@ -33,42 +33,40 @@ You keep WordPress as the editing tool and publish the result as a static site.
 
 = What the plugin does =
 
-| Capability | Available | What it does |
-| --- | --- | --- |
-| Full export | Yes | Crawls every page and asset into static HTML. |
-| Changed-only export | Yes | Re-exports only modified posts, their archives and changed assets. |
-| URL discovery | Yes | Posts, pages, CPTs, taxonomy, author and date archives, extra URLs. |
-| Asset localization | Yes | Downloads CSS, JS, images and fonts, rewrites `url()` and `@import`. |
-| HTML cleanup | Yes | Removes API links, generator tags, comment forms, disabled archive and feed links. |
-| 404 page | Yes | Theme 404 or a built-in page, both with `noindex`. |
-| sitemap.xml and robots.txt | Yes | Written from the URLs that were actually exported. |
-| llms.txt | Yes | AI-readable index of the exported pages. |
-| Custom `_headers` | Yes | Merged ahead of the generated cache rules. |
-| `.htaccess` and nginx rules | Yes | Apache file in the ZIP plus a copyable nginx snippet. |
-| Minify and gzip | Yes | Conservative HTML minifier and `.gz` sidecars. |
-| Deploy to GitHub | Yes | Verified setup, one commit per deployment, optional prune. |
-| Deploy to Cloudflare Pages | Yes | Direct upload, changed assets only, optional zone cache purge. |
-| Deploy to Netlify | Yes | Digest deploy, uploads only what Netlify lacks. |
-| Rollback | Yes | Restores an earlier publication on its host. |
-| Export history | Yes | Every kept export with its ZIP and status. |
-| Restore | Yes | Makes an older export the active snapshot without crawling. |
-| Verify | Yes | Checks the output folder against the ZIP manifest. |
-| Audit | Yes | Reports broken links, missing assets and redirect problems. |
-| Compare | Yes | File diff and side-by-side preview of two exports. |
-| Scheduled exports | Yes | Publish-triggered, hourly, twice daily, daily or every 1-168 hours. |
-| Static mode | Yes | Serves the last export from WordPress, with a maximum age. |
-| Pause, resume, cancel | Yes | Stops and continues a crawl without losing finished pages. |
-| WP-CLI | Yes | Full automation of export, history and deployment. |
-| Additional URLs | Yes | Include pages that are not in the WordPress URL set. |
-| URL exclusions | Yes | Skip paths, prefixes or patterns. |
-| Redirect files | Yes | `_redirects` and `_headers` for Cloudflare Pages and Netlify. |
-| Manifest icons | Yes | Web app manifest icons are localized like other assets. |
-| Responsive images | Yes | `srcset`, `sizes` and `picture`/`source` kept and rewritten. |
-| SEO tags kept | Yes | Canonical, hreflang, Open Graph, Twitter cards and JSON-LD survive the export. |
-| Export lock | Yes | A second run cannot start while one is running. |
-| Network controls | Yes | Timeout, delay between requests, TLS mode, custom origin and Basic Auth. |
-| SSRF guard | Yes | Every redirect hop and resolved A/AAAA record is validated before a fetch. |
-| File writing | Yes | Every write is checked, so an unwritable page is reported, not marked done. |
+* **Full export**: Crawls every page and asset into static HTML.
+* **Changed-only export**: Re-exports only modified posts, their archives and changed assets.
+* **URL discovery**: Posts, pages, CPTs, taxonomy, author and date archives, extra URLs.
+* **Asset localization**: Downloads CSS, JS, images and fonts, rewrites `url()` and `@import`.
+* **HTML cleanup**: Removes API links, generator tags, comment forms, disabled archive and feed links.
+* **404 page**: Theme 404 or a built-in page, both with `noindex`.
+* **sitemap.xml and robots.txt**: Written from the URLs that were actually exported.
+* **llms.txt**: AI-readable index of the exported pages.
+* **Custom `_headers`**: Merged ahead of the generated cache rules.
+* **`.htaccess` and nginx rules**: Apache file in the ZIP plus a copyable nginx snippet.
+* **Minify and gzip**: Conservative HTML minifier and `.gz` sidecars.
+* **Deploy to GitHub**: Verified setup, one commit per deployment, optional prune.
+* **Deploy to Cloudflare Pages**: Direct upload, changed assets only, optional zone cache purge.
+* **Deploy to Netlify**: Digest deploy, uploads only what Netlify lacks.
+* **Rollback**: Restores an earlier publication on its host.
+* **Export history**: Every kept export with its ZIP and status.
+* **Restore**: Makes an older export the active snapshot without crawling.
+* **Verify**: Checks the output folder against the ZIP manifest.
+* **Audit**: Reports broken links, missing assets and redirect problems.
+* **Compare**: File diff and side-by-side preview of two exports.
+* **Scheduled exports**: Publish-triggered, hourly, twice daily, daily or every 1-168 hours.
+* **Static mode**: Serves the last export from WordPress, with a maximum age.
+* **Pause, resume, cancel**: Stops and continues a crawl without losing finished pages.
+* **WP-CLI**: Full automation of export, history and deployment.
+* **Additional URLs**: Include pages that are not in the WordPress URL set.
+* **URL exclusions**: Skip paths, prefixes or patterns.
+* **Redirect files**: `_redirects` and `_headers` for Cloudflare Pages and Netlify.
+* **Manifest icons**: Web app manifest icons are localized like other assets.
+* **Responsive images**: `srcset`, `sizes` and `picture`/`source` kept and rewritten.
+* **SEO tags kept**: Canonical, hreflang, Open Graph, Twitter cards and JSON-LD survive the export.
+* **Export lock**: A second run cannot start while one is running.
+* **Network controls**: Timeout, delay between requests, TLS mode, custom origin and Basic Auth.
+* **SSRF guard**: Every redirect hop and resolved A/AAAA record is validated before a fetch.
+* **File writing**: Every write is checked, so an unwritable page is reported, not marked done.
 
 = Export WordPress to static HTML =
 
