@@ -1322,6 +1322,68 @@
 	margin: 16px 0 0;
 }
 
+/* GitHub check progress: the account call, the repository list and the
+   repository verification each take a moment, so the bar shows the stage and
+   keeps moving while a request is in flight. */
+.aouwal-deploy-progress {
+	position: relative;
+	height: 8px;
+	margin: 16px 0 6px;
+	border-radius: 999px;
+	background: #e2e8f0;
+	overflow: hidden;
+}
+
+.aouwal-deploy-progress-bar {
+	width: 0;
+	height: 100%;
+	border-radius: 999px;
+	background: var(--aouwal-indigo, #4f46e5);
+	transition: width 0.35s ease;
+}
+
+.aouwal-deploy-progress.is-waiting .aouwal-deploy-progress-bar {
+	background-image: linear-gradient(90deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.6) 50%, rgba(255, 255, 255, 0) 100%);
+	background-size: 40% 100%;
+	background-repeat: no-repeat;
+	animation: aouwal-progress-waiting 1.1s linear infinite;
+}
+
+.aouwal-deploy-progress.is-done .aouwal-deploy-progress-bar {
+	background: #059669;
+}
+
+.aouwal-deploy-progress.is-error .aouwal-deploy-progress-bar {
+	background: #dc2626;
+}
+
+.aouwal-deploy-progress-label {
+	min-height: 16px;
+	margin: 0 0 12px;
+	color: #64748b;
+	font-size: 12px;
+}
+
+@keyframes aouwal-progress-waiting {
+	from {
+		background-position: -40% 0;
+	}
+
+	to {
+		background-position: 140% 0;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.aouwal-deploy-progress-bar {
+		transition: none;
+	}
+
+	.aouwal-deploy-progress.is-waiting .aouwal-deploy-progress-bar {
+		animation: none;
+	}
+}
+
 .aouwal-deploy-test-result {
 	margin-top: 8px;
 	font-size: 13px;

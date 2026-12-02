@@ -1358,6 +1358,97 @@ class AOUWAL_Deploy {
 	}
 
 	/**
+	 * Verify a GitHub account and list the repositories its token can use.
+	 *
+	 * The connection wizard asks for a username and a token before the
+	 * repository is known, so this runs the account half of the check: who the
+	 * token belongs to and which repositories it can reach. The chosen
+	 * repository is verified later by test_github().
+	 *
+	 * @param array $values Raw form values.
+	 * @return array|WP_Error Array with login and repos, or an error.
+	 */
+	public static function github_account( array $values ) {
+		$previous      = self::$preview;
+		self::$preview = self::sanitize( array_merge( $values, array( '_scope' => 'github' ) ) );
+
+		$result        = self::github_repositories();
+		self::$preview = $previous;
+
+		return $result;
+	}
+
+	/**
+	 * Repositories the stored token can see, cached for five minutes.
+	 *
+	 * @return array|WP_Error
+	 */
+	protected static function github_repositories() {
+		$token = self::token();
+		if ( '' === $token ) {
+			return new WP_Error( 'aouwal_github_token', __( 'Add a GitHub access token first.', 'aouwal-static-site-export' ) );
+		}
+
+		$cache  = 'aouwal_github_repos_' . md5( $token );
+		$cached = get_transient( $cache );
+		if ( is_array( $cached ) && isset( $cached['repos'] ) ) {
+			return $cached;
+		}
+
+		$user = self::request( 'GET', '/user' );
+		if ( is_wp_error( $user ) ) {
+			return $user;
+		}
+
+		$repos = array();
+		for ( $page = 1; $page <= 5; $page++ ) {
+			$batch = self::request(
+				'GET',
+				'/user/repos?per_page=100&sort=updated&affiliation=owner,collaborator,organization_member&page=' . $page
+			);
+			if ( is_wp_error( $batch ) ) {
+				return $batch;
+			}
+			if ( ! is_array( $batch ) || empty( $batch ) ) {
+				break;
+			}
+
+			foreach ( $batch as $row ) {
+				if ( ! is_array( $row ) || empty( $row['full_name'] ) ) {
+					continue;
+				}
+
+				$repos[] = array(
+					'full_name'      => (string) $row['full_name'],
+					'private'        => ! empty( $row['private'] ),
+					'default_branch' => isset( $row['default_branch'] ) ? (string) $row['default_branch'] : 'main',
+					'can_push'       => isset( $row['permissions']['push'] ) ? (bool) $row['permissions']['push'] : true,
+				);
+			}
+
+			if ( count( $batch ) < 100 ) {
+				break;
+			}
+		}
+
+		usort(
+			$repos,
+			function ( $a, $b ) {
+				return strcasecmp( (string) $a['full_name'], (string) $b['full_name'] );
+			}
+		);
+
+		$result = array(
+			'login' => isset( $user['login'] ) ? (string) $user['login'] : '',
+			'repos' => $repos,
+		);
+
+		set_transient( $cache, $result, 5 * MINUTE_IN_SECONDS );
+
+		return $result;
+	}
+
+	/**
 	 * Verify the token can read the repository and the target branch.
 	 *
 	 * @return array|WP_Error

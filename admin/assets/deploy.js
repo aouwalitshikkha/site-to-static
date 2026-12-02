@@ -2,8 +2,12 @@
 ( function ( $ ) {
 	'use strict';
 
-	var cfg = window.AOUWAL_DEPLOY || {};
+	var cfg  = window.AOUWAL_DEPLOY || {};
 	var i18n = cfg.i18n || {};
+
+	function fmt( template, value ) {
+		return String( template || '' ).replace( '%s', value );
+	}
 
 	function show( text, ok ) {
 		var $box = $( '#aouwal-deploy-result' );
@@ -52,6 +56,182 @@
 			.text( status.label );
 	}
 
+	/* Progress bar for the GitHub check, which makes several requests. */
+	function progress( percent, label, state ) {
+		var $wrap = $( '#aouwal-github-progress' );
+		if ( ! $wrap.length ) {
+			return;
+		}
+		$wrap.prop( 'hidden', false ).removeClass( 'is-waiting is-done is-error' );
+		if ( state ) {
+			$wrap.addClass( 'is-' + state );
+		}
+		$( '#aouwal-github-progress-bar' ).css( 'width', Math.max( 0, Math.min( 100, percent ) ) + '%' );
+		$( '#aouwal-github-progress-label' ).text( label || '' );
+	}
+
+	function progressWaiting( percent, label ) {
+		progress( percent, label, 'waiting' );
+	}
+
+	function progressDone( label ) {
+		progress( 100, label, 'done' );
+	}
+
+	function progressError( label ) {
+		progress( 100, label, 'error' );
+	}
+
+	function repoSelect() {
+		return $( '#aouwal_github_repo' );
+	}
+
+	// The owner field and the branch follow the selected repository.
+	function syncRepoFields() {
+		var $opt = repoSelect().find( 'option:selected' );
+		if ( ! $opt.length ) {
+			return;
+		}
+		var branch = $opt.attr( 'data-branch' );
+		if ( branch ) {
+			$( '#aouwal_github_branch' ).val( branch );
+		}
+		var owner = $opt.attr( 'data-owner' );
+		if ( owner ) {
+			$( '#aouwal_github_owner' ).val( owner );
+		}
+	}
+
+	// Fill the repository dropdown, keeping a stored repository that the token
+	// can no longer see so the form never silently changes its value.
+	function fillRepos( repos, current ) {
+		var $select = repoSelect();
+		if ( ! $select.length ) {
+			return 0;
+		}
+
+		$select.empty();
+
+		if ( ! repos.length ) {
+			$( '<option>' ).val( current || '' ).text( i18n.noRepos || 'No repository found for this token.' ).appendTo( $select );
+			return 0;
+		}
+
+		var found = false;
+		repos.forEach( function ( repo ) {
+			var parts = String( repo.full_name ).split( '/' );
+			var owner = parts.length > 1 ? parts.shift() : '';
+			var name  = parts.join( '/' );
+
+			if ( name === current ) {
+				found = true;
+			}
+
+			var label = repo.full_name;
+			if ( repo.private ) {
+				label += ' · ' + ( i18n.repoPrivate || 'private' );
+			}
+			if ( ! repo.can_push ) {
+				label += ' · ' + ( i18n.repoReadOnly || 'read only' );
+			}
+
+			$( '<option>' )
+				.val( name )
+				.text( label )
+				.attr( 'data-owner', owner )
+				.attr( 'data-branch', repo.default_branch || 'main' )
+				.appendTo( $select );
+		} );
+
+		if ( current && ! found ) {
+			$( '<option>' ).val( current ).text( current + ' · ' + ( i18n.repoMissing || 'not in this account' ) ).prependTo( $select );
+		}
+
+		if ( current ) {
+			$select.val( current );
+		}
+		if ( ! $select.val() ) {
+			$select.prop( 'selectedIndex', 0 );
+		}
+
+		syncRepoFields();
+		return repos.length;
+	}
+
+	function testBox() {
+		var $box = $( '#aouwal-github-repo-card' ).find( '.aouwal-deploy-test-result' );
+		return $box.length ? $box.first() : $( '.aouwal-deploy-test-result' ).first();
+	}
+
+	function runTest( $btn, onDone ) {
+		var $form  = $btn && $btn.length ? $btn.closest( 'form' ) : $( 'form.aouwal-deploy-target-form' );
+		var target = ( $btn && $btn.attr( 'data-target' ) ) || $form.attr( 'data-target' ) || cfg.activeTarget;
+		var $box   = testBox();
+		if ( ! target ) {
+			return;
+		}
+
+		if ( $btn && $btn.length ) {
+			$btn.prop( 'disabled', true );
+		}
+		lockSave( true );
+		$box.removeClass( 'is-success is-error' ).addClass( 'is-testing' ).text( i18n.testing || 'Testing connection…' );
+
+		$.post( cfg.ajaxUrl, {
+			action: 'aouwal_deploy_test',
+			nonce: cfg.nonce,
+			target: target,
+			form: $form.length ? $form.serialize() : ''
+		} ).done( function ( response ) {
+			var data = response && response.data ? response.data : {};
+			var row  = data.results && data.results.length ? data.results[ 0 ] : null;
+			if ( row ) {
+				$box
+					.removeClass( 'is-testing' )
+					.addClass( row.ok ? 'is-success' : 'is-error' )
+					.text( row.message || ( row.ok ? ( i18n.tested || 'Connected.' ) : ( i18n.testFail || 'Failed.' ) ) );
+				lockSave( ! row.ok, row.ok ? ( i18n.tested || 'Connection verified.' ) : ( i18n.testFail || 'The connection test failed.' ) );
+				setStatus( data.status );
+				if ( onDone ) {
+					onDone( !! row.ok, row.message || '' );
+				}
+				return;
+			}
+			$box
+				.removeClass( 'is-testing' )
+				.addClass( 'is-error' )
+				.text( data.message || i18n.testFail || 'Failed.' );
+			if ( onDone ) {
+				onDone( false, data.message || '' );
+			}
+		} ).fail( function () {
+			$box.removeClass( 'is-testing' ).addClass( 'is-error' ).text( i18n.error || 'The request did not reach the server.' );
+			if ( onDone ) {
+				onDone( false, i18n.error || '' );
+			}
+		} ).always( function () {
+			if ( $btn && $btn.length ) {
+				$btn.prop( 'disabled', false );
+			}
+		} );
+	}
+
+	// Verify the repository that is currently selected.
+	function verifyRepo() {
+		var repo = repoSelect().val();
+		if ( ! repo ) {
+			return;
+		}
+		progressWaiting( 70, fmt( i18n.verifying || 'Verifying %s…', repo ) );
+		runTest( null, function ( ok, message ) {
+			if ( ok ) {
+				progressDone( i18n.ready || 'Ready to save.' );
+			} else {
+				progressError( message || i18n.testFail || 'The connection test failed.' );
+			}
+		} );
+	}
+
 	$( function () {
 		$( document ).on( 'change', 'form.aouwal-deploy-target-form input[type="checkbox"][id$="_enabled"]', function () {
 			var $status = $( '#aouwal-deploy-status' );
@@ -70,45 +250,129 @@
 		} );
 
 		$( document ).on( 'click', '.aouwal-deploy-test-target', function () {
-			var $btn   = $( this );
-			var target = $btn.attr( 'data-target' );
-			var $form  = $btn.closest( 'form' );
-			var $box   = $( '.aouwal-deploy-test-result' ).first();
-			if ( ! target ) {
+			runTest( $( this ) );
+		} );
+
+		// Step 1: verify the account and load its repositories.
+		$( document ).on( 'click', '.aouwal-deploy-github-check', function () {
+			var $btn  = $( this );
+			var $form = $btn.closest( 'form' );
+			var $box  = $( '.aouwal-github-account-result' ).first();
+
+			$btn.prop( 'disabled', true );
+			$( '#aouwal-github-check-spinner' ).addClass( 'is-active' );
+			$box.removeClass( 'is-success is-error' ).empty();
+			progressWaiting( 10, i18n.checking || 'Checking your GitHub account…' );
+
+			$.post( cfg.ajaxUrl, {
+				action: 'aouwal_deploy_github_account',
+				nonce: cfg.nonce,
+				form: $form.serialize()
+			} ).done( function ( response ) {
+				var data = response && response.data ? response.data : {};
+				if ( ! response || ! response.success ) {
+					$box.addClass( 'is-error' ).text( data.message || i18n.failed || 'Failed.' );
+					progressError( data.message || i18n.failed || 'Failed.' );
+					return;
+				}
+
+				var repos = data.repos || [];
+				var login = data.login || '';
+				var $owner = $( '#aouwal_github_owner' );
+
+				if ( $owner.length && ! $owner.val() && login ) {
+					$owner.val( login );
+				}
+
+				var count = fillRepos( repos, repoSelect().attr( 'data-current' ) || '' );
+				$( '#aouwal-github-repo-card' ).prop( 'hidden', false );
+
+				if ( ! count ) {
+					$box.addClass( 'is-error' ).text( i18n.noRepos || 'No repository found for this token.' );
+					progressError( i18n.noRepos || 'No repository found for this token.' );
+					return;
+				}
+
+				$box
+					.addClass( 'is-success' )
+					.text( fmt( i18n.accountOk || 'Connected as @%s.', login ) + ' ' + fmt( i18n.reposFound || '%s repositories loaded.', count ) );
+				verifyRepo();
+			} ).fail( function () {
+				$box.addClass( 'is-error' ).text( i18n.error || 'The request did not reach the server.' );
+				progressError( i18n.error || 'The request did not reach the server.' );
+			} ).always( function () {
+				$btn.prop( 'disabled', false );
+				$( '#aouwal-github-check-spinner' ).removeClass( 'is-active' );
+			} );
+		} );
+
+		// Picking another repository re-verifies it.
+		$( document ).on( 'change', '#aouwal_github_repo', function () {
+			syncRepoFields();
+			verifyRepo();
+		} );
+
+		// Accept "owner/repository" in the free-text field.
+		$( document ).on( 'change', '#aouwal_github_repo_manual', function () {
+			var value = String( $( this ).val() || '' ).trim();
+			if ( value.indexOf( '/' ) === -1 ) {
+				return;
+			}
+			var parts = value.split( '/' );
+			$( this ).val( parts.pop() );
+			var owner = parts.join( '/' );
+			if ( owner ) {
+				$( '#aouwal_github_owner' ).val( owner );
+			}
+		} );
+
+		// Switch between the repository dropdown and a free-text name.
+		$( document ).on( 'click', '.aouwal-github-repo-toggle', function () {
+			var $btn    = $( this );
+			var $select = repoSelect();
+			var $input  = $( '#aouwal_github_repo_manual' );
+			var manual  = $input.prop( 'hidden' );
+
+			if ( manual ) {
+				$input.val( $select.val() || '' ).prop( 'hidden', false ).prop( 'disabled', false );
+				$select.prop( 'hidden', true ).prop( 'disabled', true );
+				$btn.text( i18n.useList || 'Choose from the list' );
+				$input.trigger( 'focus' );
 				return;
 			}
 
-			$btn.prop( 'disabled', true );
-			lockSave( true );
-			$box.removeClass( 'is-success is-error' ).addClass( 'is-testing' ).text( i18n.testing || 'Testing connection…' );
+			var typed = $input.val();
+			if ( typed && ! $select.find( 'option' ).filter( function () { return this.value === typed; } ).length ) {
+				$( '<option>' ).val( typed ).text( typed ).prependTo( $select );
+			}
+			if ( typed ) {
+				$select.val( typed );
+			}
+			$select.prop( 'hidden', false ).prop( 'disabled', false );
+			$input.prop( 'hidden', true ).prop( 'disabled', true );
+			$btn.text( i18n.typeName || 'Type the repository name instead' );
 
-			$.post( cfg.ajaxUrl, {
-				action: 'aouwal_deploy_test',
-				nonce: cfg.nonce,
-				target: target,
-				form: $form.length ? $form.serialize() : ''
-			} ).done( function ( response ) {
-				var data = response && response.data ? response.data : {};
-				var row  = data.results && data.results.length ? data.results[ 0 ] : null;
-				if ( row ) {
-					$box
-						.removeClass( 'is-testing' )
-						.addClass( row.ok ? 'is-success' : 'is-error' )
-						.text( row.message || ( row.ok ? ( i18n.tested || 'Connected.' ) : ( i18n.testFail || 'Failed.' ) ) );
-					lockSave( ! row.ok, row.ok ? ( i18n.tested || 'Connection verified.' ) : ( i18n.testFail || 'The connection test failed.' ) );
-					setStatus( data.status );
-					return;
-				}
-				$box
-					.removeClass( 'is-testing' )
-					.addClass( 'is-error' )
-					.text( data.message || i18n.testFail || 'Failed.' );
-			} ).fail( function () {
-				$box.removeClass( 'is-testing' ).addClass( 'is-error' ).text( i18n.error || 'The request did not reach the server.' );
-			} ).always( function () {
-				$btn.prop( 'disabled', false );
-			} );
+			if ( typed ) {
+				verifyRepo();
+			}
 		} );
+
+		// Fill the dropdown quietly when the repository step is already open.
+		var $card = $( '#aouwal-github-repo-card' );
+		if ( $card.length && ! $card.prop( 'hidden' ) ) {
+			var $form = $card.closest( 'form' );
+			if ( '1' === $form.attr( 'data-has-token' ) ) {
+				$.post( cfg.ajaxUrl, {
+					action: 'aouwal_deploy_github_account',
+					nonce: cfg.nonce,
+					form: $form.serialize()
+				} ).done( function ( response ) {
+					if ( response && response.success && response.data && response.data.repos && response.data.repos.length ) {
+						fillRepos( response.data.repos, repoSelect().attr( 'data-current' ) || '' );
+					}
+				} );
+			}
+		}
 
 		function deploy( jobId, target, targetLabel ) {
 			if ( ! jobId ) {
