@@ -384,6 +384,14 @@ From the command line, run `wp aouwal-static-export retry`. Add `--batch=5` to l
 
 == Screenshots ==
 
+1. Overview is the working hub: the last export, an export and deploy action, the latest deployments, publication history and recent builds.
+2. Run an export and follow the live progress, then download the ZIP or go straight to Compare, Log and the previous exports.
+3. History lists every stored export with ZIP and Restore, and every publication with its commit reference, status and rollback.
+4. Deploy shows one card per host with its status, then a configuration page for GitHub, Cloudflare Pages or Netlify.
+5. Each host is verified before its destination settings appear: the token is checked, the repository list loads and the form saves once the connection passes.
+6. Settings covers export mode, assets and URLs, paths, network, performance, cleanup, automatic exports and static mode, including how much history is kept and shown.
+
+
 1. Configure what to export: post types, archives, asset handling, URL style, cleanup options and generated files.
 2. Run the export and follow the live progress log, then download the finished ZIP.
 3. Deploy with the built-in GitHub and Cloudflare Pages steps, including the generated _redirects and _headers notes.
