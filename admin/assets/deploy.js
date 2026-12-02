@@ -104,7 +104,12 @@
 
 	// Fill the repository dropdown, keeping a stored repository that the token
 	// can no longer see so the form never silently changes its value.
-	function fillRepos( repos, current ) {
+	//
+	// A token also sees repositories owned by other people, so a repository of
+	// the account itself is listed first and selected by default. Deploying
+	// into a repository that belongs to someone else has to be a deliberate
+	// choice, never the value a form lands on by itself.
+	function fillRepos( repos, current, login ) {
 		var $select = repoSelect();
 		if ( ! $select.length ) {
 			return 0;
@@ -117,8 +122,19 @@
 			return 0;
 		}
 
-		var found = false;
+		login = String( login || '' ).toLowerCase();
+
+		var own = [];
+		var rest = [];
 		repos.forEach( function ( repo ) {
+			var owner = String( repo.full_name ).split( '/' )[ 0 ].toLowerCase();
+			( login && owner === login ? own : rest ).push( repo );
+		} );
+
+		var ordered = own.concat( rest );
+		var found   = false;
+
+		ordered.forEach( function ( repo ) {
 			var parts = String( repo.full_name ).split( '/' );
 			var owner = parts.length > 1 ? parts.shift() : '';
 			var name  = parts.join( '/' );
@@ -284,7 +300,7 @@
 					$owner.val( login );
 				}
 
-				var count = fillRepos( repos, repoSelect().attr( 'data-current' ) || '' );
+				var count = fillRepos( repos, repoSelect().attr( 'data-current' ) || '', login );
 				$( '#aouwal-github-repo-card' ).prop( 'hidden', false );
 
 				if ( ! count ) {
@@ -368,7 +384,7 @@
 					form: $form.serialize()
 				} ).done( function ( response ) {
 					if ( response && response.success && response.data && response.data.repos && response.data.repos.length ) {
-						fillRepos( response.data.repos, repoSelect().attr( 'data-current' ) || '' );
+						fillRepos( response.data.repos, repoSelect().attr( 'data-current' ) || '', response.data.login || '' );
 					}
 				} );
 			}
