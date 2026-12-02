@@ -280,7 +280,8 @@
 		}
 
 		if ( state.zip ) {
-			notice( AOUWAL.i18n.done + ' ', 'notice-success' );
+			// A finished job from an earlier visit needs no completion notice:
+			// only point the existing download link at its archive.
 			$( '#aouwal-download-latest' ).attr( 'href', state.zip ).prop( 'hidden', false );
 			jobId = null;
 		}
