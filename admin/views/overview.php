@@ -29,6 +29,8 @@ foreach ( $aouwal_jobs as $aouwal_job ) {
 }
 $aouwal_next_run     = wp_next_scheduled( AOUWAL_Scheduler::RECURRING_HOOK );
 $aouwal_schedule     = (string) AOUWAL_Settings::get( 'schedule_mode', 'off' );
+$aouwal_on_publish   = ( 'publish' === $aouwal_schedule );
+$aouwal_timed        = in_array( $aouwal_schedule, array( 'hourly', 'twicedaily', 'daily', 'custom' ), true );
 $aouwal_static_on    = (bool) AOUWAL_Settings::get( 'serve_static', 0 );
 $aouwal_static_ttl   = (int) AOUWAL_Settings::get( 'serve_static_ttl', 24 );
 $aouwal_targets      = AOUWAL_Deploy::enabled_targets();
@@ -65,7 +67,7 @@ if ( ! empty( $aouwal_state['counts']['error'] ) ) {
 		number_format_i18n( (int) $aouwal_state['counts']['error'] )
 	);
 }
-if ( 'off' !== $aouwal_schedule && ! $aouwal_next_run ) {
+if ( $aouwal_timed && ! $aouwal_next_run ) {
 	$aouwal_warnings[] = __( 'Automatic exports are enabled but no next run is scheduled. Check that WP-Cron is working on this host.', 'aouwal-static-site-export' );
 }
 if ( $aouwal_static_on && ! $aouwal_done_jobs ) {
@@ -168,9 +170,29 @@ if ( $aouwal_static_on && ! $aouwal_done_jobs ) {
 
 	<div class="aouwal-grid aouwal-grid-stats">
 		<div class="aouwal-stat">
-			<span class="aouwal-stat-label"><?php esc_html_e( 'Next scheduled run', 'aouwal-static-site-export' ); ?></span>
-			<strong><?php echo $aouwal_next_run ? esc_html( wp_date( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), (int) $aouwal_next_run ) ) : esc_html__( 'Not scheduled', 'aouwal-static-site-export' ); ?></strong>
-			<span class="aouwal-stat-hint"><?php echo 'off' === $aouwal_schedule ? esc_html__( 'Automatic exports are off.', 'aouwal-static-site-export' ) : esc_html__( 'Automatic exports are on.', 'aouwal-static-site-export' ); ?></span>
+			<span class="aouwal-stat-label"><?php esc_html_e( 'Next run', 'aouwal-static-site-export' ); ?></span>
+			<strong>
+				<?php
+				if ( $aouwal_on_publish ) {
+					esc_html_e( 'On publish', 'aouwal-static-site-export' );
+				} elseif ( $aouwal_next_run ) {
+					echo esc_html( wp_date( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), (int) $aouwal_next_run ) );
+				} else {
+					esc_html_e( 'Not scheduled', 'aouwal-static-site-export' );
+				}
+				?>
+			</strong>
+			<span class="aouwal-stat-hint">
+				<?php
+				if ( 'off' === $aouwal_schedule ) {
+					esc_html_e( 'Automatic exports are off.', 'aouwal-static-site-export' );
+				} elseif ( $aouwal_on_publish ) {
+					esc_html_e( 'Runs about two minutes after a post is published, updated or deleted.', 'aouwal-static-site-export' );
+				} else {
+					esc_html_e( 'Automatic exports are on.', 'aouwal-static-site-export' );
+				}
+				?>
+			</span>
 		</div>
 		<div class="aouwal-stat">
 			<span class="aouwal-stat-label"><?php esc_html_e( 'Static mode', 'aouwal-static-site-export' ); ?></span>
