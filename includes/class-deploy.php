@@ -1515,6 +1515,16 @@ class AOUWAL_Deploy {
 	}
 
 	/**
+	 * Whether a deployment for this export is running right now.
+	 *
+	 * @param string $job_id Job ID.
+	 * @return bool
+	 */
+	public static function is_deploying( $job_id ) {
+		return (bool) get_transient( self::lock_key( $job_id ) );
+	}
+
+	/**
 	 * Extend the deployment lock while the run is still active.
 	 *
 	 * Called between targets, after a file scan and on every outbound request.
