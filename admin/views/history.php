@@ -156,7 +156,7 @@ $aouwal_history_deploy   = add_query_arg(
 									<?php else : ?>
 										<code><?php echo esc_html( substr( (string) $aouwal_pub['reference'], 0, 12 ) ); ?></code>
 									<?php endif; ?>
-									<?php if ( 'github' === (string) $aouwal_pub['target'] && isset( $aouwal_pub['path'] ) ) : ?>
+									<?php if ( isset( $aouwal_pub['target'], $aouwal_pub['path'] ) && 'github' === (string) $aouwal_pub['target'] ) : ?>
 										<br />
 										<span class="description">
 											<?php

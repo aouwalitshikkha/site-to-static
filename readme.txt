@@ -4,7 +4,7 @@ Tags: static site generator, static html, cloudflare pages, jamstack, netlify
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 2.0.0
+Stable tag: 2.0.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -396,6 +396,22 @@ From the command line, run `wp aouwal-static-export retry`. Add `--batch=5` to l
 
 == Changelog ==
 
+= 2.0.1 =
+
+* Fix: GitHub pruning is limited to a repository folder. Saving with removal on and no folder set now turns removal off with a notice, and the deployment repeats the check for older settings and WP-CLI. The repository root is never pruned, so a README, workflow or source file cannot be deleted by an export.
+* Fix: rolling a GitHub target back with a repository folder set restores that folder only. Paths outside it keep their current content, and the folder is stored on the publication so changing the setting later cannot move the rollback.
+* Fix: the GitHub connection check proves write access with a single throwaway blob. A read-only token is now reported as a configuration error that names the missing permission, instead of connected.
+* Fix: a very large repository keeps change detection. When GitHub truncates the file listing, the configured folder subtree is compared instead, so changed files upload as usual. At the repository root the full upload still happens, says so, and removes nothing.
+* Fix: with "Rewrite uploads path" on, old /wp-content/uploads/ URLs now redirect to the new folder in _redirects, .htaccess and the nginx rules, including subdirectory installs.
+* Fix: WordPress speculation-rules script tags are removed from exported pages. They prerender dynamic paths that do not exist on a static host and left stale wp-content/uploads strings in the markup.
+* Fix: deployment requests retry transient failures. Network errors, 408, 425, 429 and 5xx responses are retried twice with a short backoff that honours Retry-After, for GitHub, Cloudflare Pages and Netlify. Other 4xx responses stay final.
+* Fix: the GitHub "Delete repository files that are no longer in the export" checkbox is disabled until a repository folder is set, instead of accepting a tick and reverting it on save.
+* New: "Test saved settings" on a verified host, so an expired token can be checked without reopening the token fields.
+* Fix: Netlify connection results appear in the Netlify card instead of the first result box on the page.
+* Fix: publication history shows the repository folder a GitHub deployment used.
+* Fix: uninstalling the plugin deletes the export lock option as well.
+* Internal: the writer and the generated _headers file read the uploads folder from the same helper as the redirects and server rules.
+
 = 2.0.0 =
 
 * New: rebuilt admin with eight screens (Overview, Export, Compare, Log, History, Settings, Deploy, Help), full-width cards and toast notices.
@@ -519,7 +535,7 @@ From the command line, run `wp aouwal-static-export retry`. Add `--batch=5` to l
 * When enabled, every reference and file uses the new folder: HTML attributes, CSS url() and @import, srcset variants, manifest icons, the file layout and the ZIP, plus the _headers cache rule.
 * Off by default, so the export keeps the live /wp-content/uploads/ structure byte for byte when it is disabled.
 * The change is URL-only: it does not remove other WordPress fingerprints such as generator meta tags or already-localized script paths.
-* Trade-off: old /wp-content/uploads/ links stop working unless you add redirects.
+* Trade-off at the time: old /wp-content/uploads/ links stopped working unless you added redirects. The generated _redirects, .htaccess and nginx rules now do that for you.
 * Sanitizes the target folder to a safe relative path and ignores an empty or invalid value.
 
 = 1.6.0 =
@@ -622,6 +638,10 @@ From the command line, run `wp aouwal-static-export retry`. Add `--batch=5` to l
 * Renamed from the pre-release "WP Static Export" (wse_) to "Site to Static" (sts_). Leftover pre-release options and database table are removed automatically on activation.
 
 == Upgrade Notice ==
+
+= 2.0.1 =
+
+GitHub deployments are safer: pruning is refused at the repository root, rollback restores only the deployed folder, and a read-only token is reported as a configuration error. Deployments retry transient network failures. No action needed.
 
 = 2.0.0 =
 
