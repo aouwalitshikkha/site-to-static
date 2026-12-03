@@ -1092,6 +1092,50 @@ class AOUWAL_Deploy {
 	}
 
 	/**
+	 * Deployment targets that are planned but not available yet.
+	 *
+	 * Shown on the Deploy screen as disabled cards, so a visitor can see what is
+	 * coming and follow the issue. They are not part of targets(), so no
+	 * settings, connection test or deployment can reach them.
+	 *
+	 * @return array[]
+	 */
+	public static function planned_targets() {
+		return array(
+			's3'     => array(
+				'label'       => __( 'Amazon S3 + CloudFront', 'aouwal-static-site-export' ),
+				'description' => __( 'Upload the export to an S3 bucket and invalidate the CloudFront distribution after each deployment.', 'aouwal-static-site-export' ),
+				'issue'       => 79,
+			),
+			'r2'     => array(
+				'label'       => __( 'Cloudflare R2', 'aouwal-static-site-export' ),
+				'description' => __( 'Store the export in an R2 bucket through the S3-compatible API and purge the connected cache.', 'aouwal-static-site-export' ),
+				'issue'       => 92,
+			),
+			'bunny'  => array(
+				'label'       => __( 'Bunny Storage', 'aouwal-static-site-export' ),
+				'description' => __( 'Upload to a Bunny storage zone and purge the pull zone after the upload.', 'aouwal-static-site-export' ),
+				'issue'       => 93,
+			),
+			'vercel' => array(
+				'label'       => __( 'Vercel', 'aouwal-static-site-export' ),
+				'description' => __( 'Create a production or preview deployment and point an alias at it.', 'aouwal-static-site-export' ),
+				'issue'       => 94,
+			),
+			'sftp'   => array(
+				'label'       => __( 'SFTP', 'aouwal-static-site-export' ),
+				'description' => __( 'Send changed files to any SFTP server with key or password authentication.', 'aouwal-static-site-export' ),
+				'issue'       => 87,
+			),
+			'rest'   => array(
+				'label'       => __( 'Generic REST API', 'aouwal-static-site-export' ),
+				'description' => __( 'Post a manifest or the ZIP to your own endpoint, for a host without a native API.', 'aouwal-static-site-export' ),
+				'issue'       => 95,
+			),
+		);
+	}
+
+	/**
 	 * Short destination line for a target card.
 	 *
 	 * @param string $target Target key.

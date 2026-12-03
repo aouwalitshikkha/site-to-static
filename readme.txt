@@ -48,6 +48,7 @@ You keep WordPress as the editing tool and publish the result as a static site.
 * **Deploy to GitHub**: Verified setup, one commit per deployment, optional prune.
 * **Deploy to Cloudflare Pages**: Direct upload, changed assets only, optional zone cache purge.
 * **Deploy to Netlify**: Digest deploy, uploads only what Netlify lacks.
+* **More hosts, coming soon**: Amazon S3 + CloudFront, Cloudflare R2, Bunny Storage, Vercel, SFTP and a generic REST API are listed on the Deploy tab with their tracking issues.
 * **Rollback**: Restores an earlier publication on its host.
 * **Export history**: Every kept export with its ZIP and status.
 * **Restore**: Makes an older export the active snapshot without crawling.
