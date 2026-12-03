@@ -70,6 +70,15 @@ class AOUWAL_Deploy {
 	const TREE_CHUNK = 100;
 
 	/**
+	 * Extra attempts for a deployment request that failed for a reason that is
+	 * likely transient. Network errors, 408, 425, 429 and 5xx responses are
+	 * retried; every other 4xx is final.
+	 *
+	 * @var int
+	 */
+	const RETRY_LIMIT = 2;
+
+	/**
 	 * Settings used by one connection test instead of the stored option.
 	 *
 	 * A test has to check the values in the form, otherwise a new token can
@@ -2855,7 +2864,7 @@ class AOUWAL_Deploy {
 			$args['body'] = is_string( $body ) ? $body : (string) wp_json_encode( $body );
 		}
 
-		$response = wp_remote_request( 'https://api.cloudflare.com/client/v4' . $path, $args );
+		$response = self::retry_request( 'https://api.cloudflare.com/client/v4' . $path, $args );
 		if ( is_wp_error( $response ) ) {
 			return new WP_Error( 'aouwal_cloudflare_network', $response->get_error_message() );
 		}
@@ -2948,7 +2957,7 @@ class AOUWAL_Deploy {
 			$args['body'] = ( $raw || is_string( $body ) ) ? (string) $body : (string) wp_json_encode( $body );
 		}
 
-		$response = wp_remote_request( 'https://api.netlify.com/api/v1' . $path, $args );
+		$response = self::retry_request( 'https://api.netlify.com/api/v1' . $path, $args );
 		if ( is_wp_error( $response ) ) {
 			return new WP_Error( 'aouwal_netlify_network', $response->get_error_message() );
 		}
@@ -3167,6 +3176,53 @@ class AOUWAL_Deploy {
 	}
 
 	/**
+	 * Perform an outbound deployment request, retrying transient failures.
+	 *
+	 * A single lost response used to abort a deployment after some files were
+	 * already uploaded. Retrying is safe: a duplicated blob, tree or commit is
+	 * unreferenced, and the branch update always carries the same target SHA.
+	 *
+	 * @param string $url  Absolute API URL.
+	 * @param array  $args Request arguments for wp_remote_request().
+	 * @return array|WP_Error Raw response.
+	 */
+	protected static function retry_request( $url, array $args ) {
+		$waited   = 0;
+		$response = null;
+
+		for ( $attempt = 0; $attempt <= self::RETRY_LIMIT; $attempt++ ) {
+			$response = wp_remote_request( $url, $args );
+
+			if ( ! is_wp_error( $response ) ) {
+				$code = (int) wp_remote_retrieve_response_code( $response );
+				if ( ! in_array( $code, array( 408, 425, 429 ), true ) && $code < 500 ) {
+					return $response;
+				}
+			}
+
+			if ( $attempt >= self::RETRY_LIMIT ) {
+				break;
+			}
+
+			$wait = 500 * (int) pow( 2, $attempt );
+			if ( ! is_wp_error( $response ) ) {
+				$after = (string) wp_remote_retrieve_header( $response, 'retry-after' );
+				if ( '' !== $after && ctype_digit( $after ) ) {
+					$wait = max( $wait, (int) $after * 1000 );
+				}
+			}
+
+			$wait = min( $wait, max( 0, 5000 - $waited ) );
+			if ( $wait > 0 ) {
+				usleep( $wait * 1000 );
+				$waited += $wait;
+			}
+		}
+
+		return $response;
+	}
+
+	/**
 	 * Perform a GitHub API request through the WordPress HTTP API.
 	 *
 	 * @param string     $method HTTP method.
@@ -3196,7 +3252,7 @@ class AOUWAL_Deploy {
 			$args['body']                    = wp_json_encode( $body );
 		}
 
-		$response = wp_remote_request( self::API . $path, $args );
+		$response = self::retry_request( self::API . $path, $args );
 		if ( is_wp_error( $response ) ) {
 			return new WP_Error( 'aouwal_github_network', $response->get_error_message() );
 		}

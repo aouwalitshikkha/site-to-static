@@ -1395,6 +1395,11 @@
 	margin: 16px 0 0;
 }
 
+/* Re-test a saved target without reopening the token fields. */
+.aouwal-deploy-retest {
+	margin: 10px 0 0;
+}
+
 /* Verified credentials collapse into one line; the link reopens the fields. */
 .aouwal-github-credentials-summary {
 	display: flex;

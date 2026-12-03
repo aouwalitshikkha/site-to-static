@@ -182,8 +182,14 @@
 		return repos.length;
 	}
 
-	function testBox() {
-		var $step = $( '#aouwal-github-repo-card, #aouwal-cloudflare-step-two' );
+	function testBox( $scope ) {
+		if ( $scope && $scope.length ) {
+			var $local = $scope.find( '.aouwal-deploy-test-result' ).first();
+			if ( $local.length ) {
+				return $local;
+			}
+		}
+		var $step = $( '#aouwal-github-repo-card, #aouwal-cloudflare-step-two, #aouwal-netlify-step-two' );
 		var $box  = $step.find( '.aouwal-deploy-test-result' );
 		return $box.length ? $box.first() : $( '.aouwal-deploy-test-result' ).first();
 	}
@@ -191,7 +197,7 @@
 	function runTest( $btn, onDone ) {
 		var $form  = $btn && $btn.length ? $btn.closest( 'form' ) : $( 'form.aouwal-deploy-target-form' );
 		var target = ( $btn && $btn.attr( 'data-target' ) ) || $form.attr( 'data-target' ) || cfg.activeTarget;
-		var $box   = testBox();
+		var $box   = testBox( $btn && $btn.length ? $btn.closest( 'section' ) : null );
 		if ( ! target ) {
 			return;
 		}
@@ -379,6 +385,21 @@
 			revealCredentials();
 			$( '#aouwal_github_token' ).trigger( 'focus' );
 		} );
+
+		// Pruning deletes every remote file the export does not contain, so it
+		// only applies inside a repository folder. Mirror the server guard in
+		// the form instead of letting a ticked box silently revert on save.
+		function syncPrune() {
+			var $path  = $( '#aouwal_github_path' );
+			var $prune = $( '#aouwal_github_prune' );
+			if ( ! $path.length || ! $prune.length ) {
+				return;
+			}
+			$prune.prop( 'disabled', $.trim( $path.val() ) === '' );
+		}
+
+		$( document ).on( 'input change', '#aouwal_github_path', syncPrune );
+		syncPrune();
 
 		/* Cloudflare ------------------------------------------------------ */
 

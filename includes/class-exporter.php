@@ -3109,15 +3109,8 @@ class AOUWAL_Exporter {
 		$lines[] = '  Cache-Control: public, max-age=2592000';
 		$lines[] = '/*.js';
 		$lines[] = '  Cache-Control: public, max-age=2592000';
-		if ( AOUWAL_Settings::get( 'rewrite_uploads_path' ) ) {
-			$target = trim( str_replace( '\\', '/', (string) AOUWAL_Settings::get( 'uploads_path', 'uploads' ) ), '/' );
-			if ( '' === $target ) {
-				$target = 'uploads';
-			}
-			$lines[] = '/' . $target . '/*';
-		} else {
-			$lines[] = '/wp-content/uploads/*';
-		}
+		$uploads = AOUWAL_Settings::uploads_target();
+		$lines[] = '/' . ( '' !== $uploads ? $uploads : 'wp-content/uploads' ) . '/*';
 		$lines[] = '  Cache-Control: public, max-age=31536000, immutable';
 		$lines[] = '/assets/*';
 		$lines[] = '  Cache-Control: public, max-age=31536000, immutable';
