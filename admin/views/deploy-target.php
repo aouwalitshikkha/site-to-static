@@ -357,7 +357,7 @@ $aouwal_step_two     = $aouwal_credentials_ready;
 
 				<?php if ( $aouwal_credentials_ready ) : ?>
 					<p class="aouwal-deploy-retest">
-						<button type="button" class="button aouwal-deploy-test-target" data-target="<?php echo esc_attr( $aouwal_active_target ); ?>">
+						<button type="button" class="button aouwal-deploy-test-target" data-target="<?php echo esc_attr( $aouwal_active_target ); ?>" data-saved="1">
 							<?php esc_html_e( 'Test saved settings', 'aouwal-static-site-export' ); ?>
 						</button>
 					</p>
@@ -476,7 +476,7 @@ $aouwal_step_two     = $aouwal_credentials_ready;
 
 				<?php if ( $aouwal_credentials_ready ) : ?>
 					<p class="aouwal-deploy-retest">
-						<button type="button" class="button aouwal-deploy-test-target" data-target="<?php echo esc_attr( $aouwal_active_target ); ?>">
+						<button type="button" class="button aouwal-deploy-test-target" data-target="<?php echo esc_attr( $aouwal_active_target ); ?>" data-saved="1">
 							<?php esc_html_e( 'Test saved settings', 'aouwal-static-site-export' ); ?>
 						</button>
 					</p>
@@ -564,7 +564,7 @@ $aouwal_step_two     = $aouwal_credentials_ready;
 
 				<?php if ( $aouwal_credentials_ready ) : ?>
 					<p class="aouwal-deploy-retest">
-						<button type="button" class="button aouwal-deploy-test-target" data-target="<?php echo esc_attr( $aouwal_active_target ); ?>">
+						<button type="button" class="button aouwal-deploy-test-target" data-target="<?php echo esc_attr( $aouwal_active_target ); ?>" data-saved="1">
 							<?php esc_html_e( 'Test saved settings', 'aouwal-static-site-export' ); ?>
 						</button>
 					</p>
