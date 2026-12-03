@@ -43,6 +43,7 @@ You keep WordPress as the editing tool and publish the result as a static site.
 * **llms.txt**: AI-readable index of the exported pages.
 * **Custom `_headers`**: Merged ahead of the generated cache rules.
 * **`.htaccess` and nginx rules**: Apache file in the ZIP plus a copyable nginx snippet.
+* **Redirection import**: Enabled rules from the Redirection plugin are written into `_redirects`, `.htaccess` and the nginx snippet.
 * **Minify and gzip**: Conservative HTML minifier and `.gz` sidecars.
 * **Deploy to GitHub**: Verified setup, one commit per deployment, optional prune.
 * **Deploy to Cloudflare Pages**: Direct upload, changed assets only, optional zone cache purge.
@@ -351,6 +352,12 @@ The setting is off by default, so the export keeps the live /wp-content/uploads/
 
 Old /wp-content/uploads/ links keep working: the generated _redirects file, the .htaccess file and the nginx snippet each include a permanent redirect from /wp-content/uploads/ to the configured folder. The _headers cache rule follows the configured folder. A path that collides with an existing page is reported as an error and is not overwritten.
 
+= Can I import redirects from the Redirection plugin? =
+
+Yes, optionally. Turn on "Import redirects from Redirection" in Settings > Output. The export reads enabled URL redirects from the Redirection plugin's own table and writes them after the built-in rules in `_redirects`, as `RewriteRule` lines in the generated `.htaccess`, and as `location` blocks in the nginx snippet.
+
+The import is read-only: the plugin's data is never changed. Only rules with the URL match type are imported; regex, wildcard and query-based rules are skipped because `_redirects` cannot express them without changing their meaning. Turn the option off to return to the built-in rules only, which keeps the export byte-identical to an export without the setting.
+
 = Can I pause or cancel an export that is already running? =
 
 Yes. The Export screen shows Pause and Cancel buttons while an export runs. Pause stops at the end of the current batch and keeps every page and asset already written, so Resume can continue from the next pending URL. Cancel stops the export and deletes the partial output folder and any ZIP, so a wrong or failed export leaves nothing on disk.
@@ -399,6 +406,7 @@ From the command line, run `wp aouwal-static-export retry`. Add `--batch=5` to l
 
 = 2.0.1 =
 
+* New: compatible with the Redirection plugin. An optional import writes its enabled rules into `_redirects`, `.htaccess` and the nginx rules. The plugin's data is read-only; regex and wildcard rules are skipped.
 * New: Diagnostics tab runs read-only pre-flight checks before an export: loopback request with timing, permalink structure, uploads folder and export folder protection, PHP zip, DOM and mbstring extensions, memory and execution limits, a batch size suggestion, and plugin categories (static generators, page cache, forms, shop, membership). Each failed check carries a fix hint, and Site Health shows the same result.
 
 * Fix: GitHub pruning is limited to a repository folder. Saving with removal on and no folder set now turns removal off with a notice, and the deployment repeats the check for older settings and WP-CLI. The repository root is never pruned, so a README, workflow or source file cannot be deleted by an export.

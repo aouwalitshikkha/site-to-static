@@ -3093,6 +3093,15 @@ class AOUWAL_Exporter {
 			$lines[] = '/*/feed/ /:splat/feed/index.xml 200';
 		}
 
+		if ( AOUWAL_Settings::get( 'import_redirection', 0 ) ) {
+			$imported = AOUWAL_Redirects::cloudflare_lines();
+			if ( ! empty( $imported ) ) {
+				$lines[] = '';
+				$lines[] = '# Imported from Redirection';
+				$lines   = array_merge( $lines, $imported );
+			}
+		}
+
 		return implode( "\n", $lines ) . "\n";
 	}
 
