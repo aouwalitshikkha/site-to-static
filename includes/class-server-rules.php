@@ -37,7 +37,7 @@ class AOUWAL_Server_Rules {
 	 */
 	public static function error_document() {
 		$base = self::base_path();
-		return ( '' !== $base ? $base : '' ) . '/404.html';
+		return $base . '/404.html';
 	}
 
 	/**
