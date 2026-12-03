@@ -212,7 +212,10 @@
 			action: 'aouwal_deploy_test',
 			nonce: cfg.nonce,
 			target: target,
-			form: $form.length ? $form.serialize() : ''
+			// The saved-target button checks the stored option, not whatever is
+			// currently typed, so a half-edited form cannot be reported as
+			// verified. The first-time check still posts the form.
+			form: ( $btn && $btn.length && $btn.data( 'saved' ) ) ? '' : ( $form.length ? $form.serialize() : '' )
 		} ).done( function ( response ) {
 			var data = response && response.data ? response.data : {};
 			var row  = data.results && data.results.length ? data.results[ 0 ] : null;

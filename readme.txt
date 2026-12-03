@@ -410,6 +410,7 @@ From the command line, run `wp aouwal-static-export retry`. Add `--batch=5` to l
 * Fix: the deployment lock is refreshed while a deployment runs, so a large export cannot lose exclusivity halfway through and be deployed twice at the same time.
 * Fix: the GitHub "Delete repository files that are no longer in the export" checkbox is disabled until a repository folder is set, instead of accepting a tick and reverting it on save.
 * New: "Test saved settings" on a verified host, so an expired token can be checked without reopening the token fields.
+* Fix: Test saved settings checks the stored configuration, not values typed into the form but not saved.
 * Fix: the Export screen no longer reports a long packaging or deployment step as interrupted. It follows finalize progress and leaves the decision to the server heartbeat instead of counting only processed items.
 * Fix: Netlify connection results appear in the Netlify card instead of the first result box on the page.
 * Fix: a Netlify deployment is recorded as live only when Netlify reports it ready. A deploy that is still processing is accepted with a message that says so, and it no longer replaces the previous publication in the history.
