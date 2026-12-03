@@ -145,7 +145,7 @@ if ( '' !== $aouwal_active_target ) {
 						<h2><?php esc_html_e( 'More hosts, coming soon', 'aouwal-static-site-export' ); ?></h2>
 					</div>
 				</div>
-				<p class="description"><?php esc_html_e( 'These targets are tracked as issues and are not available yet, so no credentials are accepted and nothing can be sent to them.', 'aouwal-static-site-export' ); ?></p>
+				<p class="description"><?php esc_html_e( 'These targets are planned and not available yet, so no credentials are accepted and nothing can be sent to them.', 'aouwal-static-site-export' ); ?></p>
 				<div class="aouwal-deploy-targets-grid">
 					<?php foreach ( $aouwal_planned as $aouwal_planned_key => $aouwal_planned_target ) : ?>
 						<section class="aouwal-card aouwal-deploy-target-card is-planned">
@@ -160,15 +160,6 @@ if ( '' !== $aouwal_active_target ) {
 								<p class="description"><?php echo esc_html( $aouwal_planned_target['description'] ); ?></p>
 								<div class="aouwal-deploy-target-actions">
 									<button type="button" class="button" disabled><?php esc_html_e( 'Coming soon', 'aouwal-static-site-export' ); ?></button>
-									<a class="button-link" href="<?php echo esc_url( 'https://github.com/aouwalitshikkha/site-to-static/issues/' . (int) $aouwal_planned_target['issue'] ); ?>" target="_blank" rel="noopener noreferrer">
-										<?php
-										printf(
-											/* translators: %d: GitHub issue number. */
-											esc_html__( 'Follow #%d', 'aouwal-static-site-export' ),
-											(int) $aouwal_planned_target['issue']
-										);
-										?>
-									</a>
 								</div>
 							</div>
 						</section>
