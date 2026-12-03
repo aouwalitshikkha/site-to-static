@@ -229,28 +229,30 @@ class AOUWAL_Admin {
 
 		$tab  = isset( $_GET['tab'] ) ? sanitize_key( wp_unslash( $_GET['tab'] ) ) : 'overview'; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 		$tabs = array(
-			'overview' => __( 'Overview', 'aouwal-static-site-export' ),
-			'export'   => __( 'Export', 'aouwal-static-site-export' ),
-			'compare'  => __( 'Compare', 'aouwal-static-site-export' ),
-			'log'      => __( 'Log', 'aouwal-static-site-export' ),
-			'history'  => __( 'History', 'aouwal-static-site-export' ),
-			'settings' => __( 'Settings', 'aouwal-static-site-export' ),
-			'deploy'   => __( 'Deploy', 'aouwal-static-site-export' ),
-			'help'     => __( 'Help', 'aouwal-static-site-export' ),
+			'overview'    => __( 'Overview', 'aouwal-static-site-export' ),
+			'export'      => __( 'Export', 'aouwal-static-site-export' ),
+			'compare'     => __( 'Compare', 'aouwal-static-site-export' ),
+			'log'         => __( 'Log', 'aouwal-static-site-export' ),
+			'history'     => __( 'History', 'aouwal-static-site-export' ),
+			'settings'    => __( 'Settings', 'aouwal-static-site-export' ),
+			'deploy'      => __( 'Deploy', 'aouwal-static-site-export' ),
+			'diagnostics' => __( 'Diagnostics', 'aouwal-static-site-export' ),
+			'help'        => __( 'Help', 'aouwal-static-site-export' ),
 		);
 		if ( ! isset( $tabs[ $tab ] ) ) {
 			$tab = 'overview';
 		}
 
 		$descriptions = array(
-			'overview' => __( 'A quick view of your static site, the active snapshot and anything that needs attention.', 'aouwal-static-site-export' ),
-			'export'   => __( 'Run an export, follow its progress and inspect finished builds.', 'aouwal-static-site-export' ),
-			'compare'  => __( 'Compare two finished exports as files or side by side in the browser.', 'aouwal-static-site-export' ),
-			'log'      => __( 'Read the last export log, notices and per-URL build report.', 'aouwal-static-site-export' ),
-			'history'  => __( 'Every stored export and every publication the plugin still keeps.', 'aouwal-static-site-export' ),
-			'settings' => __( 'Choose what to export, how to crawl it and how the static site behaves.', 'aouwal-static-site-export' ),
-			'deploy'   => __( 'Publish the finished export and roll back a previous publication.', 'aouwal-static-site-export' ),
-			'help'     => __( 'Server rules, hosting guides and setup notes for the exported site.', 'aouwal-static-site-export' ),
+			'overview'    => __( 'A quick view of your static site, the active snapshot and anything that needs attention.', 'aouwal-static-site-export' ),
+			'export'      => __( 'Run an export, follow its progress and inspect finished builds.', 'aouwal-static-site-export' ),
+			'compare'     => __( 'Compare two finished exports as files or side by side in the browser.', 'aouwal-static-site-export' ),
+			'log'         => __( 'Read the last export log, notices and per-URL build report.', 'aouwal-static-site-export' ),
+			'history'     => __( 'Every stored export and every publication the plugin still keeps.', 'aouwal-static-site-export' ),
+			'settings'    => __( 'Choose what to export, how to crawl it and how the static site behaves.', 'aouwal-static-site-export' ),
+			'deploy'      => __( 'Publish the finished export and roll back a previous publication.', 'aouwal-static-site-export' ),
+			'diagnostics' => __( 'Check loopback, permalinks, uploads, PHP limits and plugin conflicts before an export.', 'aouwal-static-site-export' ),
+			'help'        => __( 'Server rules, hosting guides and setup notes for the exported site.', 'aouwal-static-site-export' ),
 		);
 
 		$exporter     = new AOUWAL_Exporter();
@@ -347,6 +349,9 @@ class AOUWAL_Admin {
 				break;
 			case 'deploy':
 				require AOUWAL_PLUGIN_DIR . 'admin/views/deploy.php';
+				break;
+			case 'diagnostics':
+				require AOUWAL_PLUGIN_DIR . 'admin/views/diagnostics.php';
 				break;
 			case 'help':
 				require AOUWAL_PLUGIN_DIR . 'admin/views/help.php';

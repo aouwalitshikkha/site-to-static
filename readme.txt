@@ -53,6 +53,7 @@ You keep WordPress as the editing tool and publish the result as a static site.
 * **Verify**: Checks the output folder against the ZIP manifest.
 * **Audit**: Reports broken links, missing assets and redirect problems.
 * **Compare**: File diff and side-by-side preview of two exports.
+* **Diagnostics**: Read-only pre-flight checks for loopback, permalinks, uploads, PHP limits and plugin conflicts, also shown in Site Health.
 * **Scheduled exports**: Publish-triggered, hourly, twice daily, daily or every 1-168 hours.
 * **Static mode**: Serves the last export from WordPress, with a maximum age.
 * **Pause, resume, cancel**: Stops and continues a crawl without losing finished pages.
@@ -397,6 +398,8 @@ From the command line, run `wp aouwal-static-export retry`. Add `--batch=5` to l
 == Changelog ==
 
 = 2.0.1 =
+
+* New: Diagnostics tab runs read-only pre-flight checks before an export: loopback request with timing, permalink structure, uploads folder and export folder protection, PHP zip, DOM and mbstring extensions, memory and execution limits, a batch size suggestion, and plugin categories (static generators, page cache, forms, shop, membership). Each failed check carries a fix hint, and Site Health shows the same result.
 
 * Fix: GitHub pruning is limited to a repository folder. Saving with removal on and no folder set now turns removal off with a notice, and the deployment repeats the check for older settings and WP-CLI. The repository root is never pruned, so a README, workflow or source file cannot be deleted by an export.
 * Fix: rolling a GitHub target back with a repository folder set restores that folder only. Paths outside it keep their current content, and the folder is stored on the publication so changing the setting later cannot move the rollback.

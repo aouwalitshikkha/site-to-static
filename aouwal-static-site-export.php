@@ -53,12 +53,14 @@ require_once AOUWAL_PLUGIN_DIR . 'includes/class-html-processor.php';
 require_once AOUWAL_PLUGIN_DIR . 'includes/class-asset-processor.php';
 require_once AOUWAL_PLUGIN_DIR . 'includes/class-zip.php';
 require_once AOUWAL_PLUGIN_DIR . 'includes/class-exporter.php';
+require_once AOUWAL_PLUGIN_DIR . 'includes/class-diagnostics.php';
 require_once AOUWAL_PLUGIN_DIR . 'includes/class-export-inspector.php';
 require_once AOUWAL_PLUGIN_DIR . 'includes/class-scheduler.php';
 require_once AOUWAL_PLUGIN_DIR . 'includes/class-static-server.php';
 
 AOUWAL_Scheduler::init();
 AOUWAL_Static_Server::init();
+AOUWAL_Diagnostics::init();
 
 if ( is_admin() ) {
 	require_once AOUWAL_PLUGIN_DIR . 'admin/class-admin.php';
