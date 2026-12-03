@@ -627,6 +627,7 @@ class AOUWAL_Deploy {
 				'time'        => current_time( 'mysql' ),
 				'reference'   => $ref,
 				'tree'        => isset( $row['tree'] ) ? (string) $row['tree'] : '',
+				'path'        => isset( $row['path'] ) ? (string) $row['path'] : '',
 				'url'         => isset( $row['url'] ) ? (string) $row['url'] : '',
 				'files'       => isset( $row['files'] ) ? (int) $row['files'] : 0,
 				'skipped'     => isset( $row['skipped'] ) ? (int) $row['skipped'] : 0,
@@ -733,10 +734,14 @@ class AOUWAL_Deploy {
 			return self::repush_export( (string) $job['id'], __( 'The branch head could not be read, so the old export was pushed again. Files that are not in it are left in place. ', 'aouwal-static-site-export' ) );
 		}
 
-		$head   = (string) $ref['object']['sha'];
-		$prefix = trim( (string) self::get( 'github_path', '' ), '/' );
+		$head = (string) $ref['object']['sha'];
 
-		$tree = self::rollback_tree( $tree, $head );
+		// Use the folder the publication was made with. Reading today's setting
+		// instead would restore into a folder the export never deployed to, or
+		// delete one that only exists now.
+		$prefix = isset( $pub['path'] ) ? trim( (string) $pub['path'], '/' ) : trim( (string) self::get( 'github_path', '' ), '/' );
+
+		$tree = self::rollback_tree( $tree, $head, $prefix );
 		if ( is_wp_error( $tree ) ) {
 			return self::fail_result(
 				'github',
@@ -795,6 +800,7 @@ class AOUWAL_Deploy {
 		$result['ok']      = true;
 		$result['commit']  = (string) $commit['sha'];
 		$result['tree']    = $tree;
+		$result['path']    = $prefix;
 		$result['url']     = isset( $commit['html_url'] ) ? (string) $commit['html_url'] : '';
 		$result['message'] = sprintf(
 			/* translators: 1: repository name, 2: branch, 3: short commit SHA, 4: export job ID. */
@@ -824,12 +830,13 @@ class AOUWAL_Deploy {
 	 * is the whole repository as it looked after that publication, so the
 	 * folder subtree is taken out of it and grafted onto the current root.
 	 *
-	 * @param string $tree Stored root tree of the publication.
-	 * @param string $head Current branch head commit.
+	 * @param string $tree   Stored root tree of the publication.
+	 * @param string $head   Current branch head commit.
+	 * @param string $prefix Repository folder the publication used.
 	 * @return string|WP_Error
 	 */
-	protected static function rollback_tree( $tree, $head ) {
-		$prefix = trim( (string) self::get( 'github_path', '' ), '/' );
+	protected static function rollback_tree( $tree, $head, $prefix ) {
+		$prefix = trim( (string) $prefix, '/' );
 		if ( '' === $prefix ) {
 			return $tree;
 		}
@@ -2694,6 +2701,7 @@ class AOUWAL_Deploy {
 		$result['ok']      = true;
 		$result['commit']  = $sha;
 		$result['tree']    = $tree_sha;
+		$result['path']    = $prefix;
 		$result['url']     = isset( $commit['html_url'] ) ? (string) $commit['html_url'] : '';
 		$result['files']   = $files;
 		$result['deleted'] = $deleted;
