@@ -734,6 +734,23 @@ class AOUWAL_Deploy {
 		}
 
 		$head   = (string) $ref['object']['sha'];
+		$prefix = trim( (string) self::get( 'github_path', '' ), '/' );
+
+		$tree = self::rollback_tree( $tree, $head );
+		if ( is_wp_error( $tree ) ) {
+			return self::fail_result(
+				'github',
+				sprintf(
+					/* translators: %s: GitHub error text. */
+					__( 'Preparing the rollback tree failed: %s', 'aouwal-static-site-export' ),
+					self::error_message( $tree )
+				)
+			);
+		}
+		if ( '' === $tree ) {
+			return self::fail_result( 'github', __( 'GitHub did not return a tree for the rollback.', 'aouwal-static-site-export' ) );
+		}
+
 		$commit = self::request(
 			'POST',
 			self::repo_path( '/git/commits' ),
@@ -788,7 +805,83 @@ class AOUWAL_Deploy {
 			(string) $job['id']
 		);
 
+		if ( '' !== $prefix ) {
+			$result['message'] .= ' ' . sprintf(
+				/* translators: %s: repository folder. */
+				__( 'Only the %s folder was restored; the rest of the repository is unchanged.', 'aouwal-static-site-export' ),
+				$prefix
+			);
+		}
+
 		return $result;
+	}
+
+	/**
+	 * Tree used for a rollback commit.
+	 *
+	 * With a repository folder the export owns only that folder, so a rollback
+	 * must leave every other path as it is on the branch now. The stored tree
+	 * is the whole repository as it looked after that publication, so the
+	 * folder subtree is taken out of it and grafted onto the current root.
+	 *
+	 * @param string $tree Stored root tree of the publication.
+	 * @param string $head Current branch head commit.
+	 * @return string|WP_Error
+	 */
+	protected static function rollback_tree( $tree, $head ) {
+		$prefix = trim( (string) self::get( 'github_path', '' ), '/' );
+		if ( '' === $prefix ) {
+			return $tree;
+		}
+
+		$folder = self::folder_tree( $tree, $prefix );
+		if ( is_wp_error( $folder ) ) {
+			return $folder;
+		}
+
+		if ( '' === $folder ) {
+			// The folder did not exist in that export, so rolling back means
+			// removing it. An empty tree expresses that in one entry.
+			$empty = self::request( 'POST', self::repo_path( '/git/trees' ), array( 'tree' => array() ) );
+			if ( is_wp_error( $empty ) ) {
+				return $empty;
+			}
+			$folder = isset( $empty['sha'] ) ? (string) $empty['sha'] : '';
+			if ( '' === $folder ) {
+				return new WP_Error( 'aouwal_github_tree', __( 'GitHub did not return a tree for the folder rollback.', 'aouwal-static-site-export' ) );
+			}
+		}
+
+		$commit = self::request( 'GET', self::repo_path( '/git/commits/' . $head ) );
+		if ( is_wp_error( $commit ) ) {
+			return $commit;
+		}
+
+		$current = isset( $commit['tree']['sha'] ) ? (string) $commit['tree']['sha'] : '';
+		if ( '' === $current ) {
+			return new WP_Error( 'aouwal_github_tree', __( 'GitHub did not return the current tree of the branch.', 'aouwal-static-site-export' ) );
+		}
+
+		$rebuilt = self::request(
+			'POST',
+			self::repo_path( '/git/trees' ),
+			array(
+				'base_tree' => $current,
+				'tree'      => array(
+					array(
+						'path' => $prefix,
+						'mode' => '040000',
+						'type' => 'tree',
+						'sha'  => $folder,
+					),
+				),
+			)
+		);
+		if ( is_wp_error( $rebuilt ) ) {
+			return $rebuilt;
+		}
+
+		return isset( $rebuilt['sha'] ) ? (string) $rebuilt['sha'] : '';
 	}
 
 	/**
@@ -1572,6 +1665,30 @@ class AOUWAL_Deploy {
 		$default  = isset( $repo['default_branch'] ) ? (string) $repo['default_branch'] : '';
 		$can_push = isset( $repo['permissions']['push'] ) ? (bool) $repo['permissions']['push'] : true;
 
+		// permissions.push describes the account's role, not the scope of a
+		// fine-grained token, so it cannot prove a deployment will be allowed.
+		// One throwaway blob settles it: it is never referenced by a commit and
+		// GitHub collects it, but writing it needs Contents: write.
+		$write = self::request(
+			'POST',
+			self::repo_path( '/git/blobs' ),
+			array(
+				'content'  => 'Aouwal Static Site Export write check',
+				'encoding' => 'utf8',
+			)
+		);
+		if ( is_wp_error( $write ) ) {
+			return new WP_Error(
+				'aouwal_github_write',
+				sprintf(
+					/* translators: 1: repository name, 2: GitHub error text. */
+					__( 'This token can read %1$s but cannot write to it, so a deployment would fail at the first file. Grant Contents: read and write on the repository. GitHub said: %2$s', 'aouwal-static-site-export' ),
+					$full,
+					self::error_message( $write )
+				)
+			);
+		}
+
 		if ( $exists ) {
 			/* translators: 1: repository name, 2: branch name. */
 			$message = sprintf( __( 'Connected to %1$s. Branch %2$s exists.', 'aouwal-static-site-export' ), $full, $branch );
@@ -1579,6 +1696,7 @@ class AOUWAL_Deploy {
 			/* translators: 1: repository name, 2: branch name. */
 			$message = sprintf( __( 'Connected to %1$s. Branch %2$s does not exist yet and will be created on the first deployment.', 'aouwal-static-site-export' ), $full, $branch );
 		}
+		$message .= ' ' . __( 'Read and write access verified.', 'aouwal-static-site-export' );
 
 		return array(
 			'repo'           => $full,
@@ -2301,6 +2419,7 @@ class AOUWAL_Deploy {
 
 		$branch = (string) self::get( 'github_branch', 'main' );
 		$repo   = self::repo_slug();
+		$prefix = trim( (string) self::get( 'github_path', '' ), '/' );
 
 		$local = array();
 		self::scan_files( $fs, $root, '', $local );
@@ -2333,8 +2452,9 @@ class AOUWAL_Deploy {
 			}
 		}
 
-		$remote  = array();
-		$compare = false;
+		$remote      = array();
+		$compare     = false;
+		$bulk_upload = false;
 		if ( '' !== $head ) {
 			$commit = self::request( 'GET', self::repo_path( '/git/commits/' . $head ) );
 			if ( is_wp_error( $commit ) ) {
@@ -2367,6 +2487,29 @@ class AOUWAL_Deploy {
 					}
 				}
 				$compare = true;
+			} elseif ( '' !== $prefix ) {
+				// GitHub stops a recursive listing at around 100,000 entries.
+				// The folder this target owns is far smaller, so compare that
+				// subtree instead of giving up on change detection.
+				$folder = self::folder_tree( $base_tree, $prefix );
+				if ( ! is_wp_error( $folder ) && '' !== $folder ) {
+					$subtree = self::request( 'GET', self::repo_path( '/git/trees/' . rawurlencode( $folder ) . '?recursive=1' ) );
+					if ( ! is_wp_error( $subtree ) && empty( $subtree['truncated'] ) && ! empty( $subtree['tree'] ) && is_array( $subtree['tree'] ) ) {
+						foreach ( $subtree['tree'] as $entry ) {
+							if ( isset( $entry['type'], $entry['path'], $entry['sha'] ) && 'blob' === $entry['type'] ) {
+								$remote[ $prefix . '/' . (string) $entry['path'] ] = (string) $entry['sha'];
+							}
+						}
+						$compare = true;
+					}
+				}
+
+				if ( ! $compare ) {
+					$bulk_upload = true;
+				}
+			} else {
+				// Nothing to compare against at the repository root.
+				$bulk_upload = true;
 			}
 		}
 
@@ -2435,8 +2578,6 @@ class AOUWAL_Deploy {
 		$deleted       = 0;
 		$prune_skipped = false;
 		if ( $compare && $branch_exists && self::get( 'github_prune' ) ) {
-			$prefix = trim( (string) self::get( 'github_path', '' ), '/' );
-
 			if ( '' === $prefix ) {
 				// Older settings or a WP-CLI override can still reach this with an
 				// empty folder; never delete repository files in that case.
@@ -2572,6 +2713,18 @@ class AOUWAL_Deploy {
 			$result['message'] .= ' ' . __( 'Pruning was skipped: it only runs inside a repository folder, and the repository root is never pruned.', 'aouwal-static-site-export' );
 		}
 
+		if ( $bulk_upload ) {
+			if ( '' === $prefix ) {
+				$result['message'] .= ' ' . __( 'The repository holds more files than one listing returns, so every export file was uploaded and removal was skipped. Set a repository folder to keep change detection on a repository this size.', 'aouwal-static-site-export' );
+			} else {
+				$result['message'] .= ' ' . sprintf(
+					/* translators: %s: repository folder. */
+					__( 'The %s folder holds more files than one listing returns, so every export file was uploaded and removal was skipped.', 'aouwal-static-site-export' ),
+					$prefix
+				);
+			}
+		}
+
 		// A push that worked proves the token works, so a rejection recorded by
 		// an earlier run no longer describes this target.
 		$check = self::check( 'github' );
@@ -2599,6 +2752,51 @@ class AOUWAL_Deploy {
 	 */
 	protected static function repo_slug() {
 		return (string) self::get( 'github_owner', '' ) . '/' . (string) self::get( 'github_repo', '' );
+	}
+
+	/**
+	 * Tree SHA of a repository folder.
+	 *
+	 * Walks one level per path segment so a nested folder such as "docs/site"
+	 * resolves without the recursive listing that GitHub truncates on large
+	 * repositories.
+	 *
+	 * @param string $root_tree Root tree SHA to start from.
+	 * @param string $prefix    Folder path such as "public" or "docs/site".
+	 * @return string|WP_Error Tree SHA, an empty string when the folder does
+	 *                         not exist, or the GitHub error.
+	 */
+	protected static function folder_tree( $root_tree, $prefix ) {
+		$prefix = trim( (string) $prefix, '/' );
+		if ( '' === $prefix ) {
+			return (string) $root_tree;
+		}
+
+		$sha = (string) $root_tree;
+		foreach ( explode( '/', $prefix ) as $segment ) {
+			if ( '' === $sha ) {
+				return '';
+			}
+
+			$listing = self::request( 'GET', self::repo_path( '/git/trees/' . rawurlencode( $sha ) ) );
+			if ( is_wp_error( $listing ) ) {
+				return $listing;
+			}
+
+			$next = '';
+			if ( ! empty( $listing['tree'] ) && is_array( $listing['tree'] ) ) {
+				foreach ( $listing['tree'] as $entry ) {
+					if ( isset( $entry['path'], $entry['sha'], $entry['type'] ) && $segment === (string) $entry['path'] && 'tree' === (string) $entry['type'] ) {
+						$next = (string) $entry['sha'];
+						break;
+					}
+				}
+			}
+
+			$sha = $next;
+		}
+
+		return $sha;
 	}
 
 	/**
