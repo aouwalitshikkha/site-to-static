@@ -219,6 +219,17 @@ class AOUWAL_Deploy {
 
 		$out['github_path'] = isset( $input['github_path'] ) ? self::sanitize_path( (string) $input['github_path'] ) : '';
 
+		// Pruning deletes every repository file the export does not contain. At the
+		// repository root that means a README, workflows or source code, so it is
+		// only allowed inside a dedicated folder.
+		if ( ! empty( $out['github_prune'] ) && '' === $out['github_path'] ) {
+			$out['github_prune'] = 0;
+			self::notice(
+				'aouwal_github_prune_root',
+				__( 'Pruning was turned off: it needs a repository folder. The repository root always keeps files that are not in the export.', 'aouwal-static-site-export' )
+			);
+		}
+
 		$message = isset( $input['github_message'] ) ? sanitize_text_field( (string) $input['github_message'] ) : $d['github_message'];
 		if ( '' === $message ) {
 			$message = $d['github_message'];
@@ -2421,27 +2432,36 @@ class AOUWAL_Deploy {
 			++$files;
 		}
 
-		$deleted = 0;
+		$deleted       = 0;
+		$prune_skipped = false;
 		if ( $compare && $branch_exists && self::get( 'github_prune' ) ) {
-			$prefix   = trim( (string) self::get( 'github_path', '' ), '/' );
-			$deployed = array();
-			foreach ( $local as $relative => $unused ) {
-				$deployed[ self::remote_path( $relative ) ] = true;
-			}
-			foreach ( $remote as $path => $unused ) {
-				if ( '' !== $prefix && 0 !== strpos( $path, $prefix . '/' ) ) {
-					continue;
+			$prefix = trim( (string) self::get( 'github_path', '' ), '/' );
+
+			if ( '' === $prefix ) {
+				// Older settings or a WP-CLI override can still reach this with an
+				// empty folder; never delete repository files in that case.
+				$prune_skipped = true;
+			} else {
+				$deployed = array();
+				foreach ( $local as $relative => $unused ) {
+					$deployed[ self::remote_path( $relative ) ] = true;
 				}
-				if ( isset( $deployed[ $path ] ) ) {
-					continue;
+
+				foreach ( $remote as $path => $unused ) {
+					if ( 0 !== strpos( $path, $prefix . '/' ) ) {
+						continue;
+					}
+					if ( isset( $deployed[ $path ] ) ) {
+						continue;
+					}
+					$entries[] = array(
+						'path' => $path,
+						'mode' => '100644',
+						'type' => 'blob',
+						'sha'  => null,
+					);
+					++$deleted;
 				}
-				$entries[] = array(
-					'path' => $path,
-					'mode' => '100644',
-					'type' => 'blob',
-					'sha'  => null,
-				);
-				++$deleted;
 			}
 		}
 
@@ -2547,6 +2567,10 @@ class AOUWAL_Deploy {
 			$skipped,
 			$deleted
 		);
+
+		if ( $prune_skipped ) {
+			$result['message'] .= ' ' . __( 'Pruning was skipped: it only runs inside a repository folder, and the repository root is never pruned.', 'aouwal-static-site-export' );
+		}
 
 		// A push that worked proves the token works, so a rejection recorded by
 		// an earlier run no longer describes this target.
