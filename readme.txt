@@ -406,6 +406,7 @@ From the command line, run `wp aouwal-static-export retry`. Add `--batch=5` to l
 * Fix: the nginx snippet points its 404 page and internal location at the configured base path, so a subdirectory install matches the generated .htaccess.
 * Fix: WordPress speculation-rules script tags are removed from exported pages. They prerender dynamic paths that do not exist on a static host and left stale wp-content/uploads strings in the markup.
 * Fix: deployment requests retry transient failures. Network errors, 408, 425, 429 and 5xx responses are retried twice with a short backoff that honours Retry-After, for GitHub, Cloudflare Pages and Netlify. Other 4xx responses stay final.
+* Fix: a URL refused by the safety checks is not retried when the admin language is not English. The retry decision now uses a flag from the guard instead of looking for the English word "blocked" in the message.
 * Fix: the deployment lock is refreshed while a deployment runs, so a large export cannot lose exclusivity halfway through and be deployed twice at the same time.
 * Fix: the GitHub "Delete repository files that are no longer in the export" checkbox is disabled until a repository folder is set, instead of accepting a tick and reverting it on save.
 * New: "Test saved settings" on a verified host, so an expired token can be checked without reopening the token fields.
