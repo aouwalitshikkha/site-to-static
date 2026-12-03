@@ -49,6 +49,7 @@ You keep WordPress as the editing tool and publish the result as a static site. 
 | `llms.txt` | Yes | AI-readable index of the exported pages. |
 | Custom `_headers` | Yes | `_headers` syntax merged ahead of the generated cache rules. |
 | `.htaccess` and nginx rules | Yes | Apache file in the ZIP plus a copyable nginx snippet for 404, cache and compression. |
+| Redirection import | Yes | Enabled rules from the Redirection plugin are written into `_redirects`, `.htaccess` and nginx. |
 | Minify and gzip | Yes | Conservative HTML minifier and `.gz` sidecars for static hosting. |
 | Deploy to GitHub | Yes | Verified setup, one commit per deployment, optional prune. |
 | Deploy to Cloudflare Pages | Yes | Direct upload, only changed assets, optional zone cache purge. |

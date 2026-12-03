@@ -46,6 +46,7 @@ require_once AOUWAL_PLUGIN_DIR . 'includes/class-deploy.php';
 require_once AOUWAL_PLUGIN_DIR . 'includes/class-minifier.php';
 require_once AOUWAL_PLUGIN_DIR . 'includes/class-writer.php';
 require_once AOUWAL_PLUGIN_DIR . 'includes/class-server-rules.php';
+require_once AOUWAL_PLUGIN_DIR . 'includes/class-redirects.php';
 require_once AOUWAL_PLUGIN_DIR . 'includes/class-export-state.php';
 require_once AOUWAL_PLUGIN_DIR . 'includes/class-url-discovery.php';
 require_once AOUWAL_PLUGIN_DIR . 'includes/class-crawler.php';

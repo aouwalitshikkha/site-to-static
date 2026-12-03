@@ -253,6 +253,7 @@ class AOUWAL_Export_State {
 				'strip_search'         => (int) AOUWAL_Settings::get( 'strip_search' ),
 				'strip_wp_links'       => (int) AOUWAL_Settings::get( 'strip_wp_links' ),
 				'preserve_redirects'   => (int) AOUWAL_Settings::get( 'preserve_redirects' ),
+				'import_redirection'   => (int) AOUWAL_Settings::get( 'import_redirection' ),
 				'generate_sitemap'     => (int) AOUWAL_Settings::get( 'generate_sitemap' ),
 				'generate_robots'      => (int) AOUWAL_Settings::get( 'generate_robots' ),
 				'generate_llms'        => (int) AOUWAL_Settings::get( 'generate_llms' ),

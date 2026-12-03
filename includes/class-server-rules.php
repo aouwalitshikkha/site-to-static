@@ -64,6 +64,14 @@ class AOUWAL_Server_Rules {
 			$lines[] = '</IfModule>';
 		}
 
+		if ( AOUWAL_Settings::get( 'import_redirection', 0 ) ) {
+			$imported = AOUWAL_Redirects::apache_lines();
+			if ( ! empty( $imported ) ) {
+				$lines[] = '';
+				$lines   = array_merge( $lines, $imported );
+			}
+		}
+
 		$lines[] = '';
 		$lines[] = '<IfModule mod_expires.c>';
 		$lines[] = '  ExpiresActive On';
@@ -120,6 +128,13 @@ class AOUWAL_Server_Rules {
 		if ( '' !== $uploads ) {
 			$lines[] = 'rewrite ^' . $base . '/wp-content/uploads/(.*)$ ' . $base . '/' . $uploads . '/$1 permanent;';
 			$lines[] = '';
+		}
+		if ( AOUWAL_Settings::get( 'import_redirection', 0 ) ) {
+			$imported = AOUWAL_Redirects::nginx_lines();
+			if ( ! empty( $imported ) ) {
+				$lines   = array_merge( $lines, $imported );
+				$lines[] = '';
+			}
 		}
 		$lines[] = 'error_page 404 ' . $base . '/404.html;';
 		$lines[] = 'location = ' . $base . '/404.html {';
