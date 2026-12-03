@@ -13,9 +13,10 @@ A WordPress static site generator that crawls your own site, localizes every ass
 
 ---
 
-## What's new in 2.0
+## What's new
 
-- **Rebuilt admin**: eight screens (Overview, Export, Compare, Log, History, Settings, Deploy, Help) built around cards, with a working Overview hub.
+- **Rebuilt admin**: nine screens (Overview, Export, Compare, Log, History, Settings, Deploy, Diagnostics, Help) built around cards, with a working Overview hub.
+- **Diagnostics**: one button runs read-only pre-flight checks for loopback, permalinks, uploads, PHP limits and plugin conflicts, and the same result appears in Site Health.
 - **History tab**: every stored export and every publication in one place, with ZIP download, restore and rollback.
 - **Verified deployment setup**: each host asks for credentials first, proves them, then reveals the destination settings. A rejected token turns the host card to *Bad configuration* and hides the destination until it is fixed.
 - **Export operations**: restore, integrity verify, audit and side-by-side compare, from the admin and from WP-CLI.
@@ -58,6 +59,7 @@ You keep WordPress as the editing tool and publish the result as a static site. 
 | Verify | Yes | Checks the output folder against the ZIP manifest. |
 | Audit | Yes | Reports broken links, missing assets and redirect problems. |
 | Compare | Yes | File diff and side-by-side browser preview of two exports. |
+| Diagnostics | Yes | Read-only pre-flight checks for loopback, permalinks, uploads, PHP limits and plugin conflicts, plus a Site Health test. |
 | Scheduled exports | Yes | Publish-triggered, hourly, twice daily, daily or every 1-168 hours. |
 | Static mode | Yes | Serves the last export from WordPress itself, with a TTL. |
 | Pause, resume, cancel | Yes | Stops and continues a crawl without losing finished pages. |
