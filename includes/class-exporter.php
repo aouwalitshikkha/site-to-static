@@ -1757,6 +1757,12 @@ class AOUWAL_Exporter {
 	 * @return bool
 	 */
 	protected function is_stale( array $job ) {
+		// A deployment runs inside the post stage and can outlast the heartbeat
+		// window by itself. The deployment lock proves the run is still working.
+		if ( ! empty( $job['id'] ) && class_exists( 'AOUWAL_Deploy' ) && AOUWAL_Deploy::is_deploying( (string) $job['id'] ) ) {
+			return false;
+		}
+
 		if ( ! empty( $job['heartbeat'] ) ) {
 			return ( time() - (int) $job['heartbeat'] ) > 300;
 		}
