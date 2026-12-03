@@ -3075,6 +3075,12 @@ class AOUWAL_Exporter {
 		$lines[] = '/wp-admin/* / 301';
 		$lines[] = '/xmlrpc.php / 301';
 
+		// When media moves, old /wp-content/uploads/ URLs keep working.
+		$uploads = AOUWAL_Settings::uploads_target();
+		if ( '' !== $uploads ) {
+			$lines[] = '/wp-content/uploads/* /' . $uploads . '/:splat 301';
+		}
+
 		if ( AOUWAL_Settings::get( 'include_feeds' ) ) {
 			$lines[] = '/feed/ /feed/index.xml 200';
 			$lines[] = '/feed /feed/index.xml 200';

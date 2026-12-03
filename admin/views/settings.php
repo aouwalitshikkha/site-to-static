@@ -119,7 +119,7 @@ unset( $aouwal_post_types['attachment'] );
 			<th scope="row"><?php esc_html_e( 'Rewrite uploads path', 'aouwal-static-site-export' ); ?></th>
 			<td>
 				<label class="aouwal-inline"><input type="checkbox" name="aouwal_settings[rewrite_uploads_path]" value="1" <?php checked( $aouwal['rewrite_uploads_path'] ); ?> /> <?php esc_html_e( 'Move /wp-content/uploads/ to a shorter folder in the export', 'aouwal-static-site-export' ); ?></label>
-				<p class="description"><?php esc_html_e( 'Off by default: the export keeps the live /wp-content/uploads/ structure. When enabled, every reference and file is written under the folder below instead. This changes URLs only and does not remove other WordPress fingerprints. Old /wp-content/uploads/ links stop working unless you add redirects.', 'aouwal-static-site-export' ); ?></p>
+				<p class="description"><?php esc_html_e( 'Off by default: the export keeps the live /wp-content/uploads/ structure. When enabled, every reference and file is written under the folder below instead. This changes URLs only and does not remove other WordPress fingerprints. Old /wp-content/uploads/ links are redirected to the new folder when _redirects, .htaccess or the nginx rules are enabled.', 'aouwal-static-site-export' ); ?></p>
 			</td>
 		</tr>
 		<tr>

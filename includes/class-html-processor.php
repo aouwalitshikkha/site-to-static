@@ -127,6 +127,12 @@ class AOUWAL_HTML_Processor {
 
 		$out = $this->restore_scripts( $this->strip_void_end_tags( $doc->saveHTML() ) );
 
+		// Script bodies are protected from DOM parsing, so WordPress prerender
+		// rules are dropped here, after they are back in the markup.
+		if ( AOUWAL_Settings::get( 'strip_wp_links', 1 ) ) {
+			$out = (string) preg_replace( '~<script\b[^>]*\btype=(["\']?)speculationrules\1[^>]*>.*?</script\s*>~is', '', $out );
+		}
+
 		if ( $include_credit && ! $branded ) {
 			$out = AOUWAL_Brand::html_comment() . "\n" . $out;
 		}
@@ -385,6 +391,10 @@ class AOUWAL_HTML_Processor {
 			$queries[] = '//link[contains(translate(@href,"ABCDEFGHIJKLMNOPQRSTUVWXYZ","abcdefghijklmnopqrstuvwxyz"),"rest_route=")]';
 			$queries[] = '//link[contains(translate(@type,"ABCDEFGHIJKLMNOPQRSTUVWXYZ","abcdefghijklmnopqrstuvwxyz"),"oembed")]';
 			$queries[] = '//link[translate(@rel,"ABCDEFGHIJKLMNOPQRSTUVWXYZ","abcdefghijklmnopqrstuvwxyz")="alternate"][contains(translate(@type,"ABCDEFGHIJKLMNOPQRSTUVWXYZ","abcdefghijklmnopqrstuvwxyz"),"application/json")]';
+			// WordPress emits prerender rules that point at dynamic paths such as
+			// /wp-admin/ and /wp-content/uploads/. They cannot work on a static
+			// host and they leave stale wp-content strings in the markup.
+			$queries[] = '//script[translate(@type,"ABCDEFGHIJKLMNOPQRSTUVWXYZ","abcdefghijklmnopqrstuvwxyz")="speculationrules"]';
 		}
 
 		if ( AOUWAL_Settings::get( 'strip_comments' ) ) {

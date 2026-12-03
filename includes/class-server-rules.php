@@ -53,6 +53,17 @@ class AOUWAL_Server_Rules {
 		}
 		$lines[] = 'DirectoryIndex index.html';
 		$lines[] = 'ErrorDocument 404 ' . self::error_document();
+
+		$uploads = AOUWAL_Settings::uploads_target();
+		if ( '' !== $uploads ) {
+			$base    = self::base_path();
+			$lines[] = '';
+			$lines[] = '<IfModule mod_rewrite.c>';
+			$lines[] = '  RewriteEngine On';
+			$lines[] = '  RewriteRule ^wp-content/uploads/(.*)$ ' . $base . '/' . $uploads . '/$1 [R=301,L]';
+			$lines[] = '</IfModule>';
+		}
+
 		$lines[] = '';
 		$lines[] = '<IfModule mod_expires.c>';
 		$lines[] = '  ExpiresActive On';
@@ -102,6 +113,13 @@ class AOUWAL_Server_Rules {
 		$lines[] = '    try_files $uri $uri/ $uri/index.html =404;';
 		$lines[] = '}';
 		$lines[] = '';
+
+		$uploads = AOUWAL_Settings::uploads_target();
+		if ( '' !== $uploads ) {
+			$base    = self::base_path();
+			$lines[] = 'rewrite ^' . $base . '/wp-content/uploads/(.*)$ ' . $base . '/' . $uploads . '/$1 permanent;';
+			$lines[] = '';
+		}
 		$lines[] = 'error_page 404 /404.html;';
 		$lines[] = 'location = /404.html {';
 		$lines[] = '    internal;';

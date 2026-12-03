@@ -124,6 +124,28 @@ class AOUWAL_Settings {
 	}
 
 	/**
+	 * Uploads folder used by the export, or an empty string when the live path
+	 * is kept.
+	 *
+	 * Shared by the writer, the redirects file and the server rules so the three
+	 * always agree on the folder name.
+	 *
+	 * @return string
+	 */
+	public static function uploads_target() {
+		if ( ! self::get( 'rewrite_uploads_path', 0 ) ) {
+			return '';
+		}
+
+		$target = trim( str_replace( '\\', '/', (string) self::get( 'uploads_path', 'uploads' ) ), '/' );
+		if ( '' === $target || 'wp-content/uploads' === $target ) {
+			return '';
+		}
+
+		return $target;
+	}
+
+	/**
 	 * Register a settings error when the admin UI is loaded.
 	 *
 	 * The function add_settings_error() lives in wp-admin, so it does not exist
