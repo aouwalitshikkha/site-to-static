@@ -420,6 +420,7 @@ From the command line, run `wp aouwal-static-export retry`. Add `--batch=5` to l
 * Fix: uninstalling the plugin deletes the export lock option as well.
 * Internal: the writer and the generated _headers file read the uploads folder from the same helper as the redirects and server rules.
 * Internal: deployment retries skip the pause when the host disables usleep(), and repeated connection tests reuse one content-addressed probe blob instead of adding objects.
+* Internal: admin.css is plain UTF-8 without a BOM, and the accordion toggle uses a CSS escape for the minus sign.
 
 = 2.0.0 =
 
