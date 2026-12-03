@@ -1102,27 +1102,31 @@ class AOUWAL_Deploy {
 	 */
 	public static function planned_targets() {
 		return array(
-			's3'     => array(
-				'label'       => __( 'Amazon S3 + CloudFront', 'aouwal-static-site-export' ),
-				'description' => __( 'Upload the export to an S3 bucket and invalidate the CloudFront distribution after each deployment.', 'aouwal-static-site-export' ),
+			's3'         => array(
+				'label'       => __( 'Amazon S3', 'aouwal-static-site-export' ),
+				'description' => __( 'Upload the export to an S3 bucket, comparing files so unchanged objects are not sent again.', 'aouwal-static-site-export' ),
 			),
-			'r2'     => array(
+			'cloudfront' => array(
+				'label'       => __( 'Amazon CloudFront', 'aouwal-static-site-export' ),
+				'description' => __( 'Invalidate a CloudFront distribution in front of the bucket after each deployment.', 'aouwal-static-site-export' ),
+			),
+			'r2'         => array(
 				'label'       => __( 'Cloudflare R2', 'aouwal-static-site-export' ),
 				'description' => __( 'Store the export in an R2 bucket through the S3-compatible API and purge the connected cache.', 'aouwal-static-site-export' ),
 			),
-			'bunny'  => array(
+			'bunny'      => array(
 				'label'       => __( 'Bunny Storage', 'aouwal-static-site-export' ),
 				'description' => __( 'Upload to a Bunny storage zone and purge the pull zone after the upload.', 'aouwal-static-site-export' ),
 			),
-			'vercel' => array(
+			'vercel'     => array(
 				'label'       => __( 'Vercel', 'aouwal-static-site-export' ),
 				'description' => __( 'Create a production or preview deployment and point an alias at it.', 'aouwal-static-site-export' ),
 			),
-			'sftp'   => array(
+			'sftp'       => array(
 				'label'       => __( 'SFTP', 'aouwal-static-site-export' ),
 				'description' => __( 'Send changed files to any SFTP server with key or password authentication.', 'aouwal-static-site-export' ),
 			),
-			'rest'   => array(
+			'rest'       => array(
 				'label'       => __( 'Generic REST API', 'aouwal-static-site-export' ),
 				'description' => __( 'Post a manifest or the ZIP to your own endpoint, for a host without a native API.', 'aouwal-static-site-export' ),
 			),

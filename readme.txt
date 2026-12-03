@@ -48,7 +48,7 @@ You keep WordPress as the editing tool and publish the result as a static site.
 * **Deploy to GitHub**: Verified setup, one commit per deployment, optional prune.
 * **Deploy to Cloudflare Pages**: Direct upload, changed assets only, optional zone cache purge.
 * **Deploy to Netlify**: Digest deploy, uploads only what Netlify lacks.
-* **More hosts, coming soon**: Amazon S3 + CloudFront, Cloudflare R2, Bunny Storage, Vercel, SFTP and a generic REST API are listed on the Deploy tab with their tracking issues.
+* **More hosts, coming soon**: Amazon S3, Amazon CloudFront, Cloudflare R2, Bunny Storage, Vercel, SFTP and a generic REST API are listed on the Deploy tab as disabled cards.
 * **Rollback**: Restores an earlier publication on its host.
 * **Export history**: Every kept export with its ZIP and status.
 * **Restore**: Makes an older export the active snapshot without crawling.
@@ -405,9 +405,9 @@ From the command line, run `wp aouwal-static-export retry`. Add `--batch=5` to l
 
 == Changelog ==
 
-= 2.0.1 =
+= 2.1.0 =
 
-* New: compatible with the Redirection plugin. An optional import writes its enabled rules into `_redirects`, `.htaccess` and the nginx rules. The plugin's data is read-only; regex and wildcard rules are skipped.
+* New: the Deploy screen lists Amazon S3, Amazon CloudFront, Cloudflare R2, Bunny Storage, Vercel, SFTP and a generic REST API as Coming soon, disabled until each is implemented. An optional import writes its enabled rules into `_redirects`, `.htaccess` and the nginx rules. The plugin's data is read-only; regex and wildcard rules are skipped.
 * New: Diagnostics tab runs read-only pre-flight checks before an export: loopback request with timing, permalink structure, uploads folder and export folder protection, PHP zip, DOM and mbstring extensions, memory and execution limits, a batch size suggestion, and plugin categories (static generators, page cache, forms, shop, membership). Each failed check carries a fix hint, and Site Health shows the same result.
 
 * Fix: GitHub pruning is limited to a repository folder. Saving with removal on and no folder set now turns removal off with a notice, and the deployment repeats the check for older settings and WP-CLI. The repository root is never pruned, so a README, workflow or source file cannot be deleted by an export.
