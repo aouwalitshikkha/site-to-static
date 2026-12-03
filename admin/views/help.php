@@ -37,7 +37,7 @@ $aouwal_is_nginx = false !== stripos( isset( $_SERVER['SERVER_SOFTWARE'] ) ? san
 			<h3><?php esc_html_e( 'nginx', 'aouwal-static-site-export' ); ?></h3>
 			<textarea readonly id="aouwal-nginx" class="large-text code" rows="14"><?php echo esc_textarea( AOUWAL_Server_Rules::nginx() ); ?></textarea>
 			<p><button type="button" class="button aouwal-copy" data-target="aouwal-nginx"><?php esc_html_e( 'Copy nginx rules', 'aouwal-static-site-export' ); ?></button></p>
-			<p class="description"><?php esc_html_e( 'The nginx snippet assumes the export is the document root. For a subdirectory install, adjust the try_files and error_page paths to match the Public URL path.', 'aouwal-static-site-export' ); ?></p>
+			<p class="description"><?php esc_html_e( 'The nginx snippet assumes the export is the document root. For a subdirectory install, adjust the try_files path to match the Public URL; the 404 and uploads paths already follow it.', 'aouwal-static-site-export' ); ?></p>
 		</div>
 	</section>
 

@@ -97,9 +97,10 @@ class AOUWAL_Server_Rules {
 	/**
 	 * Nginx server block content.
 	 *
-	 * The snippet assumes the export is the document root. Subdirectory
-	 * installs need the location/error paths adjusted, which the Deploy tab
-	 * notes next to the copy button.
+	 * The snippet assumes the export is the document root. A subdirectory
+	 * install also needs the location block adjusted, which the Deploy tab
+	 * notes next to the copy button, while the 404 and uploads paths follow the
+	 * configured base already.
 	 *
 	 * @return string
 	 */
@@ -114,14 +115,14 @@ class AOUWAL_Server_Rules {
 		$lines[] = '}';
 		$lines[] = '';
 
+		$base    = self::base_path();
 		$uploads = AOUWAL_Settings::uploads_target();
 		if ( '' !== $uploads ) {
-			$base    = self::base_path();
 			$lines[] = 'rewrite ^' . $base . '/wp-content/uploads/(.*)$ ' . $base . '/' . $uploads . '/$1 permanent;';
 			$lines[] = '';
 		}
-		$lines[] = 'error_page 404 /404.html;';
-		$lines[] = 'location = /404.html {';
+		$lines[] = 'error_page 404 ' . $base . '/404.html;';
+		$lines[] = 'location = ' . $base . '/404.html {';
 		$lines[] = '    internal;';
 		$lines[] = '}';
 		$lines[] = '';
