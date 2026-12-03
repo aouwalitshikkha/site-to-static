@@ -1637,3 +1637,18 @@
 .aouwal-diag-fail {
 	color: #b91c1c;
 }
+
+/* Planned hosts are visible but cannot be configured yet. */
+.aouwal-deploy-planned {
+	margin-top: 28px;
+}
+
+.aouwal-deploy-target-card.is-planned {
+	border-style: dashed;
+	opacity: 0.8;
+}
+
+.aouwal-badge-planned {
+	background: #e2e8f0;
+	color: #475569;
+}
