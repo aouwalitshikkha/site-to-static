@@ -79,6 +79,13 @@ class AOUWAL_Deploy {
 	const RETRY_LIMIT = 2;
 
 	/**
+	 * Seconds a deployment lock stays valid without a refresh.
+	 *
+	 * @var int
+	 */
+	const LOCK_TTL = 600;
+
+	/**
 	 * Settings used by one connection test instead of the stored option.
 	 *
 	 * A test has to check the values in the form, otherwise a new token can
@@ -88,6 +95,23 @@ class AOUWAL_Deploy {
 	 * @var array|null
 	 */
 	protected static $preview = null;
+
+	/**
+	 * Job ID of the deployment currently holding the lock, or empty.
+	 *
+	 * The lock is refreshed while a run is active, so a long deployment cannot
+	 * lose exclusivity halfway through and let a second process start.
+	 *
+	 * @var string
+	 */
+	protected static $lock_job = '';
+
+	/**
+	 * Unix time of the last lock refresh.
+	 *
+	 * @var int
+	 */
+	protected static $lock_at = 0;
 
 	/**
 	 * Default deployment settings.
@@ -1481,6 +1505,40 @@ class AOUWAL_Deploy {
 	}
 
 	/**
+	 * Transient key of the deployment lock for one job.
+	 *
+	 * @param string $job_id Job ID.
+	 * @return string
+	 */
+	protected static function lock_key( $job_id ) {
+		return 'aouwal_deploy_' . preg_replace( '/[^a-f0-9]/', '', strtolower( (string) $job_id ) );
+	}
+
+	/**
+	 * Extend the deployment lock while the run is still active.
+	 *
+	 * Called between targets, after a file scan and on every outbound request.
+	 * The throttle keeps an option write out of the hot path for a deployment
+	 * with thousands of files.
+	 *
+	 * @param bool $force Refresh even when the last refresh is recent.
+	 * @return void
+	 */
+	protected static function touch_lock( $force = false ) {
+		if ( '' === self::$lock_job ) {
+			return;
+		}
+
+		$now = time();
+		if ( ! $force && $now - self::$lock_at < 60 ) {
+			return;
+		}
+
+		set_transient( self::lock_key( self::$lock_job ), 1, self::LOCK_TTL );
+		self::$lock_at = $now;
+	}
+
+	/**
 	 * Deploy a finished export to the requested targets.
 	 *
 	 * @param string     $job_id  Job ID.
@@ -1497,21 +1555,28 @@ class AOUWAL_Deploy {
 			return array();
 		}
 
-		$lock = 'aouwal_deploy_' . preg_replace( '/[^a-f0-9]/', '', strtolower( (string) $job_id ) );
+		$lock = self::lock_key( $job_id );
 		if ( get_transient( $lock ) ) {
 			return array( self::fail_result( 'deploy', __( 'A deployment for this export is already running.', 'aouwal-static-site-export' ) ) );
 		}
-		set_transient( $lock, 1, 10 * MINUTE_IN_SECONDS );
+		set_transient( $lock, 1, self::LOCK_TTL );
+
+		self::$lock_job = (string) $job_id;
+		self::$lock_at  = time();
 
 		$results = array();
 		$map     = self::targets();
 		foreach ( $targets as $target ) {
 			if ( isset( $map[ $target ] ) ) {
+				self::touch_lock( true );
 				$results[] = call_user_func( array( __CLASS__, $map[ $target ]['deploy'] ), $job_id );
 			}
 		}
 
 		delete_transient( $lock );
+		self::$lock_job = '';
+		self::$lock_at  = 0;
+
 		return $results;
 	}
 
@@ -2003,6 +2068,7 @@ class AOUWAL_Deploy {
 
 		$files = array();
 		self::scan_netlify_files( $fs, $root, '', $files );
+		self::touch_lock( true );
 		if ( empty( $files ) ) {
 			return self::fail_result( 'netlify', __( 'The export folder is empty.', 'aouwal-static-site-export' ) );
 		}
@@ -2165,6 +2231,7 @@ class AOUWAL_Deploy {
 
 		$files = array();
 		self::scan_cloudflare_files( $fs, $root, '', $files );
+		self::touch_lock( true );
 		if ( empty( $files ) ) {
 			return self::fail_result( 'cloudflare', __( 'The export folder is empty.', 'aouwal-static-site-export' ) );
 		}
@@ -2439,6 +2506,7 @@ class AOUWAL_Deploy {
 
 		$local = array();
 		self::scan_files( $fs, $root, '', $local );
+		self::touch_lock( true );
 		if ( empty( $local ) ) {
 			return self::fail_result( 'github', __( 'The export folder is empty.', 'aouwal-static-site-export' ) );
 		}
@@ -3187,6 +3255,8 @@ class AOUWAL_Deploy {
 	 * @return array|WP_Error Raw response.
 	 */
 	protected static function retry_request( $url, array $args ) {
+		self::touch_lock();
+
 		$waited   = 0;
 		$response = null;
 
