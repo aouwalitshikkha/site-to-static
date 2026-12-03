@@ -59,7 +59,7 @@ class AOUWAL_Redirects {
 		global $wpdb;
 		$table = $wpdb->prefix . 'redirection_items';
 
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Read-only query on another plugin's table; the table name is built from the WordPress prefix.
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.InterpolatedNotPrepared,PluginCheck.Security.DirectDB.UnescapedDBParameter -- Read-only query on another plugin's table; the table name is the WordPress prefix plus a fixed suffix.
 		$rows = $wpdb->get_results( "SELECT url, action_data, action_code, regex, status, match_type FROM {$table} WHERE status = 'enabled' ORDER BY position ASC, id ASC", ARRAY_A );
 
 		$seen = array();
