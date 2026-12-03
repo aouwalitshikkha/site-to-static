@@ -627,6 +627,12 @@ class AOUWAL_Deploy {
 			$url    = isset( $row['url'] ) ? (string) $row['url'] : '';
 			$dupe   = '';
 
+			// A deploy the host has not finished processing is not a live copy
+			// yet, so it must not supersede the publication that really is live.
+			if ( ! empty( $row['pending'] ) ) {
+				continue;
+			}
+
 			// A run that found the host already holding this export publishes
 			// nothing: no commit, no deployment URL. Recording it would add a
 			// row with an empty reference and mark the publication that really
@@ -2154,8 +2160,11 @@ class AOUWAL_Deploy {
 		}
 
 		$settled = in_array( $state, array( 'ready', 'error', 'rejected' ), true );
-		for ( $i = 0; $i < 4 && ! $settled; $i++ ) {
-			sleep( 1 );
+		foreach ( array( 1, 2, 3, 4 ) as $delay ) {
+			if ( $settled ) {
+				break;
+			}
+			sleep( $delay );
 			$status = self::netlify_request( 'GET', '/deploys/' . rawurlencode( $deploy_id ) );
 			if ( is_wp_error( $status ) ) {
 				break;
@@ -2189,15 +2198,31 @@ class AOUWAL_Deploy {
 			return $result;
 		}
 
-		$result['ok']      = true;
-		$result['message'] = sprintf(
-			/* translators: 1: number of uploaded files, 2: Netlify site ID, 3: number of unchanged files, 4: deploy URL. */
-			__( 'Deployed %1$d file(s) to Netlify site %2$s. %3$d unchanged. %4$s', 'aouwal-static-site-export' ),
-			$uploaded,
-			(string) self::get( 'netlify_site_id', '' ),
-			count( $files ) - $uploaded,
-			$result['url']
-		);
+		if ( 'ready' !== $state ) {
+			// The deploy is accepted but Netlify has not finished building it.
+			// Reporting "Deployed" here would claim a live copy that may still
+			// fail, so the result stays honest and the publication is skipped.
+			$result['ok']      = true;
+			$result['pending'] = true;
+			$result['message'] = sprintf(
+				/* translators: 1: Netlify site ID, 2: number of uploaded files, 3: number of unchanged files, 4: deploy URL. */
+				__( 'Netlify accepted the deployment for site %1$s and is still processing it. %2$d file(s) uploaded, %3$d unchanged. Follow the deploy here: %4$s', 'aouwal-static-site-export' ),
+				(string) self::get( 'netlify_site_id', '' ),
+				$uploaded,
+				count( $files ) - $uploaded,
+				$result['url']
+			);
+		} else {
+			$result['ok']      = true;
+			$result['message'] = sprintf(
+				/* translators: 1: number of uploaded files, 2: Netlify site ID, 3: number of unchanged files, 4: deploy URL. */
+				__( 'Deployed %1$d file(s) to Netlify site %2$s. %3$d unchanged. %4$s', 'aouwal-static-site-export' ),
+				$uploaded,
+				(string) self::get( 'netlify_site_id', '' ),
+				count( $files ) - $uploaded,
+				$result['url']
+			);
+		}
 
 		// A deploy that worked proves the token works, so a rejection recorded
 		// by an earlier run no longer describes this target.

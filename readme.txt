@@ -411,6 +411,7 @@ From the command line, run `wp aouwal-static-export retry`. Add `--batch=5` to l
 * New: "Test saved settings" on a verified host, so an expired token can be checked without reopening the token fields.
 * Fix: the Export screen no longer reports a long packaging or deployment step as interrupted. It follows finalize progress and leaves the decision to the server heartbeat instead of counting only processed items.
 * Fix: Netlify connection results appear in the Netlify card instead of the first result box on the page.
+* Fix: a Netlify deployment is recorded as live only when Netlify reports it ready. A deploy that is still processing is accepted with a message that says so, and it no longer replaces the previous publication in the history.
 * Fix: publication history shows the repository folder a GitHub deployment used.
 * Fix: uninstalling the plugin deletes the export lock option as well.
 * Internal: the writer and the generated _headers file read the uploads folder from the same helper as the redirects and server rules.
