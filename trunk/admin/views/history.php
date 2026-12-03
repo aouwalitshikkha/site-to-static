@@ -156,6 +156,24 @@ $aouwal_history_deploy   = add_query_arg(
 									<?php else : ?>
 										<code><?php echo esc_html( substr( (string) $aouwal_pub['reference'], 0, 12 ) ); ?></code>
 									<?php endif; ?>
+									<?php if ( isset( $aouwal_pub['target'] ) && 'github' === (string) $aouwal_pub['target'] ) : ?>
+										<br />
+										<span class="description">
+											<?php
+											if ( ! isset( $aouwal_pub['path'] ) ) {
+												esc_html_e( 'Folder not recorded', 'aouwal-static-site-export' );
+											} elseif ( '' === (string) $aouwal_pub['path'] ) {
+												esc_html_e( 'Repository root', 'aouwal-static-site-export' );
+											} else {
+												printf(
+													/* translators: %s: repository folder used by the deployment. */
+													esc_html__( 'Folder: %s', 'aouwal-static-site-export' ),
+													'<code>' . esc_html( (string) $aouwal_pub['path'] ) . '</code>'
+												);
+											}
+											?>
+										</span>
+									<?php endif; ?>
 								</td>
 								<td>
 									<span class="aouwal-badge aouwal-badge-<?php echo esc_attr( $aouwal_live ? 'active' : $aouwal_status ); ?>">

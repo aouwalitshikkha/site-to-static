@@ -37,7 +37,7 @@ class AOUWAL_Server_Rules {
 	 */
 	public static function error_document() {
 		$base = self::base_path();
-		return ( '' !== $base ? $base : '' ) . '/404.html';
+		return $base . '/404.html';
 	}
 
 	/**
@@ -53,6 +53,25 @@ class AOUWAL_Server_Rules {
 		}
 		$lines[] = 'DirectoryIndex index.html';
 		$lines[] = 'ErrorDocument 404 ' . self::error_document();
+
+		$uploads = AOUWAL_Settings::uploads_target();
+		if ( '' !== $uploads ) {
+			$base    = self::base_path();
+			$lines[] = '';
+			$lines[] = '<IfModule mod_rewrite.c>';
+			$lines[] = '  RewriteEngine On';
+			$lines[] = '  RewriteRule ^wp-content/uploads/(.*)$ ' . $base . '/' . $uploads . '/$1 [R=301,L]';
+			$lines[] = '</IfModule>';
+		}
+
+		if ( AOUWAL_Settings::get( 'import_redirection', 0 ) ) {
+			$imported = AOUWAL_Redirects::apache_lines();
+			if ( ! empty( $imported ) ) {
+				$lines[] = '';
+				$lines   = array_merge( $lines, $imported );
+			}
+		}
+
 		$lines[] = '';
 		$lines[] = '<IfModule mod_expires.c>';
 		$lines[] = '  ExpiresActive On';
@@ -86,9 +105,10 @@ class AOUWAL_Server_Rules {
 	/**
 	 * Nginx server block content.
 	 *
-	 * The snippet assumes the export is the document root. Subdirectory
-	 * installs need the location/error paths adjusted, which the Deploy tab
-	 * notes next to the copy button.
+	 * The snippet assumes the export is the document root. A subdirectory
+	 * install also needs the location block adjusted, which the Deploy tab
+	 * notes next to the copy button, while the 404 and uploads paths follow the
+	 * configured base already.
 	 *
 	 * @return string
 	 */
@@ -102,8 +122,22 @@ class AOUWAL_Server_Rules {
 		$lines[] = '    try_files $uri $uri/ $uri/index.html =404;';
 		$lines[] = '}';
 		$lines[] = '';
-		$lines[] = 'error_page 404 /404.html;';
-		$lines[] = 'location = /404.html {';
+
+		$base    = self::base_path();
+		$uploads = AOUWAL_Settings::uploads_target();
+		if ( '' !== $uploads ) {
+			$lines[] = 'rewrite ^' . $base . '/wp-content/uploads/(.*)$ ' . $base . '/' . $uploads . '/$1 permanent;';
+			$lines[] = '';
+		}
+		if ( AOUWAL_Settings::get( 'import_redirection', 0 ) ) {
+			$imported = AOUWAL_Redirects::nginx_lines();
+			if ( ! empty( $imported ) ) {
+				$lines   = array_merge( $lines, $imported );
+				$lines[] = '';
+			}
+		}
+		$lines[] = 'error_page 404 ' . $base . '/404.html;';
+		$lines[] = 'location = ' . $base . '/404.html {';
 		$lines[] = '    internal;';
 		$lines[] = '}';
 		$lines[] = '';

@@ -4,7 +4,7 @@ Tags: static site generator, static html, cloudflare pages, jamstack, netlify
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 2.0.0
+Stable tag: 2.1.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -33,42 +33,43 @@ You keep WordPress as the editing tool and publish the result as a static site.
 
 = What the plugin does =
 
-| Capability | Available | What it does |
-| --- | --- | --- |
-| Full export | Yes | Crawls every page and asset into static HTML. |
-| Changed-only export | Yes | Re-exports only modified posts, their archives and changed assets. |
-| URL discovery | Yes | Posts, pages, CPTs, taxonomy, author and date archives, extra URLs. |
-| Asset localization | Yes | Downloads CSS, JS, images and fonts, rewrites `url()` and `@import`. |
-| HTML cleanup | Yes | Removes API links, generator tags, comment forms, disabled archive and feed links. |
-| 404 page | Yes | Theme 404 or a built-in page, both with `noindex`. |
-| sitemap.xml and robots.txt | Yes | Written from the URLs that were actually exported. |
-| llms.txt | Yes | AI-readable index of the exported pages. |
-| Custom `_headers` | Yes | Merged ahead of the generated cache rules. |
-| `.htaccess` and nginx rules | Yes | Apache file in the ZIP plus a copyable nginx snippet. |
-| Minify and gzip | Yes | Conservative HTML minifier and `.gz` sidecars. |
-| Deploy to GitHub | Yes | Verified setup, one commit per deployment, optional prune. |
-| Deploy to Cloudflare Pages | Yes | Direct upload, changed assets only, optional zone cache purge. |
-| Deploy to Netlify | Yes | Digest deploy, uploads only what Netlify lacks. |
-| Rollback | Yes | Restores an earlier publication on its host. |
-| Export history | Yes | Every kept export with its ZIP and status. |
-| Restore | Yes | Makes an older export the active snapshot without crawling. |
-| Verify | Yes | Checks the output folder against the ZIP manifest. |
-| Audit | Yes | Reports broken links, missing assets and redirect problems. |
-| Compare | Yes | File diff and side-by-side preview of two exports. |
-| Scheduled exports | Yes | Publish-triggered, hourly, twice daily, daily or every 1-168 hours. |
-| Static mode | Yes | Serves the last export from WordPress, with a maximum age. |
-| Pause, resume, cancel | Yes | Stops and continues a crawl without losing finished pages. |
-| WP-CLI | Yes | Full automation of export, history and deployment. |
-| Additional URLs | Yes | Include pages that are not in the WordPress URL set. |
-| URL exclusions | Yes | Skip paths, prefixes or patterns. |
-| Redirect files | Yes | `_redirects` and `_headers` for Cloudflare Pages and Netlify. |
-| Manifest icons | Yes | Web app manifest icons are localized like other assets. |
-| Responsive images | Yes | `srcset`, `sizes` and `picture`/`source` kept and rewritten. |
-| SEO tags kept | Yes | Canonical, hreflang, Open Graph, Twitter cards and JSON-LD survive the export. |
-| Export lock | Yes | A second run cannot start while one is running. |
-| Network controls | Yes | Timeout, delay between requests, TLS mode, custom origin and Basic Auth. |
-| SSRF guard | Yes | Every redirect hop and resolved A/AAAA record is validated before a fetch. |
-| File writing | Yes | Every write is checked, so an unwritable page is reported, not marked done. |
+* **Full export**: Crawls every page and asset into static HTML.
+* **Changed-only export**: Re-exports only modified posts, their archives and changed assets.
+* **URL discovery**: Posts, pages, CPTs, taxonomy, author and date archives, extra URLs.
+* **Asset localization**: Downloads CSS, JS, images and fonts, rewrites `url()` and `@import`.
+* **HTML cleanup**: Removes API links, generator tags, comment forms, disabled archive and feed links.
+* **404 page**: Theme 404 or a built-in page, both with `noindex`.
+* **sitemap.xml and robots.txt**: Written from the URLs that were actually exported.
+* **llms.txt**: AI-readable index of the exported pages.
+* **Custom `_headers`**: Merged ahead of the generated cache rules.
+* **`.htaccess` and nginx rules**: Apache file in the ZIP plus a copyable nginx snippet.
+* **Redirection import**: Enabled rules from the Redirection plugin are written into `_redirects`, `.htaccess` and the nginx snippet.
+* **Minify and gzip**: Conservative HTML minifier and `.gz` sidecars.
+* **Deploy to GitHub**: Verified setup, one commit per deployment, optional prune.
+* **Deploy to Cloudflare Pages**: Direct upload, changed assets only, optional zone cache purge.
+* **Deploy to Netlify**: Digest deploy, uploads only what Netlify lacks.
+* **More hosts, coming soon**: Amazon S3, Amazon CloudFront, Cloudflare R2, Bunny Storage, Vercel, SFTP and a generic REST API are listed on the Deploy tab as disabled cards.
+* **Rollback**: Restores an earlier publication on its host.
+* **Export history**: Every kept export with its ZIP and status.
+* **Restore**: Makes an older export the active snapshot without crawling.
+* **Verify**: Checks the output folder against the ZIP manifest.
+* **Audit**: Reports broken links, missing assets and redirect problems.
+* **Compare**: File diff and side-by-side preview of two exports.
+* **Diagnostics**: Read-only pre-flight checks for loopback, permalinks, uploads, PHP limits and plugin conflicts, also shown in Site Health.
+* **Scheduled exports**: Publish-triggered, hourly, twice daily, daily or every 1-168 hours.
+* **Static mode**: Serves the last export from WordPress, with a maximum age.
+* **Pause, resume, cancel**: Stops and continues a crawl without losing finished pages.
+* **WP-CLI**: Full automation of export, history and deployment.
+* **Additional URLs**: Include pages that are not in the WordPress URL set.
+* **URL exclusions**: Skip paths, prefixes or patterns.
+* **Redirect files**: `_redirects` and `_headers` for Cloudflare Pages and Netlify.
+* **Manifest icons**: Web app manifest icons are localized like other assets.
+* **Responsive images**: `srcset`, `sizes` and `picture`/`source` kept and rewritten.
+* **SEO tags kept**: Canonical, hreflang, Open Graph, Twitter cards and JSON-LD survive the export.
+* **Export lock**: A second run cannot start while one is running.
+* **Network controls**: Timeout, delay between requests, TLS mode, custom origin and Basic Auth.
+* **SSRF guard**: Every redirect hop and resolved A/AAAA record is validated before a fetch.
+* **File writing**: Every write is checked, so an unwritable page is reported, not marked done.
 
 = Export WordPress to static HTML =
 
@@ -350,7 +351,13 @@ Yes, optionally. In Settings > Paths, turn on "Rewrite uploads path" and choose 
 
 The setting is off by default, so the export keeps the live /wp-content/uploads/ structure byte for byte when it is disabled. It changes URLs only and does not remove other WordPress fingerprints such as generator meta tags or already-localized script paths.
 
-Trade-off: old /wp-content/uploads/ links stop working unless you add redirects. The _headers cache rule follows the configured folder. A path that collides with an existing page is reported as an error and is not overwritten.
+Old /wp-content/uploads/ links keep working: the generated _redirects file, the .htaccess file and the nginx snippet each include a permanent redirect from /wp-content/uploads/ to the configured folder. The _headers cache rule follows the configured folder. A path that collides with an existing page is reported as an error and is not overwritten.
+
+= Can I import redirects from the Redirection plugin? =
+
+Yes, optionally. Turn on "Import redirects from Redirection" in Settings > Output. The export reads enabled URL redirects from the Redirection plugin's own table and writes them after the built-in rules in `_redirects`, as `RewriteRule` lines in the generated `.htaccess`, and as `location` blocks in the nginx snippet.
+
+The import is read-only: the plugin's data is never changed. Only rules with the URL match type are imported; regex, wildcard and query-based rules are skipped because `_redirects` cannot express them without changing their meaning. Turn the option off to return to the built-in rules only, which keeps the export byte-identical to an export without the setting.
 
 = Can I pause or cancel an export that is already running? =
 
@@ -397,6 +404,36 @@ From the command line, run `wp aouwal-static-export retry`. Add `--batch=5` to l
 3. Deploy with the built-in GitHub and Cloudflare Pages steps, including the generated _redirects and _headers notes.
 
 == Changelog ==
+
+= 2.1.0 =
+
+* New: the Deploy screen lists Amazon S3, Amazon CloudFront, Cloudflare R2, Bunny Storage, Vercel, SFTP and a generic REST API as Coming soon, disabled until each is implemented.
+* New: compatible with the Redirection plugin. An optional import writes its enabled rules into `_redirects`, `.htaccess` and the nginx rules. The plugin's data is read-only; regex and wildcard rules are skipped.
+* New: Diagnostics tab runs read-only pre-flight checks before an export: loopback request with timing, permalink structure, uploads folder and export folder protection, PHP zip, DOM and mbstring extensions, memory and execution limits, a batch size suggestion, and plugin categories (static generators, page cache, forms, shop, membership). Each failed check carries a fix hint, and Site Health shows the same result.
+
+* Fix: GitHub pruning is limited to a repository folder. Saving with removal on and no folder set now turns removal off with a notice, and the deployment repeats the check for older settings and WP-CLI. The repository root is never pruned, so a README, workflow or source file cannot be deleted by an export.
+* Fix: rolling a GitHub target back with a repository folder set restores that folder only. Paths outside it keep their current content, and the folder is stored on the publication so changing the setting later cannot move the rollback.
+* Fix: the GitHub connection check proves write access with a single throwaway blob. A read-only token is now reported as a configuration error that names the missing permission, instead of connected.
+* Fix: a very large repository keeps change detection. When GitHub truncates the file listing, the configured folder subtree is compared instead, so changed files upload as usual. At the repository root the full upload still happens, says so, and removes nothing.
+* Fix: with "Rewrite uploads path" on, old /wp-content/uploads/ URLs now redirect to the new folder in _redirects, .htaccess and the nginx rules, including subdirectory installs.
+* Fix: the nginx snippet points its 404 page and internal location at the configured base path, so a subdirectory install matches the generated .htaccess.
+* Fix: WordPress speculation-rules script tags are removed from exported pages. They prerender dynamic paths that do not exist on a static host and left stale wp-content/uploads strings in the markup.
+* Fix: deployment requests retry transient failures. Network errors, 408, 425, 429 and 5xx responses are retried twice with a short backoff that honours Retry-After, for GitHub, Cloudflare Pages and Netlify. Other 4xx responses stay final.
+* Fix: a URL refused by the safety checks is not retried when the admin language is not English. The retry decision now uses a flag from the guard instead of looking for the English word "blocked" in the message.
+* Fix: the deployment lock is refreshed while a deployment runs, so a large export cannot lose exclusivity halfway through and be deployed twice at the same time.
+* Fix: the GitHub "Delete repository files that are no longer in the export" checkbox is disabled until a repository folder is set, instead of accepting a tick and reverting it on save.
+* New: "Test saved settings" on a verified host, so an expired token can be checked without reopening the token fields.
+* Fix: Test saved settings checks the stored configuration, not values typed into the form but not saved.
+* Fix: the Export screen no longer reports a long packaging or deployment step as interrupted. It follows finalize progress and leaves the decision to the server heartbeat instead of counting only processed items.
+* Fix: Netlify connection results appear in the Netlify card instead of the first result box on the page.
+* Fix: a Netlify deployment is recorded as live only when Netlify reports it ready. A deploy that is still processing is accepted with a message that says so, and it no longer replaces the previous publication in the history.
+* Fix: publication history shows the repository folder a GitHub deployment used.
+* Fix: GitHub publications created before 2.0.1 show "Folder not recorded" instead of nothing, and the deploy card shows how long ago the connection was verified.
+* Fix: Overview shows publish mode as "On publish" instead of "Not scheduled", and no longer warns about a missing WP-Cron run in that mode.
+* Fix: uninstalling the plugin deletes the export lock option as well.
+* Internal: the writer and the generated _headers file read the uploads folder from the same helper as the redirects and server rules.
+* Internal: deployment retries skip the pause when the host disables usleep(), and repeated connection tests reuse one content-addressed probe blob instead of adding objects.
+* Internal: admin.css is plain UTF-8 without a BOM, and the accordion toggle uses a CSS escape for the minus sign.
 
 = 2.0.0 =
 
@@ -521,7 +558,7 @@ From the command line, run `wp aouwal-static-export retry`. Add `--batch=5` to l
 * When enabled, every reference and file uses the new folder: HTML attributes, CSS url() and @import, srcset variants, manifest icons, the file layout and the ZIP, plus the _headers cache rule.
 * Off by default, so the export keeps the live /wp-content/uploads/ structure byte for byte when it is disabled.
 * The change is URL-only: it does not remove other WordPress fingerprints such as generator meta tags or already-localized script paths.
-* Trade-off: old /wp-content/uploads/ links stop working unless you add redirects.
+* Trade-off at the time: old /wp-content/uploads/ links stopped working unless you added redirects. The generated _redirects, .htaccess and nginx rules now do that for you.
 * Sanitizes the target folder to a safe relative path and ignores an empty or invalid value.
 
 = 1.6.0 =
@@ -624,6 +661,10 @@ From the command line, run `wp aouwal-static-export retry`. Add `--batch=5` to l
 * Renamed from the pre-release "WP Static Export" (wse_) to "Site to Static" (sts_). Leftover pre-release options and database table are removed automatically on activation.
 
 == Upgrade Notice ==
+
+= 2.1.0 =
+
+Adds a Diagnostics tab with pre-flight checks and a Site Health test, optional import of Redirection plugin rules into _redirects and server rules, and the GitHub deployment safety fixes. No action needed.
 
 = 2.0.0 =
 

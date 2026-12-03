@@ -323,11 +323,12 @@ $aouwal_step_two     = $aouwal_credentials_ready;
 								<input type="checkbox" name="aouwal_deploy[github_on_export]" value="1" <?php checked( $aouwal_deploy['github_on_export'] ); ?> />
 								<?php esc_html_e( 'Deploy automatically after every successful export', 'aouwal-static-site-export' ); ?>
 							</label><br />
+							<?php $aouwal_prune_ready = '' !== trim( (string) $aouwal_deploy['github_path'] ); ?>
 							<label class="aouwal-inline">
-								<input type="checkbox" name="aouwal_deploy[github_prune]" value="1" <?php checked( $aouwal_deploy['github_prune'] ); ?> />
+								<input type="checkbox" id="aouwal_github_prune" name="aouwal_deploy[github_prune]" value="1" <?php checked( $aouwal_deploy['github_prune'] ); ?> <?php disabled( ! $aouwal_prune_ready ); ?> />
 								<?php esc_html_e( 'Delete repository files that are no longer in the export', 'aouwal-static-site-export' ); ?>
 							</label>
-							<p class="description"><?php esc_html_e( 'Removal only touches the selected folder and is off by default. Turn it on for a branch dedicated to the static site; leave it off when the branch also holds workflows or documentation.', 'aouwal-static-site-export' ); ?></p>
+							<p class="description" id="aouwal-github-prune-hint"><?php esc_html_e( 'Removal only touches the selected folder and is off by default. Set a repository folder first: the repository root is never pruned, because that would delete files the repository owns, such as a README or workflows.', 'aouwal-static-site-export' ); ?></p>
 						</td>
 					</tr>
 				</table>
@@ -345,14 +346,23 @@ $aouwal_step_two     = $aouwal_credentials_ready;
 						<p class="aouwal-deploy-check-time">
 							<?php
 							printf(
-								/* translators: %s: date and time of the last connection test. */
-								esc_html__( 'Last tested %s.', 'aouwal-static-site-export' ),
-								esc_html( wp_date( (string) get_option( 'date_format' ) . ' ' . (string) get_option( 'time_format' ), (int) $aouwal_check['time'] ) )
+								/* translators: 1: date and time of the last connection test, 2: how long ago that was. */
+								esc_html__( 'Last tested %1$s (%2$s ago).', 'aouwal-static-site-export' ),
+								esc_html( wp_date( (string) get_option( 'date_format' ) . ' ' . (string) get_option( 'time_format' ), (int) $aouwal_check['time'] ) ),
+								esc_html( human_time_diff( (int) $aouwal_check['time'] ) )
 							);
 							?>
 						</p>
 					<?php endif; ?>
 				</div>
+
+				<?php if ( $aouwal_credentials_ready ) : ?>
+					<p class="aouwal-deploy-retest">
+						<button type="button" class="button aouwal-deploy-test-target" data-target="<?php echo esc_attr( $aouwal_active_target ); ?>" data-saved="1">
+							<?php esc_html_e( 'Test saved settings', 'aouwal-static-site-export' ); ?>
+						</button>
+					</p>
+				<?php endif; ?>
 
 				<div class="aouwal-deploy-settings-actions">
 					<button type="submit" class="button button-primary" id="aouwal-deploy-save" <?php disabled( ! $aouwal_check_ok ); ?>>
@@ -456,14 +466,23 @@ $aouwal_step_two     = $aouwal_credentials_ready;
 						<p class="aouwal-deploy-check-time">
 							<?php
 							printf(
-								/* translators: %s: date and time of the last connection test. */
-								esc_html__( 'Last tested %s.', 'aouwal-static-site-export' ),
-								esc_html( wp_date( (string) get_option( 'date_format' ) . ' ' . (string) get_option( 'time_format' ), (int) $aouwal_check['time'] ) )
+								/* translators: 1: date and time of the last connection test, 2: how long ago that was. */
+								esc_html__( 'Last tested %1$s (%2$s ago).', 'aouwal-static-site-export' ),
+								esc_html( wp_date( (string) get_option( 'date_format' ) . ' ' . (string) get_option( 'time_format' ), (int) $aouwal_check['time'] ) ),
+								esc_html( human_time_diff( (int) $aouwal_check['time'] ) )
 							);
 							?>
 						</p>
 					<?php endif; ?>
 				</div>
+
+				<?php if ( $aouwal_credentials_ready ) : ?>
+					<p class="aouwal-deploy-retest">
+						<button type="button" class="button aouwal-deploy-test-target" data-target="<?php echo esc_attr( $aouwal_active_target ); ?>" data-saved="1">
+							<?php esc_html_e( 'Test saved settings', 'aouwal-static-site-export' ); ?>
+						</button>
+					</p>
+				<?php endif; ?>
 
 				<div class="aouwal-deploy-settings-actions">
 					<button type="submit" class="button button-primary" id="aouwal-deploy-save" <?php disabled( ! $aouwal_check_ok ); ?>>
@@ -536,14 +555,23 @@ $aouwal_step_two     = $aouwal_credentials_ready;
 						<p class="aouwal-deploy-check-time">
 							<?php
 							printf(
-								/* translators: %s: date and time of the last connection test. */
-								esc_html__( 'Last tested %s.', 'aouwal-static-site-export' ),
-								esc_html( wp_date( (string) get_option( 'date_format' ) . ' ' . (string) get_option( 'time_format' ), (int) $aouwal_check['time'] ) )
+								/* translators: 1: date and time of the last connection test, 2: how long ago that was. */
+								esc_html__( 'Last tested %1$s (%2$s ago).', 'aouwal-static-site-export' ),
+								esc_html( wp_date( (string) get_option( 'date_format' ) . ' ' . (string) get_option( 'time_format' ), (int) $aouwal_check['time'] ) ),
+								esc_html( human_time_diff( (int) $aouwal_check['time'] ) )
 							);
 							?>
 						</p>
 					<?php endif; ?>
 				</div>
+
+				<?php if ( $aouwal_credentials_ready ) : ?>
+					<p class="aouwal-deploy-retest">
+						<button type="button" class="button aouwal-deploy-test-target" data-target="<?php echo esc_attr( $aouwal_active_target ); ?>" data-saved="1">
+							<?php esc_html_e( 'Test saved settings', 'aouwal-static-site-export' ); ?>
+						</button>
+					</p>
+				<?php endif; ?>
 
 				<div class="aouwal-deploy-settings-actions">
 					<button type="submit" class="button button-primary" id="aouwal-deploy-save" <?php disabled( ! $aouwal_check_ok ); ?>>

@@ -3,7 +3,7 @@
  * Plugin Name:       Aouwal Static Site Export – Static Site Generator
  * Plugin URI:        https://github.com/aouwalitshikkha/site-to-static
  * Description:       Turn WordPress into a fast static HTML site. Export pages, CSS, JS, images, fonts and sitemap.xml for Cloudflare Pages, GitHub Pages or Netlify.
- * Version:           2.0.0
+ * Version:           2.1.0
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            Abdul Aouwal
@@ -18,7 +18,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'AOUWAL_VERSION', '2.0.0' );
+define( 'AOUWAL_VERSION', '2.1.0' );
 define( 'AOUWAL_DB_VERSION', '3' );
 define( 'AOUWAL_PLUGIN_FILE', __FILE__ );
 define( 'AOUWAL_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
@@ -46,6 +46,7 @@ require_once AOUWAL_PLUGIN_DIR . 'includes/class-deploy.php';
 require_once AOUWAL_PLUGIN_DIR . 'includes/class-minifier.php';
 require_once AOUWAL_PLUGIN_DIR . 'includes/class-writer.php';
 require_once AOUWAL_PLUGIN_DIR . 'includes/class-server-rules.php';
+require_once AOUWAL_PLUGIN_DIR . 'includes/class-redirects.php';
 require_once AOUWAL_PLUGIN_DIR . 'includes/class-export-state.php';
 require_once AOUWAL_PLUGIN_DIR . 'includes/class-url-discovery.php';
 require_once AOUWAL_PLUGIN_DIR . 'includes/class-crawler.php';
@@ -53,12 +54,14 @@ require_once AOUWAL_PLUGIN_DIR . 'includes/class-html-processor.php';
 require_once AOUWAL_PLUGIN_DIR . 'includes/class-asset-processor.php';
 require_once AOUWAL_PLUGIN_DIR . 'includes/class-zip.php';
 require_once AOUWAL_PLUGIN_DIR . 'includes/class-exporter.php';
+require_once AOUWAL_PLUGIN_DIR . 'includes/class-diagnostics.php';
 require_once AOUWAL_PLUGIN_DIR . 'includes/class-export-inspector.php';
 require_once AOUWAL_PLUGIN_DIR . 'includes/class-scheduler.php';
 require_once AOUWAL_PLUGIN_DIR . 'includes/class-static-server.php';
 
 AOUWAL_Scheduler::init();
 AOUWAL_Static_Server::init();
+AOUWAL_Diagnostics::init();
 
 if ( is_admin() ) {
 	require_once AOUWAL_PLUGIN_DIR . 'admin/class-admin.php';

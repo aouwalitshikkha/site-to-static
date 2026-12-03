@@ -70,6 +70,22 @@ class AOUWAL_Deploy {
 	const TREE_CHUNK = 100;
 
 	/**
+	 * Extra attempts for a deployment request that failed for a reason that is
+	 * likely transient. Network errors, 408, 425, 429 and 5xx responses are
+	 * retried; every other 4xx is final.
+	 *
+	 * @var int
+	 */
+	const RETRY_LIMIT = 2;
+
+	/**
+	 * Seconds a deployment lock stays valid without a refresh.
+	 *
+	 * @var int
+	 */
+	const LOCK_TTL = 600;
+
+	/**
 	 * Settings used by one connection test instead of the stored option.
 	 *
 	 * A test has to check the values in the form, otherwise a new token can
@@ -79,6 +95,23 @@ class AOUWAL_Deploy {
 	 * @var array|null
 	 */
 	protected static $preview = null;
+
+	/**
+	 * Job ID of the deployment currently holding the lock, or empty.
+	 *
+	 * The lock is refreshed while a run is active, so a long deployment cannot
+	 * lose exclusivity halfway through and let a second process start.
+	 *
+	 * @var string
+	 */
+	protected static $lock_job = '';
+
+	/**
+	 * Unix time of the last lock refresh.
+	 *
+	 * @var int
+	 */
+	protected static $lock_at = 0;
 
 	/**
 	 * Default deployment settings.
@@ -218,6 +251,17 @@ class AOUWAL_Deploy {
 		$out['github_branch'] = $branch;
 
 		$out['github_path'] = isset( $input['github_path'] ) ? self::sanitize_path( (string) $input['github_path'] ) : '';
+
+		// Pruning deletes every repository file the export does not contain. At the
+		// repository root that means a README, workflows or source code, so it is
+		// only allowed inside a dedicated folder.
+		if ( ! empty( $out['github_prune'] ) && '' === $out['github_path'] ) {
+			$out['github_prune'] = 0;
+			self::notice(
+				'aouwal_github_prune_root',
+				__( 'Pruning was turned off: it needs a repository folder. The repository root always keeps files that are not in the export.', 'aouwal-static-site-export' )
+			);
+		}
 
 		$message = isset( $input['github_message'] ) ? sanitize_text_field( (string) $input['github_message'] ) : $d['github_message'];
 		if ( '' === $message ) {
@@ -583,6 +627,12 @@ class AOUWAL_Deploy {
 			$url    = isset( $row['url'] ) ? (string) $row['url'] : '';
 			$dupe   = '';
 
+			// A deploy the host has not finished processing is not a live copy
+			// yet, so it must not supersede the publication that really is live.
+			if ( ! empty( $row['pending'] ) ) {
+				continue;
+			}
+
 			// A run that found the host already holding this export publishes
 			// nothing: no commit, no deployment URL. Recording it would add a
 			// row with an empty reference and mark the publication that really
@@ -616,6 +666,7 @@ class AOUWAL_Deploy {
 				'time'        => current_time( 'mysql' ),
 				'reference'   => $ref,
 				'tree'        => isset( $row['tree'] ) ? (string) $row['tree'] : '',
+				'path'        => isset( $row['path'] ) ? (string) $row['path'] : '',
 				'url'         => isset( $row['url'] ) ? (string) $row['url'] : '',
 				'files'       => isset( $row['files'] ) ? (int) $row['files'] : 0,
 				'skipped'     => isset( $row['skipped'] ) ? (int) $row['skipped'] : 0,
@@ -722,7 +773,28 @@ class AOUWAL_Deploy {
 			return self::repush_export( (string) $job['id'], __( 'The branch head could not be read, so the old export was pushed again. Files that are not in it are left in place. ', 'aouwal-static-site-export' ) );
 		}
 
-		$head   = (string) $ref['object']['sha'];
+		$head = (string) $ref['object']['sha'];
+
+		// Use the folder the publication was made with. Reading today's setting
+		// instead would restore into a folder the export never deployed to, or
+		// delete one that only exists now.
+		$prefix = isset( $pub['path'] ) ? trim( (string) $pub['path'], '/' ) : trim( (string) self::get( 'github_path', '' ), '/' );
+
+		$tree = self::rollback_tree( $tree, $head, $prefix );
+		if ( is_wp_error( $tree ) ) {
+			return self::fail_result(
+				'github',
+				sprintf(
+					/* translators: %s: GitHub error text. */
+					__( 'Preparing the rollback tree failed: %s', 'aouwal-static-site-export' ),
+					self::error_message( $tree )
+				)
+			);
+		}
+		if ( '' === $tree ) {
+			return self::fail_result( 'github', __( 'GitHub did not return a tree for the rollback.', 'aouwal-static-site-export' ) );
+		}
+
 		$commit = self::request(
 			'POST',
 			self::repo_path( '/git/commits' ),
@@ -767,6 +839,7 @@ class AOUWAL_Deploy {
 		$result['ok']      = true;
 		$result['commit']  = (string) $commit['sha'];
 		$result['tree']    = $tree;
+		$result['path']    = $prefix;
 		$result['url']     = isset( $commit['html_url'] ) ? (string) $commit['html_url'] : '';
 		$result['message'] = sprintf(
 			/* translators: 1: repository name, 2: branch, 3: short commit SHA, 4: export job ID. */
@@ -777,7 +850,84 @@ class AOUWAL_Deploy {
 			(string) $job['id']
 		);
 
+		if ( '' !== $prefix ) {
+			$result['message'] .= ' ' . sprintf(
+				/* translators: %s: repository folder. */
+				__( 'Only the %s folder was restored; the rest of the repository is unchanged.', 'aouwal-static-site-export' ),
+				$prefix
+			);
+		}
+
 		return $result;
+	}
+
+	/**
+	 * Tree used for a rollback commit.
+	 *
+	 * With a repository folder the export owns only that folder, so a rollback
+	 * must leave every other path as it is on the branch now. The stored tree
+	 * is the whole repository as it looked after that publication, so the
+	 * folder subtree is taken out of it and grafted onto the current root.
+	 *
+	 * @param string $tree   Stored root tree of the publication.
+	 * @param string $head   Current branch head commit.
+	 * @param string $prefix Repository folder the publication used.
+	 * @return string|WP_Error
+	 */
+	protected static function rollback_tree( $tree, $head, $prefix ) {
+		$prefix = trim( (string) $prefix, '/' );
+		if ( '' === $prefix ) {
+			return $tree;
+		}
+
+		$folder = self::folder_tree( $tree, $prefix );
+		if ( is_wp_error( $folder ) ) {
+			return $folder;
+		}
+
+		if ( '' === $folder ) {
+			// The folder did not exist in that export, so rolling back means
+			// removing it. An empty tree expresses that in one entry.
+			$empty = self::request( 'POST', self::repo_path( '/git/trees' ), array( 'tree' => array() ) );
+			if ( is_wp_error( $empty ) ) {
+				return $empty;
+			}
+			$folder = isset( $empty['sha'] ) ? (string) $empty['sha'] : '';
+			if ( '' === $folder ) {
+				return new WP_Error( 'aouwal_github_tree', __( 'GitHub did not return a tree for the folder rollback.', 'aouwal-static-site-export' ) );
+			}
+		}
+
+		$commit = self::request( 'GET', self::repo_path( '/git/commits/' . $head ) );
+		if ( is_wp_error( $commit ) ) {
+			return $commit;
+		}
+
+		$current = isset( $commit['tree']['sha'] ) ? (string) $commit['tree']['sha'] : '';
+		if ( '' === $current ) {
+			return new WP_Error( 'aouwal_github_tree', __( 'GitHub did not return the current tree of the branch.', 'aouwal-static-site-export' ) );
+		}
+
+		$rebuilt = self::request(
+			'POST',
+			self::repo_path( '/git/trees' ),
+			array(
+				'base_tree' => $current,
+				'tree'      => array(
+					array(
+						'path' => $prefix,
+						'mode' => '040000',
+						'type' => 'tree',
+						'sha'  => $folder,
+					),
+				),
+			)
+		);
+		if ( is_wp_error( $rebuilt ) ) {
+			return $rebuilt;
+		}
+
+		return isset( $rebuilt['sha'] ) ? (string) $rebuilt['sha'] : '';
 	}
 
 	/**
@@ -937,6 +1087,48 @@ class AOUWAL_Deploy {
 				'test'        => 'test_netlify',
 				'deploy'      => 'deploy_netlify',
 				'keys'        => array( 'netlify_site_id', 'netlify_token' ),
+			),
+		);
+	}
+
+	/**
+	 * Deployment targets that are planned but not available yet.
+	 *
+	 * Shown on the Deploy screen as disabled cards, so a visitor can see what is
+	 * coming and follow the issue. They are not part of targets(), so no
+	 * settings, connection test or deployment can reach them.
+	 *
+	 * @return array[]
+	 */
+	public static function planned_targets() {
+		return array(
+			's3'         => array(
+				'label'       => __( 'Amazon S3', 'aouwal-static-site-export' ),
+				'description' => __( 'Upload the export to an S3 bucket, comparing files so unchanged objects are not sent again.', 'aouwal-static-site-export' ),
+			),
+			'cloudfront' => array(
+				'label'       => __( 'Amazon CloudFront', 'aouwal-static-site-export' ),
+				'description' => __( 'Invalidate a CloudFront distribution in front of the bucket after each deployment.', 'aouwal-static-site-export' ),
+			),
+			'r2'         => array(
+				'label'       => __( 'Cloudflare R2', 'aouwal-static-site-export' ),
+				'description' => __( 'Store the export in an R2 bucket through the S3-compatible API and purge the connected cache.', 'aouwal-static-site-export' ),
+			),
+			'bunny'      => array(
+				'label'       => __( 'Bunny Storage', 'aouwal-static-site-export' ),
+				'description' => __( 'Upload to a Bunny storage zone and purge the pull zone after the upload.', 'aouwal-static-site-export' ),
+			),
+			'vercel'     => array(
+				'label'       => __( 'Vercel', 'aouwal-static-site-export' ),
+				'description' => __( 'Create a production or preview deployment and point an alias at it.', 'aouwal-static-site-export' ),
+			),
+			'sftp'       => array(
+				'label'       => __( 'SFTP', 'aouwal-static-site-export' ),
+				'description' => __( 'Send changed files to any SFTP server with key or password authentication.', 'aouwal-static-site-export' ),
+			),
+			'rest'       => array(
+				'label'       => __( 'Generic REST API', 'aouwal-static-site-export' ),
+				'description' => __( 'Post a manifest or the ZIP to your own endpoint, for a host without a native API.', 'aouwal-static-site-export' ),
 			),
 		);
 	}
@@ -1361,6 +1553,50 @@ class AOUWAL_Deploy {
 	}
 
 	/**
+	 * Transient key of the deployment lock for one job.
+	 *
+	 * @param string $job_id Job ID.
+	 * @return string
+	 */
+	protected static function lock_key( $job_id ) {
+		return 'aouwal_deploy_' . preg_replace( '/[^a-f0-9]/', '', strtolower( (string) $job_id ) );
+	}
+
+	/**
+	 * Whether a deployment for this export is running right now.
+	 *
+	 * @param string $job_id Job ID.
+	 * @return bool
+	 */
+	public static function is_deploying( $job_id ) {
+		return (bool) get_transient( self::lock_key( $job_id ) );
+	}
+
+	/**
+	 * Extend the deployment lock while the run is still active.
+	 *
+	 * Called between targets, after a file scan and on every outbound request.
+	 * The throttle keeps an option write out of the hot path for a deployment
+	 * with thousands of files.
+	 *
+	 * @param bool $force Refresh even when the last refresh is recent.
+	 * @return void
+	 */
+	protected static function touch_lock( $force = false ) {
+		if ( '' === self::$lock_job ) {
+			return;
+		}
+
+		$now = time();
+		if ( ! $force && $now - self::$lock_at < 60 ) {
+			return;
+		}
+
+		set_transient( self::lock_key( self::$lock_job ), 1, self::LOCK_TTL );
+		self::$lock_at = $now;
+	}
+
+	/**
 	 * Deploy a finished export to the requested targets.
 	 *
 	 * @param string     $job_id  Job ID.
@@ -1377,21 +1613,28 @@ class AOUWAL_Deploy {
 			return array();
 		}
 
-		$lock = 'aouwal_deploy_' . preg_replace( '/[^a-f0-9]/', '', strtolower( (string) $job_id ) );
+		$lock = self::lock_key( $job_id );
 		if ( get_transient( $lock ) ) {
 			return array( self::fail_result( 'deploy', __( 'A deployment for this export is already running.', 'aouwal-static-site-export' ) ) );
 		}
-		set_transient( $lock, 1, 10 * MINUTE_IN_SECONDS );
+		set_transient( $lock, 1, self::LOCK_TTL );
+
+		self::$lock_job = (string) $job_id;
+		self::$lock_at  = time();
 
 		$results = array();
 		$map     = self::targets();
 		foreach ( $targets as $target ) {
 			if ( isset( $map[ $target ] ) ) {
+				self::touch_lock( true );
 				$results[] = call_user_func( array( __CLASS__, $map[ $target ]['deploy'] ), $job_id );
 			}
 		}
 
 		delete_transient( $lock );
+		self::$lock_job = '';
+		self::$lock_at  = 0;
+
 		return $results;
 	}
 
@@ -1561,6 +1804,31 @@ class AOUWAL_Deploy {
 		$default  = isset( $repo['default_branch'] ) ? (string) $repo['default_branch'] : '';
 		$can_push = isset( $repo['permissions']['push'] ) ? (bool) $repo['permissions']['push'] : true;
 
+		// permissions.push describes the account's role, not the scope of a
+		// fine-grained token, so it cannot prove a deployment will be allowed.
+		// One throwaway blob settles it. Writing it needs Contents: write, and
+		// the content is fixed, so GitHub's content-addressed storage returns
+		// the same SHA on every test instead of accumulating objects.
+		$write = self::request(
+			'POST',
+			self::repo_path( '/git/blobs' ),
+			array(
+				'content'  => 'Aouwal Static Site Export write check',
+				'encoding' => 'utf8',
+			)
+		);
+		if ( is_wp_error( $write ) ) {
+			return new WP_Error(
+				'aouwal_github_write',
+				sprintf(
+					/* translators: 1: repository name, 2: GitHub error text. */
+					__( 'This token can read %1$s but cannot write to it, so a deployment would fail at the first file. Grant Contents: read and write on the repository. GitHub said: %2$s', 'aouwal-static-site-export' ),
+					$full,
+					self::error_message( $write )
+				)
+			);
+		}
+
 		if ( $exists ) {
 			/* translators: 1: repository name, 2: branch name. */
 			$message = sprintf( __( 'Connected to %1$s. Branch %2$s exists.', 'aouwal-static-site-export' ), $full, $branch );
@@ -1568,6 +1836,7 @@ class AOUWAL_Deploy {
 			/* translators: 1: repository name, 2: branch name. */
 			$message = sprintf( __( 'Connected to %1$s. Branch %2$s does not exist yet and will be created on the first deployment.', 'aouwal-static-site-export' ), $full, $branch );
 		}
+		$message .= ' ' . __( 'Read and write access verified.', 'aouwal-static-site-export' );
 
 		return array(
 			'repo'           => $full,
@@ -1858,6 +2127,7 @@ class AOUWAL_Deploy {
 
 		$files = array();
 		self::scan_netlify_files( $fs, $root, '', $files );
+		self::touch_lock( true );
 		if ( empty( $files ) ) {
 			return self::fail_result( 'netlify', __( 'The export folder is empty.', 'aouwal-static-site-export' ) );
 		}
@@ -1933,8 +2203,11 @@ class AOUWAL_Deploy {
 		}
 
 		$settled = in_array( $state, array( 'ready', 'error', 'rejected' ), true );
-		for ( $i = 0; $i < 4 && ! $settled; $i++ ) {
-			sleep( 1 );
+		foreach ( array( 1, 2, 3, 4 ) as $delay ) {
+			if ( $settled ) {
+				break;
+			}
+			sleep( $delay );
 			$status = self::netlify_request( 'GET', '/deploys/' . rawurlencode( $deploy_id ) );
 			if ( is_wp_error( $status ) ) {
 				break;
@@ -1968,15 +2241,31 @@ class AOUWAL_Deploy {
 			return $result;
 		}
 
-		$result['ok']      = true;
-		$result['message'] = sprintf(
-			/* translators: 1: number of uploaded files, 2: Netlify site ID, 3: number of unchanged files, 4: deploy URL. */
-			__( 'Deployed %1$d file(s) to Netlify site %2$s. %3$d unchanged. %4$s', 'aouwal-static-site-export' ),
-			$uploaded,
-			(string) self::get( 'netlify_site_id', '' ),
-			count( $files ) - $uploaded,
-			$result['url']
-		);
+		if ( 'ready' !== $state ) {
+			// The deploy is accepted but Netlify has not finished building it.
+			// Reporting "Deployed" here would claim a live copy that may still
+			// fail, so the result stays honest and the publication is skipped.
+			$result['ok']      = true;
+			$result['pending'] = true;
+			$result['message'] = sprintf(
+				/* translators: 1: Netlify site ID, 2: number of uploaded files, 3: number of unchanged files, 4: deploy URL. */
+				__( 'Netlify accepted the deployment for site %1$s and is still processing it. %2$d file(s) uploaded, %3$d unchanged. Follow the deploy here: %4$s', 'aouwal-static-site-export' ),
+				(string) self::get( 'netlify_site_id', '' ),
+				$uploaded,
+				count( $files ) - $uploaded,
+				$result['url']
+			);
+		} else {
+			$result['ok']      = true;
+			$result['message'] = sprintf(
+				/* translators: 1: number of uploaded files, 2: Netlify site ID, 3: number of unchanged files, 4: deploy URL. */
+				__( 'Deployed %1$d file(s) to Netlify site %2$s. %3$d unchanged. %4$s', 'aouwal-static-site-export' ),
+				$uploaded,
+				(string) self::get( 'netlify_site_id', '' ),
+				count( $files ) - $uploaded,
+				$result['url']
+			);
+		}
 
 		// A deploy that worked proves the token works, so a rejection recorded
 		// by an earlier run no longer describes this target.
@@ -2020,6 +2309,7 @@ class AOUWAL_Deploy {
 
 		$files = array();
 		self::scan_cloudflare_files( $fs, $root, '', $files );
+		self::touch_lock( true );
 		if ( empty( $files ) ) {
 			return self::fail_result( 'cloudflare', __( 'The export folder is empty.', 'aouwal-static-site-export' ) );
 		}
@@ -2290,9 +2580,11 @@ class AOUWAL_Deploy {
 
 		$branch = (string) self::get( 'github_branch', 'main' );
 		$repo   = self::repo_slug();
+		$prefix = trim( (string) self::get( 'github_path', '' ), '/' );
 
 		$local = array();
 		self::scan_files( $fs, $root, '', $local );
+		self::touch_lock( true );
 		if ( empty( $local ) ) {
 			return self::fail_result( 'github', __( 'The export folder is empty.', 'aouwal-static-site-export' ) );
 		}
@@ -2322,8 +2614,9 @@ class AOUWAL_Deploy {
 			}
 		}
 
-		$remote  = array();
-		$compare = false;
+		$remote      = array();
+		$compare     = false;
+		$bulk_upload = false;
 		if ( '' !== $head ) {
 			$commit = self::request( 'GET', self::repo_path( '/git/commits/' . $head ) );
 			if ( is_wp_error( $commit ) ) {
@@ -2356,6 +2649,29 @@ class AOUWAL_Deploy {
 					}
 				}
 				$compare = true;
+			} elseif ( '' !== $prefix ) {
+				// GitHub stops a recursive listing at around 100,000 entries.
+				// The folder this target owns is far smaller, so compare that
+				// subtree instead of giving up on change detection.
+				$folder = self::folder_tree( $base_tree, $prefix );
+				if ( ! is_wp_error( $folder ) && '' !== $folder ) {
+					$subtree = self::request( 'GET', self::repo_path( '/git/trees/' . rawurlencode( $folder ) . '?recursive=1' ) );
+					if ( ! is_wp_error( $subtree ) && empty( $subtree['truncated'] ) && ! empty( $subtree['tree'] ) && is_array( $subtree['tree'] ) ) {
+						foreach ( $subtree['tree'] as $entry ) {
+							if ( isset( $entry['type'], $entry['path'], $entry['sha'] ) && 'blob' === $entry['type'] ) {
+								$remote[ $prefix . '/' . (string) $entry['path'] ] = (string) $entry['sha'];
+							}
+						}
+						$compare = true;
+					}
+				}
+
+				if ( ! $compare ) {
+					$bulk_upload = true;
+				}
+			} else {
+				// Nothing to compare against at the repository root.
+				$bulk_upload = true;
 			}
 		}
 
@@ -2421,27 +2737,34 @@ class AOUWAL_Deploy {
 			++$files;
 		}
 
-		$deleted = 0;
+		$deleted       = 0;
+		$prune_skipped = false;
 		if ( $compare && $branch_exists && self::get( 'github_prune' ) ) {
-			$prefix   = trim( (string) self::get( 'github_path', '' ), '/' );
-			$deployed = array();
-			foreach ( $local as $relative => $unused ) {
-				$deployed[ self::remote_path( $relative ) ] = true;
-			}
-			foreach ( $remote as $path => $unused ) {
-				if ( '' !== $prefix && 0 !== strpos( $path, $prefix . '/' ) ) {
-					continue;
+			if ( '' === $prefix ) {
+				// Older settings or a WP-CLI override can still reach this with an
+				// empty folder; never delete repository files in that case.
+				$prune_skipped = true;
+			} else {
+				$deployed = array();
+				foreach ( $local as $relative => $unused ) {
+					$deployed[ self::remote_path( $relative ) ] = true;
 				}
-				if ( isset( $deployed[ $path ] ) ) {
-					continue;
+
+				foreach ( $remote as $path => $unused ) {
+					if ( 0 !== strpos( $path, $prefix . '/' ) ) {
+						continue;
+					}
+					if ( isset( $deployed[ $path ] ) ) {
+						continue;
+					}
+					$entries[] = array(
+						'path' => $path,
+						'mode' => '100644',
+						'type' => 'blob',
+						'sha'  => null,
+					);
+					++$deleted;
 				}
-				$entries[] = array(
-					'path' => $path,
-					'mode' => '100644',
-					'type' => 'blob',
-					'sha'  => null,
-				);
-				++$deleted;
 			}
 		}
 
@@ -2533,6 +2856,7 @@ class AOUWAL_Deploy {
 		$result['ok']      = true;
 		$result['commit']  = $sha;
 		$result['tree']    = $tree_sha;
+		$result['path']    = $prefix;
 		$result['url']     = isset( $commit['html_url'] ) ? (string) $commit['html_url'] : '';
 		$result['files']   = $files;
 		$result['deleted'] = $deleted;
@@ -2547,6 +2871,22 @@ class AOUWAL_Deploy {
 			$skipped,
 			$deleted
 		);
+
+		if ( $prune_skipped ) {
+			$result['message'] .= ' ' . __( 'Pruning was skipped: it only runs inside a repository folder, and the repository root is never pruned.', 'aouwal-static-site-export' );
+		}
+
+		if ( $bulk_upload ) {
+			if ( '' === $prefix ) {
+				$result['message'] .= ' ' . __( 'The repository holds more files than one listing returns, so every export file was uploaded and removal was skipped. Set a repository folder to keep change detection on a repository this size.', 'aouwal-static-site-export' );
+			} else {
+				$result['message'] .= ' ' . sprintf(
+					/* translators: %s: repository folder. */
+					__( 'The %s folder holds more files than one listing returns, so every export file was uploaded and removal was skipped.', 'aouwal-static-site-export' ),
+					$prefix
+				);
+			}
+		}
 
 		// A push that worked proves the token works, so a rejection recorded by
 		// an earlier run no longer describes this target.
@@ -2575,6 +2915,51 @@ class AOUWAL_Deploy {
 	 */
 	protected static function repo_slug() {
 		return (string) self::get( 'github_owner', '' ) . '/' . (string) self::get( 'github_repo', '' );
+	}
+
+	/**
+	 * Tree SHA of a repository folder.
+	 *
+	 * Walks one level per path segment so a nested folder such as "docs/site"
+	 * resolves without the recursive listing that GitHub truncates on large
+	 * repositories.
+	 *
+	 * @param string $root_tree Root tree SHA to start from.
+	 * @param string $prefix    Folder path such as "public" or "docs/site".
+	 * @return string|WP_Error Tree SHA, an empty string when the folder does
+	 *                         not exist, or the GitHub error.
+	 */
+	protected static function folder_tree( $root_tree, $prefix ) {
+		$prefix = trim( (string) $prefix, '/' );
+		if ( '' === $prefix ) {
+			return (string) $root_tree;
+		}
+
+		$sha = (string) $root_tree;
+		foreach ( explode( '/', $prefix ) as $segment ) {
+			if ( '' === $sha ) {
+				return '';
+			}
+
+			$listing = self::request( 'GET', self::repo_path( '/git/trees/' . rawurlencode( $sha ) ) );
+			if ( is_wp_error( $listing ) ) {
+				return $listing;
+			}
+
+			$next = '';
+			if ( ! empty( $listing['tree'] ) && is_array( $listing['tree'] ) ) {
+				foreach ( $listing['tree'] as $entry ) {
+					if ( isset( $entry['path'], $entry['sha'], $entry['type'] ) && $segment === (string) $entry['path'] && 'tree' === (string) $entry['type'] ) {
+						$next = (string) $entry['sha'];
+						break;
+					}
+				}
+			}
+
+			$sha = $next;
+		}
+
+		return $sha;
 	}
 
 	/**
@@ -2625,7 +3010,7 @@ class AOUWAL_Deploy {
 			$args['body'] = is_string( $body ) ? $body : (string) wp_json_encode( $body );
 		}
 
-		$response = wp_remote_request( 'https://api.cloudflare.com/client/v4' . $path, $args );
+		$response = self::retry_request( 'https://api.cloudflare.com/client/v4' . $path, $args );
 		if ( is_wp_error( $response ) ) {
 			return new WP_Error( 'aouwal_cloudflare_network', $response->get_error_message() );
 		}
@@ -2718,7 +3103,7 @@ class AOUWAL_Deploy {
 			$args['body'] = ( $raw || is_string( $body ) ) ? (string) $body : (string) wp_json_encode( $body );
 		}
 
-		$response = wp_remote_request( 'https://api.netlify.com/api/v1' . $path, $args );
+		$response = self::retry_request( 'https://api.netlify.com/api/v1' . $path, $args );
 		if ( is_wp_error( $response ) ) {
 			return new WP_Error( 'aouwal_netlify_network', $response->get_error_message() );
 		}
@@ -2937,6 +3322,59 @@ class AOUWAL_Deploy {
 	}
 
 	/**
+	 * Perform an outbound deployment request, retrying transient failures.
+	 *
+	 * A single lost response used to abort a deployment after some files were
+	 * already uploaded. Retrying is safe: a duplicated blob, tree or commit is
+	 * unreferenced, and the branch update always carries the same target SHA.
+	 *
+	 * @param string $url  Absolute API URL.
+	 * @param array  $args Request arguments for wp_remote_request().
+	 * @return array|WP_Error Raw response.
+	 */
+	protected static function retry_request( $url, array $args ) {
+		self::touch_lock();
+
+		$waited   = 0;
+		$response = null;
+
+		for ( $attempt = 0; $attempt <= self::RETRY_LIMIT; $attempt++ ) {
+			$response = wp_remote_request( $url, $args );
+
+			if ( ! is_wp_error( $response ) ) {
+				$code = (int) wp_remote_retrieve_response_code( $response );
+				if ( ! in_array( $code, array( 408, 425, 429 ), true ) && $code < 500 ) {
+					return $response;
+				}
+			}
+
+			if ( $attempt >= self::RETRY_LIMIT ) {
+				break;
+			}
+
+			$wait = 500 * (int) pow( 2, $attempt );
+			if ( ! is_wp_error( $response ) ) {
+				$after = (string) wp_remote_retrieve_header( $response, 'retry-after' );
+				if ( '' !== $after && ctype_digit( $after ) ) {
+					$wait = max( $wait, (int) $after * 1000 );
+				}
+			}
+
+			$wait = min( $wait, max( 0, 5000 - $waited ) );
+			if ( $wait > 0 ) {
+				// Some hardened hosts disable usleep(); the retry still works,
+				// it just happens without the pause.
+				if ( function_exists( 'usleep' ) ) {
+					usleep( $wait * 1000 );
+				}
+				$waited += $wait;
+			}
+		}
+
+		return $response;
+	}
+
+	/**
 	 * Perform a GitHub API request through the WordPress HTTP API.
 	 *
 	 * @param string     $method HTTP method.
@@ -2966,7 +3404,7 @@ class AOUWAL_Deploy {
 			$args['body']                    = wp_json_encode( $body );
 		}
 
-		$response = wp_remote_request( self::API . $path, $args );
+		$response = self::retry_request( self::API . $path, $args );
 		if ( is_wp_error( $response ) ) {
 			return new WP_Error( 'aouwal_github_network', $response->get_error_message() );
 		}

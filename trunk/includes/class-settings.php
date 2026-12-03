@@ -74,6 +74,7 @@ class AOUWAL_Settings {
 			'auth_user'            => '',
 			'auth_pass'            => '',
 			'preserve_redirects'   => 1,
+			'import_redirection'   => 0,
 			'generate_sitemap'     => 1,
 			'generate_robots'      => 1,
 			'generate_llms'        => 1,
@@ -121,6 +122,28 @@ class AOUWAL_Settings {
 		}
 		$all = self::all();
 		return array_key_exists( $key, $all ) ? $all[ $key ] : $fallback;
+	}
+
+	/**
+	 * Uploads folder used by the export, or an empty string when the live path
+	 * is kept.
+	 *
+	 * Shared by the writer, the redirects file and the server rules so the three
+	 * always agree on the folder name.
+	 *
+	 * @return string
+	 */
+	public static function uploads_target() {
+		if ( ! self::get( 'rewrite_uploads_path', 0 ) ) {
+			return '';
+		}
+
+		$target = trim( str_replace( '\\', '/', (string) self::get( 'uploads_path', 'uploads' ) ), '/' );
+		if ( '' === $target || 'wp-content/uploads' === $target ) {
+			return '';
+		}
+
+		return $target;
 	}
 
 	/**
@@ -176,6 +199,7 @@ class AOUWAL_Settings {
 			'strip_search',
 			'strip_wp_links',
 			'preserve_redirects',
+			'import_redirection',
 			'generate_sitemap',
 			'generate_robots',
 			'generate_llms',

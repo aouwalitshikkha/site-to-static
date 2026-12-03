@@ -176,9 +176,11 @@ class AOUWAL_Writer {
 	 * Rewrite the WordPress uploads folder in an output-relative path.
 	 *
 	 * Only internal asset paths that start with wp-content/uploads/ are
-	 * affected, and only when the rewrite_uploads_path setting is on. The
-	 * mapping is applied on the relative path (after the site base is
-	 * stripped), so subdirectory installs keep working.
+	 * affected, and only when the rewrite is on. The mapping is applied on the
+	 * relative path (after the site base is stripped), so subdirectory installs
+	 * keep working. The folder comes from AOUWAL_Settings::uploads_target(), so
+	 * the file layout, the markup, _headers, _redirects and the server rules
+	 * always agree.
 	 *
 	 * @param string $rel Output-relative path.
 	 * @return string
@@ -189,14 +191,8 @@ class AOUWAL_Writer {
 			return $rel;
 		}
 
-		$enabled = (bool) AOUWAL_Settings::get( 'rewrite_uploads_path', 0 );
-		if ( ! $enabled ) {
-			return $rel;
-		}
-
-		$target = (string) AOUWAL_Settings::get( 'uploads_path', 'uploads' );
-		$target = trim( str_replace( '\\', '/', $target ), '/' );
-		if ( '' === $target || 'wp-content/uploads' === $target ) {
+		$target = AOUWAL_Settings::uploads_target();
+		if ( '' === $target ) {
 			return $rel;
 		}
 

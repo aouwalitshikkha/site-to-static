@@ -368,6 +368,9 @@
 			}
 
 			var lastCount   = -1;
+			var lastPhase   = '';
+			var lastPacked  = -1;
+			var lastFound   = -1;
 			var lastChanged = Date.now();
 
 			watchTimer = window.setInterval( function () {
@@ -397,10 +400,25 @@
 							return;
 						}
 
-						var done = state.counts && state.counts.done ? state.counts.done : 0;
-						if ( done !== lastCount ) {
+						var done         = state.counts && state.counts.done ? state.counts.done : 0;
+						var currentPhase = state.phase || '';
+						var packed       = state.finalize && state.finalize.packed ? state.finalize.packed : 0;
+						var found        = state.discover && state.discover.urls ? state.discover.urls : 0;
+
+						if ( done !== lastCount || currentPhase !== lastPhase || packed !== lastPacked || found !== lastFound ) {
 							lastCount   = done;
+							lastPhase   = currentPhase;
+							lastPacked  = packed;
+							lastFound   = found;
 							lastChanged = Date.now();
+							return;
+						}
+
+						// Packaging and deployment can hold one stage for minutes
+						// without an item count change. Only discovery and crawl
+						// are expected to keep moving; the server heartbeat covers
+						// the rest, so a dead tab is still caught there.
+						if ( 'discover' !== currentPhase && 'crawl' !== currentPhase ) {
 							return;
 						}
 
