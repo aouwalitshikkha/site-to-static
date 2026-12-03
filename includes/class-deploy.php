@@ -1764,8 +1764,9 @@ class AOUWAL_Deploy {
 
 		// permissions.push describes the account's role, not the scope of a
 		// fine-grained token, so it cannot prove a deployment will be allowed.
-		// One throwaway blob settles it: it is never referenced by a commit and
-		// GitHub collects it, but writing it needs Contents: write.
+		// One throwaway blob settles it. Writing it needs Contents: write, and
+		// the content is fixed, so GitHub's content-addressed storage returns
+		// the same SHA on every test instead of accumulating objects.
 		$write = self::request(
 			'POST',
 			self::repo_path( '/git/blobs' ),
@@ -3319,7 +3320,11 @@ class AOUWAL_Deploy {
 
 			$wait = min( $wait, max( 0, 5000 - $waited ) );
 			if ( $wait > 0 ) {
-				usleep( $wait * 1000 );
+				// Some hardened hosts disable usleep(); the retry still works,
+				// it just happens without the pause.
+				if ( function_exists( 'usleep' ) ) {
+					usleep( $wait * 1000 );
+				}
 				$waited += $wait;
 			}
 		}
