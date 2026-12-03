@@ -30,6 +30,7 @@ class AOUWAL_Admin_Operations {
 		add_action( 'admin_post_aouwal_report', array( __CLASS__, 'download_report' ) );
 		add_action( 'admin_post_aouwal_compare_report', array( __CLASS__, 'download_compare_report' ) );
 		add_action( 'admin_post_aouwal_audit_report', array( __CLASS__, 'download_audit_report' ) );
+		add_action( 'admin_post_aouwal_diagnostics', array( __CLASS__, 'run_diagnostics' ) );
 		add_action( 'admin_enqueue_scripts', array( __CLASS__, 'assets' ) );
 	}
 
@@ -358,6 +359,32 @@ class AOUWAL_Admin_Operations {
 		header( 'X-Robots-Tag: noindex, nofollow', true );
 		header( 'Content-Type: ' . AOUWAL_Export_Inspector::content_type( $file ) );
 		echo $content; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Export file bytes served with the correct content type.
+		exit;
+	}
+
+	/**
+	 * Admin-post: run the compatibility checks and store the result.
+	 *
+	 * @return void
+	 */
+	public static function run_diagnostics() {
+		check_admin_referer( 'aouwal_diagnostics' );
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_die( esc_html__( 'You do not have permission to run these checks.', 'aouwal-static-site-export' ), 403 );
+		}
+
+		AOUWAL_Diagnostics::run_and_cache();
+
+		wp_safe_redirect(
+			add_query_arg(
+				array(
+					'page' => 'aouwal-static-site-export',
+					'tab'  => 'diagnostics',
+					'ran'  => '1',
+				),
+				admin_url( 'admin.php' )
+			)
+		);
 		exit;
 	}
 

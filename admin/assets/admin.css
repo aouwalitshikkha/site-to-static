@@ -1620,3 +1620,20 @@
 		padding: 0 18px 18px;
 	}
 }
+
+/* Diagnostics status labels. */
+.aouwal-diag-status {
+	font-weight: 600;
+}
+
+.aouwal-diag-pass {
+	color: #15803d;
+}
+
+.aouwal-diag-warn {
+	color: #b45309;
+}
+
+.aouwal-diag-fail {
+	color: #b91c1c;
+}
