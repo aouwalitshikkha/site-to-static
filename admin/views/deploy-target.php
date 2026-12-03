@@ -346,9 +346,10 @@ $aouwal_step_two     = $aouwal_credentials_ready;
 						<p class="aouwal-deploy-check-time">
 							<?php
 							printf(
-								/* translators: %s: date and time of the last connection test. */
-								esc_html__( 'Last tested %s.', 'aouwal-static-site-export' ),
-								esc_html( wp_date( (string) get_option( 'date_format' ) . ' ' . (string) get_option( 'time_format' ), (int) $aouwal_check['time'] ) )
+								/* translators: 1: date and time of the last connection test, 2: how long ago that was. */
+								esc_html__( 'Last tested %1$s (%2$s ago).', 'aouwal-static-site-export' ),
+								esc_html( wp_date( (string) get_option( 'date_format' ) . ' ' . (string) get_option( 'time_format' ), (int) $aouwal_check['time'] ) ),
+								esc_html( human_time_diff( (int) $aouwal_check['time'] ) )
 							);
 							?>
 						</p>
@@ -465,9 +466,10 @@ $aouwal_step_two     = $aouwal_credentials_ready;
 						<p class="aouwal-deploy-check-time">
 							<?php
 							printf(
-								/* translators: %s: date and time of the last connection test. */
-								esc_html__( 'Last tested %s.', 'aouwal-static-site-export' ),
-								esc_html( wp_date( (string) get_option( 'date_format' ) . ' ' . (string) get_option( 'time_format' ), (int) $aouwal_check['time'] ) )
+								/* translators: 1: date and time of the last connection test, 2: how long ago that was. */
+								esc_html__( 'Last tested %1$s (%2$s ago).', 'aouwal-static-site-export' ),
+								esc_html( wp_date( (string) get_option( 'date_format' ) . ' ' . (string) get_option( 'time_format' ), (int) $aouwal_check['time'] ) ),
+								esc_html( human_time_diff( (int) $aouwal_check['time'] ) )
 							);
 							?>
 						</p>
@@ -553,9 +555,10 @@ $aouwal_step_two     = $aouwal_credentials_ready;
 						<p class="aouwal-deploy-check-time">
 							<?php
 							printf(
-								/* translators: %s: date and time of the last connection test. */
-								esc_html__( 'Last tested %s.', 'aouwal-static-site-export' ),
-								esc_html( wp_date( (string) get_option( 'date_format' ) . ' ' . (string) get_option( 'time_format' ), (int) $aouwal_check['time'] ) )
+								/* translators: 1: date and time of the last connection test, 2: how long ago that was. */
+								esc_html__( 'Last tested %1$s (%2$s ago).', 'aouwal-static-site-export' ),
+								esc_html( wp_date( (string) get_option( 'date_format' ) . ' ' . (string) get_option( 'time_format' ), (int) $aouwal_check['time'] ) ),
+								esc_html( human_time_diff( (int) $aouwal_check['time'] ) )
 							);
 							?>
 						</p>
