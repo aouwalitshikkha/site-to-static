@@ -20,6 +20,16 @@ class AOUWAL_Crawler {
 	protected $blocked_reason = '';
 
 	/**
+	 * Whether the last guard decision refused the URL.
+	 *
+	 * Carried into the fetch result so retries never depend on matching a
+	 * translated message.
+	 *
+	 * @var bool
+	 */
+	protected $blocked = false;
+
+	/**
 	 * Fetch a URL.
 	 *
 	 * Redirects are followed manually so that every hop is checked by the
@@ -207,6 +217,7 @@ class AOUWAL_Crawler {
 			$result             = $this->fetch( $url, $is_asset, $conditional );
 			$result['attempts'] = $attempt;
 			$result['retries']  = $retries;
+			$result['blocked']  = $this->blocked;
 
 			if ( $attempt > $max || ! self::is_transient_failure( $result ) ) {
 				return $result;
@@ -249,9 +260,10 @@ class AOUWAL_Crawler {
 		$status = (int) $result['status'];
 		$error  = (string) $result['error'];
 
-		// "Blocked" refusals come from the SSRF guard or the redirect guard.
-		// Retrying would only repeat the refusal.
-		if ( '' !== $error && false !== stripos( $error, 'blocked' ) ) {
+		// A refusal from the SSRF guard or the redirect guard is final. The
+		// guard sets the flag itself, so this works whatever language the
+		// message is translated into.
+		if ( ! empty( $result['blocked'] ) ) {
 			return false;
 		}
 
@@ -439,6 +451,18 @@ class AOUWAL_Crawler {
 	}
 
 	/**
+	 * Refuse a URL with a reason.
+	 *
+	 * @param string $reason Translated reason.
+	 * @return false
+	 */
+	protected function block( $reason ) {
+		$this->blocked_reason = $reason;
+		$this->blocked        = true;
+		return false;
+	}
+
+	/**
 	 * Whether an HTTP status is a redirect that can be followed.
 	 *
 	 * @param int $status Status code.
@@ -521,20 +545,18 @@ class AOUWAL_Crawler {
 	 */
 	public function is_url_allowed_for_fetch( $url ) {
 		$this->blocked_reason = '';
+		$this->blocked        = false;
 
 		$parts = wp_parse_url( $url );
 		if ( ! is_array( $parts ) || empty( $parts['host'] ) ) {
-			$this->blocked_reason = __( 'The URL has no host.', 'aouwal-static-site-export' );
-			return false;
+			return $this->block( __( 'The URL has no host.', 'aouwal-static-site-export' ) );
 		}
 		$scheme = isset( $parts['scheme'] ) ? strtolower( $parts['scheme'] ) : '';
 		if ( ! in_array( $scheme, array( 'http', 'https' ), true ) ) {
-			$this->blocked_reason = __( 'Only http and https URLs can be fetched.', 'aouwal-static-site-export' );
-			return false;
+			return $this->block( __( 'Only http and https URLs can be fetched.', 'aouwal-static-site-export' ) );
 		}
 		if ( isset( $parts['user'] ) || isset( $parts['pass'] ) ) {
-			$this->blocked_reason = __( 'URLs with embedded credentials are not fetched.', 'aouwal-static-site-export' );
-			return false;
+			return $this->block( __( 'URLs with embedded credentials are not fetched.', 'aouwal-static-site-export' ) );
 		}
 
 		$host = trim( strtolower( $parts['host'] ), '[]' );
@@ -548,8 +570,7 @@ class AOUWAL_Crawler {
 		$origin_host = AOUWAL_Network::origin_host();
 		if ( '' !== $origin_host && $host === $origin_host ) {
 			if ( $this->is_link_local( $host ) ) {
-				$this->blocked_reason = __( 'The custom crawl origin points to a link-local or cloud metadata address.', 'aouwal-static-site-export' );
-				return false;
+				return $this->block( __( 'The custom crawl origin points to a link-local or cloud metadata address.', 'aouwal-static-site-export' ) );
 			}
 			return true;
 		}
@@ -557,22 +578,19 @@ class AOUWAL_Crawler {
 		// IP literal (IPv4 or IPv6).
 		if ( filter_var( $host, FILTER_VALIDATE_IP ) ) {
 			if ( ! $this->is_public_ip( $host ) ) {
-				$this->blocked_reason = __( 'The address is private, reserved or loopback.', 'aouwal-static-site-export' );
-				return false;
+				return $this->block( __( 'The address is private, reserved or loopback.', 'aouwal-static-site-export' ) );
 			}
 			return true;
 		}
 
 		$ips = $this->resolve_host( $host );
 		if ( empty( $ips ) ) {
-			$this->blocked_reason = __( 'The host name could not be resolved (DNS lookup failed).', 'aouwal-static-site-export' );
-			return false;
+			return $this->block( __( 'The host name could not be resolved (DNS lookup failed).', 'aouwal-static-site-export' ) );
 		}
 
 		foreach ( $ips as $ip ) {
 			if ( ! $this->is_public_ip( $ip ) ) {
-				$this->blocked_reason = __( 'The host name resolves to a private, reserved or loopback address.', 'aouwal-static-site-export' );
-				return false;
+				return $this->block( __( 'The host name resolves to a private, reserved or loopback address.', 'aouwal-static-site-export' ) );
 			}
 		}
 		return true;

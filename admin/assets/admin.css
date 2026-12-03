@@ -1,4 +1,4 @@
-﻿/* Aouwal Static Site Export â€“ Static Site Generator â€” branding: Abdul Aouwal (abdulaouwal.com)
+/* Aouwal Static Site Export - Static Site Generator - branding: Abdul Aouwal (abdulaouwal.com)
    Palette: slate dark (#0f172a / #1e293b) + indigo accent (#4f46e5) */
 
 .aouwal-wrap {
@@ -1185,7 +1185,7 @@
 }
 
 .aouwal-accordion[open] > summary::after {
-	content: "âˆ’";
+	content: "\2212";
 }
 
 .aouwal-accordion > summary:hover {
@@ -1393,6 +1393,11 @@
 
 .aouwal-deploy-save-hint {
 	margin: 16px 0 0;
+}
+
+/* Re-test a saved target without reopening the token fields. */
+.aouwal-deploy-retest {
+	margin: 10px 0 0;
 }
 
 /* Verified credentials collapse into one line; the link reopens the fields. */
@@ -1614,4 +1619,36 @@
 	.aouwal-accordion-body {
 		padding: 0 18px 18px;
 	}
+}
+
+/* Diagnostics status labels. */
+.aouwal-diag-status {
+	font-weight: 600;
+}
+
+.aouwal-diag-pass {
+	color: #15803d;
+}
+
+.aouwal-diag-warn {
+	color: #b45309;
+}
+
+.aouwal-diag-fail {
+	color: #b91c1c;
+}
+
+/* Planned hosts are visible but cannot be configured yet. */
+.aouwal-deploy-planned {
+	margin-top: 28px;
+}
+
+.aouwal-deploy-target-card.is-planned {
+	border-style: dashed;
+	opacity: 0.8;
+}
+
+.aouwal-badge-planned {
+	background: #e2e8f0;
+	color: #475569;
 }

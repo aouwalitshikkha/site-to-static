@@ -17,6 +17,7 @@ delete_option( 'aouwal_deploy' );
 delete_option( 'aouwal_deploy_checks' );
 delete_option( 'aouwal_active_job' );
 delete_option( 'aouwal_publications' );
+delete_option( 'aouwal_export_lock' );
 delete_option( 'sts_settings' );
 delete_option( 'sts_jobs' );
 delete_option( 'wse_settings' );

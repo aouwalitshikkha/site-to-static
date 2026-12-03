@@ -1757,6 +1757,12 @@ class AOUWAL_Exporter {
 	 * @return bool
 	 */
 	protected function is_stale( array $job ) {
+		// A deployment runs inside the post stage and can outlast the heartbeat
+		// window by itself. The deployment lock proves the run is still working.
+		if ( ! empty( $job['id'] ) && class_exists( 'AOUWAL_Deploy' ) && AOUWAL_Deploy::is_deploying( (string) $job['id'] ) ) {
+			return false;
+		}
+
 		if ( ! empty( $job['heartbeat'] ) ) {
 			return ( time() - (int) $job['heartbeat'] ) > 300;
 		}
@@ -3075,10 +3081,25 @@ class AOUWAL_Exporter {
 		$lines[] = '/wp-admin/* / 301';
 		$lines[] = '/xmlrpc.php / 301';
 
+		// When media moves, old /wp-content/uploads/ URLs keep working.
+		$uploads = AOUWAL_Settings::uploads_target();
+		if ( '' !== $uploads ) {
+			$lines[] = '/wp-content/uploads/* /' . $uploads . '/:splat 301';
+		}
+
 		if ( AOUWAL_Settings::get( 'include_feeds' ) ) {
 			$lines[] = '/feed/ /feed/index.xml 200';
 			$lines[] = '/feed /feed/index.xml 200';
 			$lines[] = '/*/feed/ /:splat/feed/index.xml 200';
+		}
+
+		if ( AOUWAL_Settings::get( 'import_redirection', 0 ) ) {
+			$imported = AOUWAL_Redirects::cloudflare_lines();
+			if ( ! empty( $imported ) ) {
+				$lines[] = '';
+				$lines[] = '# Imported from Redirection';
+				$lines   = array_merge( $lines, $imported );
+			}
 		}
 
 		return implode( "\n", $lines ) . "\n";
@@ -3103,15 +3124,8 @@ class AOUWAL_Exporter {
 		$lines[] = '  Cache-Control: public, max-age=2592000';
 		$lines[] = '/*.js';
 		$lines[] = '  Cache-Control: public, max-age=2592000';
-		if ( AOUWAL_Settings::get( 'rewrite_uploads_path' ) ) {
-			$target = trim( str_replace( '\\', '/', (string) AOUWAL_Settings::get( 'uploads_path', 'uploads' ) ), '/' );
-			if ( '' === $target ) {
-				$target = 'uploads';
-			}
-			$lines[] = '/' . $target . '/*';
-		} else {
-			$lines[] = '/wp-content/uploads/*';
-		}
+		$uploads = AOUWAL_Settings::uploads_target();
+		$lines[] = '/' . ( '' !== $uploads ? $uploads : 'wp-content/uploads' ) . '/*';
 		$lines[] = '  Cache-Control: public, max-age=31536000, immutable';
 		$lines[] = '/assets/*';
 		$lines[] = '  Cache-Control: public, max-age=31536000, immutable';
