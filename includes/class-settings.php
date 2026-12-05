@@ -68,6 +68,10 @@ class AOUWAL_Settings {
 			'url_rules'                 => '',
 			'mirror_external_assets'    => 0,
 			'external_asset_hosts'      => '',
+			'image_optimization'        => 'off',
+			'image_quality'             => 82,
+			'image_max_mb'              => 10,
+			'image_budget'              => 20,
 			'request_timeout'           => 60,
 			'request_delay'             => 0,
 			'retry_count'               => 2,
@@ -344,6 +348,12 @@ class AOUWAL_Settings {
 			}
 		}
 		$out['external_asset_hosts'] = implode( "\n", array_values( array_unique( $hosts ) ) );
+
+		$image_mode                = isset( $input['image_optimization'] ) ? sanitize_key( (string) $input['image_optimization'] ) : 'off';
+		$out['image_optimization'] = in_array( $image_mode, AOUWAL_Image_Optimizer::MODES, true ) ? $image_mode : 'off';
+		$out['image_quality']      = min( 100, max( 30, isset( $input['image_quality'] ) ? absint( $input['image_quality'] ) : 82 ) );
+		$out['image_max_mb']       = min( 100, max( 1, isset( $input['image_max_mb'] ) ? absint( $input['image_max_mb'] ) : 10 ) );
+		$out['image_budget']       = min( 120, max( 5, isset( $input['image_budget'] ) ? absint( $input['image_budget'] ) : 20 ) );
 
 		$out['request_timeout'] = min( 120, max( 1, isset( $input['request_timeout'] ) ? (int) $input['request_timeout'] : $d['request_timeout'] ) );
 		$out['request_delay']   = min( 3000, max( 0, isset( $input['request_delay'] ) ? (int) $input['request_delay'] : $d['request_delay'] ) );

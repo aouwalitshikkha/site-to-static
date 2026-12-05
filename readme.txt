@@ -72,6 +72,7 @@ You keep WordPress as the editing tool and publish the result as a static site.
 * **Redirect files**: `_redirects` and `_headers` for Cloudflare Pages and Netlify.
 * **Manifest icons**: Web app manifest icons are localized like other assets.
 * **Responsive images**: `srcset`, `sizes` and `picture`/`source` kept and rewritten.
+* **Image optimization**: Optionally compress JPEG/PNG in place or write WebP siblings with rewritten `img`, `srcset` and `picture` sources.
 * **External assets**: Optionally mirror Google Fonts, CDN files and Gravatars from an allowlist, with local CSS `@import` and `url()` recursion.
 * **SEO tags kept**: Canonical, hreflang, Open Graph, Twitter cards and JSON-LD survive the export.
 * **Export lock**: A second run cannot start while one is running.
@@ -181,7 +182,7 @@ Yes. Public custom post types appears in the post type list. Elementor pages kee
 
 = Does it export images, CSS and JavaScript? =
 
-Yes. Assets are downloaded, rewritten to relative local paths and cached. CSS `url()` and `@import` references are followed, including fonts and responsive `srcset` images.
+Yes. Assets are downloaded, rewritten to relative local paths and cached. CSS `url()` and `@import` references are followed, including fonts and responsive `srcset` images. Image optimization can also compress JPEG/PNG or write WebP siblings with rewritten references.
 
 = Can I mirror Google Fonts, CDN files and Gravatars? =
 
@@ -258,6 +259,7 @@ Yes. Pause keeps the queue and finished files, Resume continues from the same jo
 * New: ordered URL rules with include and exclude actions for exact URLs, prefixes, globs, regular expressions, query strings, hosts and file extensions. The first match wins, a test box explains the match, the last export shows included, excluded, duplicate and per-rule counts, and the old Additional URLs and Exclude URLs lists migrate into rules.
 * New: staging and production environments with separate public URL, crawl origin, network, auth, Static mode and deployment credentials. The active environment controls exports, Static mode and the Deploy tab; builds record their environment; a staging build can be promoted to production without crawling, with the staging noindex tag removed and the public URL rewritten, optionally deploying in the same step.
 * New: optional external asset mirroring for an allowlist of hosts (Google Fonts, jsDelivr, cdnjs and Gravatar by default), with query-safe local filenames, CSS @import and url() recursion, browser user-agent for Google Fonts woff2, per-file extension inference, failed-download URL restoration and host-level failure reporting.
+* New: optional image optimization with WordPress-native GD/Imagick handling. Compress JPEG/PNG in place at a configurable quality, or write WebP siblings and rewrite img, srcset and picture sources while keeping the originals. SVG, GIF, oversized, already-WebP and non-smaller results are skipped, conversions respect a per-request time and memory budget, and the report shows converted files, bytes saved and skip reasons.
 * New: staging and production environments. The public URL, crawl origin, network, auth and Static mode are stored per environment, deployment credentials use a separate option, a header switch changes the active environment, builds record it in history and compare, staging pages carry noindex, and Promote to production copies a finished build without crawling, rewrites the public URL, removes the noindex tag and can deploy it.
 
 = 2.1.1 =

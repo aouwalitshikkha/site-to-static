@@ -387,6 +387,25 @@ $aouwal_active_environment = AOUWAL_Environment::active();
 			</td>
 		</tr>
 		<tr>
+			<th scope="row"><?php esc_html_e( 'Image optimization', 'aouwal-static-site-export' ); ?></th>
+			<td>
+				<label for="aouwal_image_optimization"><?php esc_html_e( 'Mode', 'aouwal-static-site-export' ); ?></label>
+				<select id="aouwal_image_optimization" name="aouwal_settings[image_optimization]">
+					<option value="off" <?php selected( $aouwal['image_optimization'], 'off' ); ?>><?php esc_html_e( 'Off (original files, byte-identical)', 'aouwal-static-site-export' ); ?></option>
+					<option value="compress" <?php selected( $aouwal['image_optimization'], 'compress' ); ?>><?php esc_html_e( 'Compress JPEG and PNG in place', 'aouwal-static-site-export' ); ?></option>
+					<option value="webp" <?php selected( $aouwal['image_optimization'], 'webp' ); ?>><?php esc_html_e( 'Write WebP siblings and rewrite img, srcset and picture', 'aouwal-static-site-export' ); ?></option>
+				</select>
+				<p>
+					<label><?php esc_html_e( 'Quality', 'aouwal-static-site-export' ); ?> <input type="number" min="30" max="100" class="small-text" name="aouwal_settings[image_quality]" value="<?php echo esc_attr( (int) $aouwal['image_quality'] ); ?>" /></label>
+					<label><?php esc_html_e( 'Largest file (MB)', 'aouwal-static-site-export' ); ?> <input type="number" min="1" max="100" class="small-text" name="aouwal_settings[image_max_mb]" value="<?php echo esc_attr( (int) $aouwal['image_max_mb'] ); ?>" /></label>
+					<label><?php esc_html_e( 'Time budget per request (seconds)', 'aouwal-static-site-export' ); ?> <input type="number" min="5" max="120" class="small-text" name="aouwal_settings[image_budget]" value="<?php echo esc_attr( (int) $aouwal['image_budget'] ); ?>" /></label>
+				</p>
+				<p class="description">
+					<?php esc_html_e( 'Off by default. Uses the WordPress image editor, so GD or Imagick, WebP support and quality handling come from the server. Compression keeps the file name and format. WebP writes a sibling file and rewrites img, srcset and picture sources; the original stays in the ZIP as a fallback for CSS and older browsers. SVG, GIF, PDF, video and already-WebP files are skipped. CSS url() images are not converted in this version. If the editor, WebP support or the time or memory budget stops a file, the original is kept and the export report lists the reason.', 'aouwal-static-site-export' ); ?>
+				</p>
+			</td>
+		</tr>
+		<tr>
 			<th scope="row"><?php esc_html_e( 'API &amp; discovery links', 'aouwal-static-site-export' ); ?></th>
 			<td>
 				<label class="aouwal-inline"><input type="checkbox" name="aouwal_settings[strip_wp_links]" value="1" <?php checked( $aouwal['strip_wp_links'] ); ?> /> <?php esc_html_e( 'Remove WordPress API and discovery links', 'aouwal-static-site-export' ); ?></label>

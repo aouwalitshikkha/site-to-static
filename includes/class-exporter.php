@@ -422,10 +422,16 @@ class AOUWAL_Exporter {
 				'post_done'  => false,
 			),
 			'stats'        => array(
-				'html_in'    => 0,
-				'html_out'   => 0,
-				'gzip_files' => 0,
-				'gzip_bytes' => 0,
+				'html_in'          => 0,
+				'html_out'         => 0,
+				'gzip_files'       => 0,
+				'gzip_bytes'       => 0,
+				'images_converted' => 0,
+				'images_bytes_in'  => 0,
+				'images_bytes_out' => 0,
+				'images_skipped'   => 0,
+				'images_budget'    => 0,
+				'images_reasons'   => array(),
 			),
 		);
 		$this->save_job( $job );
@@ -664,6 +670,9 @@ class AOUWAL_Exporter {
 
 		$this->writer->set_output_dir( $job['output_dir'] );
 		$this->writer->reset_stats();
+		if ( class_exists( 'AOUWAL_Image_Optimizer' ) ) {
+			AOUWAL_Image_Optimizer::reset_stats();
+		}
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,PluginCheck.Security.DirectDB.UnescapedDBParameter -- Custom job-queue table ($wpdb->prefix + static name); queue state changes every batch so caching cannot persist across requests. Values are prepared.
 		$items = $wpdb->get_results(
@@ -691,6 +700,7 @@ class AOUWAL_Exporter {
 		}
 
 		$this->merge_writer_stats( $job_id );
+		$this->merge_image_stats( $job_id );
 
 		$counts = $this->counts( $job_id );
 
@@ -857,6 +867,7 @@ class AOUWAL_Exporter {
 		} while ( time() < $deadline );
 
 		$this->merge_writer_stats( $job_id );
+		$this->merge_image_stats( $job_id );
 
 		$job    = $this->get_job( $job_id );
 		$counts = $this->counts( $job_id );
@@ -1065,6 +1076,18 @@ class AOUWAL_Exporter {
 			$fin = $this->finalize_state( $job );
 		}
 
+		if ( empty( $fin['images_rewritten'] ) ) {
+			$rewritten                                 = $this->apply_image_rewrites( $job_id, (string) $job['output_dir'] );
+			$job['finalize']                           = $this->finalize_state( $job );
+			$job['finalize']['images_rewritten']       = true;
+			$job['finalize']['images_rewritten_count'] = (int) $rewritten;
+			if ( $rewritten > 0 ) {
+				$this->refresh_gzip_sidecars( (string) $job['output_dir'] );
+			}
+			$this->save_job( $job );
+			$fin = $this->finalize_state( $job );
+		}
+
 		if ( empty( $fin['zip_ready'] ) ) {
 			$info = $zip->manifest( (string) $job['output_dir'], $manifest );
 			if ( is_wp_error( $info ) ) {
@@ -1110,6 +1133,78 @@ class AOUWAL_Exporter {
 
 		$this->save_job( $job );
 		return array( 'continue' => true );
+	}
+
+	/**
+	 * Rewrite HTML references to converted WebP siblings.
+	 *
+	 * The original file stays in the export for CSS references and as a
+	 * fallback; only img/srcset/picture references in HTML are rewritten, and
+	 * only when the .webp file exists.
+	 *
+	 * @param string $job_id Job ID.
+	 * @param string $root   Output directory.
+	 * @return int Number of files rewritten.
+	 */
+	protected function apply_image_rewrites( $job_id, $root ) {
+		if ( ! class_exists( 'AOUWAL_Image_Optimizer' ) || 'webp' !== AOUWAL_Image_Optimizer::mode() || ! is_dir( $root ) ) {
+			return 0;
+		}
+
+		global $wpdb;
+		$table = $this->table();
+		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table name is built from the prefix; the job ID is prepared.
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.NotPrepared,PluginCheck.Security.DirectDB.UnescapedDBParameter -- Custom job-queue table; values are prepared.
+		$rows = $wpdb->get_results(
+			$wpdb->prepare(
+				"SELECT local_path FROM {$table} WHERE job_id = %s AND item_type = 'asset' AND status IN ('done','skipped') AND ( local_path LIKE %s OR local_path LIKE %s OR local_path LIKE %s )",
+				$job_id,
+				'%.jpg',
+				'%.jpeg',
+				'%.png'
+			)
+		);
+		// phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+
+		$map = array();
+		foreach ( (array) $rows as $row ) {
+			$local = ltrim( (string) $row->local_path, '/' );
+			$webp  = preg_replace( '/\.(?:jpe?g|png)$/i', '.webp', $local );
+			if ( is_string( $webp ) && $webp !== $local && is_file( untrailingslashit( $root ) . '/' . $webp ) ) {
+				$map[ $local ] = $webp;
+			}
+		}
+
+		if ( empty( $map ) ) {
+			return 0;
+		}
+
+		$count    = 0;
+		$iterator = new RecursiveIteratorIterator(
+			new RecursiveDirectoryIterator( untrailingslashit( $root ), FilesystemIterator::SKIP_DOTS )
+		);
+
+		foreach ( $iterator as $file ) {
+			if ( ! $file->isFile() || ! in_array( strtolower( $file->getExtension() ), array( 'html', 'htm' ), true ) ) {
+				continue;
+			}
+			$path = $file->getPathname();
+			$text = file_get_contents( $path ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Local exported file.
+			if ( ! is_string( $text ) || '' === $text ) {
+				continue;
+			}
+			$before = $text;
+			foreach ( $map as $local => $webp ) {
+				$pattern = '~(?:(?:\.\.?/)*|/)?' . preg_quote( $local, '~' ) . '~';
+				$text    = (string) preg_replace( $pattern, $webp, $text );
+			}
+			if ( $text !== $before ) {
+				file_put_contents( $path, $text ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents -- Local exported file, same path.
+				++$count;
+			}
+		}
+
+		return $count;
 	}
 
 	/**
@@ -1242,6 +1337,32 @@ class AOUWAL_Exporter {
 			);
 		}
 
+		$image_stats = isset( $job['stats'] ) && is_array( $job['stats'] ) ? $job['stats'] : array();
+		if ( ! empty( $image_stats['images_converted'] ) ) {
+			$in        = isset( $image_stats['images_bytes_in'] ) ? (int) $image_stats['images_bytes_in'] : 0;
+			$out       = isset( $image_stats['images_bytes_out'] ) ? (int) $image_stats['images_bytes_out'] : 0;
+			$saved     = $in > 0 ? max( 0, (int) round( ( ( $in - $out ) / $in ) * 100 ) ) : 0;
+			$notices[] = sprintf(
+				/* translators: 1: number of images, 2: original size, 3: new size, 4: percentage saved. */
+				__( 'Images: %1$d optimized, %2$s to %3$s (%4$d%% smaller).', 'aouwal-static-site-export' ),
+				(int) $image_stats['images_converted'],
+				size_format( $in ),
+				size_format( $out ),
+				$saved
+			);
+		}
+		if ( ! empty( $image_stats['images_skipped'] ) ) {
+			$notices[] = sprintf(
+				/* translators: 1: number of skipped images, 2: comma-separated reasons. */
+				__( 'Images: %1$d skipped (%2$s); the originals were kept.', 'aouwal-static-site-export' ),
+				(int) $image_stats['images_skipped'],
+				implode( ', ', array_keys( (array) ( isset( $image_stats['images_reasons'] ) ? $image_stats['images_reasons'] : array() ) ) )
+			);
+		}
+		if ( ! empty( $image_stats['images_budget'] ) ) {
+			$notices[] = __( 'Image optimization stopped early to stay within the request time or memory budget. Remaining images kept their originals.', 'aouwal-static-site-export' );
+		}
+
 		if ( ! empty( $fin['failed'] ) ) {
 			$notices[] = sprintf(
 				/* translators: %s: comma-separated list of file names. */
@@ -1272,6 +1393,7 @@ class AOUWAL_Exporter {
 		);
 
 		$this->merge_writer_stats( $job_id );
+		$this->merge_image_stats( $job_id );
 		$stored       = $this->get_job( $job_id );
 		$stats        = ( $stored && isset( $stored['stats'] ) && is_array( $stored['stats'] ) ) ? $stored['stats'] : array();
 		$job['stats'] = $stats;
@@ -1382,6 +1504,53 @@ class AOUWAL_Exporter {
 		$job['stats'] = $stats;
 		$this->save_job( $job );
 		$this->writer->reset_stats();
+	}
+
+	/**
+	 * Merge the image optimizer counters into the job row.
+	 *
+	 * @param string $job_id Job ID.
+	 * @return void
+	 */
+	protected function merge_image_stats( $job_id ) {
+		if ( ! class_exists( 'AOUWAL_Image_Optimizer' ) ) {
+			return;
+		}
+
+		$delta = AOUWAL_Image_Optimizer::stats();
+		if ( empty( $delta['converted'] ) && empty( $delta['skipped'] ) && empty( $delta['budget'] ) ) {
+			return;
+		}
+
+		$job = $this->get_job( $job_id );
+		if ( ! $job ) {
+			return;
+		}
+
+		$stats  = isset( $job['stats'] ) && is_array( $job['stats'] ) ? $job['stats'] : array();
+		$stats += array(
+			'images_converted' => 0,
+			'images_bytes_in'  => 0,
+			'images_bytes_out' => 0,
+			'images_skipped'   => 0,
+			'images_budget'    => 0,
+			'images_reasons'   => array(),
+		);
+
+		$stats['images_converted'] += (int) $delta['converted'];
+		$stats['images_bytes_in']  += (int) $delta['bytes_in'];
+		$stats['images_bytes_out'] += (int) $delta['bytes_out'];
+		$stats['images_skipped']   += (int) $delta['skipped'];
+		if ( ! empty( $delta['budget'] ) ) {
+			$stats['images_budget'] = 1;
+		}
+		foreach ( (array) $delta['reasons'] as $reason => $count ) {
+			$stats['images_reasons'][ $reason ] = ( isset( $stats['images_reasons'][ $reason ] ) ? (int) $stats['images_reasons'][ $reason ] : 0 ) + (int) $count;
+		}
+
+		$job['stats'] = $stats;
+		$this->save_job( $job );
+		AOUWAL_Image_Optimizer::reset_stats();
 	}
 
 	/**

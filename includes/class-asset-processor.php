@@ -106,6 +106,15 @@ class AOUWAL_Asset_Processor {
 			);
 		}
 
+		$image = array(
+			'converted' => false,
+			'webp'      => '',
+			'reason'    => '',
+		);
+		if ( class_exists( 'AOUWAL_Image_Optimizer' ) ) {
+			$image = AOUWAL_Image_Optimizer::optimize( $this->writer->abs_path( $local_path ) );
+		}
+
 		return array(
 			'assets'       => $discovered,
 			'status'       => $result['status'],
@@ -115,6 +124,7 @@ class AOUWAL_Asset_Processor {
 			'not_modified' => false,
 			'headers'      => isset( $result['headers'] ) ? (array) $result['headers'] : array(),
 			'bytes'        => strlen( (string) $body ),
+			'image'        => $image,
 		);
 	}
 
