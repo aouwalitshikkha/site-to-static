@@ -2608,8 +2608,33 @@ class AOUWAL_Deploy {
 			$default = isset( $repo_info['default_branch'] ) ? (string) $repo_info['default_branch'] : '';
 			if ( '' !== $default && $default !== $branch ) {
 				$base_ref = self::request( 'GET', self::repo_path( '/git/ref/heads/' . self::encode_ref( $default ) ) );
-				if ( ! is_wp_error( $base_ref ) && ! empty( $base_ref['object']['sha'] ) ) {
+
+				if ( is_wp_error( $base_ref ) ) {
+					// A missing ref means an empty repository and allows the
+					// initial commit. Any other error leaves the parent unknown,
+					// so stop before creating an orphan branch.
+					if ( 404 !== self::error_status( $base_ref ) ) {
+						return self::fail_result(
+							'github',
+							sprintf(
+								/* translators: 1: default branch name, 2: GitHub error text. */
+								__( 'Could not read the repository default branch %1$s, so the new branch was not created: %2$s', 'aouwal-static-site-export' ),
+								$default,
+								self::error_message( $base_ref )
+							)
+						);
+					}
+				} elseif ( ! empty( $base_ref['object']['sha'] ) ) {
 					$head = (string) $base_ref['object']['sha'];
+				} else {
+					return self::fail_result(
+						'github',
+						sprintf(
+							/* translators: %s: default branch name. */
+							__( 'GitHub did not return a commit for the repository default branch %s, so the new branch was not created.', 'aouwal-static-site-export' ),
+							$default
+						)
+					);
 				}
 			}
 		}
