@@ -2,3 +2,4 @@
 .gitattributes export-ignore
 .github export-ignore
 phpcs.xml.dist export-ignore
+changelog.md export-ignore
