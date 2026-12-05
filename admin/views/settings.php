@@ -109,6 +109,9 @@ unset( $aouwal_post_types['attachment'] );
 			<td>
 				<textarea class="large-text code" rows="3" id="aouwal_exclude_urls" name="aouwal_settings[exclude_urls]"><?php echo esc_textarea( $aouwal['exclude_urls'] ); ?></textarea>
 				<p class="description"><?php esc_html_e( 'One pattern per line. Plain text matches a substring; wrap in slashes (/regex/) for a regular expression.', 'aouwal-static-site-export' ); ?></p>
+				<?php if ( AOUWAL_WooCommerce::active() && ! AOUWAL_WooCommerce::applied() ) : ?>
+					<p class="description"><a class="button button-secondary" href="<?php echo esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=aouwal_woocommerce_preset' ), 'aouwal_woocommerce_preset' ) ); ?>"><?php esc_html_e( 'Apply recommended WooCommerce exclusions', 'aouwal-static-site-export' ); ?></a></p>
+				<?php endif; ?>
 			</td>
 		</tr>
 	</table>

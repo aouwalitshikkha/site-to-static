@@ -183,7 +183,7 @@ Usually yes. Tested with Elementor 4.4.2: sections, columns, containers, global 
 
 = Does it work with WooCommerce? =
 
-Product and category pages can be exported, so a product catalog works as a static site. The cart, checkout, my-account and product search pages are dynamic, so they cannot work without WordPress. The plugin does not convert WooCommerce into a static shop.
+Product, category and shop pages can be exported as a catalog. The cart, checkout, my-account, order confirmation and product search pages cannot work without WordPress. A one-click preset on the Static Export screen enables the `product` post type and adds the recommended exclusions. Prices and stock are snapshots, and add-to-cart forms, filters and AJAX widgets stop working. Keep the checkout on WooCommerce or a hosted service. The full guide is at https://github.com/aouwalitshikkha/site-to-static/blob/main/docs/woocommerce.md.
 
 = Does it export images? =
 
@@ -433,6 +433,7 @@ From the command line, run `wp aouwal-static-export retry`. Add `--batch=5` to l
 * New: developer documentation for every hook and filter, a custom deployment target example, and new filters for deployment targets, discovered items, static serving and a finished-export action.
 * New: an optional comments embed for exported posts: Disqus, Giscus, utterances, Isso or custom code, lazily loaded, with native comments still removed.
 * New: Elementor compatibility documentation and a tested fixture covering global styles, responsive layout and localized Elementor assets. No behavior changes for sites without Elementor.
+* New: WooCommerce compatibility guidance and a one-click preset that enables the product post type and excludes cart, checkout, account, order and search pages.
 
 = 2.1.1 =
 
