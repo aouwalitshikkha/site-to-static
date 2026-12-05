@@ -156,8 +156,14 @@ class AOUWAL_Static_Server {
 
 		$home_path = wp_parse_url( home_url( '/' ), PHP_URL_PATH );
 		$home_path = is_string( $home_path ) ? untrailingslashit( $home_path ) : '';
-		if ( '' !== $home_path && '/' !== $home_path && 0 === strpos( $path, $home_path ) ) {
-			$path = substr( $path, strlen( $home_path ) );
+
+		// Strip the home path only on a boundary: /wp2/ is not inside /wp.
+		if ( '' !== $home_path && '/' !== $home_path ) {
+			if ( $path === $home_path ) {
+				$path = '';
+			} elseif ( 0 === strpos( $path, $home_path . '/' ) ) {
+				$path = substr( $path, strlen( $home_path ) );
+			}
 		}
 
 		$path = rawurldecode( $path );
