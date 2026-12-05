@@ -405,6 +405,10 @@ From the command line, run `wp aouwal-static-export retry`. Add `--batch=5` to l
 
 == Changelog ==
 
+= 2.2.0 =
+
+* Fix: Retry-After is honored in both the delta-seconds and HTTP-date forms, for the crawler and for GitHub, Cloudflare Pages and Netlify deployment retries.
+
 = 2.1.1 =
 
 * Fix: the Redirection import writes only plain URL redirects. Rules with the pass, error, random or nothing action type are skipped instead of being turned into 301s, and the Settings row shows how many enabled rules are ready and how many will be skipped.

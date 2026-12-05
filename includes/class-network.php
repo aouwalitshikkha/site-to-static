@@ -83,6 +83,50 @@ class AOUWAL_Network {
 	}
 
 	/**
+	 * Seconds to wait from a Retry-After value.
+	 *
+	 * RFC 9110 allows delta-seconds and an HTTP-date. A date in the past or an
+	 * unparsable value returns 0, so the caller keeps its normal backoff.
+	 *
+	 * @param string $value Raw header value.
+	 * @return int
+	 */
+	public static function retry_after_seconds( $value ) {
+		$value = trim( (string) $value );
+
+		if ( '' === $value ) {
+			return 0;
+		}
+		if ( ctype_digit( $value ) ) {
+			return max( 0, (int) $value );
+		}
+
+		$timestamp = strtotime( $value );
+		if ( false === $timestamp ) {
+			return 0;
+		}
+
+		return max( 0, $timestamp - time() );
+	}
+
+	/**
+	 * Whether a header value is a valid Retry-After, including a date in the
+	 * past (which still signals a rate limit, just with no wait left).
+	 *
+	 * @param string $value Raw header value.
+	 * @return bool
+	 */
+	public static function is_retry_after( $value ) {
+		$value = trim( (string) $value );
+
+		if ( '' === $value ) {
+			return false;
+		}
+
+		return ctype_digit( $value ) || false !== strtotime( $value );
+	}
+
+	/**
 	 * Custom crawl origin, or an empty string when the site is crawled at its
 	 * own URL.
 	 *

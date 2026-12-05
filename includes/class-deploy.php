@@ -3397,9 +3397,9 @@ class AOUWAL_Deploy {
 
 			$wait = 500 * (int) pow( 2, $attempt );
 			if ( ! is_wp_error( $response ) ) {
-				$after = (string) wp_remote_retrieve_header( $response, 'retry-after' );
-				if ( '' !== $after && ctype_digit( $after ) ) {
-					$wait = max( $wait, (int) $after * 1000 );
+				$seconds = AOUWAL_Network::retry_after_seconds( (string) wp_remote_retrieve_header( $response, 'retry-after' ) );
+				if ( $seconds > 0 ) {
+					$wait = max( $wait, $seconds * 1000 );
 				}
 			}
 			if ( $rate_wait > 0 ) {
@@ -3440,7 +3440,7 @@ class AOUWAL_Deploy {
 		}
 
 		$after = trim( (string) wp_remote_retrieve_header( $response, 'retry-after' ) );
-		if ( '' !== $after && ctype_digit( $after ) ) {
+		if ( AOUWAL_Network::is_retry_after( $after ) ) {
 			return true;
 		}
 
@@ -3460,10 +3460,10 @@ class AOUWAL_Deploy {
 			return 500;
 		}
 
-		$wait  = 0;
-		$after = trim( (string) wp_remote_retrieve_header( $response, 'retry-after' ) );
-		if ( '' !== $after && ctype_digit( $after ) ) {
-			$wait = (int) $after * 1000;
+		$wait    = 0;
+		$seconds = AOUWAL_Network::retry_after_seconds( (string) wp_remote_retrieve_header( $response, 'retry-after' ) );
+		if ( $seconds > 0 ) {
+			$wait = $seconds * 1000;
 		}
 
 		$reset = trim( (string) wp_remote_retrieve_header( $response, 'x-ratelimit-reset' ) );
@@ -3481,9 +3481,9 @@ class AOUWAL_Deploy {
 	 * @return int
 	 */
 	protected static function rate_limit_until( $response ) {
-		$after = trim( (string) wp_remote_retrieve_header( $response, 'retry-after' ) );
-		if ( '' !== $after && ctype_digit( $after ) ) {
-			return time() + (int) $after;
+		$seconds = AOUWAL_Network::retry_after_seconds( (string) wp_remote_retrieve_header( $response, 'retry-after' ) );
+		if ( $seconds > 0 ) {
+			return time() + $seconds;
 		}
 
 		$reset = trim( (string) wp_remote_retrieve_header( $response, 'x-ratelimit-reset' ) );

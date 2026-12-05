@@ -289,12 +289,15 @@ class AOUWAL_Crawler {
 			if ( is_array( $after ) ) {
 				$after = reset( $after );
 			}
-			if ( is_numeric( $after ) ) {
-				$delay = max( $delay, (int) $after * 1000 );
+			$seconds = AOUWAL_Network::retry_after_seconds( $after );
+			if ( $seconds > 0 ) {
+				$delay = max( $delay, $seconds * 1000 );
 			}
 		}
 
-		return (int) min( 5000, max( 0, $delay ) );
+		// No cap here: fetch_with_retry() compares the delay with the remaining
+		// sleep budget and stops instead of retrying sooner than the origin said.
+		return (int) max( 0, $delay );
 	}
 
 	/**
