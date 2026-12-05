@@ -3157,30 +3157,29 @@ class AOUWAL_Exporter {
 		if ( AOUWAL_Brand::should_include() ) {
 			$lines[] = AOUWAL_Brand::text_comment();
 		}
-		$lines[] = '/index.php / 301';
-		$lines[] = '/wp-login.php / 301';
-		$lines[] = '/wp-admin/* / 301';
-		$lines[] = '/xmlrpc.php / 301';
 
-		// When media moves, old /wp-content/uploads/ URLs keep working.
-		$uploads = AOUWAL_Settings::uploads_target();
-		if ( '' !== $uploads ) {
-			$lines[] = '/wp-content/uploads/* /' . $uploads . '/:splat 301';
-		}
+		if ( ! AOUWAL_Settings::get( 'disable_builtin_redirects', 0 ) ) {
+			$lines[] = '/index.php / 301';
+			$lines[] = '/wp-login.php / 301';
+			$lines[] = '/wp-admin/* / 301';
+			$lines[] = '/xmlrpc.php / 301';
 
-		if ( AOUWAL_Settings::get( 'include_feeds' ) ) {
-			$lines[] = '/feed/ /feed/index.xml 200';
-			$lines[] = '/feed /feed/index.xml 200';
-			$lines[] = '/*/feed/ /:splat/feed/index.xml 200';
-		}
-
-		if ( AOUWAL_Settings::get( 'import_redirection', 0 ) ) {
-			$imported = AOUWAL_Redirects::cloudflare_lines();
-			if ( ! empty( $imported ) ) {
-				$lines[] = '';
-				$lines[] = '# Imported from Redirection';
-				$lines   = array_merge( $lines, $imported );
+			// When media moves, old /wp-content/uploads/ URLs keep working.
+			$uploads = AOUWAL_Settings::uploads_target();
+			if ( '' !== $uploads ) {
+				$lines[] = '/wp-content/uploads/* /' . $uploads . '/:splat 301';
 			}
+
+			if ( AOUWAL_Settings::get( 'include_feeds' ) ) {
+				$lines[] = '/feed/ /feed/index.xml 200';
+				$lines[] = '/feed /feed/index.xml 200';
+				$lines[] = '/*/feed/ /:splat/feed/index.xml 200';
+			}
+		}
+
+		$extra = AOUWAL_Redirects::cloudflare_extra_lines();
+		if ( ! empty( $extra ) ) {
+			$lines = array_merge( $lines, $extra );
 		}
 
 		return implode( "\n", $lines ) . "\n";

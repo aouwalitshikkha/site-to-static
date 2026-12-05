@@ -43,7 +43,7 @@ You keep WordPress as the editing tool and publish the result as a static site.
 * **llms.txt**: AI-readable index of the exported pages.
 * **Custom `_headers`**: Merged ahead of the generated cache rules.
 * **`.htaccess` and nginx rules**: Apache file in the ZIP plus a copyable nginx snippet.
-* **Redirection import**: Enabled rules from the Redirection plugin are written into `_redirects`, `.htaccess` and the nginx snippet.
+* **Redirect rules**: Write your own rules in Settings, import enabled Redirection rules, import old post slugs as 301s, and turn the built-in redirects off. Every rule goes into `_redirects`, `.htaccess` and the nginx snippet.
 * **Minify and gzip**: Conservative HTML minifier and `.gz` sidecars.
 * **Deploy to GitHub**: Verified setup, one commit per deployment, optional prune.
 * **Deploy to Cloudflare Pages**: Direct upload, changed assets only, optional zone cache purge.
@@ -359,6 +359,8 @@ Yes, optionally. Turn on "Import redirects from Redirection" in Settings > Outpu
 
 The import is read-only: the plugin's data is never changed. Only rules with the URL match type and the URL action type are imported. Regex, wildcard and query-based rules are skipped, and so are the pass, error, random and nothing action types, because `_redirects` cannot express them without changing their meaning. The Settings row shows how many rules are ready and how many will be skipped. Turn the option off to return to the built-in rules only, which keeps the export byte-identical to an export without the setting.
 
+Settings > Output also has a Custom redirects box. One rule per line: `source destination [status]`. The status defaults to 301 and accepts 301, 302, 303, 307 and 308. A line starting with `#` is a comment, and `*` with `:splat` wildcards are converted for Apache and nginx. Invalid lines are rejected with the line number, duplicate sources are skipped, and "Import old slugs from post meta" adds a 301 from each `_wp_old_slug` to the current permalink. "Disable built-in redirects" leaves only the custom, imported and old-slug rules.
+
 = Can I pause or cancel an export that is already running? =
 
 Yes. The Export screen shows Pause and Cancel buttons while an export runs. Pause stops at the end of the current batch and keeps every page and asset already written, so Resume can continue from the next pending URL. Cancel stops the export and deletes the partial output folder and any ZIP, so a wrong or failed export leaves nothing on disk.
@@ -412,6 +414,7 @@ From the command line, run `wp aouwal-static-export retry`. Add `--batch=5` to l
 * Fix: Static mode sends an ETag and Last-Modified and answers If-None-Match and If-Modified-Since with 304. The ETag is per representation, so gzip and identity responses do not collide, and an expired file still falls through to WordPress.
 * New: sitemap.xml includes lastmod for posts, pages, archives and the home page, from post_modified_gmt, so search engines can prioritize updated content.
 * Fix: changed-only exports and Static mode now react to menu, widget, Customizer, theme and plugin changes. The export signature includes menus, widget options, theme mods and site identity, and Static mode purges the served copy and schedules a rebuild on those changes.
+* New: custom redirect rules in Settings, a toggle to disable the built-in redirects, and an import of old post slugs as 301s. Rules validate per line with the line number, apply to _redirects, .htaccess and the nginx snippet, and duplicate sources are skipped.
 
 = 2.1.1 =
 

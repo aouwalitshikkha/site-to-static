@@ -55,7 +55,7 @@ class AOUWAL_Server_Rules {
 		$lines[] = 'ErrorDocument 404 ' . self::error_document();
 
 		$uploads = AOUWAL_Settings::uploads_target();
-		if ( '' !== $uploads ) {
+		if ( '' !== $uploads && ! AOUWAL_Settings::get( 'disable_builtin_redirects', 0 ) ) {
 			$base    = self::base_path();
 			$lines[] = '';
 			$lines[] = '<IfModule mod_rewrite.c>';
@@ -64,12 +64,10 @@ class AOUWAL_Server_Rules {
 			$lines[] = '</IfModule>';
 		}
 
-		if ( AOUWAL_Settings::get( 'import_redirection', 0 ) ) {
-			$imported = AOUWAL_Redirects::apache_lines();
-			if ( ! empty( $imported ) ) {
-				$lines[] = '';
-				$lines   = array_merge( $lines, $imported );
-			}
+		$extra = AOUWAL_Redirects::apache_extra_lines();
+		if ( ! empty( $extra ) ) {
+			$lines[] = '';
+			$lines   = array_merge( $lines, $extra );
 		}
 
 		$lines[] = '';
@@ -125,16 +123,13 @@ class AOUWAL_Server_Rules {
 
 		$base    = self::base_path();
 		$uploads = AOUWAL_Settings::uploads_target();
-		if ( '' !== $uploads ) {
+		if ( '' !== $uploads && ! AOUWAL_Settings::get( 'disable_builtin_redirects', 0 ) ) {
 			$lines[] = 'rewrite ^' . $base . '/wp-content/uploads/(.*)$ ' . $base . '/' . $uploads . '/$1 permanent;';
 			$lines[] = '';
 		}
-		if ( AOUWAL_Settings::get( 'import_redirection', 0 ) ) {
-			$imported = AOUWAL_Redirects::nginx_lines();
-			if ( ! empty( $imported ) ) {
-				$lines   = array_merge( $lines, $imported );
-				$lines[] = '';
-			}
+		$extra = AOUWAL_Redirects::nginx_extra_lines();
+		if ( ! empty( $extra ) ) {
+			$lines = array_merge( $lines, $extra );
 		}
 		$lines[] = 'error_page 404 ' . $base . '/404.html;';
 		$lines[] = 'location = ' . $base . '/404.html {';

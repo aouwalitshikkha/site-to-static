@@ -256,7 +256,9 @@ unset( $aouwal_post_types['attachment'] );
 				<label class="aouwal-inline"><input type="checkbox" name="aouwal_settings[generate_robots]" value="1" <?php checked( $aouwal['generate_robots'] ); ?> /> <?php esc_html_e( 'robots.txt', 'aouwal-static-site-export' ); ?></label><br />
 				<label class="aouwal-inline"><input type="checkbox" name="aouwal_settings[generate_llms]" value="1" <?php checked( $aouwal['generate_llms'] ); ?> /> <?php esc_html_e( 'llms.txt (AI crawler index)', 'aouwal-static-site-export' ); ?></label><br />
 				<label class="aouwal-inline"><input type="checkbox" name="aouwal_settings[preserve_redirects]" value="1" <?php checked( $aouwal['preserve_redirects'] ); ?> /> <?php esc_html_e( 'Cloudflare Pages _redirects file', 'aouwal-static-site-export' ); ?></label><br />
-				<label class="aouwal-inline"><input type="checkbox" name="aouwal_settings[import_redirection]" value="1" <?php checked( $aouwal['import_redirection'] ); ?> /> <?php esc_html_e( 'Import redirects from Redirection', 'aouwal-static-site-export' ); ?></label><br />
+				<label class="aouwal-inline"><input type="checkbox" name="aouwal_settings[disable_builtin_redirects]" value="1" <?php checked( $aouwal['disable_builtin_redirects'] ); ?> /> <?php esc_html_e( 'Disable built-in redirects', 'aouwal-static-site-export' ); ?></label><br />
+				<label class="aouwal-inline"><input type="checkbox" name="aouwal_settings[import_redirection]" value="1" <?php checked( $aouwal['import_redirection'] ); ?> <?php disabled( ! AOUWAL_Redirects::available() ); ?> /> <?php esc_html_e( 'Import redirects from Redirection', 'aouwal-static-site-export' ); ?></label><br />
+				<label class="aouwal-inline"><input type="checkbox" name="aouwal_settings[import_old_slugs]" value="1" <?php checked( $aouwal['import_old_slugs'] ); ?> /> <?php esc_html_e( 'Import old slugs from post meta as 301s', 'aouwal-static-site-export' ); ?></label><br />
 				<label class="aouwal-inline"><input type="checkbox" name="aouwal_settings[generate_headers]" value="1" <?php checked( $aouwal['generate_headers'] ); ?> /> <?php esc_html_e( 'Cloudflare Pages _headers file', 'aouwal-static-site-export' ); ?></label><br />
 				<label class="aouwal-inline"><input type="checkbox" name="aouwal_settings[generate_htaccess]" value="1" <?php checked( $aouwal['generate_htaccess'] ); ?> /> <?php esc_html_e( 'Apache .htaccess file (static hosting)', 'aouwal-static-site-export' ); ?></label>
 				<p class="description"><?php esc_html_e( 'llms.txt is a Markdown index of exported pages and posts for AI crawlers. sitemap.xml and robots.txt are for search engines. The .htaccess file is written into the ZIP only when the box is ticked; nginx ignores it, so use the server rules on the Deploy tab instead. Redirection imports enabled rules from that plugin into _redirects, .htaccess and the nginx snippet; regex and wildcard rules are skipped.', 'aouwal-static-site-export' ); ?></p>
@@ -281,8 +283,15 @@ unset( $aouwal_post_types['attachment'] );
 						?>
 					</p>
 				<?php else : ?>
-					<p class="description aouwal-redirection-summary"><?php esc_html_e( 'Redirection is not active, so nothing is imported.', 'aouwal-static-site-export' ); ?></p>
+					<p class="description aouwal-redirection-summary"><?php esc_html_e( 'Redirection is not active, so nothing is imported. The setting is kept and resumes when Redirection is active again.', 'aouwal-static-site-export' ); ?></p>
 				<?php endif; ?>
+			</td>
+		</tr>
+		<tr>
+			<th scope="row"><label for="aouwal_custom_redirects"><?php esc_html_e( 'Custom redirects', 'aouwal-static-site-export' ); ?></label></th>
+			<td>
+				<textarea id="aouwal_custom_redirects" name="aouwal_settings[custom_redirects]" rows="6" class="large-text code" placeholder="/old-page/ /new-page/ 301&#10;/old-blog/* /blog/:splat 301"><?php echo esc_textarea( $aouwal['custom_redirects'] ); ?></textarea>
+				<p class="description"><?php esc_html_e( 'One rule per line: source destination [status]. The status defaults to 301 and accepts 301, 302, 303, 307 and 308. Lines starting with # are comments. Wildcards (* and :splat) work on Cloudflare Pages and Netlify; .htaccess and nginx convert them. Rules are written after the built-in redirects, and duplicate sources are skipped.', 'aouwal-static-site-export' ); ?></p>
 			</td>
 		</tr>
 		<tr>
