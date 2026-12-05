@@ -1174,6 +1174,8 @@ class AOUWAL_Exporter {
 		$zip = new AOUWAL_Zip();
 		$zip->delete_manifest( dirname( (string) $job['output_dir'] ) . '/zip-manifest.txt' );
 
+		do_action( 'aouwal_export_finished', $job_id, $job, $deploy );
+
 		return array(
 			'continue' => false,
 			'done'     => true,

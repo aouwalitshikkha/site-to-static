@@ -366,6 +366,10 @@ Settings > Output also has a Custom redirects box. One rule per line: `source de
 
 Yes. The plugin registers `aouwal-static-export/v1` under `/wp-json/`, protected by `manage_options`. Start an export with `POST /export`, then call `POST /export/{job_id}/batch` until `phase` is `done`; each call processes one bounded chunk. `GET /status`, `GET /exports`, `POST /export/{job_id}/pause`, `resume` and `cancel`, `POST /exports/{job_id}/deploy`, `POST /exports/{job_id}/rollback` and `GET /verify/{job_id}` cover the rest. Use an application password or a cookie with an `X-WP-Nonce` header. A full reference with curl examples is at https://github.com/aouwalitshikkha/site-to-static/blob/main/docs/rest-api.md. A deployment still runs in one request, so use WP-CLI for the first push of a very large site until resumable deploys ship.
 
+= Where is the developer documentation? =
+
+Every public hook and filter is documented with arguments, examples and the version it was introduced in, plus a custom deployment target example and a GitHub Actions export workflow: https://github.com/aouwalitshikkha/site-to-static/blob/main/docs/developer.md. The REST API reference is at https://github.com/aouwalitshikkha/site-to-static/blob/main/docs/rest-api.md.
+
 = Can I pause or cancel an export that is already running? =
 
 Yes. The Export screen shows Pause and Cancel buttons while an export runs. Pause stops at the end of the current batch and keeps every page and asset already written, so Resume can continue from the next pending URL. Cancel stops the export and deletes the partial output folder and any ZIP, so a wrong or failed export leaves nothing on disk.
@@ -421,6 +425,7 @@ From the command line, run `wp aouwal-static-export retry`. Add `--batch=5` to l
 * Fix: changed-only exports and Static mode now react to menu, widget, Customizer, theme and plugin changes. The export signature includes menus, widget options, theme mods and site identity, and Static mode purges the served copy and schedules a rebuild on those changes.
 * New: custom redirect rules in Settings, a toggle to disable the built-in redirects, and an import of old post slugs as 301s. Rules validate per line with the line number, apply to _redirects, .htaccess and the nginx snippet, and duplicate sources are skipped.
 * New: a documented REST API under `aouwal-static-export/v1` for starting and advancing exports, status, history, deploy, rollback and verify, authenticated with application passwords or a REST nonce.
+* New: developer documentation for every hook and filter, a custom deployment target example, and new filters for deployment targets, discovered items, static serving and a finished-export action.
 
 = 2.1.1 =
 

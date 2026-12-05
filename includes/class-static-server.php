@@ -78,6 +78,10 @@ class AOUWAL_Static_Server {
 			return;
 		}
 
+		if ( ! apply_filters( 'aouwal_serve_static', true, $relative ) ) {
+			return;
+		}
+
 		if (
 			is_admin()
 			|| wp_doing_ajax()

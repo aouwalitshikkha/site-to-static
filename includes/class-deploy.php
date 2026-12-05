@@ -740,12 +740,18 @@ class AOUWAL_Deploy {
 			return self::fail_result( $target, __( 'The export for that publication is no longer available.', 'aouwal-static-site-export' ) );
 		}
 
-		$method = 'rollback_' . $target;
-		if ( ! method_exists( __CLASS__, $method ) ) {
+		$callback = null;
+		if ( isset( $known[ $target ]['rollback'] ) ) {
+			$callback = self::callable_for( $known[ $target ]['rollback'] );
+		} elseif ( method_exists( __CLASS__, 'rollback_' . $target ) ) {
+			$callback = array( __CLASS__, 'rollback_' . $target );
+		}
+
+		if ( null === $callback ) {
 			return self::fail_result( $target, __( 'Rollback is not available for this target.', 'aouwal-static-site-export' ) );
 		}
 
-		$result = call_user_func( array( __CLASS__, $method ), $pub, $job );
+		$result = call_user_func( $callback, $pub, $job );
 		if ( ! empty( $result['ok'] ) ) {
 			$result['rollback_of'] = (string) $publication_id;
 			$exporter->record_deploy( (string) $pub['job_id'], array( $result ) );
@@ -1060,7 +1066,7 @@ class AOUWAL_Deploy {
 	 * @return array<string,array{label:string,description:string,configured:string,summary:string,test:string,deploy:string,keys:string[]}>
 	 */
 	public static function targets() {
-		return array(
+		$targets = array(
 			'github'     => array(
 				'label'       => __( 'GitHub', 'aouwal-static-site-export' ),
 				'description' => __( 'Push the export to a GitHub repository with one commit per deployment.', 'aouwal-static-site-export' ),
@@ -1089,6 +1095,26 @@ class AOUWAL_Deploy {
 				'keys'        => array( 'netlify_site_id', 'netlify_token' ),
 			),
 		);
+
+		return apply_filters( 'aouwal_deploy_targets', $targets );
+	}
+
+	/**
+	 * Resolve a target callback.
+	 *
+	 * Built-in targets use a method name on this class. A target added through
+	 * the aouwal_deploy_targets filter may use any callable, such as an array
+	 * or a closure from another plugin.
+	 *
+	 * @param string|callable $value Callback.
+	 * @return callable
+	 */
+	protected static function callable_for( $value ) {
+		if ( is_string( $value ) ) {
+			return array( __CLASS__, $value );
+		}
+
+		return $value;
 	}
 
 	/**
@@ -1144,7 +1170,7 @@ class AOUWAL_Deploy {
 		if ( ! isset( $targets[ $target ]['summary'] ) ) {
 			return '';
 		}
-		$summary = call_user_func( array( __CLASS__, $targets[ $target ]['summary'] ) );
+		$summary = call_user_func( self::callable_for( $targets[ $target ]['summary'] ) );
 		return is_string( $summary ) ? $summary : '';
 	}
 
@@ -1165,7 +1191,7 @@ class AOUWAL_Deploy {
 
 		$check   = self::check( $target );
 		$enabled = (bool) self::get( $target . '_enabled' );
-		$ready   = (bool) call_user_func( array( __CLASS__, $targets[ $target ]['configured'] ) );
+		$ready   = (bool) call_user_func( self::callable_for( $targets[ $target ]['configured'] ) );
 
 		// A failed connection test outranks every other state: the saved values
 		// are known to be wrong, so the card must not look healthy.
@@ -1471,7 +1497,7 @@ class AOUWAL_Deploy {
 	public static function enabled_targets() {
 		$targets = array();
 		foreach ( self::targets() as $key => $target ) {
-			if ( self::get( $key . '_enabled' ) && call_user_func( array( __CLASS__, $target['configured'] ) ) ) {
+			if ( self::get( $key . '_enabled' ) && call_user_func( self::callable_for( $target['configured'] ) ) ) {
 				$targets[] = $key;
 			}
 		}
@@ -1530,7 +1556,7 @@ class AOUWAL_Deploy {
 			self::$preview = self::sanitize( array_merge( $values, array( '_scope' => $target ) ) );
 		}
 
-		$test       = call_user_func( array( __CLASS__, $map[ $target ]['test'] ) );
+		$test       = call_user_func( self::callable_for( $map[ $target ]['test'] ) );
 		$error_code = is_wp_error( $test ) ? $test->get_error_code() : '';
 
 		$ok      = ! is_wp_error( $test );
@@ -1632,7 +1658,7 @@ class AOUWAL_Deploy {
 		foreach ( $targets as $target ) {
 			if ( isset( $map[ $target ] ) ) {
 				self::touch_lock( true );
-				$results[] = call_user_func( array( __CLASS__, $map[ $target ]['deploy'] ), $job_id );
+				$results[] = call_user_func( self::callable_for( $map[ $target ]['deploy'] ), $job_id );
 			}
 		}
 
@@ -1665,7 +1691,7 @@ class AOUWAL_Deploy {
 			if ( ! isset( $map[ $target ] ) ) {
 				continue;
 			}
-			$test = call_user_func( array( __CLASS__, $map[ $target ]['test'] ) );
+			$test = call_user_func( self::callable_for( $map[ $target ]['test'] ) );
 
 			if ( is_wp_error( $test ) ) {
 				$message   = $test->get_error_message();

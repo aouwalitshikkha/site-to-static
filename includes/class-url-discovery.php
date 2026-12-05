@@ -334,10 +334,16 @@ class AOUWAL_URL_Discovery {
 			return null;
 		}
 
-		return array(
-			'url'         => $url,
-			'kind'        => (string) $kind,
-			'fingerprint' => (string) $fingerprint,
+		return apply_filters(
+			'aouwal_discovery_item',
+			array(
+				'url'         => $url,
+				'kind'        => (string) $kind,
+				'fingerprint' => (string) $fingerprint,
+			),
+			$url,
+			$kind,
+			$fingerprint
 		);
 	}
 
