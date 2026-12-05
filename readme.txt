@@ -408,6 +408,7 @@ From the command line, run `wp aouwal-static-export retry`. Add `--batch=5` to l
 = 2.2.0 =
 
 * Fix: Retry-After is honored in both the delta-seconds and HTTP-date forms, for the crawler and for GitHub, Cloudflare Pages and Netlify deployment retries.
+* New: `wp aouwal-static-export deploy --target=github,cloudflare` deploys only the selected targets. An unknown or disabled target exits 2 before any request.
 
 = 2.1.1 =
 
