@@ -265,9 +265,82 @@ class AOUWAL_Export_State {
 				'page_404'             => (string) AOUWAL_Settings::get( 'page_404' ),
 				'show_credit'          => AOUWAL_Brand::should_include() ? 1 : 0,
 			),
+			'template'  => array(
+				'stylesheet'      => get_stylesheet(),
+				'template'        => get_template(),
+				'blogname'        => (string) get_option( 'blogname' ),
+				'blogdescription' => (string) get_option( 'blogdescription' ),
+				'site_icon'       => (int) get_option( 'site_icon' ),
+				'menus'           => self::template_hash( self::menu_snapshot() ),
+				'widgets'         => self::template_hash( self::widget_snapshot() ),
+				'mods'            => self::template_hash( (array) get_option( 'theme_mods_' . get_stylesheet(), array() ) ),
+			),
 		);
 
 		return md5( (string) wp_json_encode( $parts ) );
+	}
+
+	/**
+	 * Stable hash of a template snapshot.
+	 *
+	 * @param mixed $value Snapshot.
+	 * @return string
+	 */
+	protected static function template_hash( $value ) {
+		return md5( (string) wp_json_encode( $value ) );
+	}
+
+	/**
+	 * Menus, their items and their assigned locations.
+	 *
+	 * A menu edit changes rendered pages without changing any post's
+	 * post_modified, so it has to be part of the export signature.
+	 *
+	 * @return array
+	 */
+	protected static function menu_snapshot() {
+		global $wpdb;
+
+		$menus = array();
+		foreach ( wp_get_nav_menus() as $menu ) {
+			$menus[] = array(
+				'id'    => (int) $menu->term_id,
+				'name'  => (string) $menu->name,
+				'slug'  => (string) $menu->slug,
+				'count' => (int) $menu->count,
+			);
+		}
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,PluginCheck.Security.DirectDB.UnescapedDBParameter -- One read of core posts at export start; caching could hide a menu edit.
+		$items = $wpdb->get_results( "SELECT ID, post_modified_gmt, menu_order, post_status FROM {$wpdb->posts} WHERE post_type = 'nav_menu_item' ORDER BY ID" );
+
+		return array(
+			'menus'     => $menus,
+			'items'     => $items,
+			'locations' => get_nav_menu_locations(),
+		);
+	}
+
+	/**
+	 * Widget options and sidebar assignments.
+	 *
+	 * @return array
+	 */
+	protected static function widget_snapshot() {
+		global $wpdb;
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,PluginCheck.Security.DirectDB.UnescapedDBParameter -- One read of widget options at export start; caching could hide a widget edit.
+		$rows = $wpdb->get_results( "SELECT option_name, option_value FROM {$wpdb->options} WHERE option_name LIKE 'widget_%'" );
+
+		$widgets = array();
+		foreach ( (array) $rows as $row ) {
+			$widgets[ (string) $row->option_name ] = (string) $row->option_value;
+		}
+
+		return array(
+			'options'  => $widgets,
+			'sidebars' => get_option( 'sidebars_widgets', array() ),
+		);
 	}
 
 	/**

@@ -30,6 +30,12 @@ class AOUWAL_Static_Server {
 	public static function init() {
 		add_action( 'template_redirect', array( __CLASS__, 'maybe_serve' ), 20 );
 		add_action( 'transition_post_status', array( __CLASS__, 'on_post_change' ), 10, 3 );
+		add_action( 'wp_update_nav_menu', array( __CLASS__, 'on_template_change' ) );
+		add_action( 'wp_update_nav_menu_item', array( __CLASS__, 'on_template_change' ) );
+		add_action( 'customize_save_after', array( __CLASS__, 'on_template_change' ) );
+		add_action( 'switch_theme', array( __CLASS__, 'on_template_change' ) );
+		add_action( 'update_option_sidebars_widgets', array( __CLASS__, 'on_template_change' ) );
+		add_action( 'upgrader_process_complete', array( __CLASS__, 'on_template_change' ) );
 		add_action( self::CRON_HOOK, array( __CLASS__, 'refresh' ) );
 	}
 
@@ -570,6 +576,26 @@ class AOUWAL_Static_Server {
 
 		self::schedule_refresh();
 		return true;
+	}
+
+	/**
+	 * Purge the served copy when the template layer changes.
+	 *
+	 * Menus, widgets, theme mods and theme or plugin updates can change every
+	 * page without touching any post, so the per-post deletion in
+	 * on_post_change() cannot see them. Purging keeps the old copy from being
+	 * served while the debounced rebuild runs.
+	 *
+	 * @return void
+	 */
+	public static function on_template_change() {
+		if ( ! self::enabled() ) {
+			return;
+		}
+
+		if ( ! self::purge_cache() ) {
+			self::schedule_refresh();
+		}
 	}
 
 	/**
