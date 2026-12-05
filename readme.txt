@@ -357,7 +357,7 @@ Old /wp-content/uploads/ links keep working: the generated _redirects file, the 
 
 Yes, optionally. Turn on "Import redirects from Redirection" in Settings > Output. The export reads enabled URL redirects from the Redirection plugin's own table and writes them after the built-in rules in `_redirects`, as `RewriteRule` lines in the generated `.htaccess`, and as `location` blocks in the nginx snippet.
 
-The import is read-only: the plugin's data is never changed. Only rules with the URL match type are imported; regex, wildcard and query-based rules are skipped because `_redirects` cannot express them without changing their meaning. Turn the option off to return to the built-in rules only, which keeps the export byte-identical to an export without the setting.
+The import is read-only: the plugin's data is never changed. Only rules with the URL match type and the URL action type are imported. Regex, wildcard and query-based rules are skipped, and so are the pass, error, random and nothing action types, because `_redirects` cannot express them without changing their meaning. The Settings row shows how many rules are ready and how many will be skipped. Turn the option off to return to the built-in rules only, which keeps the export byte-identical to an export without the setting.
 
 = Can I pause or cancel an export that is already running? =
 
@@ -404,6 +404,10 @@ From the command line, run `wp aouwal-static-export retry`. Add `--batch=5` to l
 3. Deploy with the built-in GitHub and Cloudflare Pages steps, including the generated _redirects and _headers notes.
 
 == Changelog ==
+
+= 2.1.1 =
+
+* Fix: the Redirection import writes only plain URL redirects. Rules with the pass, error, random or nothing action type are skipped instead of being turned into 301s, and the Settings row shows how many enabled rules are ready and how many will be skipped.
 
 = 2.1.0 =
 
