@@ -410,6 +410,7 @@ From the command line, run `wp aouwal-static-export retry`. Add `--batch=5` to l
 * Fix: the Redirection import writes only plain URL redirects. Rules with the pass, error, random or nothing action type are skipped instead of being turned into 301s, and the Settings row shows how many enabled rules are ready and how many will be skipped.
 * Fix: Static mode strips the WordPress home path only on a path boundary. A request to /wp2/ is no longer treated as /wp, and /wp-admin/ no longer becomes p-admin/.
 * Fix: a first deployment no longer creates an orphan branch when the repository default branch cannot be read. A missing default branch is treated as an empty repository, while permission, rate-limit and network errors stop the deployment with the original error.
+* Fix: a GitHub rate-limited 403 is reported as a rate limit with the reset time, not as a missing permission. A short secondary limit is retried inside the request; a reset further out stops the request without replacing the saved connection check.
 
 = 2.1.0 =
 
