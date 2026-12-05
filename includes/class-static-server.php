@@ -122,7 +122,15 @@ class AOUWAL_Static_Server {
 			return;
 		}
 
-		self::serve( $real, max( 0, $ttl - $age ), $method );
+		$remaining = max( 0, $ttl - $age );
+		$compress  = self::compressed_variant( $real );
+		$etag      = self::etag( $real, $compress );
+
+		if ( self::request_not_modified( $etag, (int) filemtime( $real ) ) ) {
+			self::serve_not_modified( $etag, (int) filemtime( $real ), $remaining );
+		}
+
+		self::serve( $real, $remaining, $method );
 	}
 
 	/**
@@ -182,6 +190,87 @@ class AOUWAL_Static_Server {
 	}
 
 	/**
+	 * ETag for one file and representation.
+	 *
+	 * @param string $file     Source file path.
+	 * @param string $compress Compressed variant path, or empty string.
+	 * @return string
+	 */
+	protected static function etag( $file, $compress ) {
+		$send = '' !== $compress ? $compress : $file;
+		$size = filesize( $send );
+		$size = false === $size ? 0 : (int) $size;
+
+		return '"' . dechex( (int) filemtime( $file ) ) . '-' . dechex( $size ) . ( '' !== $compress ? '-gz' : '' ) . '"';
+	}
+
+	/**
+	 * Whether the request validators match the current file.
+	 *
+	 * If-None-Match takes precedence over If-Modified-Since, and weak
+	 * comparison is used because the header is about the content, not bytes.
+	 *
+	 * @param string $etag     Current ETag.
+	 * @param int    $modified File modification time.
+	 * @return bool
+	 */
+	protected static function request_not_modified( $etag, $modified ) {
+		$none_match = isset( $_SERVER['HTTP_IF_NONE_MATCH'] ) ? sanitize_text_field( wp_unslash( $_SERVER['HTTP_IF_NONE_MATCH'] ) ) : '';
+		if ( '' !== $none_match ) {
+			foreach ( explode( ',', $none_match ) as $token ) {
+				$token = trim( $token );
+				if ( '*' === $token ) {
+					return true;
+				}
+				if ( 0 === strpos( $token, 'W/' ) ) {
+					$token = substr( $token, 2 );
+				}
+				if ( trim( $token, '"' ) === trim( $etag, '"' ) ) {
+					return true;
+				}
+			}
+			return false;
+		}
+
+		$since = isset( $_SERVER['HTTP_IF_MODIFIED_SINCE'] ) ? sanitize_text_field( wp_unslash( $_SERVER['HTTP_IF_MODIFIED_SINCE'] ) ) : '';
+		if ( '' === $since ) {
+			return false;
+		}
+
+		$time = strtotime( $since );
+
+		return false !== $time && $modified <= $time;
+	}
+
+	/**
+	 * Answer a conditional request with 304 and the same cache metadata.
+	 *
+	 * @param string $etag      Current ETag.
+	 * @param int    $modified  File modification time.
+	 * @param int    $remaining Remaining TTL seconds.
+	 * @return void
+	 */
+	protected static function serve_not_modified( $etag, $modified, $remaining ) {
+		if ( headers_sent() ) {
+			return;
+		}
+
+		self::filter_api_headers();
+
+		while ( ob_get_level() > 0 ) {
+			ob_end_clean();
+		}
+
+		status_header( 304 );
+		header( 'ETag: ' . $etag );
+		header( 'Last-Modified: ' . gmdate( 'D, d M Y H:i:s', $modified ) . ' GMT' );
+		header( 'Cache-Control: public, max-age=' . (int) $remaining );
+		header( 'Vary: Cookie, Accept-Encoding' );
+		header( 'X-Aouwal-Static: 1' );
+		exit;
+	}
+
+	/**
 	 * Send a static file with a short cache header.
 	 *
 	 * @param string $file      Absolute file path.
@@ -211,6 +300,8 @@ class AOUWAL_Static_Server {
 		status_header( 200 );
 		header( 'Content-Type: ' . $mime );
 		header( 'Content-Length: ' . (string) filesize( $send ) );
+		header( 'ETag: ' . self::etag( $file, $compress ) );
+		header( 'Last-Modified: ' . gmdate( 'D, d M Y H:i:s', (int) filemtime( $file ) ) . ' GMT' );
 		header( 'Cache-Control: public, max-age=' . (int) $remaining );
 		header( 'Vary: Cookie, Accept-Encoding' );
 		header( 'X-Aouwal-Static: 1' );
