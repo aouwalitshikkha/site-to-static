@@ -406,6 +406,21 @@ $aouwal_active_environment = AOUWAL_Environment::active();
 			</td>
 		</tr>
 		<tr>
+			<th scope="row"><?php esc_html_e( 'Static search', 'aouwal-static-site-export' ); ?></th>
+			<td>
+				<label class="aouwal-inline">
+					<input type="checkbox" name="aouwal_settings[static_search]" value="1" <?php checked( $aouwal['static_search'] ); ?> />
+					<?php esc_html_e( 'Build an offline search index and add a search box to every exported page', 'aouwal-static-site-export' ); ?>
+				</label>
+				<p>
+					<label><?php esc_html_e( 'Index size limit (MB)', 'aouwal-static-site-export' ); ?> <input type="number" min="1" max="50" class="small-text" name="aouwal_settings[search_index_max_mb]" value="<?php echo esc_attr( (int) $aouwal['search_index_max_mb'] ); ?>" /></label>
+				</p>
+				<p class="description">
+					<?php esc_html_e( 'Off by default. Writes search-index.json from the exported pages only, so URL rules, excluded post types and unpublished content stay out. A dependency-free script and stylesheet are added to the ZIP and injected into the pages; everything works offline with no external requests. When the index reaches the size limit, the export finishes with the first pages indexed and a log note instead of failing. With search off, the existing search-form removal behavior is unchanged.', 'aouwal-static-site-export' ); ?>
+				</p>
+			</td>
+		</tr>
+		<tr>
 			<th scope="row"><?php esc_html_e( 'API &amp; discovery links', 'aouwal-static-site-export' ); ?></th>
 			<td>
 				<label class="aouwal-inline"><input type="checkbox" name="aouwal_settings[strip_wp_links]" value="1" <?php checked( $aouwal['strip_wp_links'] ); ?> /> <?php esc_html_e( 'Remove WordPress API and discovery links', 'aouwal-static-site-export' ); ?></label>

@@ -118,6 +118,7 @@ class AOUWAL_HTML_Processor {
 		$this->strip_disabled_feed_links( $xpath, $source_url );
 		$crawler = new AOUWAL_Crawler();
 		$this->rewrite_urls( $doc, $xpath, $source_url, $local_path, $assets, $crawler );
+		$this->add_static_search( $doc, $xpath, $local_path );
 
 		$include_credit = AOUWAL_Brand::should_include();
 		$branded        = false;
@@ -144,6 +145,55 @@ class AOUWAL_HTML_Processor {
 			'html'   => $out,
 			'assets' => array_values( array_unique( $assets ) ),
 		);
+	}
+
+	/**
+	 * Add the offline search box and its local assets to a page.
+	 *
+	 * @param DOMDocument $doc        Document.
+	 * @param DOMXPath    $xpath      XPath.
+	 * @param string      $local_path Local page path.
+	 * @return void
+	 */
+	protected function add_static_search( DOMDocument $doc, DOMXPath $xpath, $local_path ) {
+		if ( ! AOUWAL_Settings::get( 'static_search', 0 ) ) {
+			return;
+		}
+
+		$bodies = $doc->getElementsByTagName( 'body' );
+		if ( ! $bodies->length ) {
+			return;
+		}
+
+		if ( 0 === $xpath->query( '//*[@data-aouwal-search]' )->length ) {
+			$widget = $doc->createElement( 'div' );
+			$widget->setAttribute( 'class', 'aouwal-search' );
+			$widget->setAttribute( 'data-aouwal-search', '' );
+			$bodies->item( 0 )->appendChild( $widget );
+		}
+
+		if ( $xpath->query( '//script[@data-aouwal-search-assets]' )->length ) {
+			return;
+		}
+
+		$heads = $doc->getElementsByTagName( 'head' );
+		if ( ! $heads->length ) {
+			return;
+		}
+		$head = $heads->item( 0 );
+
+		$link = $doc->createElement( 'link' );
+		$link->setAttribute( 'rel', 'stylesheet' );
+		$link->setAttribute( 'href', $this->writer->href( $local_path, 'assets/aouwal-search.css', false ) );
+		$link->setAttribute( 'data-aouwal-search-assets', '' );
+		$head->appendChild( $link );
+
+		$script = $doc->createElement( 'script' );
+		$script->setAttribute( 'src', $this->writer->href( $local_path, 'assets/aouwal-search.js', false ) );
+		$script->setAttribute( 'defer', 'defer' );
+		$script->setAttribute( 'data-index', $this->writer->href( $local_path, 'search-index.json', false ) );
+		$script->setAttribute( 'data-aouwal-search-assets', '' );
+		$head->appendChild( $script );
 	}
 
 	/**
@@ -444,6 +494,7 @@ class AOUWAL_HTML_Processor {
 			$queries[] = '//*[@id="comment-box"]';
 		}
 
+		$search_start = count( $queries );
 		if ( AOUWAL_Settings::get( 'strip_search' ) ) {
 			$queries[] = '//form[@role="search"]';
 			$queries[] = '//*[contains(@class,"search-form")]';
@@ -452,7 +503,10 @@ class AOUWAL_HTML_Processor {
 			$queries[] = '//form[contains(@class,"wp-block-search")]';
 		}
 
-		foreach ( $queries as $query ) {
+		$static_search      = (bool) AOUWAL_Settings::get( 'static_search', 0 );
+		$search_placeholder = false;
+
+		foreach ( $queries as $query_index => $query ) {
 			$nodes = $xpath->query( $query );
 			if ( ! $nodes ) {
 				continue;
@@ -462,6 +516,13 @@ class AOUWAL_HTML_Processor {
 				$remove[] = $node;
 			}
 			foreach ( $remove as $node ) {
+				if ( $static_search && ! $search_placeholder && $query_index >= $search_start && $node->parentNode ) {
+					$widget = $xpath->document->createElement( 'div' );
+					$widget->setAttribute( 'class', 'aouwal-search' );
+					$widget->setAttribute( 'data-aouwal-search', '' );
+					$node->parentNode->insertBefore( $widget, $node );
+					$search_placeholder = true;
+				}
 				if ( $node->parentNode ) {
 					$node->parentNode->removeChild( $node );
 				}

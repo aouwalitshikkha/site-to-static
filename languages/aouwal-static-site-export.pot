@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-05T14:58:33+01:00\n"
+"POT-Creation-Date: 2026-12-05T15:24:33+01:00\n"
 "Project-Id-Version: Aouwal Static Site Export 2.1.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/aouwal-static-site-export\n"
 "X-Domain: aouwal-static-site-export\n"
@@ -233,14 +233,14 @@ msgstr ""
 #: includes/class-exporter.php:764
 #: includes/class-exporter.php:831
 #: includes/class-exporter.php:945
-#: includes/class-exporter.php:1120
-#: includes/class-exporter.php:1621
-#: includes/class-exporter.php:1690
-#: includes/class-exporter.php:1957
-#: includes/class-exporter.php:2070
-#: includes/class-exporter.php:2108
-#: includes/class-exporter.php:2157
-#: includes/class-exporter.php:3047
+#: includes/class-exporter.php:1327
+#: includes/class-exporter.php:1828
+#: includes/class-exporter.php:1897
+#: includes/class-exporter.php:2164
+#: includes/class-exporter.php:2277
+#: includes/class-exporter.php:2315
+#: includes/class-exporter.php:2364
+#: includes/class-exporter.php:3254
 #: includes/class-rest-api.php:262
 #: includes/class-rest-api.php:305
 #: includes/class-rest-api.php:369
@@ -1638,7 +1638,7 @@ msgstr ""
 
 #. translators: 1: number of failed items, 2: failure reason such as "HTTP 503" or "timeout".
 #: admin/views/export.php:214
-#: includes/class-exporter.php:1311
+#: includes/class-exporter.php:1518
 #, php-format
 msgid "%1$d× %2$s"
 msgstr ""
@@ -2085,7 +2085,7 @@ msgstr ""
 
 #: admin/views/overview.php:90
 #: admin/views/settings.php:217
-#: admin/views/settings.php:673
+#: admin/views/settings.php:688
 msgid "Last export"
 msgstr ""
 
@@ -2173,7 +2173,7 @@ msgid "Automatic exports are on."
 msgstr ""
 
 #: admin/views/overview.php:198
-#: admin/views/settings.php:655
+#: admin/views/settings.php:670
 msgid "Static mode"
 msgstr ""
 
@@ -2779,63 +2779,79 @@ msgid "Off by default. Uses the WordPress image editor, so GD or Imagick, WebP s
 msgstr ""
 
 #: admin/views/settings.php:409
-msgid "API &amp; discovery links"
+msgid "Static search"
 msgstr ""
 
-#: admin/views/settings.php:411
-msgid "Remove WordPress API and discovery links"
-msgstr ""
-
-#: admin/views/settings.php:412
-msgid "Removes wp-json/REST, oEmbed, EditURI, wlwmanifest, pingback and shortlink link tags from the export, and the matching Link and X-Pingback response headers from Static mode. Canonical, hreflang, prev/next, author and feed links are kept. On by default."
+#: admin/views/settings.php:413
+msgid "Build an offline search index and add a search box to every exported page"
 msgstr ""
 
 #: admin/views/settings.php:416
-msgid "Generated files"
-msgstr ""
-
-#: admin/views/settings.php:418
-msgid "sitemap.xml"
+msgid "Index size limit (MB)"
 msgstr ""
 
 #: admin/views/settings.php:419
-msgid "robots.txt"
-msgstr ""
-
-#: admin/views/settings.php:420
-msgid "llms.txt (AI crawler index)"
-msgstr ""
-
-#: admin/views/settings.php:421
-msgid "Cloudflare Pages _redirects file"
-msgstr ""
-
-#: admin/views/settings.php:422
-msgid "Disable built-in redirects"
-msgstr ""
-
-#: admin/views/settings.php:423
-msgid "Import redirects from Redirection"
+msgid "Off by default. Writes search-index.json from the exported pages only, so URL rules, excluded post types and unpublished content stay out. A dependency-free script and stylesheet are added to the ZIP and injected into the pages; everything works offline with no external requests. When the index reaches the size limit, the export finishes with the first pages indexed and a log note instead of failing. With search off, the existing search-form removal behavior is unchanged."
 msgstr ""
 
 #: admin/views/settings.php:424
-msgid "Import old slugs from post meta as 301s"
-msgstr ""
-
-#: admin/views/settings.php:425
-msgid "Cloudflare Pages _headers file"
+msgid "API &amp; discovery links"
 msgstr ""
 
 #: admin/views/settings.php:426
-msgid "Apache .htaccess file (static hosting)"
+msgid "Remove WordPress API and discovery links"
 msgstr ""
 
 #: admin/views/settings.php:427
+msgid "Removes wp-json/REST, oEmbed, EditURI, wlwmanifest, pingback and shortlink link tags from the export, and the matching Link and X-Pingback response headers from Static mode. Canonical, hreflang, prev/next, author and feed links are kept. On by default."
+msgstr ""
+
+#: admin/views/settings.php:431
+msgid "Generated files"
+msgstr ""
+
+#: admin/views/settings.php:433
+msgid "sitemap.xml"
+msgstr ""
+
+#: admin/views/settings.php:434
+msgid "robots.txt"
+msgstr ""
+
+#: admin/views/settings.php:435
+msgid "llms.txt (AI crawler index)"
+msgstr ""
+
+#: admin/views/settings.php:436
+msgid "Cloudflare Pages _redirects file"
+msgstr ""
+
+#: admin/views/settings.php:437
+msgid "Disable built-in redirects"
+msgstr ""
+
+#: admin/views/settings.php:438
+msgid "Import redirects from Redirection"
+msgstr ""
+
+#: admin/views/settings.php:439
+msgid "Import old slugs from post meta as 301s"
+msgstr ""
+
+#: admin/views/settings.php:440
+msgid "Cloudflare Pages _headers file"
+msgstr ""
+
+#: admin/views/settings.php:441
+msgid "Apache .htaccess file (static hosting)"
+msgstr ""
+
+#: admin/views/settings.php:442
 msgid "llms.txt is a Markdown index of exported pages and posts for AI crawlers. sitemap.xml and robots.txt are for search engines. The .htaccess file is written into the ZIP only when the box is ticked; nginx ignores it, so use the server rules on the Deploy tab instead. Redirection imports enabled rules from that plugin into _redirects, .htaccess and the nginx snippet; regex and wildcard rules are skipped."
 msgstr ""
 
 #. translators: %d: number of enabled redirect rules ready to import.
-#: admin/views/settings.php:434
+#: admin/views/settings.php:449
 #, php-format
 msgid "%d enabled rule is ready to import."
 msgid_plural "%d enabled rules are ready to import."
@@ -2843,279 +2859,279 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of enabled rules that cannot become a static redirect.
-#: admin/views/settings.php:442
+#: admin/views/settings.php:457
 #, php-format
 msgid "%d rule will be skipped because its action or pattern cannot be a static redirect."
 msgid_plural "%d rules will be skipped because their action or pattern cannot be a static redirect."
 msgstr[0] ""
 msgstr[1] ""
 
-#: admin/views/settings.php:449
+#: admin/views/settings.php:464
 msgid "Redirection is not active, so nothing is imported. The setting is kept and resumes when Redirection is active again."
 msgstr ""
 
-#: admin/views/settings.php:454
+#: admin/views/settings.php:469
 #: includes/class-redirects.php:352
 msgid "Custom redirects"
 msgstr ""
 
-#: admin/views/settings.php:457
+#: admin/views/settings.php:472
 msgid "One rule per line: source destination [status]. The status defaults to 301 and accepts 301, 302, 303, 307 and 308. Lines starting with # are comments. Wildcards (* and :splat) work on Cloudflare Pages and Netlify; .htaccess and nginx convert them. Rules are written after the built-in redirects, and duplicate sources are skipped."
 msgstr ""
 
-#: admin/views/settings.php:461
-#: admin/views/settings.php:516
+#: admin/views/settings.php:476
+#: admin/views/settings.php:531
 msgid "Comments embed"
 msgstr ""
 
-#: admin/views/settings.php:464
-#: admin/views/settings.php:519
+#: admin/views/settings.php:479
+#: admin/views/settings.php:534
 msgid "Provider"
 msgstr ""
 
-#: admin/views/settings.php:468
+#: admin/views/settings.php:483
 msgid "None (comments stay removed)"
 msgstr ""
 
-#: admin/views/settings.php:473
-#: admin/views/settings.php:509
-#: admin/views/settings.php:528
-#: admin/views/settings.php:564
+#: admin/views/settings.php:488
+#: admin/views/settings.php:524
+#: admin/views/settings.php:543
+#: admin/views/settings.php:579
 msgid "Custom embed code"
 msgstr ""
 
-#: admin/views/settings.php:480
-#: admin/views/settings.php:535
+#: admin/views/settings.php:495
+#: admin/views/settings.php:550
 msgid "Show on pages too"
 msgstr ""
 
-#: admin/views/settings.php:481
-#: admin/views/settings.php:536
+#: admin/views/settings.php:496
+#: admin/views/settings.php:551
 msgid "Lazy-load near the viewport"
-msgstr ""
-
-#: admin/views/settings.php:483
-#: admin/views/settings.php:538
-msgid "Disqus shortname"
-msgstr ""
-
-#: admin/views/settings.php:484
-#: admin/views/settings.php:539
-msgid "Giscus / utterances repository"
-msgstr ""
-
-#: admin/views/settings.php:486
-#: admin/views/settings.php:541
-msgid "Giscus repository ID"
-msgstr ""
-
-#: admin/views/settings.php:487
-#: admin/views/settings.php:542
-msgid "Category"
-msgstr ""
-
-#: admin/views/settings.php:488
-#: admin/views/settings.php:543
-msgid "Category ID"
-msgstr ""
-
-#: admin/views/settings.php:491
-#: admin/views/settings.php:546
-msgid "Mapping"
 msgstr ""
 
 #: admin/views/settings.php:498
 #: admin/views/settings.php:553
-msgid "Theme"
+msgid "Disqus shortname"
 msgstr ""
 
 #: admin/views/settings.php:499
 #: admin/views/settings.php:554
+msgid "Giscus / utterances repository"
+msgstr ""
+
+#: admin/views/settings.php:501
+#: admin/views/settings.php:556
+msgid "Giscus repository ID"
+msgstr ""
+
+#: admin/views/settings.php:502
+#: admin/views/settings.php:557
+msgid "Category"
+msgstr ""
+
+#: admin/views/settings.php:503
+#: admin/views/settings.php:558
+msgid "Category ID"
+msgstr ""
+
+#: admin/views/settings.php:506
+#: admin/views/settings.php:561
+msgid "Mapping"
+msgstr ""
+
+#: admin/views/settings.php:513
+#: admin/views/settings.php:568
+msgid "Theme"
+msgstr ""
+
+#: admin/views/settings.php:514
+#: admin/views/settings.php:569
 msgid "Utterances issue term"
 msgstr ""
 
-#: admin/views/settings.php:507
-#: admin/views/settings.php:562
+#: admin/views/settings.php:522
+#: admin/views/settings.php:577
 msgid "Isso URL"
 msgstr ""
 
-#: admin/views/settings.php:512
+#: admin/views/settings.php:527
 msgid "The native WordPress comments are still removed. A configured provider replaces them on posts, and on pages when the box is ticked. The provider is a third-party request: strict Content Security Policy hosts must allow its domain. Nothing is requested when the provider is None or incomplete. Custom embed code is stored as entered and runs only on exported pages."
 msgstr ""
 
-#: admin/views/settings.php:523
+#: admin/views/settings.php:538
 msgid "None (keep comments removed)"
 msgstr ""
 
-#: admin/views/settings.php:567
+#: admin/views/settings.php:582
 msgid "Native WordPress comments are still removed. A configured provider replaces them on posts, and on pages when the box is ticked. The provider is a third-party request: strict Content Security Policy hosts must allow its domain. Nothing is requested when the provider is None or incomplete. Custom embed code is stored as entered and runs only on exported pages."
 msgstr ""
 
-#: admin/views/settings.php:571
+#: admin/views/settings.php:586
 msgid "Custom _headers"
 msgstr ""
 
-#: admin/views/settings.php:574
+#: admin/views/settings.php:589
 msgid "Optional _headers syntax. Put a path on its own line, then indented \"Name: value\" lines. These rules are written before the default cache rules, so a matching path can override them. Leave blank to use only the defaults."
 msgstr ""
 
-#: admin/views/settings.php:578
+#: admin/views/settings.php:593
 msgid "404 page"
 msgstr ""
 
-#: admin/views/settings.php:581
+#: admin/views/settings.php:596
 msgid "Theme template (uses the active theme 404 page)"
 msgstr ""
 
-#: admin/views/settings.php:582
+#: admin/views/settings.php:597
 msgid "Built-in page (same clean page on every theme)"
 msgstr ""
 
-#: admin/views/settings.php:584
+#: admin/views/settings.php:599
 msgid "The built-in page has a clear message, a link home and no search box or archive widgets. It works at any URL depth. Both modes add a noindex robots tag and a base URL so relative CSS keeps working on /2026/11/ and similar paths."
 msgstr ""
 
-#: admin/views/settings.php:588
+#: admin/views/settings.php:603
 msgid "Attribution"
 msgstr ""
 
-#: admin/views/settings.php:590
+#: admin/views/settings.php:605
 msgid "Include an invisible author credit comment in exported files"
 msgstr ""
 
-#: admin/views/settings.php:591
+#: admin/views/settings.php:606
 msgid "Optional and off by default. Adds a source-code-only credit for Aouwal Static Site Export – Static Site Generator. It never appears in the browser."
 msgstr ""
 
-#: admin/views/settings.php:596
+#: admin/views/settings.php:611
 msgid "Automatic exports"
 msgstr ""
 
-#: admin/views/settings.php:599
+#: admin/views/settings.php:614
 msgid "Schedule"
 msgstr ""
 
-#: admin/views/settings.php:602
+#: admin/views/settings.php:617
 msgid "Off (default)"
 msgstr ""
 
-#: admin/views/settings.php:603
+#: admin/views/settings.php:618
 msgid "After a post is published, updated or deleted"
 msgstr ""
 
-#: admin/views/settings.php:604
+#: admin/views/settings.php:619
 msgid "Hourly"
 msgstr ""
 
-#: admin/views/settings.php:605
+#: admin/views/settings.php:620
 msgid "Twice daily"
 msgstr ""
 
-#: admin/views/settings.php:606
+#: admin/views/settings.php:621
 msgid "Daily"
 msgstr ""
 
-#: admin/views/settings.php:607
+#: admin/views/settings.php:622
 msgid "Custom interval"
 msgstr ""
 
-#: admin/views/settings.php:610
+#: admin/views/settings.php:625
 msgid "Every"
 msgstr ""
 
-#: admin/views/settings.php:612
+#: admin/views/settings.php:627
 msgid "hours (used by Custom interval)"
 msgstr ""
 
-#: admin/views/settings.php:614
+#: admin/views/settings.php:629
 msgid "Publish mode waits a couple of minutes after the last change and then runs one export, so a burst of edits produces a single build. Time-based modes use WP-Cron and the first run starts about five minutes after you save. Custom interval accepts 1 to 168 hours. Only one export runs at a time: a locked or paused export delays the next attempt instead of replacing it. Keep WP-Cron working on your host."
 msgstr ""
 
-#: admin/views/settings.php:617
+#: admin/views/settings.php:632
 msgid "Next scheduled run:"
 msgstr ""
 
-#: admin/views/settings.php:621
+#: admin/views/settings.php:636
 msgid "Queued after the last change:"
 msgstr ""
 
-#: admin/views/settings.php:626
+#: admin/views/settings.php:641
 msgid "Keep last exports"
 msgstr ""
 
-#: admin/views/settings.php:629
+#: admin/views/settings.php:644
 msgid "Old exports and their ZIP files are removed after a new export finishes. The active snapshot, the changed-only baseline and any rollback candidate are always kept. Lower this on small disks; the default is 5."
 msgstr ""
 
-#: admin/views/settings.php:633
+#: admin/views/settings.php:648
 msgid "Exports on Overview"
 msgstr ""
 
-#: admin/views/settings.php:636
+#: admin/views/settings.php:651
 msgid "How many exports the Overview list shows. Every kept export stays on the History tab. The default is 3."
 msgstr ""
 
-#: admin/views/settings.php:640
+#: admin/views/settings.php:655
 msgid "Publications on Overview"
 msgstr ""
 
-#: admin/views/settings.php:643
+#: admin/views/settings.php:658
 msgid "How many publications the Overview list shows. Every kept publication stays on the History tab. The default is 3."
 msgstr ""
 
-#: admin/views/settings.php:647
+#: admin/views/settings.php:662
 msgid "Keep last publications"
 msgstr ""
 
-#: admin/views/settings.php:650
+#: admin/views/settings.php:665
 msgid "How many publications are remembered per host for rollback. The live publication is always kept. The default is 10."
 msgstr ""
 
-#: admin/views/settings.php:658
+#: admin/views/settings.php:673
 msgid "Serve from WordPress"
 msgstr ""
 
-#: admin/views/settings.php:660
+#: admin/views/settings.php:675
 msgid "Serve anonymous page requests from the last finished export"
 msgstr ""
 
-#: admin/views/settings.php:661
+#: admin/views/settings.php:676
 msgid "Logged-in users, POST requests, REST, previews, admin, AJAX, feeds, password-protected posts, WooCommerce cart/checkout/account and any request with a query string still use WordPress. If no static file exists or it is older than the TTL, WordPress renders the page and a background rebuild is scheduled."
 msgstr ""
 
-#: admin/views/settings.php:665
+#: admin/views/settings.php:680
 msgid "Maximum age"
 msgstr ""
 
-#: admin/views/settings.php:668
+#: admin/views/settings.php:683
 msgid "hours"
 msgstr ""
 
-#: admin/views/settings.php:669
+#: admin/views/settings.php:684
 msgid "After this age the file is not served; WordPress handles the request and a WP-Cron rebuild refreshes the export in batches. Keep WP-Cron working for automatic refresh."
 msgstr ""
 
 #. translators: 1: number of exported pages, 2: language-independent file size such as 12.4 MB.
-#: admin/views/settings.php:691
+#: admin/views/settings.php:706
 #, php-format
 msgid "%1$s page, %2$s on disk."
 msgid_plural "%1$s pages, %2$s on disk."
 msgstr[0] ""
 msgstr[1] ""
 
-#: admin/views/settings.php:700
+#: admin/views/settings.php:715
 msgid "Purge static cache"
 msgstr ""
 
-#: admin/views/settings.php:703
+#: admin/views/settings.php:718
 msgid "Purge removes the served copy and schedules a rebuild. The downloaded ZIP is kept."
 msgstr ""
 
-#: admin/views/settings.php:705
+#: admin/views/settings.php:720
 msgid "The served copy is not on disk right now. A background rebuild is scheduled; until it finishes WordPress renders every page."
 msgstr ""
 
-#: admin/views/settings.php:708
+#: admin/views/settings.php:723
 msgid "No finished export yet. Run an export first."
 msgstr ""
 
@@ -3333,7 +3349,7 @@ msgstr ""
 
 #. translators: %s: local file path.
 #: includes/class-asset-processor.php:102
-#: includes/class-exporter.php:2728
+#: includes/class-exporter.php:2935
 #, php-format
 msgid "Could not write %s"
 msgstr ""
@@ -3355,7 +3371,7 @@ msgid "[retry %1$d/%2$d] %3$s %4$s (%5$d ms)"
 msgstr ""
 
 #: includes/class-crawler.php:321
-#: includes/class-exporter.php:2274
+#: includes/class-exporter.php:2481
 msgid "network error"
 msgstr ""
 
@@ -4338,7 +4354,7 @@ msgid "The PHP zip extension is not available."
 msgstr ""
 
 #: includes/class-exporter.php:349
-#: includes/class-exporter.php:1702
+#: includes/class-exporter.php:1909
 msgid "Could not determine the export directory."
 msgstr ""
 
@@ -4354,16 +4370,30 @@ msgid_plural "llms.txt lists %s pages for AI crawlers."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/class-exporter.php:1128
+#. translators: %s: number of pages in the search index.
+#: includes/class-exporter.php:1042
+#, php-format
+msgid "Static search index contains %s page."
+msgid_plural "Static search index contains %s pages."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: index size limit in megabytes.
+#: includes/class-exporter.php:1055
+#, php-format
+msgid "The index reached the %s MB limit, so later pages were not indexed."
+msgstr ""
+
+#: includes/class-exporter.php:1335
 msgid "The ZIP archive did not contain every exported file."
 msgstr ""
 
-#: includes/class-exporter.php:1304
+#: includes/class-exporter.php:1511
 msgid "No pages were exported. Check your post type settings."
 msgstr ""
 
 #. translators: 1: number of failed pages or assets, 2: comma-separated list of failure reasons.
-#: includes/class-exporter.php:1315
+#: includes/class-exporter.php:1522
 #, php-format
 msgid "%1$s item could not be exported (%2$s). See the health report on the Export screen for each URL."
 msgid_plural "%1$s items could not be exported (%2$s). See the health report on the Export screen for each URL."
@@ -4371,7 +4401,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: 1: number of failed external assets, 2: comma-separated hosts.
-#: includes/class-exporter.php:1329
+#: includes/class-exporter.php:1536
 #, php-format
 msgid "%1$s external asset could not be mirrored (%2$s). Its original URL was kept."
 msgid_plural "%1$s external assets could not be mirrored (%2$s). Their original URLs were kept."
@@ -4379,29 +4409,29 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: 1: number of images, 2: original size, 3: new size, 4: percentage saved.
-#: includes/class-exporter.php:1347
+#: includes/class-exporter.php:1554
 #, php-format
 msgid "Images: %1$d optimized, %2$s to %3$s (%4$d%% smaller)."
 msgstr ""
 
 #. translators: 1: number of skipped images, 2: comma-separated reasons.
-#: includes/class-exporter.php:1357
+#: includes/class-exporter.php:1564
 #, php-format
 msgid "Images: %1$d skipped (%2$s); the originals were kept."
 msgstr ""
 
-#: includes/class-exporter.php:1363
+#: includes/class-exporter.php:1570
 msgid "Image optimization stopped early to stay within the request time or memory budget. Remaining images kept their originals."
 msgstr ""
 
 #. translators: %s: comma-separated list of file names.
-#: includes/class-exporter.php:1369
+#: includes/class-exporter.php:1576
 #, php-format
 msgid "These files could not be written: %s"
 msgstr ""
 
 #. translators: %s: number of removed files.
-#: includes/class-exporter.php:1378
+#: includes/class-exporter.php:1585
 #, php-format
 msgid "%s file from the previous export is no longer part of the site and was removed."
 msgid_plural "%s files from the previous export are no longer part of the site and were removed."
@@ -4409,133 +4439,133 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: 1: original HTML size, 2: minified size, 3: percentage saved.
-#: includes/class-exporter.php:1406
+#: includes/class-exporter.php:1613
 #, php-format
 msgid "HTML minified: %1$s → %2$s (%3$d%% smaller)."
 msgstr ""
 
 #. translators: 1: number of .gz files, 2: total compressed size.
-#: includes/class-exporter.php:1415
+#: includes/class-exporter.php:1622
 #, php-format
 msgid "Pre-compressed: %1$d .gz file(s) (%2$s)."
 msgstr ""
 
-#: includes/class-exporter.php:1638
+#: includes/class-exporter.php:1845
 msgid "This export already finished, so there is nothing to cancel."
 msgstr ""
 
 #. translators: 1: last processed URL, 2: number of processed items, 3: total number of items.
-#: includes/class-exporter.php:1645
+#: includes/class-exporter.php:1852
 #, php-format
 msgid "Export cancelled after %1$s (%2$s of %3$s items processed)."
 msgstr ""
 
-#: includes/class-exporter.php:1650
+#: includes/class-exporter.php:1857
 msgid "Export cancelled before any item was processed."
 msgstr ""
 
-#: includes/class-exporter.php:1685
+#: includes/class-exporter.php:1892
 msgid "Enable staging and production environments before promoting a build."
 msgstr ""
 
-#: includes/class-exporter.php:1693
+#: includes/class-exporter.php:1900
 msgid "Only a finished export can be promoted."
 msgstr ""
 
-#: includes/class-exporter.php:1696
+#: includes/class-exporter.php:1903
 msgid "Only a staging build can be promoted to production."
 msgstr ""
 
-#: includes/class-exporter.php:1711
+#: includes/class-exporter.php:1918
 msgid "The staging pages could not be copied. Check the export folder permissions."
 msgstr ""
 
-#: includes/class-exporter.php:1732
+#: includes/class-exporter.php:1939
 msgid "The promoted ZIP could not be built."
 msgstr ""
 
 #. translators: %s: source job ID.
-#: includes/class-exporter.php:1750
+#: includes/class-exporter.php:1957
 #, php-format
 msgid "Promoted from staging build %s without a new crawl."
 msgstr ""
 
 #. translators: 1: new job ID, 2: number of pages.
-#: includes/class-exporter.php:1775
+#: includes/class-exporter.php:1982
 #, php-format
 msgid "Promoted to production build %1$s with %2$d pages."
 msgstr ""
 
-#: includes/class-exporter.php:1961
+#: includes/class-exporter.php:2168
 msgid "Cancel the running or paused export before deleting it."
 msgstr ""
 
-#: includes/class-exporter.php:1973
+#: includes/class-exporter.php:2180
 msgid "This export is a rollback candidate. Confirm the force delete to remove it and its publication history."
 msgstr ""
 
-#: includes/class-exporter.php:1983
+#: includes/class-exporter.php:2190
 msgid "Some export files could not be deleted. Check the folder permissions and try again."
 msgstr ""
 
-#: includes/class-exporter.php:2074
-#: includes/class-exporter.php:2112
+#: includes/class-exporter.php:2281
+#: includes/class-exporter.php:2319
 msgid "This export was cancelled. Start a new export."
 msgstr ""
 
-#: includes/class-exporter.php:2078
-#: includes/class-exporter.php:2116
+#: includes/class-exporter.php:2285
+#: includes/class-exporter.php:2323
 msgid "This export already finished."
 msgstr ""
 
-#: includes/class-exporter.php:2161
+#: includes/class-exporter.php:2368
 msgid "Only a finished export can retry its failed items."
 msgstr ""
 
-#: includes/class-exporter.php:2166
+#: includes/class-exporter.php:2373
 msgid "There are no failed items to retry."
 msgstr ""
 
-#: includes/class-exporter.php:2268
+#: includes/class-exporter.php:2475
 msgid "timeout"
 msgstr ""
 
-#: includes/class-exporter.php:2276
+#: includes/class-exporter.php:2483
 msgid "failed"
 msgstr ""
 
-#: includes/class-exporter.php:3052
+#: includes/class-exporter.php:3259
 msgid "Only a finished export can be restored."
 msgstr ""
 
-#: includes/class-exporter.php:3055
+#: includes/class-exporter.php:3262
 msgid "The export folder for this job no longer exists."
 msgstr ""
 
-#: includes/class-exporter.php:3306
+#: includes/class-exporter.php:3513
 msgid "The site did not return a 404 for unknown URLs, so a generic 404 page was generated instead of the theme template."
 msgstr ""
 
 #. translators: %s: site name.
-#: includes/class-exporter.php:3341
+#: includes/class-exporter.php:3548
 #, php-format
 msgid "Page not found – %s"
 msgstr ""
 
-#: includes/class-exporter.php:3361
+#: includes/class-exporter.php:3568
 msgid "Page not found"
 msgstr ""
 
-#: includes/class-exporter.php:3362
+#: includes/class-exporter.php:3569
 msgid "The page you are looking for does not exist or has moved."
 msgstr ""
 
-#: includes/class-exporter.php:3365
+#: includes/class-exporter.php:3572
 #, php-format
 msgid "Back to %s"
 msgstr ""
 
-#: includes/class-exporter.php:3717
+#: includes/class-exporter.php:3924
 msgid "(no title)"
 msgstr ""
 
@@ -4640,23 +4670,23 @@ msgstr ""
 msgid "Aouwal custom export interval"
 msgstr ""
 
-#: includes/class-settings.php:251
+#: includes/class-settings.php:253
 msgid "Pre-compressed .gz files need the PHP zlib extension, which is not available on this server."
 msgstr ""
 
-#: includes/class-settings.php:367
+#: includes/class-settings.php:372
 msgid "The custom crawl origin was ignored. Use an http:// or https:// URL with a host, without credentials, a query string or a fragment."
 msgstr ""
 
-#: includes/class-settings.php:380
+#: includes/class-settings.php:385
 msgid "The CA bundle path is empty or not readable, so certificates are verified against the system bundle instead."
 msgstr ""
 
-#: includes/class-settings.php:442
+#: includes/class-settings.php:447
 msgid "Custom headers were not saved: the block is larger than 20 KB."
 msgstr ""
 
-#: includes/class-settings.php:471
+#: includes/class-settings.php:476
 msgid "Custom headers were not saved. Use a path such as /assets/* on its own line, then indented lines such as \"  Cache-Control: public, max-age=31536000\"."
 msgstr ""
 

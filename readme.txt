@@ -61,7 +61,7 @@ You keep WordPress as the editing tool and publish the result as a static site.
 * **Diagnostics**: Read-only pre-flight checks for loopback, permalinks, uploads, PHP limits and plugin conflicts, also shown in Site Health.
 * **Scheduled exports**: Publish-triggered, hourly, twice daily, daily or every 1-168 hours.
 * **Static mode**: Serves the last export from WordPress, with a maximum age.
-* **Staging and production**: Separate public URL, network, auth, Static mode and deploy targets, with a one-click promotion that copies a staging build to production without crawling and removes staging noindex.
+* **Static search**: Optional offline search index with a local dependency-free script and a search box injected into exported pages.
 * **Staging and production**: Two profiles for the public URL, crawl origin, network, auth, Static mode and deployment targets, with a single active-environment switch and a promote step that copies a staging build to production without crawling.
 * **Pause, resume, cancel**: Stops and continues a crawl without losing finished pages.
 * **WP-CLI**: Full automation of export, history and deployment.
@@ -174,7 +174,7 @@ Keep WordPress, or move those to hosted services first. Static export suits blog
 
 = How do I export WordPress to HTML? =
 
-Install and activate the plugin, open Static Export, pick the post types and options, then run the export. The plugin crawls the site over loopback HTTP, localizes assets, rewrites links and packages a ZIP. It also writes sitemap.xml, robots.txt, a static 404 and llms.txt. Unzip it on any static host.
+Install and activate the plugin, open Static Export, pick the post types and options, then run the export. The plugin crawls the site over loopback HTTP, localizes assets, rewrites links and packages a ZIP. It also writes sitemap.xml, robots.txt, a static 404 and llms.txt. Exports live under wp-content/uploads/aouwal-static-site-export/. Requirements are WordPress 6.0+, PHP 7.4+ and the zip, DOM and mbstring extensions.
 
 = Does it support custom post types, Elementor and WooCommerce? =
 
@@ -186,7 +186,7 @@ Yes. Assets are downloaded, rewritten to relative local paths and cached. CSS `u
 
 = Can I mirror Google Fonts, CDN files and Gravatars? =
 
-Yes, opt-in. Settings > Assets & URLs > External assets has a host allowlist with Google Fonts, jsDelivr, cdnjs and Gravatar by default. Allowlisted files are downloaded and their CSS references followed, with the same timeout, SSRF guard and size cap as internal assets. A host outside the list is never fetched. A failed download keeps the original URL and appears in the health report. Gravatars are frozen at export time, so avatar changes appear after the next export. 
+Yes, opt-in. Settings > Assets & URLs > External assets has a host allowlist with Google Fonts, jsDelivr, cdnjs and Gravatar by default. Allowlisted files are downloaded and their CSS references followed, with the same timeout, SSRF guard and size cap as internal assets. A host outside the list is never fetched. A failed download keeps the original URL and appears in the health report. Gravatars are frozen at export time. 
 
 = Can I include or exclude URLs with ordered rules? =
 
@@ -214,11 +214,7 @@ Yes. Deploy > Webhooks sends signed JSON for export and deployment events with a
 
 = What happens to search, comments and failed pages? =
 
-Search forms and native comments are removed by default. Comments can be replaced with Disqus, Giscus, utterances, Isso or custom code. A failed page or asset is reported in the crawl health report with its URL and reason, and the job ends with errors instead of pretending to succeed. Retry failed re-queues only those items.
-
-= Where are files stored, and which versions are supported? =
-
-Exports live under `wp-content/uploads/aouwal-static-site-export/`, protected from direct listing and deleted when old jobs are pruned. Download links are signed and expire. The plugin supports WordPress 6.0+ and PHP 7.4+, and needs the PHP zip, DOM and mbstring extensions.
+Search forms and native comments are removed by default. Static search is opt-in: it builds search-index.json from exported pages and injects a local script and search box, so search works offline. The index respects URL rules and post types and stops at a size cap. Comments can be replaced with Disqus, Giscus, utterances, Isso or custom code. A failed page or asset is reported in the crawl health report with its URL and reason; Retry failed re-queues only those items.
 
 
 = Can I pause, resume or retry an export? =
@@ -260,6 +256,7 @@ Yes. Pause keeps the queue and finished files, Resume continues from the same jo
 * New: staging and production environments with separate public URL, crawl origin, network, auth, Static mode and deployment credentials. The active environment controls exports, Static mode and the Deploy tab; builds record their environment; a staging build can be promoted to production without crawling, with the staging noindex tag removed and the public URL rewritten, optionally deploying in the same step.
 * New: optional external asset mirroring for an allowlist of hosts (Google Fonts, jsDelivr, cdnjs and Gravatar by default), with query-safe local filenames, CSS @import and url() recursion, browser user-agent for Google Fonts woff2, per-file extension inference, failed-download URL restoration and host-level failure reporting.
 * New: optional image optimization with WordPress-native GD/Imagick handling. Compress JPEG/PNG in place at a configurable quality, or write WebP siblings and rewrite img, srcset and picture sources while keeping the originals. SVG, GIF, oversized, already-WebP and non-smaller results are skipped, conversions respect a per-request time and memory budget, and the report shows converted files, bytes saved and skip reasons.
+* New: optional static search. The export writes search-index.json from exported pages only, copies a dependency-free local script and stylesheet, and injects a search box into every page. URL rules and post types are respected, no external request is made, and the index stops at a configurable size without failing the export.
 * New: staging and production environments. The public URL, crawl origin, network, auth and Static mode are stored per environment, deployment credentials use a separate option, a header switch changes the active environment, builds record it in history and compare, staging pages carry noindex, and Promote to production copies a finished build without crawling, rewrites the public URL, removes the noindex tag and can deploy it.
 
 = 2.1.1 =

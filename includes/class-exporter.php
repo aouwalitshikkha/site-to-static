@@ -966,7 +966,7 @@ class AOUWAL_Exporter {
 	 * @return string
 	 */
 	protected function next_finalize_stage( $stage ) {
-		$stages = array( '404', 'sitemap', 'robots', 'llms', 'redirects', 'headers', 'zip', 'post' );
+		$stages = array( '404', 'sitemap', 'robots', 'llms', 'search', 'redirects', 'headers', 'zip', 'post' );
 		$index  = array_search( $stage, $stages, true );
 		if ( false === $index || ! isset( $stages[ $index + 1 ] ) ) {
 			return 'post';
@@ -1031,6 +1031,38 @@ class AOUWAL_Exporter {
 			return $result;
 		}
 
+		if ( 'search' === $stage ) {
+			if ( ! AOUWAL_Settings::get( 'static_search', 0 ) ) {
+				return $result;
+			}
+			$search = $this->build_search_index( $job_id );
+			if ( $search['count'] > 0 ) {
+				$result['notice'] = sprintf(
+					/* translators: %s: number of pages in the search index. */
+					_n(
+						'Static search index contains %s page.',
+						'Static search index contains %s pages.',
+						(int) $search['count'],
+						'aouwal-static-site-export'
+					),
+					number_format_i18n( (int) $search['count'] )
+				);
+			}
+			if ( $search['truncated'] ) {
+				$result['notice'] = trim(
+					( isset( $result['notice'] ) ? $result['notice'] . ' ' : '' ) . sprintf(
+						/* translators: %s: index size limit in megabytes. */
+						__( 'The index reached the %s MB limit, so later pages were not indexed.', 'aouwal-static-site-export' ),
+						number_format_i18n( (int) AOUWAL_Settings::get( 'search_index_max_mb', 5 ) )
+					)
+				);
+			}
+			if ( ! empty( $search['failed'] ) ) {
+				$result['failed'] = implode( ', ', $search['failed'] );
+			}
+			return $result;
+		}
+
 		if ( 'redirects' === $stage ) {
 			if ( AOUWAL_Settings::get( 'preserve_redirects' ) && ! $this->writer->write( '_redirects', $this->build_redirects() ) ) {
 				$result['failed'] = '_redirects';
@@ -1049,6 +1081,181 @@ class AOUWAL_Exporter {
 		}
 
 		return $result;
+	}
+
+	/**
+	 * Build search-index.json and copy the local search assets.
+	 *
+	 * Only exported pages enter the index, so URL rules and post type choices
+	 * are already applied. The index is capped; a capped export still finishes.
+	 *
+	 * @param string $job_id Job ID.
+	 * @return array{count:int,truncated:bool,failed:string[]}
+	 */
+	protected function build_search_index( $job_id ) {
+		global $wpdb;
+		$table = $this->table();
+
+		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table name is built from the prefix; the job ID is prepared.
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.NotPrepared,PluginCheck.Security.DirectDB.UnescapedDBParameter -- Custom job-queue table; values are prepared.
+		$rows = $wpdb->get_results(
+			$wpdb->prepare(
+				"SELECT source_url, local_path FROM {$table} WHERE job_id = %s AND item_type = 'page' AND status IN ('done','skipped') ORDER BY id ASC",
+				$job_id
+			)
+		);
+		// phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+
+		$max       = max( 1, min( 50, (int) AOUWAL_Settings::get( 'search_index_max_mb', 5 ) ) ) * MB_IN_BYTES;
+		$reserve   = 512;
+		$pages     = array();
+		$bytes     = 0;
+		$truncated = false;
+
+		foreach ( (array) $rows as $row ) {
+			$local = ltrim( (string) $row->local_path, '/' );
+			if ( ! preg_match( '/\.html?$/i', $local ) ) {
+				continue;
+			}
+			$file = $this->writer->abs_path( $local );
+			if ( ! is_file( $file ) ) {
+				continue;
+			}
+
+			$html = file_get_contents( $file ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Local exported page.
+			if ( ! is_string( $html ) || '' === trim( $html ) ) {
+				continue;
+			}
+
+			$entry     = $this->search_page_data( $html, (string) $row->source_url );
+			$encoded   = (string) wp_json_encode( $entry );
+			$entry_len = strlen( $encoded ) + 1;
+			if ( $bytes + $entry_len > $max - $reserve ) {
+				$truncated = true;
+				break;
+			}
+			$pages[] = $entry;
+			$bytes  += $entry_len;
+		}
+
+		$index  = array(
+			'version'   => 1,
+			'truncated' => $truncated,
+			'count'     => count( $pages ),
+			'pages'     => $pages,
+		);
+		$json   = (string) wp_json_encode( $index );
+		$length = strlen( $json );
+
+		while ( $length > $max && ! empty( $pages ) ) {
+			array_pop( $pages );
+			$truncated          = true;
+			$index['pages']     = $pages;
+			$index['count']     = count( $pages );
+			$index['truncated'] = true;
+			$json               = (string) wp_json_encode( $index );
+			$length             = strlen( $json );
+		}
+
+		$failed = array();
+		if ( ! $this->writer->write( 'search-index.json', $json ) ) {
+			$failed[] = 'search-index.json';
+		}
+
+		$assets = array(
+			'assets/aouwal-search.js'  => AOUWAL_PLUGIN_DIR . 'assets/search.js',
+			'assets/aouwal-search.css' => AOUWAL_PLUGIN_DIR . 'assets/search.css',
+		);
+		foreach ( $assets as $target => $source ) {
+			if ( ! is_readable( $source ) ) {
+				$failed[] = $target;
+				continue;
+			}
+			$body = file_get_contents( $source ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Local plugin file copied into the export.
+			if ( ! is_string( $body ) || ! $this->writer->write( $target, $body ) ) {
+				$failed[] = $target;
+			}
+		}
+
+		return array(
+			'count'     => count( $pages ),
+			'truncated' => $truncated,
+			'failed'    => $failed,
+		);
+	}
+
+	/**
+	 * Extract title, URL, excerpt, headings and searchable text from one page.
+	 *
+	 * @param string $html       Page HTML.
+	 * @param string $source_url Source URL.
+	 * @return array{url:string,title:string,excerpt:string,headings:string[],text:string}
+	 */
+	protected function search_page_data( $html, $source_url ) {
+		$url = AOUWAL_URL_Rules::relative_path( $source_url );
+		if ( '' === $url ) {
+			$url = '/';
+		}
+
+		$title    = '';
+		$excerpt  = '';
+		$headings = array();
+		$text     = '';
+
+		$dom    = new DOMDocument();
+		$libxml = libxml_use_internal_errors( true );
+		$loaded = $dom->loadHTML( '<?xml encoding="utf-8" ?>' . $html );
+		libxml_clear_errors();
+		libxml_use_internal_errors( $libxml );
+
+		if ( $loaded ) {
+			$xpath   = new DOMXPath( $dom );
+			$title   = trim( (string) $xpath->evaluate( 'string(//title[1])' ) );
+			$desc    = trim( (string) $xpath->evaluate( 'string(//meta[translate(@name,"DESCRIPTION","description")="description"]/@content)' ) );
+			$excerpt = $desc;
+
+			foreach ( array( 'h1', 'h2', 'h3' ) as $tag ) {
+				foreach ( $xpath->query( '//' . $tag ) as $node ) {
+					$heading = trim( preg_replace( '/\s+/u', ' ', (string) $node->textContent ) ); // phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase
+					if ( '' !== $heading && ! in_array( $heading, $headings, true ) ) {
+						$headings[] = $heading;
+					}
+					if ( count( $headings ) >= 10 ) {
+						break 2;
+					}
+				}
+			}
+
+			$remove = $xpath->query( '//body//*[self::script or self::style or self::noscript or self::svg or self::nav or self::footer or self::header or self::form]' );
+			if ( $remove ) {
+				foreach ( iterator_to_array( $remove ) as $node ) {
+					if ( $node->parentNode ) {
+						$node->parentNode->removeChild( $node );
+					}
+				}
+			}
+
+			$body = $xpath->query( '//body[1]' );
+			if ( $body->length ) {
+				$text = trim( preg_replace( '/\s+/u', ' ', (string) $body->item( 0 )->textContent ) ); // phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase
+			}
+		}
+
+		if ( '' === $title ) {
+			$path  = (string) wp_parse_url( $source_url, PHP_URL_PATH );
+			$title = '' !== trim( $path, '/' ) ? basename( untrailingslashit( $path ) ) : get_bloginfo( 'name' );
+		}
+		if ( '' === $excerpt ) {
+			$excerpt = mb_substr( $text, 0, 200 );
+		}
+
+		return array(
+			'url'      => $url,
+			'title'    => $title,
+			'excerpt'  => $excerpt,
+			'headings' => $headings,
+			'text'     => mb_substr( $text, 0, 1500 ),
+		);
 	}
 
 	/**

@@ -262,6 +262,8 @@ class AOUWAL_Export_State {
 				'image_quality'             => (int) AOUWAL_Settings::get( 'image_quality' ),
 				'image_max_mb'              => (int) AOUWAL_Settings::get( 'image_max_mb' ),
 				'image_budget'              => (int) AOUWAL_Settings::get( 'image_budget' ),
+				'static_search'             => (int) AOUWAL_Settings::get( 'static_search' ),
+				'search_index_max_mb'       => (int) AOUWAL_Settings::get( 'search_index_max_mb' ),
 				'strip_comments'            => (int) AOUWAL_Settings::get( 'strip_comments' ),
 				'strip_search'              => (int) AOUWAL_Settings::get( 'strip_search' ),
 				'strip_wp_links'            => (int) AOUWAL_Settings::get( 'strip_wp_links' ),

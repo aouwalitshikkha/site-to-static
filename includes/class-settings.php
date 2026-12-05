@@ -72,6 +72,8 @@ class AOUWAL_Settings {
 			'image_quality'             => 82,
 			'image_max_mb'              => 10,
 			'image_budget'              => 20,
+			'static_search'             => 0,
+			'search_index_max_mb'       => 5,
 			'request_timeout'           => 60,
 			'request_delay'             => 0,
 			'retry_count'               => 2,
@@ -354,6 +356,9 @@ class AOUWAL_Settings {
 		$out['image_quality']      = min( 100, max( 30, isset( $input['image_quality'] ) ? absint( $input['image_quality'] ) : 82 ) );
 		$out['image_max_mb']       = min( 100, max( 1, isset( $input['image_max_mb'] ) ? absint( $input['image_max_mb'] ) : 10 ) );
 		$out['image_budget']       = min( 120, max( 5, isset( $input['image_budget'] ) ? absint( $input['image_budget'] ) : 20 ) );
+
+		$out['static_search']       = ! empty( $input['static_search'] ) ? 1 : 0;
+		$out['search_index_max_mb'] = min( 50, max( 1, isset( $input['search_index_max_mb'] ) ? absint( $input['search_index_max_mb'] ) : 5 ) );
 
 		$out['request_timeout'] = min( 120, max( 1, isset( $input['request_timeout'] ) ? (int) $input['request_timeout'] : $d['request_timeout'] ) );
 		$out['request_delay']   = min( 3000, max( 0, isset( $input['request_delay'] ) ? (int) $input['request_delay'] : $d['request_delay'] ) );
