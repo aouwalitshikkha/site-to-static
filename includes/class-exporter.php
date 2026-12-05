@@ -383,6 +383,8 @@ class AOUWAL_Exporter {
 		$job = array(
 			'id'           => $job_id,
 			'started'      => current_time( 'mysql' ),
+			'environment'  => class_exists( 'AOUWAL_Environment' ) ? AOUWAL_Environment::active() : 'production',
+			'public_url'   => (string) AOUWAL_Settings::get( 'public_url', '' ),
 			'phase'        => self::PHASE_DISCOVER,
 			'output_dir'   => $output,
 			'zip_path'     => $zip_path,
@@ -1392,6 +1394,243 @@ class AOUWAL_Exporter {
 	}
 
 	/**
+	 * Promote a finished staging build to production without crawling again.
+	 *
+	 * The page tree, the ZIP and the queue rows are copied to a new job, and
+	 * the staging noindex marker is removed from the HTML. The copy can then be
+	 * deployed with the production targets.
+	 *
+	 * @param string $job_id Source staging job.
+	 * @param bool   $deploy Deploy the promoted build to production targets.
+	 * @return array|WP_Error
+	 */
+	public function promote( $job_id, $deploy = false ) {
+		if ( ! class_exists( 'AOUWAL_Environment' ) || ! AOUWAL_Environment::is_enabled() ) {
+			return new WP_Error( 'aouwal_promote_disabled', __( 'Enable staging and production environments before promoting a build.', 'aouwal-static-site-export' ) );
+		}
+
+		$source = $this->get_job( $job_id );
+		if ( ! $source || empty( $source['output_dir'] ) ) {
+			return new WP_Error( 'aouwal_no_job', __( 'Export job not found.', 'aouwal-static-site-export' ) );
+		}
+		if ( self::PHASE_DONE !== $source['phase'] ) {
+			return new WP_Error( 'aouwal_not_done', __( 'Only a finished export can be promoted.', 'aouwal-static-site-export' ) );
+		}
+		if ( 'staging' !== AOUWAL_Environment::job_environment( (array) $source ) ) {
+			return new WP_Error( 'aouwal_not_staging', __( 'Only a staging build can be promoted to production.', 'aouwal-static-site-export' ) );
+		}
+
+		$new_id = substr( md5( uniqid( (string) wp_rand(), true ) ), 0, 20 );
+		$base   = self::base_dir();
+		if ( '' === $base ) {
+			return new WP_Error( 'aouwal_uploads', __( 'Could not determine the export directory.', 'aouwal-static-site-export' ) );
+		}
+
+		$output   = $base . '/' . $new_id . '/site';
+		$zip_path = $base . '/' . $new_id . '.zip';
+		$writer   = new AOUWAL_Writer();
+		$writer->set_output_dir( $output );
+
+		if ( ! $writer->copy_dir( (string) $source['output_dir'], $output ) ) {
+			return new WP_Error( 'aouwal_promote_copy', __( 'The staging pages could not be copied. Check the export folder permissions.', 'aouwal-static-site-export' ) );
+		}
+
+		$from_url   = isset( $source['public_url'] ) ? (string) $source['public_url'] : '';
+		$production = AOUWAL_Environment::base_settings();
+		$to_url     = isset( $production['public_url'] ) && '' !== (string) $production['public_url'] ? (string) $production['public_url'] : home_url( '/' );
+		if ( '' !== $from_url && untrailingslashit( $from_url ) !== untrailingslashit( $to_url ) ) {
+			$this->rewrite_public_url( $output, $from_url, $to_url );
+		}
+
+		$this->strip_staging_noindex( $output );
+
+		$zip = new AOUWAL_Zip();
+		if ( ! $zip->zip_dir( $output, $zip_path ) ) {
+			$this->cleanup_output(
+				array(
+					'output_dir' => $output,
+					'zip_path'   => $zip_path,
+				)
+			);
+			return new WP_Error( 'aouwal_promote_zip', __( 'The promoted ZIP could not be built.', 'aouwal-static-site-export' ) );
+		}
+
+		$counts                   = $this->counts( $job_id );
+		$new_job                  = $source;
+		$new_job['id']            = $new_id;
+		$new_job['environment']   = 'production';
+		$new_job['promoted_from'] = (string) $job_id;
+		$new_job['output_dir']    = $output;
+		$new_job['zip_path']      = $zip_path;
+		$new_job['started']       = current_time( 'mysql' );
+		$new_job['finished']      = current_time( 'mysql' );
+		$new_job['phase']         = self::PHASE_DONE;
+		$new_job['active']        = 0;
+		$new_job['notice']        = array_merge(
+			array(
+				sprintf(
+					/* translators: %s: source job ID. */
+					__( 'Promoted from staging build %s without a new crawl.', 'aouwal-static-site-export' ),
+					(string) $job_id
+				),
+			),
+			isset( $source['notice'] ) && is_array( $source['notice'] ) ? $source['notice'] : array()
+		);
+
+		$this->copy_queue_rows( $new_id, (string) $job_id );
+		$this->save_job( $new_job );
+
+		$deploy_results = array();
+		if ( $deploy ) {
+			$deploy_results = AOUWAL_Environment::with_deploy_environment(
+				'production',
+				static function () use ( $new_id ) {
+					return AOUWAL_Deploy::deploy_job( $new_id, AOUWAL_Deploy::enabled_targets() );
+				}
+			);
+			if ( ! empty( $deploy_results ) ) {
+				$this->record_deploy( $new_id, $deploy_results );
+			}
+		}
+
+		$message = sprintf(
+			/* translators: 1: new job ID, 2: number of pages. */
+			__( 'Promoted to production build %1$s with %2$d pages.', 'aouwal-static-site-export' ),
+			$new_id,
+			(int) $counts['total']
+		);
+
+		foreach ( $deploy_results as $row ) {
+			$message .= ' ' . (string) $row['message'];
+		}
+
+		return array(
+			'job_id'  => $new_id,
+			'deploy'  => $deploy_results,
+			'message' => $message,
+		);
+	}
+
+	/**
+	 * Copy the queue rows to a promoted job so counts and health stay real.
+	 *
+	 * @param string $new_id    New job ID.
+	 * @param string $source_id Source job ID.
+	 * @return void
+	 */
+	protected function copy_queue_rows( $new_id, $source_id ) {
+		global $wpdb;
+		$table = $this->table();
+
+		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table name is built from the prefix; both IDs are prepared.
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.NotPrepared,PluginCheck.Security.DirectDB.UnescapedDBParameter -- Custom job-queue table; both IDs are prepared and the column list is static.
+		$wpdb->query(
+			$wpdb->prepare(
+				"INSERT INTO {$table} (job_id, item_type, source_url, url_hash, local_path, status, http_status, message, origin_url, attempts, fingerprint, created_at)
+				SELECT %s, item_type, source_url, url_hash, local_path, status, http_status, message, origin_url, attempts, fingerprint, created_at
+				FROM {$table} WHERE job_id = %s",
+				$new_id,
+				$source_id
+			)
+		);
+		// phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+	}
+
+	/**
+	 * Add the staging noindex marker and meta to one page.
+	 *
+	 * @param string $html Page HTML.
+	 * @return string
+	 */
+	protected function staging_noindex_html( $html ) {
+		$html = (string) $html;
+		if ( false !== strpos( $html, 'aouwal-staging' ) ) {
+			return $html;
+		}
+
+		$tag = '<!-- aouwal-staging -->' . "\n" . '<meta name="robots" content="noindex, nofollow" />' . "\n";
+
+		if ( preg_match( '/<\/head>/i', $html ) ) {
+			return (string) preg_replace( '/<\/head>/i', $tag . '</head>', $html, 1 );
+		}
+
+		return $tag . $html;
+	}
+
+	/**
+	 * Replace the staging public URL with the production URL in a copied tree.
+	 *
+	 * @param string $root Output directory.
+	 * @param string $from Source base URL.
+	 * @param string $to   Destination base URL.
+	 * @return void
+	 */
+	protected function rewrite_public_url( $root, $from, $to ) {
+		$root = untrailingslashit( (string) $root );
+		$from = untrailingslashit( (string) $from );
+		$to   = untrailingslashit( (string) $to );
+		if ( ! is_dir( $root ) || '' === $from || $from === $to ) {
+			return;
+		}
+
+		$extensions = array( 'html', 'htm', 'xml', 'txt', 'json', 'css', 'js', 'mjs', 'svg', 'webmanifest', 'csv' );
+		$pairs      = array(
+			array( $from, $to ),
+			array( str_replace( '/', '\\/', $from ), str_replace( '/', '\\/', $to ) ),
+		);
+
+		$iterator = new RecursiveIteratorIterator(
+			new RecursiveDirectoryIterator( $root, FilesystemIterator::SKIP_DOTS )
+		);
+
+		foreach ( $iterator as $file ) {
+			if ( ! $file->isFile() || ! in_array( strtolower( $file->getExtension() ), $extensions, true ) ) {
+				continue;
+			}
+			$path = $file->getPathname();
+			$text = file_get_contents( $path ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Local promoted export file.
+			if ( ! is_string( $text ) || ( false === strpos( $text, $from ) && false === strpos( $text, str_replace( '/', '\\/', $from ) ) ) ) {
+				continue;
+			}
+			foreach ( $pairs as $pair ) {
+				$text = str_replace( $pair[0], $pair[1], $text );
+			}
+			file_put_contents( $path, $text ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents -- Local promoted export file, same path.
+		}
+	}
+
+	/**
+	 * Remove the staging noindex marker from an exported tree.
+	 *
+	 * @param string $root Output directory.
+	 * @return void
+	 */
+	protected function strip_staging_noindex( $root ) {
+		$root = untrailingslashit( (string) $root );
+		if ( ! is_dir( $root ) ) {
+			return;
+		}
+
+		$iterator = new RecursiveIteratorIterator(
+			new RecursiveDirectoryIterator( $root, FilesystemIterator::SKIP_DOTS )
+		);
+
+		foreach ( $iterator as $file ) {
+			if ( ! $file->isFile() || 'html' !== strtolower( $file->getExtension() ) ) {
+				continue;
+			}
+			$path = $file->getPathname();
+			$html = file_get_contents( $path ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Local promoted export file.
+			if ( ! is_string( $html ) || false === strpos( $html, 'aouwal-staging' ) ) {
+				continue;
+			}
+			$html = (string) preg_replace( '/<!-- aouwal-staging -->\s*<meta[^>]*name=["\']robots["\'][^>]*>\s*/i', '', $html );
+			$html = str_replace( '<!-- aouwal-staging -->', '', $html );
+			file_put_contents( $path, $html ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents -- Local promoted export file, same path.
+		}
+	}
+
+	/**
 	 * Delete one stored export and its files.
 	 *
 	 * @param string $job_id Job ID.
@@ -1755,6 +1994,36 @@ class AOUWAL_Exporter {
 			);
 		}
 
+		$environment = class_exists( 'AOUWAL_Environment' ) ? AOUWAL_Environment::active() : 'production';
+		$jobs        = array_filter(
+			$jobs,
+			static function ( $row ) use ( $environment ) {
+				return is_array( $row ) && AOUWAL_Environment::job_environment( $row ) === $environment;
+			}
+		);
+		if ( empty( $jobs ) ) {
+			return array(
+				'job_id'      => '',
+				'phase'       => '',
+				'running'     => false,
+				'paused'      => false,
+				'stale'       => false,
+				'counts'      => $this->empty_counts(),
+				'current_url' => '',
+				'zip'         => '',
+				'notice'      => array(),
+				'started'     => '',
+				'finished'    => '',
+				'mode'        => 'full',
+				'reused'      => false,
+				'discover'    => null,
+				'finalize'    => null,
+				'active_job'  => '',
+				'active_at'   => 0,
+				'environment' => $environment,
+			);
+		}
+
 		$key    = array_key_last( $jobs );
 		$job    = ( is_array( $jobs[ $key ] ) ) ? $jobs[ $key ] : array();
 		$job_id = isset( $job['id'] ) ? (string) $job['id'] : (string) $key;
@@ -1764,6 +2033,9 @@ class AOUWAL_Exporter {
 		$running = in_array( $phase, array( self::PHASE_DISCOVER, self::PHASE_CRAWL, self::PHASE_FINALIZE ), true );
 		$paused  = ( self::PHASE_PAUSED === $phase );
 		$active  = self::active_job();
+		if ( $active && AOUWAL_Environment::job_environment( (array) $active ) !== $environment ) {
+			$active = null;
+		}
 
 		$discover = null;
 		if ( isset( $job['discover'] ) && is_array( $job['discover'] ) ) {
@@ -1802,6 +2074,7 @@ class AOUWAL_Exporter {
 			'finalize'    => $finalize,
 			'active_job'  => $active ? (string) $active['id'] : '',
 			'active_at'   => $active ? (int) $active['restored_at'] : 0,
+			'environment' => $environment,
 		);
 	}
 
@@ -2059,6 +2332,10 @@ class AOUWAL_Exporter {
 		}
 
 		$processed = $processor->process( $result['body'], $item->source_url, $item->local_path, $job_id );
+
+		if ( class_exists( 'AOUWAL_Environment' ) && AOUWAL_Environment::should_noindex() ) {
+			$processed['html'] = $this->staging_noindex_html( $processed['html'] );
+		}
 
 		if ( ! $this->writer->write( $item->local_path, $processed['html'] ) ) {
 			$log[] = $this->write_failure( $item, $result['status'], $result['attempts'] );
@@ -2491,11 +2768,12 @@ class AOUWAL_Exporter {
 	 * not walk back to older exports: after a purge a stale previous export must
 	 * never be served.
 	 *
+	 * @param string|null $environment Environment to match, or null for any.
 	 * @return array|null
 	 */
-	public static function latest_done_job() {
+	public static function latest_done_job( $environment = null ) {
 		$active = self::active_job();
-		if ( $active ) {
+		if ( $active && ( null === $environment || AOUWAL_Environment::job_environment( (array) $active ) === $environment ) ) {
 			return $active;
 		}
 
@@ -2509,6 +2787,7 @@ class AOUWAL_Exporter {
 				&& isset( $job['phase'], $job['output_dir'] )
 				&& self::PHASE_DONE === $job['phase']
 				&& '' !== (string) $job['output_dir']
+				&& ( null === $environment || AOUWAL_Environment::job_environment( $job ) === $environment )
 			) {
 				return $job;
 			}

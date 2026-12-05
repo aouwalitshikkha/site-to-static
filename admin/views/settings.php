@@ -8,11 +8,71 @@
 defined( 'ABSPATH' ) || exit;
 
 $aouwal            = AOUWAL_Settings::all();
-$aouwal_static_job = AOUWAL_Exporter::latest_done_job();
+$aouwal_static_job = AOUWAL_Exporter::latest_done_job( AOUWAL_Environment::active() );
 
 $aouwal_post_types = get_post_types( array( 'public' => true ), 'objects' );
 unset( $aouwal_post_types['attachment'] );
+
+$aouwal_environment        = AOUWAL_Environment::all();
+$aouwal_environment_on     = ! empty( $aouwal_environment['enabled'] );
+$aouwal_active_environment = AOUWAL_Environment::active();
 ?>
+<section class="aouwal-card aouwal-environments-card">
+	<div class="aouwal-card-head">
+		<div>
+			<p class="aouwal-eyebrow"><?php esc_html_e( 'Environments', 'aouwal-static-site-export' ); ?></p>
+			<h2><?php esc_html_e( 'Staging and production', 'aouwal-static-site-export' ); ?></h2>
+		</div>
+		<span class="aouwal-badge <?php echo $aouwal_environment_on ? 'aouwal-badge-active' : ''; ?>">
+			<?php echo $aouwal_environment_on ? esc_html( AOUWAL_Environment::label( $aouwal_active_environment ) ) : esc_html__( 'Off', 'aouwal-static-site-export' ); ?>
+		</span>
+	</div>
+	<p class="description">
+		<?php esc_html_e( 'Keep one WordPress install and one settings page, with separate staging and production values for the public URL, crawl origin, network and auth, Static mode and deployment targets. The active environment decides which values an export uses. Deployment credentials are stored separately, so a staging build cannot be pushed to a production target without an explicit promotion.', 'aouwal-static-site-export' ); ?>
+	</p>
+	<form method="post" action="options.php" class="aouwal-environments-form">
+		<?php settings_fields( 'aouwal_environments_group' ); ?>
+		<table class="form-table" role="presentation">
+			<tr>
+				<th scope="row"><?php esc_html_e( 'Enable environments', 'aouwal-static-site-export' ); ?></th>
+				<td>
+					<label class="aouwal-inline"><input type="checkbox" name="aouwal_environments[enabled]" value="1" <?php checked( $aouwal_environment_on ); ?> /> <?php esc_html_e( 'Use staging and production profiles', 'aouwal-static-site-export' ); ?></label>
+				</td>
+			</tr>
+			<tr>
+				<th scope="row"><?php esc_html_e( 'Active environment', 'aouwal-static-site-export' ); ?></th>
+				<td>
+					<select name="aouwal_environments[active]">
+						<option value="production" <?php selected( $aouwal_active_environment, 'production' ); ?>><?php esc_html_e( 'Production', 'aouwal-static-site-export' ); ?></option>
+						<option value="staging" <?php selected( $aouwal_active_environment, 'staging' ); ?>><?php esc_html_e( 'Staging', 'aouwal-static-site-export' ); ?></option>
+					</select>
+					<p class="description"><?php esc_html_e( 'The Settings fields for the public URL, crawl origin, network, auth and Static mode edit this environment. Switch to Production to edit production values.', 'aouwal-static-site-export' ); ?></p>
+				</td>
+			</tr>
+			<tr>
+				<th scope="row"><?php esc_html_e( 'Staging noindex', 'aouwal-static-site-export' ); ?></th>
+				<td>
+					<label class="aouwal-inline"><input type="checkbox" name="aouwal_environments[staging_noindex]" value="1" <?php checked( ! empty( $aouwal_environment['staging_noindex'] ) ); ?> /> <?php esc_html_e( 'Add a noindex meta tag to every staging page', 'aouwal-static-site-export' ); ?></label>
+					<p class="description"><?php esc_html_e( 'The tag is removed when a build is promoted to production.', 'aouwal-static-site-export' ); ?></p>
+				</td>
+			</tr>
+		</table>
+		<?php submit_button( __( 'Save environments', 'aouwal-static-site-export' ), 'secondary', 'aouwal-environments-submit', false ); ?>
+	</form>
+</section>
+<?php if ( $aouwal_environment_on ) : ?>
+	<div class="notice notice-info inline aouwal-environment-notice">
+		<p>
+			<?php
+			printf(
+				/* translators: %s: active environment name. */
+				esc_html__( 'Editing %s values. Exports, Static mode and deployment targets use this environment until you switch.', 'aouwal-static-site-export' ),
+				esc_html( AOUWAL_Environment::label( $aouwal_active_environment ) )
+			);
+			?>
+		</p>
+	</div>
+<?php endif; ?>
 <?php if ( isset( $_GET['aouwal_purged'] ) ) : // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only notice after an admin-post action that was nonce-checked. ?>
 	<?php $aouwal_purged = sanitize_key( wp_unslash( $_GET['aouwal_purged'] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only notice after an admin-post action that was nonce-checked. ?>
 	<div class="notice <?php echo '1' === $aouwal_purged ? 'notice-success' : 'notice-error'; ?> is-dismissible">

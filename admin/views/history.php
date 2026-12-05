@@ -55,6 +55,7 @@ $aouwal_history_deploy   = add_query_arg(
 		</p>
 
 		<?php if ( $aouwal_history_jobs ) : ?>
+			<?php $aouwal_env_on = AOUWAL_Environment::is_enabled(); ?>
 			<div class="aouwal-table-scroll">
 				<table class="widefat striped aouwal-table">
 					<thead>
@@ -62,6 +63,9 @@ $aouwal_history_deploy   = add_query_arg(
 							<th scope="col"><?php esc_html_e( 'Export', 'aouwal-static-site-export' ); ?></th>
 							<th scope="col"><?php esc_html_e( 'Finished', 'aouwal-static-site-export' ); ?></th>
 							<th scope="col"><?php esc_html_e( 'Mode', 'aouwal-static-site-export' ); ?></th>
+							<?php if ( $aouwal_env_on ) : ?>
+								<th scope="col"><?php esc_html_e( 'Environment', 'aouwal-static-site-export' ); ?></th>
+							<?php endif; ?>
 							<th scope="col"><?php esc_html_e( 'Pages', 'aouwal-static-site-export' ); ?></th>
 							<th scope="col"><?php esc_html_e( 'Size', 'aouwal-static-site-export' ); ?></th>
 							<th scope="col"><?php esc_html_e( 'Status', 'aouwal-static-site-export' ); ?></th>
@@ -74,6 +78,9 @@ $aouwal_history_deploy   = add_query_arg(
 								<td><code>#<?php echo esc_html( substr( (string) $aouwal_job['id'], 0, 8 ) ); ?></code></td>
 								<td><?php echo esc_html( '' !== (string) $aouwal_job['finished'] ? (string) $aouwal_job['finished'] : (string) $aouwal_job['started'] ); ?></td>
 								<td><?php echo esc_html( 'changed' === $aouwal_job['mode'] ? __( 'Changed', 'aouwal-static-site-export' ) : __( 'Full', 'aouwal-static-site-export' ) ); ?></td>
+								<?php if ( $aouwal_env_on ) : ?>
+									<td><span class="aouwal-badge aouwal-env-<?php echo esc_attr( $aouwal_job['environment'] ); ?>"><?php echo esc_html( AOUWAL_Environment::label( $aouwal_job['environment'] ) ); ?></span></td>
+								<?php endif; ?>
 								<td>
 									<?php
 									printf(
@@ -148,7 +155,12 @@ $aouwal_history_deploy   = add_query_arg(
 							?>
 							<tr>
 								<td><?php echo esc_html( isset( $aouwal_pub['time'] ) ? (string) $aouwal_pub['time'] : '' ); ?></td>
-								<td><?php echo esc_html( AOUWAL_Deploy::target_label( isset( $aouwal_pub['target'] ) ? (string) $aouwal_pub['target'] : '' ) ); ?></td>
+								<td>
+									<?php echo esc_html( AOUWAL_Deploy::target_label( isset( $aouwal_pub['target'] ) ? (string) $aouwal_pub['target'] : '' ) ); ?>
+									<?php if ( AOUWAL_Environment::is_enabled() && ! empty( $aouwal_pub['environment'] ) ) : ?>
+										<span class="aouwal-badge aouwal-env-<?php echo esc_attr( (string) $aouwal_pub['environment'] ); ?>"><?php echo esc_html( AOUWAL_Environment::label( (string) $aouwal_pub['environment'] ) ); ?></span>
+									<?php endif; ?>
+								</td>
 								<td><code>#<?php echo esc_html( substr( (string) $aouwal_pub['job_id'], 0, 8 ) ); ?></code></td>
 								<td>
 									<?php if ( ! empty( $aouwal_pub['url'] ) ) : ?>

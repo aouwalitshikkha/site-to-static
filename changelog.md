@@ -18,6 +18,8 @@ Every release of Aouwal Static Site Export, newest first. The `readme.txt` chang
 * New: a Generic REST deployment target that sends a JSON manifest, the finished ZIP or a custom JSON body to your own endpoint, with encrypted credentials, custom headers, success codes, retries and a test request.
 * New: signed webhooks for export and deployment events, with one screen per endpoint, HMAC-SHA256 signatures, custom headers, timeouts, retries, a test event and the last delivery status. Delivery runs on WP-Cron so a slow receiver never blocks an export.
 * New: ordered URL rules with include and exclude actions for exact URLs, prefixes, globs, regular expressions, query strings, hosts and file extensions. The first match wins, a test box explains the match, the last export shows included, excluded, duplicate and per-rule counts, and the old Additional URLs and Exclude URLs lists migrate into rules.
+* New: staging and production environments with separate public URL, crawl origin, network, auth, Static mode and deployment credentials. The active environment controls exports, Static mode and the Deploy tab; builds record their environment; a staging build can be promoted to production without crawling, with the staging noindex tag removed and the public URL rewritten, optionally deploying in the same step.
+* New: staging and production environments. The public URL, crawl origin, network, auth and Static mode are stored per environment, deployment credentials use a separate option, a header switch changes the active environment, builds record it in history and compare, staging pages carry noindex, and Promote to production copies a finished build without crawling, rewrites the public URL, removes the noindex tag and can deploy it.
 
 ## 2.1.1
 

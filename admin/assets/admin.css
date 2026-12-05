@@ -1865,3 +1865,77 @@
 	list-style: disc;
 	margin: 6px 0 0 20px;
 }
+
+/* Environments */
+.aouwal-environment-bar {
+	align-items: center;
+	background: #f8fafc;
+	border: 1px solid #e2e8f0;
+	border-radius: 12px;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	margin: 14px 0 0;
+	padding: 10px 14px;
+}
+
+.aouwal-environment-bar-label {
+	color: #64748b;
+	font-size: 11px;
+	font-weight: 700;
+	letter-spacing: 0.05em;
+	text-transform: uppercase;
+}
+
+.aouwal-environment-pill {
+	background: #fff;
+	border: 1px solid #cbd5e1;
+	border-radius: 999px;
+	color: #334155;
+	font-size: 12px;
+	font-weight: 600;
+	padding: 4px 12px;
+	text-decoration: none;
+}
+
+.aouwal-environment-pill.is-active {
+	background: #4f46e5;
+	border-color: #4f46e5;
+	color: #fff;
+}
+
+.aouwal-environment-hint {
+	color: #64748b;
+	font-size: 12px;
+	margin-left: 4px;
+}
+
+.aouwal-environments-card {
+	margin-bottom: 18px;
+}
+
+.aouwal-environments-form {
+	margin-top: 8px;
+}
+
+.aouwal-env-production {
+	background: #eef2ff;
+	color: #3730a3;
+}
+
+.aouwal-env-staging {
+	background: #fef3c7;
+	color: #92400e;
+}
+
+.aouwal-promote-card {
+	border-left: 4px solid #f59e0b;
+	margin-bottom: 18px;
+}
+
+.aouwal-promote-form {
+	align-items: center;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+}

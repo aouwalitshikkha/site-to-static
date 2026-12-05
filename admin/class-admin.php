@@ -43,12 +43,17 @@ class AOUWAL_Admin {
 		add_action( 'wp_ajax_aouwal_deploy_run', array( $this, 'ajax_deploy_run' ) );
 		add_action( 'admin_post_aouwal_purge_static', array( $this, 'purge_static_cache' ) );
 		add_action( 'admin_post_aouwal_download', array( $this, 'download_zip' ) );
+		add_action( 'admin_post_aouwal_environment_switch', array( $this, 'switch_environment' ) );
+		add_action( 'admin_post_aouwal_promote', array( $this, 'promote_export' ) );
 		add_action( 'admin_post_aouwal_webhooks_save', array( $this, 'save_webhooks' ) );
 		add_action( 'admin_post_aouwal_webhook_test', array( $this, 'test_webhook' ) );
 		add_action( 'admin_post_aouwal_webhook_delete', array( $this, 'delete_webhook' ) );
 
 		// A deployment target may only be saved once its connection test passed.
+		// The check runs for the production option and the staging option,
+		// because only one of them is the active form target at a time.
 		add_filter( 'pre_update_option_' . AOUWAL_Deploy::OPTION, array( 'AOUWAL_Deploy', 'guard_save' ), 10, 2 );
+		add_filter( 'pre_update_option_' . AOUWAL_Environment::STAGING_DEPLOY_OPTION, array( 'AOUWAL_Deploy', 'guard_save' ), 10, 2 );
 	}
 
 	/**
@@ -86,11 +91,21 @@ class AOUWAL_Admin {
 
 		register_setting(
 			'aouwal_deploy_group',
-			AOUWAL_Deploy::OPTION,
+			AOUWAL_Deploy::option_name(),
 			array(
 				'type'              => 'array',
 				'sanitize_callback' => array( 'AOUWAL_Deploy', 'sanitize' ),
 				'default'           => AOUWAL_Deploy::defaults(),
+			)
+		);
+
+		register_setting(
+			'aouwal_environments_group',
+			AOUWAL_Environment::OPTION,
+			array(
+				'type'              => 'array',
+				'sanitize_callback' => array( 'AOUWAL_Environment', 'sanitize' ),
+				'default'           => AOUWAL_Environment::defaults(),
 			)
 		);
 	}
@@ -341,6 +356,33 @@ class AOUWAL_Admin {
 		}
 		echo '</nav>';
 
+		if ( class_exists( 'AOUWAL_Environment' ) && AOUWAL_Environment::is_enabled() ) {
+			$aouwal_active_env = AOUWAL_Environment::active();
+			echo '<div class="aouwal-environment-bar">';
+			echo '<span class="aouwal-environment-bar-label">' . esc_html__( 'Environment', 'aouwal-static-site-export' ) . '</span>';
+			foreach ( array( 'production', 'staging' ) as $aouwal_env_key ) {
+				if ( $aouwal_env_key === $aouwal_active_env ) {
+					echo '<span class="aouwal-environment-pill is-active">' . esc_html( AOUWAL_Environment::label( $aouwal_env_key ) ) . '</span>';
+					continue;
+				}
+				$aouwal_env_url = wp_nonce_url(
+					add_query_arg(
+						array(
+							'action'      => 'aouwal_environment_switch',
+							'environment' => $aouwal_env_key,
+						),
+						admin_url( 'admin-post.php' )
+					),
+					'aouwal_environment_switch'
+				);
+				echo '<a class="aouwal-environment-pill" href="' . esc_url( $aouwal_env_url ) . '">' . esc_html( AOUWAL_Environment::label( $aouwal_env_key ) ) . '</a>';
+			}
+			if ( AOUWAL_Environment::is_staging() ) {
+				echo '<span class="aouwal-environment-hint">' . esc_html__( 'Staging builds carry noindex and use the staging deployment targets.', 'aouwal-static-site-export' ) . '</span>';
+			}
+			echo '</div>';
+		}
+
 		echo '<div class="aouwal-page">';
 		echo '<div class="aouwal-page-head">';
 		echo '<div>';
@@ -470,7 +512,7 @@ class AOUWAL_Admin {
 		if ( ! current_user_can( 'manage_options' ) ) {
 			wp_send_json_error( array( 'message' => __( 'Permission denied.', 'aouwal-static-site-export' ) ), 403 );
 		}
-		$job_id = isset( $_POST['job_id'] ) ? sanitize_text_field( wp_unslash( $_POST['job_id'] ) ) : '';
+		$job_id = isset( $_REQUEST['job_id'] ) ? sanitize_text_field( wp_unslash( $_REQUEST['job_id'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- The nonce is checked above.
 		$batch  = (int) AOUWAL_Settings::get( 'batch_size', 5 );
 
 		$exporter = new AOUWAL_Exporter();
@@ -491,7 +533,7 @@ class AOUWAL_Admin {
 		if ( ! current_user_can( 'manage_options' ) ) {
 			wp_send_json_error( array( 'message' => __( 'Permission denied.', 'aouwal-static-site-export' ) ), 403 );
 		}
-		$job_id = isset( $_POST['job_id'] ) ? sanitize_text_field( wp_unslash( $_POST['job_id'] ) ) : '';
+		$job_id = isset( $_REQUEST['job_id'] ) ? sanitize_text_field( wp_unslash( $_REQUEST['job_id'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- The nonce is checked above.
 
 		$exporter = new AOUWAL_Exporter();
 		$result   = $exporter->finalize( $job_id );
@@ -511,7 +553,7 @@ class AOUWAL_Admin {
 		if ( ! current_user_can( 'manage_options' ) ) {
 			wp_send_json_error( array( 'message' => __( 'Permission denied.', 'aouwal-static-site-export' ) ), 403 );
 		}
-		$job_id = isset( $_POST['job_id'] ) ? sanitize_text_field( wp_unslash( $_POST['job_id'] ) ) : '';
+		$job_id = isset( $_REQUEST['job_id'] ) ? sanitize_text_field( wp_unslash( $_REQUEST['job_id'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- The nonce is checked above.
 		if ( 1 !== preg_match( '/^[a-f0-9]{20}$/', $job_id ) ) {
 			wp_send_json_error( array( 'message' => __( 'Export job not found.', 'aouwal-static-site-export' ) ), 404 );
 		}
@@ -534,7 +576,7 @@ class AOUWAL_Admin {
 		if ( ! current_user_can( 'manage_options' ) ) {
 			wp_send_json_error( array( 'message' => __( 'Permission denied.', 'aouwal-static-site-export' ) ), 403 );
 		}
-		$job_id = isset( $_POST['job_id'] ) ? sanitize_text_field( wp_unslash( $_POST['job_id'] ) ) : '';
+		$job_id = isset( $_REQUEST['job_id'] ) ? sanitize_text_field( wp_unslash( $_REQUEST['job_id'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- The nonce is checked above.
 		if ( 1 !== preg_match( '/^[a-f0-9]{20}$/', $job_id ) ) {
 			wp_send_json_error( array( 'message' => __( 'Export job not found.', 'aouwal-static-site-export' ) ), 404 );
 		}
@@ -557,7 +599,7 @@ class AOUWAL_Admin {
 		if ( ! current_user_can( 'manage_options' ) ) {
 			wp_send_json_error( array( 'message' => __( 'Permission denied.', 'aouwal-static-site-export' ) ), 403 );
 		}
-		$job_id = isset( $_POST['job_id'] ) ? sanitize_text_field( wp_unslash( $_POST['job_id'] ) ) : '';
+		$job_id = isset( $_REQUEST['job_id'] ) ? sanitize_text_field( wp_unslash( $_REQUEST['job_id'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- The nonce is checked above.
 		if ( 1 !== preg_match( '/^[a-f0-9]{20}$/', $job_id ) ) {
 			wp_send_json_error( array( 'message' => __( 'Export job not found.', 'aouwal-static-site-export' ) ), 404 );
 		}
@@ -595,7 +637,7 @@ class AOUWAL_Admin {
 		if ( ! current_user_can( 'manage_options' ) ) {
 			wp_send_json_error( array( 'message' => __( 'Permission denied.', 'aouwal-static-site-export' ) ), 403 );
 		}
-		$job_id = isset( $_POST['job_id'] ) ? sanitize_text_field( wp_unslash( $_POST['job_id'] ) ) : '';
+		$job_id = isset( $_REQUEST['job_id'] ) ? sanitize_text_field( wp_unslash( $_REQUEST['job_id'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- The nonce is checked above.
 		if ( 1 !== preg_match( '/^[a-f0-9]{20}$/', $job_id ) ) {
 			wp_send_json_error( array( 'message' => __( 'Export job not found.', 'aouwal-static-site-export' ) ), 404 );
 		}
@@ -772,7 +814,7 @@ class AOUWAL_Admin {
 		if ( ! current_user_can( 'manage_options' ) ) {
 			wp_send_json_error( array( 'message' => __( 'Permission denied.', 'aouwal-static-site-export' ) ), 403 );
 		}
-		$job_id = isset( $_POST['job_id'] ) ? sanitize_text_field( wp_unslash( $_POST['job_id'] ) ) : '';
+		$job_id = isset( $_REQUEST['job_id'] ) ? sanitize_text_field( wp_unslash( $_REQUEST['job_id'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- The nonce is checked above.
 		if ( 1 !== preg_match( '/^[a-f0-9]{20}$/', $job_id ) ) {
 			wp_send_json_error( array( 'message' => __( 'Export job not found.', 'aouwal-static-site-export' ) ), 404 );
 		}
@@ -878,6 +920,88 @@ class AOUWAL_Admin {
 
 		$match['message'] = $message;
 		wp_send_json_success( $match );
+	}
+
+	/**
+	 * Switch the active environment.
+	 *
+	 * @return void
+	 */
+	public function switch_environment() {
+		check_admin_referer( 'aouwal_environment_switch' );
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_die( esc_html__( 'You do not have permission to do this.', 'aouwal-static-site-export' ), 403 );
+		}
+
+		$environment = isset( $_GET['environment'] ) ? sanitize_key( wp_unslash( $_GET['environment'] ) ) : '';
+		if ( ! in_array( $environment, array( 'staging', 'production' ), true ) ) {
+			wp_die( esc_html__( 'Unknown environment.', 'aouwal-static-site-export' ), 400 );
+		}
+
+		$all = AOUWAL_Environment::all();
+		if ( ! empty( $all['enabled'] ) ) {
+			$all['active'] = $environment;
+			update_option( AOUWAL_Environment::OPTION, $all, false );
+		}
+
+		$redirect = wp_get_referer();
+		if ( ! $redirect ) {
+			$redirect = add_query_arg(
+				array(
+					'page' => 'aouwal-static-site-export',
+					'tab'  => 'settings',
+				),
+				admin_url( 'admin.php' )
+			);
+		}
+
+		wp_safe_redirect( $redirect );
+		exit;
+	}
+
+	/**
+	 * Promote a finished staging build to production without crawling again.
+	 *
+	 * @return void
+	 */
+	public function promote_export() {
+		check_admin_referer( 'aouwal_promote' );
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_die( esc_html__( 'You do not have permission to do this.', 'aouwal-static-site-export' ), 403 );
+		}
+
+		$job_id = isset( $_REQUEST['job_id'] ) ? sanitize_text_field( wp_unslash( $_REQUEST['job_id'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- The nonce is checked above.
+		if ( 1 !== preg_match( '/^[a-f0-9]{20}$/', $job_id ) ) {
+			wp_die( esc_html__( 'Export job not found.', 'aouwal-static-site-export' ), 404 );
+		}
+
+		$exporter = new AOUWAL_Exporter();
+		$result   = $exporter->promote( $job_id, ! empty( $_REQUEST['deploy'] ) );
+
+		set_transient(
+			'aouwal_promote_notice_' . get_current_user_id(),
+			is_wp_error( $result )
+				? array(
+					'ok'      => false,
+					'message' => $result->get_error_message(),
+				)
+				: array(
+					'ok'      => true,
+					'message' => isset( $result['message'] ) ? (string) $result['message'] : __( 'Build promoted to production.', 'aouwal-static-site-export' ),
+				),
+			60
+		);
+
+		wp_safe_redirect(
+			add_query_arg(
+				array(
+					'page' => 'aouwal-static-site-export',
+					'tab'  => 'export',
+				),
+				admin_url( 'admin.php' )
+			)
+		);
+		exit;
 	}
 
 	/**

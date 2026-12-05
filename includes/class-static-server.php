@@ -111,7 +111,7 @@ class AOUWAL_Static_Server {
 			return;
 		}
 
-		$job  = AOUWAL_Exporter::latest_done_job();
+		$job  = AOUWAL_Exporter::latest_done_job( AOUWAL_Environment::active() );
 		$root = $job ? untrailingslashit( wp_normalize_path( (string) $job['output_dir'] ) ) : '';
 		if ( ! $job || ! is_dir( $root ) ) {
 			return;
@@ -480,7 +480,7 @@ class AOUWAL_Static_Server {
 	 * @return array{pages:int,files:int,bytes:int}|null
 	 */
 	public static function stats() {
-		$job = AOUWAL_Exporter::latest_done_job();
+		$job = AOUWAL_Exporter::latest_done_job( AOUWAL_Environment::active() );
 		if ( ! $job || empty( $job['output_dir'] ) || ! is_dir( (string) $job['output_dir'] ) ) {
 			return null;
 		}
@@ -555,7 +555,7 @@ class AOUWAL_Static_Server {
 	 * @return bool
 	 */
 	public static function purge_cache() {
-		$job = AOUWAL_Exporter::latest_done_job();
+		$job = AOUWAL_Exporter::latest_done_job( AOUWAL_Environment::active() );
 		if ( ! $job || empty( $job['output_dir'] ) ) {
 			return false;
 		}
@@ -627,7 +627,7 @@ class AOUWAL_Static_Server {
 			return;
 		}
 
-		$job = AOUWAL_Exporter::latest_done_job();
+		$job = AOUWAL_Exporter::latest_done_job( AOUWAL_Environment::active() );
 		if ( ! $job ) {
 			return;
 		}

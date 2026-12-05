@@ -11,11 +11,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-$aouwal_jobs = get_option( AOUWAL_Exporter::JOBS_OPTION, array() );
-$aouwal_last = null;
-if ( is_array( $aouwal_jobs ) && ! empty( $aouwal_jobs ) ) {
-	$aouwal_last = end( $aouwal_jobs );
-}
+$aouwal_last         = AOUWAL_Exporter::latest_done_job( AOUWAL_Environment::active() );
 $aouwal_download_url = '';
 if ( $aouwal_last && ! empty( $aouwal_last['id'] ) ) {
 	$aouwal_exporter     = new AOUWAL_Exporter();
@@ -35,7 +31,7 @@ if ( empty( $aouwal_uploads['error'] ) && ! empty( $aouwal_uploads['baseurl'] ) 
 $aouwal_deploy      = AOUWAL_Deploy::all();
 $aouwal_targets_map = AOUWAL_Deploy::targets();
 $aouwal_targets     = AOUWAL_Deploy::enabled_targets();
-$aouwal_can_deploy  = $aouwal_last && isset( $aouwal_last['phase'] ) && AOUWAL_Exporter::PHASE_DONE === $aouwal_last['phase'];
+$aouwal_can_deploy  = (bool) $aouwal_last;
 
 $aouwal_deploy_url = add_query_arg(
 	array(
@@ -80,7 +76,7 @@ if ( '' !== $aouwal_active_target ) {
 				<code><?php echo esc_html( $aouwal_last['id'] ); ?></code>
 			</p>
 		<?php else : ?>
-			<p class="description"><?php esc_html_e( 'No export yet. Run an export from the Export tab first.', 'aouwal-static-site-export' ); ?></p>
+			<p class="description"><?php esc_html_e( 'No finished export for this environment yet. Run an export from the Export tab first.', 'aouwal-static-site-export' ); ?></p>
 		<?php endif; ?>
 	</section>
 
@@ -94,6 +90,18 @@ if ( '' !== $aouwal_active_target ) {
 		<p class="description">
 			<?php esc_html_e( 'Push the finished export to a host from this screen. Deployment targets are off by default, so nothing is sent anywhere until you enable one, test the connection and save a token.', 'aouwal-static-site-export' ); ?>
 		</p>
+		<?php if ( AOUWAL_Environment::is_enabled() ) : ?>
+			<p class="description aouwal-deploy-environment">
+				<span class="aouwal-badge aouwal-env-<?php echo esc_attr( AOUWAL_Environment::active() ); ?>"><?php echo esc_html( AOUWAL_Environment::label( AOUWAL_Environment::active() ) ); ?></span>
+				<?php
+				printf(
+					/* translators: %s: active environment name. */
+					esc_html__( 'These credentials and enabled targets belong to %s only. A build from the other environment is refused until it is promoted.', 'aouwal-static-site-export' ),
+					esc_html( AOUWAL_Environment::label( AOUWAL_Environment::active() ) )
+				);
+				?>
+			</p>
+		<?php endif; ?>
 
 		<div class="aouwal-deploy-targets-grid">
 			<?php foreach ( $aouwal_targets_map as $aouwal_key => $aouwal_target ) : ?>

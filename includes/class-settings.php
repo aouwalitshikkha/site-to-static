@@ -123,7 +123,9 @@ class AOUWAL_Settings {
 		if ( ! is_array( $saved ) ) {
 			$saved = array();
 		}
-		return wp_parse_args( $saved, self::defaults() );
+		$all = wp_parse_args( $saved, self::defaults() );
+
+		return class_exists( 'AOUWAL_Environment' ) ? AOUWAL_Environment::apply( $all ) : $all;
 	}
 
 	/**
@@ -370,6 +372,21 @@ class AOUWAL_Settings {
 			} else {
 				$out['auth_pass'] = (string) $encrypted;
 			}
+		}
+
+		// While staging is active the same fields edit the staging profile, so
+		// the production values stay untouched. Shared settings still save to
+		// the base option in both environments.
+		if ( class_exists( 'AOUWAL_Environment' ) && AOUWAL_Environment::is_enabled() && AOUWAL_Environment::is_staging() ) {
+			$base    = AOUWAL_Environment::base_settings();
+			$staging = array();
+			foreach ( AOUWAL_Environment::scoped_keys() as $key ) {
+				if ( array_key_exists( $key, $out ) ) {
+					$staging[ $key ] = $out[ $key ];
+					$out[ $key ]     = array_key_exists( $key, $base ) ? $base[ $key ] : '';
+				}
+			}
+			AOUWAL_Environment::store_staging( $staging );
 		}
 
 		return wp_parse_args( $out, $d );

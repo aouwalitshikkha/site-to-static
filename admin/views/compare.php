@@ -7,8 +7,9 @@
 
 defined( 'ABSPATH' ) || exit;
 
-$aouwal_jobs = AOUWAL_Export_Inspector::jobs();
-$aouwal_done = array_values(
+$aouwal_jobs   = AOUWAL_Export_Inspector::jobs();
+$aouwal_env_on = AOUWAL_Environment::is_enabled();
+$aouwal_done   = array_values(
 	array_filter(
 		$aouwal_jobs,
 		function ( $job ) {
@@ -33,7 +34,7 @@ $aouwal_done = array_values(
 				<span><?php esc_html_e( 'Export A', 'aouwal-static-site-export' ); ?></span>
 				<select id="aouwal-compare-a">
 					<?php foreach ( $aouwal_done as $aouwal_index => $aouwal_job ) : ?>
-						<option value="<?php echo esc_attr( $aouwal_job['id'] ); ?>" <?php selected( 0, $aouwal_index ); ?>><?php echo esc_html( '#' . substr( $aouwal_job['id'], 0, 8 ) . ' — ' . ( '' !== $aouwal_job['finished'] ? $aouwal_job['finished'] : $aouwal_job['started'] ) ); ?></option>
+						<option value="<?php echo esc_attr( $aouwal_job['id'] ); ?>" <?php selected( 0, $aouwal_index ); ?>><?php echo esc_html( '#' . substr( $aouwal_job['id'], 0, 8 ) . ' — ' . ( '' !== $aouwal_job['finished'] ? $aouwal_job['finished'] : $aouwal_job['started'] ) . ( $aouwal_env_on ? ' [' . AOUWAL_Environment::label( $aouwal_job['environment'] ) . ']' : '' ) ); ?></option>
 					<?php endforeach; ?>
 				</select>
 			</label>
@@ -41,7 +42,7 @@ $aouwal_done = array_values(
 				<span><?php esc_html_e( 'Export B', 'aouwal-static-site-export' ); ?></span>
 				<select id="aouwal-compare-b">
 					<?php foreach ( $aouwal_done as $aouwal_index => $aouwal_job ) : ?>
-						<option value="<?php echo esc_attr( $aouwal_job['id'] ); ?>" <?php selected( 1, $aouwal_index ); ?>><?php echo esc_html( '#' . substr( $aouwal_job['id'], 0, 8 ) . ' — ' . ( '' !== $aouwal_job['finished'] ? $aouwal_job['finished'] : $aouwal_job['started'] ) ); ?></option>
+						<option value="<?php echo esc_attr( $aouwal_job['id'] ); ?>" <?php selected( 1, $aouwal_index ); ?>><?php echo esc_html( '#' . substr( $aouwal_job['id'], 0, 8 ) . ' — ' . ( '' !== $aouwal_job['finished'] ? $aouwal_job['finished'] : $aouwal_job['started'] ) . ( $aouwal_env_on ? ' [' . AOUWAL_Environment::label( $aouwal_job['environment'] ) . ']' : '' ) ); ?></option>
 					<?php endforeach; ?>
 				</select>
 			</label>

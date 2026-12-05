@@ -221,13 +221,14 @@ class AOUWAL_Export_State {
 		$theme = wp_get_theme();
 
 		$parts = array(
-			'plugin'    => AOUWAL_VERSION,
-			'wp'        => (string) get_bloginfo( 'version' ),
-			'theme'     => get_stylesheet() . ':' . (string) $theme->get( 'Version' ),
-			'home'      => home_url( '/' ),
-			'site'      => site_url( '/' ),
-			'permalink' => (string) get_option( 'permalink_structure' ),
-			'front'     => implode(
+			'plugin'      => AOUWAL_VERSION,
+			'wp'          => (string) get_bloginfo( 'version' ),
+			'theme'       => get_stylesheet() . ':' . (string) $theme->get( 'Version' ),
+			'home'        => home_url( '/' ),
+			'site'        => site_url( '/' ),
+			'permalink'   => (string) get_option( 'permalink_structure' ),
+			'environment' => AOUWAL_Environment::active() . ':' . (int) AOUWAL_Environment::is_enabled(),
+			'front'       => implode(
 				':',
 				array(
 					(string) get_option( 'show_on_front' ),
@@ -235,7 +236,7 @@ class AOUWAL_Export_State {
 					(string) get_option( 'page_for_posts' ),
 				)
 			),
-			'settings'  => array(
+			'settings'    => array(
 				'post_types'                => array_values( (array) AOUWAL_Settings::get( 'post_types', array() ) ),
 				'include_taxonomies'        => (int) AOUWAL_Settings::get( 'include_taxonomies' ),
 				'include_authors'           => (int) AOUWAL_Settings::get( 'include_authors' ),
@@ -247,6 +248,11 @@ class AOUWAL_Export_State {
 				'rewrite_uploads_path'      => (int) AOUWAL_Settings::get( 'rewrite_uploads_path' ),
 				'uploads_path'              => (string) AOUWAL_Settings::get( 'uploads_path' ),
 				'public_url'                => (string) AOUWAL_Settings::get( 'public_url' ),
+				'crawl_origin'              => (string) AOUWAL_Settings::get( 'crawl_origin' ),
+				'request_timeout'           => (int) AOUWAL_Settings::get( 'request_timeout' ),
+				'request_delay'             => (int) AOUWAL_Settings::get( 'request_delay' ),
+				'tls_mode'                  => (string) AOUWAL_Settings::get( 'tls_mode' ),
+				'auth_user'                 => (string) AOUWAL_Settings::get( 'auth_user' ),
 				'additional_urls'           => (string) AOUWAL_Settings::get( 'additional_urls' ),
 				'exclude_urls'              => (string) AOUWAL_Settings::get( 'exclude_urls' ),
 				'url_rules'                 => (string) AOUWAL_Settings::get( 'url_rules' ),
@@ -288,7 +294,7 @@ class AOUWAL_Export_State {
 				'page_404'                  => (string) AOUWAL_Settings::get( 'page_404' ),
 				'show_credit'               => AOUWAL_Brand::should_include() ? 1 : 0,
 			),
-			'template'  => array(
+			'template'    => array(
 				'stylesheet'      => get_stylesheet(),
 				'template'        => get_template(),
 				'blogname'        => (string) get_option( 'blogname' ),

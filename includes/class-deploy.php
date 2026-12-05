@@ -114,6 +114,18 @@ class AOUWAL_Deploy {
 	protected static $lock_at = 0;
 
 	/**
+	 * Deployment settings option for the active environment.
+	 *
+	 * Production keeps the historical option name; staging has its own option
+	 * so credentials and enabled targets never cross environments.
+	 *
+	 * @return string
+	 */
+	public static function option_name() {
+		return class_exists( 'AOUWAL_Environment' ) ? AOUWAL_Environment::deploy_option_name() : self::OPTION;
+	}
+
+	/**
 	 * Default deployment settings.
 	 *
 	 * @return array
@@ -173,7 +185,7 @@ class AOUWAL_Deploy {
 			return self::$preview;
 		}
 
-		$saved = get_option( self::OPTION, array() );
+		$saved = get_option( self::option_name(), array() );
 		if ( ! is_array( $saved ) ) {
 			$saved = array();
 		}
@@ -636,6 +648,11 @@ class AOUWAL_Deploy {
 		$map   = array();
 		$known = self::targets();
 
+		$job         = ( new AOUWAL_Exporter() )->get_job( $job_id );
+		$environment = ( is_array( $job ) && class_exists( 'AOUWAL_Environment' ) )
+			? AOUWAL_Environment::job_environment( $job )
+			: 'production';
+
 		foreach ( $results as $row ) {
 			if ( empty( $row['ok'] ) || empty( $row['target'] ) || ! isset( $known[ $row['target'] ] ) ) {
 				continue;
@@ -682,6 +699,7 @@ class AOUWAL_Deploy {
 				'id'          => $id,
 				'target'      => $target,
 				'job_id'      => (string) $job_id,
+				'environment' => $environment,
 				'time'        => current_time( 'mysql' ),
 				'reference'   => $ref,
 				'tree'        => isset( $row['tree'] ) ? (string) $row['tree'] : '',
@@ -1672,6 +1690,30 @@ class AOUWAL_Deploy {
 		$targets = array_values( array_intersect( (array) $targets, $enabled ) );
 		if ( empty( $targets ) ) {
 			return array();
+		}
+
+		$exporter = new AOUWAL_Exporter();
+		$job      = $exporter->get_job( $job_id );
+		if ( ! $job ) {
+			return array( self::fail_result( 'deploy', __( 'Export job not found.', 'aouwal-static-site-export' ) ) );
+		}
+
+		if ( class_exists( 'AOUWAL_Environment' ) ) {
+			$job_env     = AOUWAL_Environment::job_environment( (array) $job );
+			$current_env = AOUWAL_Environment::deploy_environment();
+			if ( $job_env !== $current_env ) {
+				return array(
+					self::fail_result(
+						'deploy',
+						sprintf(
+							/* translators: 1: build environment, 2: active environment. */
+							__( 'This export was built for %1$s. Switch the active environment to %1$s, or promote the build to %2$s before deploying.', 'aouwal-static-site-export' ),
+							AOUWAL_Environment::label( $job_env ),
+							AOUWAL_Environment::label( $current_env )
+						)
+					),
+				);
+			}
 		}
 
 		$lock = self::lock_key( $job_id );
