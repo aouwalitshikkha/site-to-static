@@ -4,7 +4,7 @@ Tags: static site generator, static html, cloudflare pages, jamstack, netlify
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 2.1.0
+Stable tag: 2.1.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -435,6 +435,10 @@ From the command line, run `wp aouwal-static-export retry`. Add `--batch=5` to l
 * Older releases: see the full changelog at https://github.com/aouwalitshikkha/site-to-static/blob/main/changelog.md
 
 == Upgrade Notice ==
+
+= 2.1.1 =
+
+Fixes the Redirection import to write only plain URL redirects, Static mode paths such as /wp2/, an orphan branch on a failed GitHub default-branch lookup, and GitHub rate-limit errors. Recommended for Redirection, Static mode and GitHub deployment users.
 
 = 2.1.0 =
 
