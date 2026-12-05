@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-05T10:40:06+01:00\n"
+"POT-Creation-Date: 2026-12-05T10:52:44+01:00\n"
 "Project-Id-Version: Aouwal Static Site Export 2.1.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/aouwal-static-site-export\n"
 "X-Domain: aouwal-static-site-export\n"
@@ -238,6 +238,10 @@ msgstr ""
 #: includes/class-exporter.php:1496
 #: includes/class-exporter.php:1545
 #: includes/class-exporter.php:2397
+#: includes/class-rest-api.php:262
+#: includes/class-rest-api.php:305
+#: includes/class-rest-api.php:369
+#: includes/class-rest-api.php:433
 msgid "Export job not found."
 msgstr ""
 
@@ -729,6 +733,7 @@ msgstr ""
 
 #: admin/class-admin.php:764
 #: includes/class-deploy.php:729
+#: includes/class-rest-api.php:377
 msgid "That deployment target is not enabled."
 msgstr ""
 
@@ -3037,6 +3042,7 @@ msgstr ""
 #: includes/class-deploy.php:2124
 #: includes/class-deploy.php:2306
 #: includes/class-deploy.php:2577
+#: includes/class-rest-api.php:372
 msgid "Only a finished export can be deployed."
 msgstr ""
 
@@ -3849,6 +3855,14 @@ msgstr ""
 #: includes/class-redirects.php:506
 #, php-format
 msgid "Line %1$d: duplicate source %2$s, skipped."
+msgstr ""
+
+#: includes/class-rest-api.php:380
+msgid "No deployment target is enabled."
+msgstr ""
+
+#: includes/class-rest-api.php:413
+msgid "The publication ID is not valid."
 msgstr ""
 
 #: includes/class-scheduler.php:108

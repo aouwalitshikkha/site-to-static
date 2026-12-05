@@ -60,6 +60,7 @@ You keep WordPress as the editing tool and publish the result as a static site.
 * **Static mode**: Serves the last export from WordPress, with a maximum age.
 * **Pause, resume, cancel**: Stops and continues a crawl without losing finished pages.
 * **WP-CLI**: Full automation of export, history and deployment.
+* **REST API**: Start, advance, pause, cancel, list, deploy, roll back and verify exports from `aouwal-static-export/v1` under `/wp-json/`.
 * **Additional URLs**: Include pages that are not in the WordPress URL set.
 * **URL exclusions**: Skip paths, prefixes or patterns.
 * **Redirect files**: `_redirects` and `_headers` for Cloudflare Pages and Netlify.
@@ -361,6 +362,10 @@ The import is read-only: the plugin's data is never changed. Only rules with the
 
 Settings > Output also has a Custom redirects box. One rule per line: `source destination [status]`. The status defaults to 301 and accepts 301, 302, 303, 307 and 308. A line starting with `#` is a comment, and `*` with `:splat` wildcards are converted for Apache and nginx. Invalid lines are rejected with the line number, duplicate sources are skipped, and "Import old slugs from post meta" adds a 301 from each `_wp_old_slug` to the current permalink. "Disable built-in redirects" leaves only the custom, imported and old-slug rules.
 
+= Is there a REST API for exports and deployments? =
+
+Yes. The plugin registers `aouwal-static-export/v1` under `/wp-json/`, protected by `manage_options`. Start an export with `POST /export`, then call `POST /export/{job_id}/batch` until `phase` is `done`; each call processes one bounded chunk. `GET /status`, `GET /exports`, `POST /export/{job_id}/pause`, `resume` and `cancel`, `POST /exports/{job_id}/deploy`, `POST /exports/{job_id}/rollback` and `GET /verify/{job_id}` cover the rest. Use an application password or a cookie with an `X-WP-Nonce` header. A full reference with curl examples is at https://github.com/aouwalitshikkha/site-to-static/blob/main/docs/rest-api.md. A deployment still runs in one request, so use WP-CLI for the first push of a very large site until resumable deploys ship.
+
 = Can I pause or cancel an export that is already running? =
 
 Yes. The Export screen shows Pause and Cancel buttons while an export runs. Pause stops at the end of the current batch and keeps every page and asset already written, so Resume can continue from the next pending URL. Cancel stops the export and deletes the partial output folder and any ZIP, so a wrong or failed export leaves nothing on disk.
@@ -415,6 +420,7 @@ From the command line, run `wp aouwal-static-export retry`. Add `--batch=5` to l
 * New: sitemap.xml includes lastmod for posts, pages, archives and the home page, from post_modified_gmt, so search engines can prioritize updated content.
 * Fix: changed-only exports and Static mode now react to menu, widget, Customizer, theme and plugin changes. The export signature includes menus, widget options, theme mods and site identity, and Static mode purges the served copy and schedules a rebuild on those changes.
 * New: custom redirect rules in Settings, a toggle to disable the built-in redirects, and an import of old post slugs as 301s. Rules validate per line with the line number, apply to _redirects, .htaccess and the nginx snippet, and duplicate sources are skipped.
+* New: a documented REST API under `aouwal-static-export/v1` for starting and advancing exports, status, history, deploy, rollback and verify, authenticated with application passwords or a REST nonce.
 
 = 2.1.1 =
 
