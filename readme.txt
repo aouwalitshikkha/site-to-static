@@ -66,6 +66,7 @@ You keep WordPress as the editing tool and publish the result as a static site.
 * **REST API**: Start, advance, pause, cancel, list, deploy, roll back and verify exports from `aouwal-static-export/v1` under `/wp-json/`.
 * **Additional URLs**: Include pages that are not in the WordPress URL set.
 * **URL exclusions**: Skip paths, prefixes or patterns.
+* **URL rules**: Ordered include and exclude rules by exact URL, prefix, glob, regex, query string, host or file extension, with a test box and per-rule counts.
 * **Redirect files**: `_redirects` and `_headers` for Cloudflare Pages and Netlify.
 * **Manifest icons**: Web app manifest icons are localized like other assets.
 * **Responsive images**: `srcset`, `sizes` and `picture`/`source` kept and rewritten.
@@ -299,6 +300,10 @@ The direct upload API only works with a Pages project that is not connected to G
 
 The other limits are 20,000 files per deployment and 25 MB per file. The plugin checks both before uploading and reports which file is too large.
 
+= Can I include or exclude URLs with ordered rules? =
+
+Yes. Settings > Assets & URLs > URL rules takes one rule per line: `include` or `exclude`, then a type, then a value. Types are `exact`, `prefix`, `glob` (`*` and `?`), `regex`, `query` (a key glob, bare key or key=value), `host`, `ext` and `contains`. The first matching rule wins, so put an `include contains /private/kept/` exception above the `exclude prefix /private/` rule that would otherwise remove it. A URL that matches no rule is exported. The Test rules box explains which rule matched an unsaved URL, and the settings summary shows included, excluded, duplicate and per-rule counts from the last export. Existing Additional URLs and Exclude URLs values are converted into rules on the first save and keep working until then. Excluded URLs never enter the queue, so they are also absent from sitemap.xml and llms.txt. Query-string URLs are excluded deliberately: the static writer drops the query string, so two variants would overwrite one file.
+
 = Can I send webhooks when an export or a deployment finishes? =
 
 Yes. Add an endpoint under Deploy > Webhooks and pick the events you want: export started, completed, finished with errors, skipped, paused or cancelled, deployment succeeded or failed, and publication rolled back. Each request is a JSON body signed with `X-Aouwal-Signature: sha256=HMAC` using your secret, so the receiver can verify it before trusting the message. Delivery runs on WP-Cron with timeouts, bounded retries and no redirects, and the last delivery status is shown on the endpoint. The full guide is at https://github.com/aouwalitshikkha/site-to-static/blob/main/docs/webhooks.md.
@@ -446,6 +451,7 @@ From the command line, run `wp aouwal-static-export retry`. Add `--batch=5` to l
 * New: WooCommerce compatibility guidance and a one-click preset that enables the product post type and excludes cart, checkout, account, order and search pages.
 * New: a Generic REST deployment target that sends a JSON manifest, the finished ZIP or a custom JSON body to your own endpoint, with encrypted credentials, custom headers, success codes, retries and a test request.
 * New: signed webhooks for export and deployment events, with one screen per endpoint, HMAC-SHA256 signatures, custom headers, timeouts, retries, a test event and the last delivery status. Delivery runs on WP-Cron so a slow receiver never blocks an export.
+* New: ordered URL rules with include and exclude actions for exact URLs, prefixes, globs, regular expressions, query strings, hosts and file extensions. The first match wins, a test box explains the match, the last export shows included, excluded, duplicate and per-rule counts, and the old Additional URLs and Exclude URLs lists migrate into rules.
 
 = 2.1.1 =
 

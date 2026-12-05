@@ -114,6 +114,68 @@ unset( $aouwal_post_types['attachment'] );
 				<?php endif; ?>
 			</td>
 		</tr>
+		<tr>
+			<th scope="row"><label for="aouwal_url_rules"><?php esc_html_e( 'URL rules', 'aouwal-static-site-export' ); ?></label></th>
+			<td>
+				<?php
+				$aouwal_jobs       = get_option( AOUWAL_Exporter::JOBS_OPTION, array() );
+				$aouwal_last_job   = is_array( $aouwal_jobs ) && ! empty( $aouwal_jobs ) ? end( $aouwal_jobs ) : null;
+				$aouwal_rule_stats = ( $aouwal_last_job && isset( $aouwal_last_job['discover']['rules'] ) && is_array( $aouwal_last_job['discover']['rules'] ) ) ? $aouwal_last_job['discover']['rules'] : array();
+				$aouwal_rule_dupes = ( $aouwal_last_job && isset( $aouwal_last_job['discover']['duplicates'] ) ) ? (int) $aouwal_last_job['discover']['duplicates'] : 0;
+				?>
+				<textarea class="large-text code" rows="7" id="aouwal_url_rules" name="aouwal_settings[url_rules]" placeholder="exclude prefix /private/&#10;exclude query utm_*&#10;include exact /about/"><?php echo esc_textarea( $aouwal['url_rules'] ); ?></textarea>
+				<p class="description">
+					<?php esc_html_e( 'One rule per line. The first matching rule wins; a URL that matches no rule is exported. Format: include or exclude, then a type, then a value. The old Additional URLs and Exclude URLs lists are converted into rules on the first save.', 'aouwal-static-site-export' ); ?>
+				</p>
+				<details class="aouwal-rule-help">
+					<summary><?php esc_html_e( 'Rule types and examples', 'aouwal-static-site-export' ); ?></summary>
+					<ul>
+						<li><code>exclude exact /about/</code> <?php esc_html_e( 'one path, with or without the trailing slash.', 'aouwal-static-site-export' ); ?></li>
+						<li><code>exclude prefix /private/</code> <?php esc_html_e( 'every path under a folder.', 'aouwal-static-site-export' ); ?></li>
+						<li><code>exclude glob /docs/draft-*</code> <?php esc_html_e( 'a path pattern; * and ? are supported.', 'aouwal-static-site-export' ); ?></li>
+						<li><code>exclude regex #^/tag/#i</code> <?php esc_html_e( 'a full regular expression with delimiters.', 'aouwal-static-site-export' ); ?></li>
+						<li><code>exclude query utm_*</code> <?php esc_html_e( 'a query key pattern, a bare key, or key=value.', 'aouwal-static-site-export' ); ?></li>
+						<li><code>exclude ext .pdf</code> <?php esc_html_e( 'a file extension.', 'aouwal-static-site-export' ); ?></li>
+						<li><code>exclude host cdn.example.com</code> <?php esc_html_e( 'a host, exact or with a leading *.', 'aouwal-static-site-export' ); ?></li>
+						<li><code>include contains /kept/</code> <?php esc_html_e( 'a plain substring, for an exception under an excluded folder.', 'aouwal-static-site-export' ); ?></li>
+					</ul>
+				</details>
+
+				<div class="aouwal-rule-test">
+					<label for="aouwal_rule_test_url"><?php esc_html_e( 'Test rules', 'aouwal-static-site-export' ); ?></label>
+					<div class="aouwal-rule-test-row">
+						<input type="text" id="aouwal_rule_test_url" class="regular-text code" placeholder="<?php echo esc_attr( home_url( '/sample-page/' ) ); ?>" />
+						<button type="button" class="button" id="aouwal_rule_test_button"><?php esc_html_e( 'Test URL', 'aouwal-static-site-export' ); ?></button>
+					</div>
+					<p class="description"><?php esc_html_e( 'Uses the rules currently in the box, including unsaved edits.', 'aouwal-static-site-export' ); ?></p>
+					<div id="aouwal_rule_test_result" class="aouwal-rule-result" aria-live="polite"></div>
+				</div>
+
+				<?php if ( ! empty( $aouwal_rule_stats['evaluated'] ) ) : ?>
+					<div class="aouwal-rule-summary">
+						<p>
+							<strong><?php esc_html_e( 'Last export', 'aouwal-static-site-export' ); ?></strong>
+							<?php
+							printf(
+								/* translators: 1: included URLs, 2: excluded URLs, 3: duplicate URLs. */
+								esc_html__( '%1$d included, %2$d excluded, %3$d duplicate(s).', 'aouwal-static-site-export' ),
+								(int) $aouwal_rule_stats['included'],
+								(int) $aouwal_rule_stats['excluded'],
+								(int) $aouwal_rule_dupes
+							);
+							?>
+						</p>
+						<?php if ( ! empty( $aouwal_rule_stats['by_rule'] ) ) : ?>
+							<ul>
+								<?php foreach ( $aouwal_rule_stats['by_rule'] as $aouwal_rule_line => $aouwal_rule_count ) : ?>
+									<li><code><?php echo esc_html( (string) $aouwal_rule_line ); ?></code> <?php echo esc_html( sprintf( /* translators: %d: number of URLs removed by a rule. */ _n( 'removed %d URL', 'removed %d URLs', (int) $aouwal_rule_count, 'aouwal-static-site-export' ), (int) $aouwal_rule_count ) ); ?></li>
+								<?php endforeach; ?>
+							</ul>
+						<?php endif; ?>
+					</div>
+				<?php endif; ?>
+			</td>
+		</tr>
 	</table>
 
 	<h2><?php esc_html_e( 'Paths', 'aouwal-static-site-export' ); ?></h2>

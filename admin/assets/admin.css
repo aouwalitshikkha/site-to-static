@@ -1777,3 +1777,91 @@
 .aouwal-webhooks .aouwal-card-head {
 	margin-bottom: 14px;
 }
+
+/* URL rules */
+.aouwal-rule-help {
+	margin: 8px 0 12px;
+}
+
+.aouwal-rule-help summary {
+	color: #4f46e5;
+	cursor: pointer;
+	font-weight: 600;
+}
+
+.aouwal-rule-help ul {
+	list-style: disc;
+	margin: 8px 0 0 20px;
+}
+
+.aouwal-rule-help li {
+	margin: 3px 0;
+}
+
+.aouwal-rule-test {
+	background: #f8fafc;
+	border: 1px solid #e2e8f0;
+	border-radius: 12px;
+	margin-top: 14px;
+	max-width: 760px;
+	padding: 14px 16px;
+}
+
+.aouwal-rule-test > label {
+	display: block;
+	font-weight: 600;
+	margin-bottom: 8px;
+}
+
+.aouwal-rule-test-row {
+	align-items: center;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+}
+
+.aouwal-rule-test-row .regular-text {
+	flex: 1 1 320px;
+}
+
+.aouwal-rule-result {
+	border-radius: 8px;
+	font-weight: 600;
+	margin-top: 10px;
+	padding: 8px 10px;
+}
+
+.aouwal-rule-result:empty {
+	display: none;
+}
+
+.aouwal-rule-result.is-include {
+	background: #ecfdf5;
+	color: #047857;
+}
+
+.aouwal-rule-result.is-exclude {
+	background: #fef2f2;
+	color: #b91c1c;
+}
+
+.aouwal-rule-result.is-error {
+	background: #fff7ed;
+	color: #c2410c;
+}
+
+.aouwal-rule-result.is-loading {
+	background: #eef2ff;
+	color: #3730a3;
+}
+
+.aouwal-rule-summary {
+	border-top: 1px solid #e2e8f0;
+	margin-top: 14px;
+	padding-top: 10px;
+}
+
+.aouwal-rule-summary ul {
+	list-style: disc;
+	margin: 6px 0 0 20px;
+}

@@ -13,17 +13,17 @@ defined( 'ABSPATH' ) || exit;
 class AOUWAL_URL_Discovery {
 
 	/**
-	 * Exclude patterns.
+	 * Ordered URL rules.
 	 *
-	 * @var string[]
+	 * @var AOUWAL_URL_Rules
 	 */
-	protected $excludes;
+	protected $rules;
 
 	/**
 	 * Constructor.
 	 */
 	public function __construct() {
-		$this->excludes = AOUWAL_Settings::exclude_urls();
+		$this->rules = new AOUWAL_URL_Rules();
 	}
 
 	/**
@@ -80,6 +80,8 @@ class AOUWAL_URL_Discovery {
 
 		$urls = array_map( array( $this, 'normalize' ), $urls );
 		$urls = array_filter( $urls );
+
+		$this->rules->reset_stats();
 		$urls = array_values( array_unique( $urls ) );
 
 		return array_values( array_filter( $urls, array( $this, 'is_allowed' ) ) );
@@ -159,6 +161,8 @@ class AOUWAL_URL_Discovery {
 		$items  = array();
 		$type   = isset( $task['type'] ) ? (string) $task['type'] : '';
 
+		$this->rules->reset_stats();
+
 		if ( 'posts' === $type ) {
 			$post_type = isset( $task['post_type'] ) ? (string) $task['post_type'] : 'post';
 			$ids       = get_posts(
@@ -192,6 +196,7 @@ class AOUWAL_URL_Discovery {
 				'items'  => $items,
 				'done'   => count( $ids ) < $limit,
 				'cursor' => $cursor + count( $ids ),
+				'rules'  => $this->rules->stats(),
 			);
 		}
 
@@ -226,6 +231,7 @@ class AOUWAL_URL_Discovery {
 				'items'  => $items,
 				'done'   => true,
 				'cursor' => 0,
+				'rules'  => $this->rules->stats(),
 			);
 		}
 
@@ -240,6 +246,7 @@ class AOUWAL_URL_Discovery {
 				'items'  => $items,
 				'done'   => true,
 				'cursor' => 0,
+				'rules'  => $this->rules->stats(),
 			);
 		}
 
@@ -247,6 +254,7 @@ class AOUWAL_URL_Discovery {
 			'items'  => array(),
 			'done'   => true,
 			'cursor' => 0,
+			'rules'  => $this->rules->stats(),
 		);
 	}
 
@@ -969,6 +977,15 @@ class AOUWAL_URL_Discovery {
 	}
 
 	/**
+	 * Rule counters from the last discover() or discover_chunk() call.
+	 *
+	 * @return array{evaluated:int,included:int,excluded:int,by_rule:array<string,int>}
+	 */
+	public function stats() {
+		return $this->rules->stats();
+	}
+
+	/**
 	 * Whether a URL passes exclusion rules.
 	 *
 	 * @param string $url URL.
@@ -984,20 +1001,6 @@ class AOUWAL_URL_Discovery {
 			return false;
 		}
 
-		foreach ( $this->excludes as $pattern ) {
-			if ( '' === $pattern ) {
-				continue;
-			}
-			if ( strlen( $pattern ) > 2 && '/' === $pattern[0] && '/' === substr( $pattern, -1 ) ) {
-				$regex = substr( $pattern, 1, -1 );
-				if ( @preg_match( '#' . str_replace( '#', '\\#', $regex ) . '#i', $url ) ) { // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
-					return false;
-				}
-			} elseif ( false !== stripos( $url, $pattern ) ) {
-				return false;
-			}
-		}
-
-		return true;
+		return $this->rules->is_allowed( $url );
 	}
 }

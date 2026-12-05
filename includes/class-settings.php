@@ -65,6 +65,7 @@ class AOUWAL_Settings {
 			'public_url'                => '',
 			'additional_urls'           => '',
 			'exclude_urls'              => '',
+			'url_rules'                 => '',
 			'request_timeout'           => 60,
 			'request_delay'             => 0,
 			'retry_count'               => 2,
@@ -310,6 +311,21 @@ class AOUWAL_Settings {
 		$out['public_url']      = isset( $input['public_url'] ) ? esc_url_raw( trim( (string) $input['public_url'] ) ) : '';
 		$out['additional_urls'] = isset( $input['additional_urls'] ) ? sanitize_textarea_field( (string) $input['additional_urls'] ) : '';
 		$out['exclude_urls']    = isset( $input['exclude_urls'] ) ? sanitize_textarea_field( (string) $input['exclude_urls'] ) : '';
+
+		$rules_input = isset( $input['url_rules'] ) ? (string) $input['url_rules'] : '';
+		$rules_clean = AOUWAL_URL_Rules::sanitize_text( $rules_input );
+
+		// Migrate the legacy lists the first time the new box is saved. An
+		// explicit rule list always wins, and clearing it brings the legacy
+		// lists back only while they still hold values.
+		if ( '' === $rules_clean && '' === trim( (string) self::get( 'url_rules', '' ) ) ) {
+			$legacy = AOUWAL_URL_Rules::legacy_text( $out['additional_urls'], $out['exclude_urls'] );
+			if ( '' !== $legacy ) {
+				$rules_clean = AOUWAL_URL_Rules::sanitize_text( $legacy );
+			}
+		}
+
+		$out['url_rules'] = $rules_clean;
 
 		$out['request_timeout'] = min( 120, max( 1, isset( $input['request_timeout'] ) ? (int) $input['request_timeout'] : $d['request_timeout'] ) );
 		$out['request_delay']   = min( 3000, max( 0, isset( $input['request_delay'] ) ? (int) $input['request_delay'] : $d['request_delay'] ) );

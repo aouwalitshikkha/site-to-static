@@ -41,6 +41,7 @@ function aouwal_asset_version( $relative ) {
 
 require_once AOUWAL_PLUGIN_DIR . 'includes/class-brand.php';
 require_once AOUWAL_PLUGIN_DIR . 'includes/class-settings.php';
+require_once AOUWAL_PLUGIN_DIR . 'includes/class-url-rules.php';
 require_once AOUWAL_PLUGIN_DIR . 'includes/class-network.php';
 require_once AOUWAL_PLUGIN_DIR . 'includes/class-rest-target.php';
 require_once AOUWAL_PLUGIN_DIR . 'includes/class-deploy.php';

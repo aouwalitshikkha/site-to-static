@@ -35,6 +35,7 @@ class AOUWAL_Admin {
 		add_action( 'wp_ajax_aouwal_cancel', array( $this, 'ajax_cancel' ) );
 		add_action( 'wp_ajax_aouwal_status', array( $this, 'ajax_status' ) );
 		add_action( 'wp_ajax_aouwal_retry', array( $this, 'ajax_retry' ) );
+		add_action( 'wp_ajax_aouwal_test_url_rules', array( $this, 'ajax_test_url_rules' ) );
 		add_action( 'wp_ajax_aouwal_deploy_test', array( $this, 'ajax_deploy_test' ) );
 		add_action( 'wp_ajax_aouwal_deploy_github_account', array( $this, 'ajax_deploy_github_account' ) );
 		add_action( 'wp_ajax_aouwal_deploy_cloudflare_account', array( $this, 'ajax_deploy_cloudflare_account' ) );
@@ -106,6 +107,20 @@ class AOUWAL_Admin {
 		}
 
 		wp_enqueue_style( 'aouwal-admin', AOUWAL_PLUGIN_URL . 'admin/assets/admin.css', array(), aouwal_asset_version( 'admin/assets/admin.css' ) );
+		wp_enqueue_script( 'aouwal-rules', AOUWAL_PLUGIN_URL . 'admin/assets/rules.js', array(), aouwal_asset_version( 'admin/assets/rules.js' ), true );
+		wp_localize_script(
+			'aouwal-rules',
+			'AOUWAL_RULES',
+			array(
+				'ajaxUrl' => admin_url( 'admin-ajax.php' ),
+				'nonce'   => wp_create_nonce( 'aouwal_ajax' ),
+				'i18n'    => array(
+					'testing'  => __( 'Testing URL rules...', 'aouwal-static-site-export' ),
+					'enterUrl' => __( 'Enter a URL to test first.', 'aouwal-static-site-export' ),
+					'failed'   => __( 'The rules could not be tested. Try again.', 'aouwal-static-site-export' ),
+				),
+			)
+		);
 		wp_enqueue_script( 'aouwal-admin', AOUWAL_PLUGIN_URL . 'admin/assets/export.js', array( 'jquery' ), aouwal_asset_version( 'admin/assets/export.js' ), true );
 		wp_localize_script(
 			'aouwal-admin',
@@ -820,6 +835,49 @@ class AOUWAL_Admin {
 		);
 		wp_safe_redirect( $redirect );
 		exit;
+	}
+
+	/**
+	 * Explain whether a URL passes the rules currently in the settings box.
+	 *
+	 * @return void
+	 */
+	public function ajax_test_url_rules() {
+		check_ajax_referer( 'aouwal_ajax', 'nonce' );
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_send_json_error( array( 'message' => __( 'You do not have permission to do this.', 'aouwal-static-site-export' ) ), 403 );
+		}
+
+		$url = isset( $_POST['url'] ) ? sanitize_text_field( wp_unslash( (string) $_POST['url'] ) ) : '';
+		if ( '' === $url || ! wp_parse_url( $url ) ) {
+			wp_send_json_error( array( 'message' => __( 'Enter a URL to test first.', 'aouwal-static-site-export' ) ), 400 );
+		}
+
+		// Unsaved rule text is parsed and validated by the rule engine.
+		$raw   = isset( $_POST['rules'] ) ? wp_unslash( (string) $_POST['rules'] ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+		$rules = new AOUWAL_URL_Rules( wp_check_invalid_utf8( $raw ) );
+		$match = $rules->evaluate( $url );
+
+		if ( 'default' === $match['action'] ) {
+			$message = __( 'Included: no rule matched this URL.', 'aouwal-static-site-export' );
+		} elseif ( 'include' === $match['action'] ) {
+			$message = sprintf(
+				/* translators: 1: rule number, 2: rule text. */
+				__( 'Included by rule %1$d: %2$s', 'aouwal-static-site-export' ),
+				(int) $match['index'],
+				$match['line']
+			);
+		} else {
+			$message = sprintf(
+				/* translators: 1: rule number, 2: rule text. */
+				__( 'Excluded by rule %1$d: %2$s', 'aouwal-static-site-export' ),
+				(int) $match['index'],
+				$match['line']
+			);
+		}
+
+		$match['message'] = $message;
+		wp_send_json_success( $match );
 	}
 
 	/**

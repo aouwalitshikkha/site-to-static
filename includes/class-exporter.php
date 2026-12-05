@@ -393,13 +393,20 @@ class AOUWAL_Exporter {
 			'reused'       => $reuse ? 1 : 0,
 			'heartbeat'    => time(),
 			'discover'     => array(
-				'tasks'    => $discovery->discovery_tasks(),
-				'task'     => 0,
-				'cursor'   => 0,
-				'urls'     => 0,
-				'estimate' => $discovery->estimate_total(),
-				'assets'   => false,
-				'done'     => false,
+				'tasks'      => $discovery->discovery_tasks(),
+				'task'       => 0,
+				'cursor'     => 0,
+				'urls'       => 0,
+				'estimate'   => $discovery->estimate_total(),
+				'assets'     => false,
+				'done'       => false,
+				'rules'      => array(
+					'evaluated' => 0,
+					'included'  => 0,
+					'excluded'  => 0,
+					'by_rule'   => array(),
+				),
+				'duplicates' => 0,
 			),
 			'finalize'     => array(
 				'stage'      => '404',
@@ -490,6 +497,12 @@ class AOUWAL_Exporter {
 
 		$inserted = $this->insert_items( $job_id, $urls, 'page', '', $meta );
 
+		$state['rules']      = $this->merge_rule_stats(
+			isset( $state['rules'] ) && is_array( $state['rules'] ) ? $state['rules'] : array(),
+			isset( $chunk['rules'] ) && is_array( $chunk['rules'] ) ? $chunk['rules'] : array()
+		);
+		$state['duplicates'] = ( isset( $state['duplicates'] ) ? (int) $state['duplicates'] : 0 ) + max( 0, count( $urls ) - (int) $inserted );
+
 		$state['urls']   = ( isset( $state['urls'] ) ? (int) $state['urls'] : 0 ) + $inserted;
 		$state['cursor'] = (int) $chunk['cursor'];
 		$finished        = ! empty( $chunk['done'] );
@@ -521,6 +534,36 @@ class AOUWAL_Exporter {
 				'estimate' => (int) ( isset( $job['discover']['estimate'] ) ? $job['discover']['estimate'] : 0 ),
 			),
 		);
+	}
+
+	/**
+	 * Add one discovery chunk's rule counters to the running totals.
+	 *
+	 * @param array $total Running totals.
+	 * @param array $chunk Chunk counters.
+	 * @return array
+	 */
+	protected function merge_rule_stats( array $total, array $chunk ) {
+		$total += array(
+			'evaluated' => 0,
+			'included'  => 0,
+			'excluded'  => 0,
+			'by_rule'   => array(),
+		);
+
+		foreach ( array( 'evaluated', 'included', 'excluded' ) as $key ) {
+			if ( isset( $chunk[ $key ] ) ) {
+				$total[ $key ] = (int) $total[ $key ] + (int) $chunk[ $key ];
+			}
+		}
+
+		if ( ! empty( $chunk['by_rule'] ) && is_array( $chunk['by_rule'] ) ) {
+			foreach ( $chunk['by_rule'] as $rule => $count ) {
+				$total['by_rule'][ $rule ] = ( isset( $total['by_rule'][ $rule ] ) ? (int) $total['by_rule'][ $rule ] : 0 ) + (int) $count;
+			}
+		}
+
+		return $total;
 	}
 
 	/**
@@ -1144,6 +1187,12 @@ class AOUWAL_Exporter {
 			);
 		}
 
+		$rules_stats = isset( $job['discover']['rules'] ) && is_array( $job['discover']['rules'] ) ? $job['discover']['rules'] : array();
+		$duplicates  = isset( $job['discover']['duplicates'] ) ? (int) $job['discover']['duplicates'] : 0;
+		if ( ! empty( $rules_stats['evaluated'] ) ) {
+			$notices[] = AOUWAL_URL_Rules::summary_text( $rules_stats, $duplicates );
+		}
+
 		$job['finalize']              = $this->finalize_state( $job );
 		$job['finalize']['post_done'] = true;
 		$job['phase']                 = self::PHASE_DONE;
@@ -1179,13 +1228,15 @@ class AOUWAL_Exporter {
 		do_action( 'aouwal_export_finished', $job_id, $job, $deploy );
 
 		return array(
-			'continue' => false,
-			'done'     => true,
-			'counts'   => $counts,
-			'zip'      => $this->get_download_url( $job_id ),
-			'log'      => $notices,
-			'health'   => $health,
-			'deploy'   => $deploy,
+			'continue'   => false,
+			'done'       => true,
+			'counts'     => $counts,
+			'zip'        => $this->get_download_url( $job_id ),
+			'log'        => $notices,
+			'health'     => $health,
+			'deploy'     => $deploy,
+			'rules'      => $rules_stats,
+			'duplicates' => $duplicates,
 		);
 	}
 
