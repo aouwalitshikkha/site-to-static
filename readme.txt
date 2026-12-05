@@ -179,7 +179,7 @@ Yes. Every public post type is listed in Settings and you choose which ones to e
 
 = Does it work with Elementor? =
 
-Usually yes. Elementor renders its layout to HTML and CSS on the server, so pages export with their design intact. Widgets that need a server, such as forms, popups with dynamic content and logged-in-only sections, cannot work on a static host and should be tested before you publish.
+Usually yes. Tested with Elementor 4.4.2: sections, columns, containers, global colors and fonts, per-device settings, heading, text and button widgets, template headers and footers, and Elementor's generated CSS and JS are exported and localized. Widgets that need a server, such as forms, AJAX popups, dynamic tags and WooCommerce widgets, keep their first render only and should be tested before you publish. The full matrix and the local fixture are at https://github.com/aouwalitshikkha/site-to-static/blob/main/docs/elementor.md.
 
 = Does it work with WooCommerce? =
 
@@ -432,6 +432,7 @@ From the command line, run `wp aouwal-static-export retry`. Add `--batch=5` to l
 * New: a documented REST API under `aouwal-static-export/v1` for starting and advancing exports, status, history, deploy, rollback and verify, authenticated with application passwords or a REST nonce.
 * New: developer documentation for every hook and filter, a custom deployment target example, and new filters for deployment targets, discovered items, static serving and a finished-export action.
 * New: an optional comments embed for exported posts: Disqus, Giscus, utterances, Isso or custom code, lazily loaded, with native comments still removed.
+* New: Elementor compatibility documentation and a tested fixture covering global styles, responsive layout and localized Elementor assets. No behavior changes for sites without Elementor.
 
 = 2.1.1 =
 
