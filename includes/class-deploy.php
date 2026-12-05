@@ -1530,14 +1530,19 @@ class AOUWAL_Deploy {
 			self::$preview = self::sanitize( array_merge( $values, array( '_scope' => $target ) ) );
 		}
 
-		$test = call_user_func( array( __CLASS__, $map[ $target ]['test'] ) );
+		$test       = call_user_func( array( __CLASS__, $map[ $target ]['test'] ) );
+		$error_code = is_wp_error( $test ) ? $test->get_error_code() : '';
 
 		$ok      = ! is_wp_error( $test );
 		$message = $ok
 			? ( isset( $test['message'] ) ? (string) $test['message'] : '' )
 			: $test->get_error_message();
 
-		self::record_check( $target, $ok, $message, $posted ? self::fingerprint( $target, $values ) : '' );
+		// A rate limit says nothing about the saved configuration, so it must
+		// not replace a passing check with "Bad configuration".
+		if ( 'aouwal_github_rate_limit' !== $error_code ) {
+			self::record_check( $target, $ok, $message, $posted ? self::fingerprint( $target, $values ) : '' );
+		}
 
 		// Read the pill while the tested values are still in effect, so a
 		// verified form shows the state it will have once saved.
@@ -3364,12 +3369,25 @@ class AOUWAL_Deploy {
 		$response = null;
 
 		for ( $attempt = 0; $attempt <= self::RETRY_LIMIT; $attempt++ ) {
-			$response = wp_remote_request( $url, $args );
+			$response  = wp_remote_request( $url, $args );
+			$rate_wait = 0;
 
 			if ( ! is_wp_error( $response ) ) {
-				$code = (int) wp_remote_retrieve_response_code( $response );
-				if ( ! in_array( $code, array( 408, 425, 429 ), true ) && $code < 500 ) {
+				$code    = (int) wp_remote_retrieve_response_code( $response );
+				$limited = ( 403 === $code && self::is_rate_limited( $response ) );
+
+				if ( ! $limited && ! in_array( $code, array( 408, 425, 429 ), true ) && $code < 500 ) {
 					return $response;
+				}
+
+				if ( $limited ) {
+					$rate_wait = self::rate_limit_wait_ms( $response );
+
+					// A reset further out than this request can wait is
+					// reported as a rate limit instead of retried in a loop.
+					if ( $rate_wait > max( 0, 5000 - $waited ) ) {
+						return $response;
+					}
 				}
 			}
 
@@ -3384,6 +3402,9 @@ class AOUWAL_Deploy {
 					$wait = max( $wait, (int) $after * 1000 );
 				}
 			}
+			if ( $rate_wait > 0 ) {
+				$wait = max( $wait, $rate_wait );
+			}
 
 			$wait = min( $wait, max( 0, 5000 - $waited ) );
 			if ( $wait > 0 ) {
@@ -3397,6 +3418,80 @@ class AOUWAL_Deploy {
 		}
 
 		return $response;
+	}
+
+	/**
+	 * Whether a GitHub response is a rate-limit refusal rather than a permission one.
+	 *
+	 * GitHub reports primary and secondary limits as 403, so the body and the
+	 * rate-limit headers are the only way to tell them from a scope error.
+	 *
+	 * @param array $response Raw HTTP response.
+	 * @return bool
+	 */
+	protected static function is_rate_limited( $response ) {
+		if ( is_wp_error( $response ) ) {
+			return false;
+		}
+
+		$remaining = trim( (string) wp_remote_retrieve_header( $response, 'x-ratelimit-remaining' ) );
+		if ( '0' === $remaining ) {
+			return true;
+		}
+
+		$after = trim( (string) wp_remote_retrieve_header( $response, 'retry-after' ) );
+		if ( '' !== $after && ctype_digit( $after ) ) {
+			return true;
+		}
+
+		$body = json_decode( (string) wp_remote_retrieve_body( $response ), true );
+
+		return is_array( $body ) && ! empty( $body['message'] ) && false !== stripos( (string) $body['message'], 'rate limit' );
+	}
+
+	/**
+	 * Milliseconds worth waiting for a rate-limited response.
+	 *
+	 * @param array $response Raw HTTP response.
+	 * @return int
+	 */
+	protected static function rate_limit_wait_ms( $response ) {
+		if ( is_wp_error( $response ) ) {
+			return 500;
+		}
+
+		$wait  = 0;
+		$after = trim( (string) wp_remote_retrieve_header( $response, 'retry-after' ) );
+		if ( '' !== $after && ctype_digit( $after ) ) {
+			$wait = (int) $after * 1000;
+		}
+
+		$reset = trim( (string) wp_remote_retrieve_header( $response, 'x-ratelimit-reset' ) );
+		if ( '' !== $reset && ctype_digit( $reset ) ) {
+			$wait = max( $wait, max( 0, (int) $reset - time() ) * 1000 );
+		}
+
+		return 0 === $wait ? 500 : $wait;
+	}
+
+	/**
+	 * Unix time when the rate limit resets, or 0 when GitHub did not say.
+	 *
+	 * @param array $response Raw HTTP response.
+	 * @return int
+	 */
+	protected static function rate_limit_until( $response ) {
+		$after = trim( (string) wp_remote_retrieve_header( $response, 'retry-after' ) );
+		if ( '' !== $after && ctype_digit( $after ) ) {
+			return time() + (int) $after;
+		}
+
+		$reset = trim( (string) wp_remote_retrieve_header( $response, 'x-ratelimit-reset' ) );
+		if ( '' !== $reset && ctype_digit( $reset ) ) {
+			return (int) $reset;
+		}
+
+		return 0;
 	}
 
 	/**
@@ -3472,6 +3567,29 @@ class AOUWAL_Deploy {
 				self::record_check( 'github', false, $auth );
 
 				return new WP_Error( 'aouwal_github_auth', $auth, array( 'status' => $code ) );
+			}
+
+			if ( ( 403 === $code || 429 === $code ) && self::is_rate_limited( $response ) ) {
+				$until = self::rate_limit_until( $response );
+
+				if ( $until > time() ) {
+					$rate_message = sprintf(
+						/* translators: %s: date and time when the GitHub rate limit resets. */
+						__( 'GitHub rate limit reached. Try again after %s.', 'aouwal-static-site-export' ),
+						wp_date( (string) get_option( 'date_format' ) . ' ' . (string) get_option( 'time_format' ), $until )
+					);
+				} else {
+					$rate_message = __( 'GitHub rate limit reached. Try again shortly.', 'aouwal-static-site-export' );
+				}
+
+				return new WP_Error(
+					'aouwal_github_rate_limit',
+					$rate_message,
+					array(
+						'status'      => $code,
+						'retry_after' => $until,
+					)
+				);
 			}
 
 			if ( 403 === $code ) {
