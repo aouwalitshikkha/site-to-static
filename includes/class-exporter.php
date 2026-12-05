@@ -2832,7 +2832,7 @@ class AOUWAL_Exporter {
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,PluginCheck.Security.DirectDB.UnescapedDBParameter -- Custom job-queue table ($wpdb->prefix + static name); one-shot export read. Values are prepared.
 		$rows = $wpdb->get_results(
 			$wpdb->prepare(
-				"SELECT source_url FROM {$table} WHERE job_id = %s AND item_type = 'page' AND status IN ('done','skipped')", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+				"SELECT source_url, fingerprint FROM {$table} WHERE job_id = %s AND item_type = 'page' AND status IN ('done','skipped')", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 				$job_id
 			)
 		);
@@ -2847,12 +2847,18 @@ class AOUWAL_Exporter {
 			? $wp_rewrite->pagination_base
 			: 'page';
 
-		$urls = array();
+		$urls       = array();
+		$home_path  = (string) wp_parse_url( home_url( '/' ), PHP_URL_PATH );
+		$posts_page = (int) get_option( 'page_for_posts' );
+		$posts_path = $posts_page ? (string) wp_parse_url( get_permalink( $posts_page ), PHP_URL_PATH ) : '';
+		$newest     = $this->sitemap_newest();
+
 		foreach ( (array) $rows as $row ) {
 			if ( preg_match( '~[?&]feed=~i', $row->source_url ) ) {
 				continue;
 			}
-			$path = (string) wp_parse_url( $row->source_url, PHP_URL_PATH );
+			$full = (string) wp_parse_url( $row->source_url, PHP_URL_PATH );
+			$path = $full;
 			if ( '' !== $base && 0 === strpos( $path, $base ) ) {
 				$path = substr( $path, strlen( $base ) );
 			}
@@ -2865,21 +2871,96 @@ class AOUWAL_Exporter {
 			if ( preg_match( '~/' . preg_quote( $pagination_base, '~' ) . '/\d+/?$~', $path ) ) {
 				continue;
 			}
-			$urls[] = $public . $path;
+			$lastmod = $this->fingerprint_date( isset( $row->fingerprint ) ? (string) $row->fingerprint : '' );
+			if ( '' === $lastmod && ( $full === $home_path || ( '' !== $posts_path && $full === $posts_path ) ) ) {
+				$lastmod = $newest;
+			}
+
+			$url = $public . $path;
+			if ( ! isset( $urls[ $url ] ) || strcmp( $lastmod, $urls[ $url ] ) > 0 ) {
+				$urls[ $url ] = $lastmod;
+			}
 		}
-		$urls = array_values( array_unique( $urls ) );
 
 		$xml = '<?xml version="1.0" encoding="UTF-8"?>' . "\n";
 		if ( AOUWAL_Brand::should_include() ) {
 			$xml .= AOUWAL_Brand::xml_comment() . "\n";
 		}
 		$xml .= '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' . "\n";
-		foreach ( $urls as $u ) {
-			$xml .= "\t<url><loc>" . esc_url( $u ) . "</loc></url>\n";
+		foreach ( $urls as $u => $lastmod ) {
+			$xml .= "\t<url><loc>" . esc_url( $u ) . '</loc>';
+			if ( '' !== $lastmod ) {
+				$xml .= '<lastmod>' . esc_html( $lastmod ) . '</lastmod>';
+			}
+			$xml .= "</url>\n";
 		}
 		$xml .= '</urlset>' . "\n";
 
 		return $xml;
+	}
+
+	/**
+	 * Newest included post modification, in sitemap form.
+	 *
+	 * @return string W3C datetime, or an empty string.
+	 */
+	protected function sitemap_newest() {
+		global $wpdb;
+
+		$types = array_values( array_filter( array_map( 'sanitize_key', (array) AOUWAL_Settings::get( 'post_types', array( 'post' ) ) ) ) );
+		if ( empty( $types ) ) {
+			return '';
+		}
+
+		$placeholders = implode( ',', array_fill( 0, count( $types ), '%s' ) );
+		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Core posts table and a placeholder list generated from the type count.
+		$sql = "SELECT DATE_FORMAT(MAX(post_modified_gmt), '%%Y%%m%%d%%H%%i%%s') FROM {$wpdb->posts} WHERE post_status = 'publish' AND post_type IN ({$placeholders})";
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.NotPrepared,WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- One aggregate read over core posts; placeholders are generated from the type count and values are passed to prepare().
+		$value = $wpdb->get_var( $wpdb->prepare( $sql, $types ) );
+
+		return $this->sitemap_date( (string) $value );
+	}
+
+	/**
+	 * Last modification for a queue fingerprint.
+	 *
+	 * Singular rows store post_modified_gmt. Archive rows store
+	 * "count:sum:YmdHis". Anything else gets no lastmod.
+	 *
+	 * @param string $fingerprint Queue fingerprint.
+	 * @return string W3C datetime, or an empty string.
+	 */
+	protected function fingerprint_date( $fingerprint ) {
+		$fingerprint = trim( (string) $fingerprint );
+
+		if ( preg_match( '/^\d+:\d+:(\d{14})$/', $fingerprint, $m ) ) {
+			return $this->sitemap_date( $m[1] );
+		}
+
+		return $this->sitemap_date( $fingerprint );
+	}
+
+	/**
+	 * Convert a GMT timestamp to a W3C datetime.
+	 *
+	 * Accepts "Y-m-d H:i:s" and "YmdHis". The value is already GMT, so no
+	 * timezone conversion is applied.
+	 *
+	 * @param string $value Timestamp.
+	 * @return string W3C datetime, or an empty string.
+	 */
+	protected function sitemap_date( $value ) {
+		$value = trim( (string) $value );
+
+		if ( preg_match( '/^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2}):(\d{2})$/', $value, $m )
+			|| preg_match( '/^(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})$/', $value, $m ) ) {
+			if ( '0000' === $m[1] ) {
+				return '';
+			}
+			return $m[1] . '-' . $m[2] . '-' . $m[3] . 'T' . $m[4] . ':' . $m[5] . ':' . $m[6] . '+00:00';
+		}
+
+		return '';
 	}
 
 	/**
