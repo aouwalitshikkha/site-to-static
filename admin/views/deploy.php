@@ -50,6 +50,12 @@ if ( '' !== $aouwal_active_target && ! isset( $aouwal_targets_map[ $aouwal_activ
 	$aouwal_active_target = '';
 }
 
+$aouwal_screen = isset( $_GET['screen'] ) ? sanitize_key( wp_unslash( $_GET['screen'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+if ( 'webhooks' === $aouwal_screen ) {
+	require AOUWAL_PLUGIN_DIR . 'admin/views/webhooks.php';
+	return;
+}
+
 if ( '' !== $aouwal_active_target ) {
 	require AOUWAL_PLUGIN_DIR . 'admin/views/deploy-target.php';
 	return;
@@ -134,6 +140,35 @@ if ( '' !== $aouwal_active_target ) {
 					</div>
 				</section>
 			<?php endforeach; ?>
+
+			<?php $aouwal_hook_count = count( AOUWAL_Webhooks::all() ); ?>
+			<section class="aouwal-card aouwal-deploy-target-card">
+				<div class="aouwal-card-head">
+					<div>
+						<p class="aouwal-eyebrow"><?php esc_html_e( 'Automation', 'aouwal-static-site-export' ); ?></p>
+						<h2><?php esc_html_e( 'Webhooks', 'aouwal-static-site-export' ); ?></h2>
+					</div>
+					<span class="aouwal-deploy-status is-<?php echo $aouwal_hook_count ? 'on' : 'off'; ?>">
+						<?php
+						echo esc_html(
+							sprintf(
+								/* translators: %d: number of webhook endpoints. */
+								_n( '%d endpoint', '%d endpoints', $aouwal_hook_count, 'aouwal-static-site-export' ),
+								$aouwal_hook_count
+							)
+						);
+						?>
+					</span>
+				</div>
+				<div class="aouwal-deploy-target-body">
+					<p class="description"><?php esc_html_e( 'Send a signed JSON message to your own service when an export or a deployment succeeds or fails.', 'aouwal-static-site-export' ); ?></p>
+					<div class="aouwal-deploy-target-actions">
+						<a class="button button-primary" href="<?php echo esc_url( add_query_arg( 'screen', 'webhooks', $aouwal_deploy_url ) ); ?>">
+							<?php esc_html_e( 'Configure webhooks', 'aouwal-static-site-export' ); ?>
+						</a>
+					</div>
+				</div>
+			</section>
 		</div>
 
 		<?php $aouwal_planned = AOUWAL_Deploy::planned_targets(); ?>

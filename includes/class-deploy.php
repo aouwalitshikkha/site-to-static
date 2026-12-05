@@ -776,6 +776,8 @@ class AOUWAL_Deploy {
 			$exporter->record_deploy( (string) $pub['job_id'], array( $result ) );
 		}
 
+		do_action( 'aouwal_rollback_finished', $target, $publication_id, $result );
+
 		return $result;
 	}
 
@@ -1693,6 +1695,8 @@ class AOUWAL_Deploy {
 		delete_transient( $lock );
 		self::$lock_job = '';
 		self::$lock_at  = 0;
+
+		do_action( 'aouwal_deploy_finished', $job_id, $results );
 
 		return $results;
 	}

@@ -42,6 +42,9 @@ class AOUWAL_Admin {
 		add_action( 'wp_ajax_aouwal_deploy_run', array( $this, 'ajax_deploy_run' ) );
 		add_action( 'admin_post_aouwal_purge_static', array( $this, 'purge_static_cache' ) );
 		add_action( 'admin_post_aouwal_download', array( $this, 'download_zip' ) );
+		add_action( 'admin_post_aouwal_webhooks_save', array( $this, 'save_webhooks' ) );
+		add_action( 'admin_post_aouwal_webhook_test', array( $this, 'test_webhook' ) );
+		add_action( 'admin_post_aouwal_webhook_delete', array( $this, 'delete_webhook' ) );
 
 		// A deployment target may only be saved once its connection test passed.
 		add_filter( 'pre_update_option_' . AOUWAL_Deploy::OPTION, array( 'AOUWAL_Deploy', 'guard_save' ), 10, 2 );
@@ -816,6 +819,141 @@ class AOUWAL_Admin {
 			admin_url( 'admin.php' )
 		);
 		wp_safe_redirect( $redirect );
+		exit;
+	}
+
+	/**
+	 * Save the webhook endpoints from the Deploy screen.
+	 *
+	 * @return void
+	 */
+	public function save_webhooks() {
+		check_admin_referer( 'aouwal_webhooks' );
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_die( esc_html__( 'You do not have permission to do this.', 'aouwal-static-site-export' ), 403 );
+		}
+
+		$rows   = isset( $_POST['aouwal_webhooks'] ) && is_array( $_POST['aouwal_webhooks'] ) ? wp_unslash( $_POST['aouwal_webhooks'] ) : array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Each field is sanitized by AOUWAL_Webhooks::sanitize().
+		$stored = AOUWAL_Webhooks::all();
+		$kept   = array();
+		$remove = array();
+
+		foreach ( $rows as $row ) {
+			if ( ! is_array( $row ) ) {
+				continue;
+			}
+
+			$id = isset( $row['id'] ) ? sanitize_key( (string) $row['id'] ) : '';
+
+			if ( ! empty( $row['delete'] ) ) {
+				if ( '' !== $id ) {
+					$remove[] = $id;
+				}
+				continue;
+			}
+
+			if ( '' !== $id && isset( $stored[ $id ]['secret'] ) ) {
+				$row['secret_stored'] = (string) $stored[ $id ]['secret'];
+			}
+			$kept[] = $row;
+		}
+
+		// One screen edits one endpoint, so merge instead of replacing the list.
+		$merged = $stored;
+		foreach ( $remove as $id ) {
+			unset( $merged[ $id ] );
+		}
+		foreach ( AOUWAL_Webhooks::sanitize( $kept ) as $id => $row ) {
+			$merged[ $id ] = $row;
+		}
+
+		update_option( AOUWAL_Webhooks::OPTION, $merged, false );
+
+		wp_safe_redirect(
+			add_query_arg(
+				array(
+					'page'         => 'aouwal-static-site-export',
+					'tab'          => 'deploy',
+					'screen'       => 'webhooks',
+					'aouwal_hooks' => '1',
+				),
+				admin_url( 'admin.php' )
+			)
+		);
+		exit;
+	}
+
+	/**
+	 * Delete one webhook endpoint from the list screen.
+	 *
+	 * @return void
+	 */
+	public function delete_webhook() {
+		check_admin_referer( 'aouwal_webhook_delete' );
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_die( esc_html__( 'You do not have permission to do this.', 'aouwal-static-site-export' ), 403 );
+		}
+
+		$id = isset( $_GET['endpoint'] ) ? sanitize_key( wp_unslash( $_GET['endpoint'] ) ) : '';
+		if ( 1 !== preg_match( '/^[a-f0-9]{20}$/', $id ) ) {
+			wp_die( esc_html__( 'Webhook endpoint not found.', 'aouwal-static-site-export' ), 404 );
+		}
+
+		$rows = AOUWAL_Webhooks::all();
+		unset( $rows[ $id ] );
+		update_option( AOUWAL_Webhooks::OPTION, $rows, false );
+
+		wp_safe_redirect(
+			add_query_arg(
+				array(
+					'page'         => 'aouwal-static-site-export',
+					'tab'          => 'deploy',
+					'screen'       => 'webhooks',
+					'aouwal_hooks' => '3',
+				),
+				admin_url( 'admin.php' )
+			)
+		);
+		exit;
+	}
+
+	/**
+	 * Send one test event to a saved webhook endpoint.
+	 *
+	 * @return void
+	 */
+	public function test_webhook() {
+		check_admin_referer( 'aouwal_webhook_test' );
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_die( esc_html__( 'You do not have permission to do this.', 'aouwal-static-site-export' ), 403 );
+		}
+
+		$id = isset( $_GET['endpoint'] ) ? sanitize_key( wp_unslash( $_GET['endpoint'] ) ) : '';
+		if ( 1 !== preg_match( '/^[a-f0-9]{20}$/', $id ) ) {
+			wp_die( esc_html__( 'Webhook endpoint not found.', 'aouwal-static-site-export' ), 404 );
+		}
+
+		$result = AOUWAL_Webhooks::test( $id );
+		set_transient(
+			'aouwal_webhook_test_' . get_current_user_id(),
+			array(
+				'ok'      => ! empty( $result['ok'] ),
+				'message' => isset( $result['message'] ) ? (string) $result['message'] : '',
+			),
+			60
+		);
+
+		wp_safe_redirect(
+			add_query_arg(
+				array(
+					'page'         => 'aouwal-static-site-export',
+					'tab'          => 'deploy',
+					'screen'       => 'webhooks',
+					'aouwal_hooks' => '2',
+				),
+				admin_url( 'admin.php' )
+			)
+		);
 		exit;
 	}
 

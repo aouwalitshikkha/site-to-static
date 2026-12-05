@@ -50,6 +50,7 @@ You keep WordPress as the editing tool and publish the result as a static site.
 * **Deploy to Cloudflare Pages**: Direct upload, changed assets only, optional zone cache purge.
 * **Deploy to Netlify**: Digest deploy, uploads only what Netlify lacks.
 * **Deploy to your own endpoint**: Send a JSON manifest, the finished ZIP or custom JSON to a REST endpoint, with encrypted auth, custom headers, retries and a test.
+* **Signed webhooks**: Notify your own service when an export starts, finishes, fails, pauses or is cancelled, or when a deployment succeeds or fails, with an HMAC-SHA256 signature.
 * **More hosts, coming soon**: Amazon S3, Amazon CloudFront, Cloudflare R2, Bunny Storage, Vercel, SFTP and a generic REST API are listed on the Deploy tab as disabled cards.
 * **Rollback**: Restores an earlier publication on its host.
 * **Export history**: Every kept export with its ZIP and status.
@@ -298,6 +299,10 @@ The direct upload API only works with a Pages project that is not connected to G
 
 The other limits are 20,000 files per deployment and 25 MB per file. The plugin checks both before uploading and reports which file is too large.
 
+= Can I send webhooks when an export or a deployment finishes? =
+
+Yes. Add an endpoint under Deploy > Webhooks and pick the events you want: export started, completed, finished with errors, skipped, paused or cancelled, deployment succeeded or failed, and publication rolled back. Each request is a JSON body signed with `X-Aouwal-Signature: sha256=HMAC` using your secret, so the receiver can verify it before trusting the message. Delivery runs on WP-Cron with timeouts, bounded retries and no redirects, and the last delivery status is shown on the endpoint. The full guide is at https://github.com/aouwalitshikkha/site-to-static/blob/main/docs/webhooks.md.
+
 = Can I deploy to my own REST endpoint? =
 
 Yes. The Generic REST target on the Deploy tab sends a JSON manifest (job ID, file paths, sizes and SHA-256 hashes), the finished ZIP as a multipart upload or a custom JSON body to an HTTPS endpoint you own. It supports Bearer, Basic and custom Authorization headers, custom headers, configurable success codes, timeout, retries and a test request. Credentials are encrypted, redirects are disabled so auth never follows a host change, and HTTP is accepted only for localhost. The full guide is at https://github.com/aouwalitshikkha/site-to-static/blob/main/docs/generic-rest.md.
@@ -440,6 +445,7 @@ From the command line, run `wp aouwal-static-export retry`. Add `--batch=5` to l
 * New: Elementor compatibility documentation and a tested fixture covering global styles, responsive layout and localized Elementor assets. No behavior changes for sites without Elementor.
 * New: WooCommerce compatibility guidance and a one-click preset that enables the product post type and excludes cart, checkout, account, order and search pages.
 * New: a Generic REST deployment target that sends a JSON manifest, the finished ZIP or a custom JSON body to your own endpoint, with encrypted credentials, custom headers, success codes, retries and a test request.
+* New: signed webhooks for export and deployment events, with one screen per endpoint, HMAC-SHA256 signatures, custom headers, timeouts, retries, a test event and the last delivery status. Delivery runs on WP-Cron so a slow receiver never blocks an export.
 
 = 2.1.1 =
 

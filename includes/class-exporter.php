@@ -423,6 +423,8 @@ class AOUWAL_Exporter {
 		$this->prune_old_jobs( $base, $job_id );
 		$this->protect_base_dir( $base );
 
+		do_action( 'aouwal_export_started', $job_id, $job );
+
 		return array(
 			'job_id' => $job_id,
 			'total'  => 0,
@@ -1328,6 +1330,8 @@ class AOUWAL_Exporter {
 		$job['finished'] = current_time( 'mysql' );
 		$this->save_job( $job );
 
+		do_action( 'aouwal_export_cancelled', $job_id );
+
 		return array(
 			'cancelled' => true,
 			'phase'     => self::PHASE_CANCELLED,
@@ -1478,6 +1482,8 @@ class AOUWAL_Exporter {
 		}
 
 		$this->release_lock( $job_id );
+
+		do_action( 'aouwal_export_paused', $job_id );
 
 		return array(
 			'paused' => true,
