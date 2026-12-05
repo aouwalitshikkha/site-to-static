@@ -408,6 +408,7 @@ From the command line, run `wp aouwal-static-export retry`. Add `--batch=5` to l
 = 2.1.1 =
 
 * Fix: the Redirection import writes only plain URL redirects. Rules with the pass, error, random or nothing action type are skipped instead of being turned into 301s, and the Settings row shows how many enabled rules are ready and how many will be skipped.
+* Fix: Static mode strips the WordPress home path only on a path boundary. A request to /wp2/ is no longer treated as /wp, and /wp-admin/ no longer becomes p-admin/.
 
 = 2.1.0 =
 
