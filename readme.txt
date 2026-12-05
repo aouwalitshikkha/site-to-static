@@ -4,7 +4,7 @@ Tags: static site generator, static html, cloudflare pages, jamstack, netlify
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 2.1.0
+Stable tag: 2.1.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -357,7 +357,7 @@ Old /wp-content/uploads/ links keep working: the generated _redirects file, the 
 
 Yes, optionally. Turn on "Import redirects from Redirection" in Settings > Output. The export reads enabled URL redirects from the Redirection plugin's own table and writes them after the built-in rules in `_redirects`, as `RewriteRule` lines in the generated `.htaccess`, and as `location` blocks in the nginx snippet.
 
-The import is read-only: the plugin's data is never changed. Only rules with the URL match type are imported; regex, wildcard and query-based rules are skipped because `_redirects` cannot express them without changing their meaning. Turn the option off to return to the built-in rules only, which keeps the export byte-identical to an export without the setting.
+The import is read-only: the plugin's data is never changed. Only rules with the URL match type and the URL action type are imported. Regex, wildcard and query-based rules are skipped, and so are the pass, error, random and nothing action types, because `_redirects` cannot express them without changing their meaning. The Settings row shows how many rules are ready and how many will be skipped. Turn the option off to return to the built-in rules only, which keeps the export byte-identical to an export without the setting.
 
 = Can I pause or cancel an export that is already running? =
 
@@ -405,262 +405,40 @@ From the command line, run `wp aouwal-static-export retry`. Add `--batch=5` to l
 
 == Changelog ==
 
+= 2.1.1 =
+
+* Fix: the Redirection import writes only plain URL redirects. Rules with the pass, error, random or nothing action type are skipped instead of being turned into 301s, and the Settings row shows how many enabled rules are ready and how many will be skipped.
+* Fix: Static mode strips the WordPress home path only on a path boundary. A request to /wp2/ is no longer treated as /wp, and /wp-admin/ no longer becomes p-admin/.
+* Fix: a first deployment no longer creates an orphan branch when the repository default branch cannot be read. A missing default branch is treated as an empty repository, while permission, rate-limit and network errors stop the deployment with the original error.
+* Fix: a GitHub rate-limited 403 is reported as a rate limit with the reset time, not as a missing permission. A short secondary limit is retried inside the request; a reset further out stops the request without replacing the saved connection check.
+
 = 2.1.0 =
 
 * New: the Deploy screen lists Amazon S3, Amazon CloudFront, Cloudflare R2, Bunny Storage, Vercel, SFTP and a generic REST API as Coming soon, disabled until each is implemented.
 * New: compatible with the Redirection plugin. An optional import writes its enabled rules into `_redirects`, `.htaccess` and the nginx rules. The plugin's data is read-only; regex and wildcard rules are skipped.
-* New: Diagnostics tab runs read-only pre-flight checks before an export: loopback request with timing, permalink structure, uploads folder and export folder protection, PHP zip, DOM and mbstring extensions, memory and execution limits, a batch size suggestion, and plugin categories (static generators, page cache, forms, shop, membership). Each failed check carries a fix hint, and Site Health shows the same result.
+* New: Diagnostics runs read-only pre-flight checks before an export: loopback request with timing, permalink structure, uploads folder and export folder protection, PHP zip, DOM and mbstring extensions, memory and execution limits, a batch size suggestion, and plugin categories. Each failed check carries a fix hint, and Site Health shows the same result.
+* New: "Test saved settings" on a verified host checks the stored configuration, not values typed into the form but not saved.
 
-* Fix: GitHub pruning is limited to a repository folder. Saving with removal on and no folder set now turns removal off with a notice, and the deployment repeats the check for older settings and WP-CLI. The repository root is never pruned, so a README, workflow or source file cannot be deleted by an export.
-* Fix: rolling a GitHub target back with a repository folder set restores that folder only. Paths outside it keep their current content, and the folder is stored on the publication so changing the setting later cannot move the rollback.
-* Fix: the GitHub connection check proves write access with a single throwaway blob. A read-only token is now reported as a configuration error that names the missing permission, instead of connected.
+* Fix: GitHub pruning is limited to a repository folder. Saving with removal on and no folder set turns removal off with a notice, the deployment repeats the check for older settings and WP-CLI, and the repository root is never pruned.
+* Fix: rolling a GitHub target back with a repository folder set restores that folder only, and the folder is stored on the publication so changing the setting later cannot move the rollback.
+* Fix: the GitHub connection check proves write access with a single throwaway blob, so a read-only token is reported as a configuration error that names the missing permission.
 * Fix: a very large repository keeps change detection. When GitHub truncates the file listing, the configured folder subtree is compared instead, so changed files upload as usual. At the repository root the full upload still happens, says so, and removes nothing.
-* Fix: with "Rewrite uploads path" on, old /wp-content/uploads/ URLs now redirect to the new folder in _redirects, .htaccess and the nginx rules, including subdirectory installs.
-* Fix: the nginx snippet points its 404 page and internal location at the configured base path, so a subdirectory install matches the generated .htaccess.
-* Fix: WordPress speculation-rules script tags are removed from exported pages. They prerender dynamic paths that do not exist on a static host and left stale wp-content/uploads strings in the markup.
-* Fix: deployment requests retry transient failures. Network errors, 408, 425, 429 and 5xx responses are retried twice with a short backoff that honours Retry-After, for GitHub, Cloudflare Pages and Netlify. Other 4xx responses stay final.
-* Fix: a URL refused by the safety checks is not retried when the admin language is not English. The retry decision now uses a flag from the guard instead of looking for the English word "blocked" in the message.
-* Fix: the deployment lock is refreshed while a deployment runs, so a large export cannot lose exclusivity halfway through and be deployed twice at the same time.
-* Fix: the GitHub "Delete repository files that are no longer in the export" checkbox is disabled until a repository folder is set, instead of accepting a tick and reverting it on save.
-* New: "Test saved settings" on a verified host, so an expired token can be checked without reopening the token fields.
-* Fix: Test saved settings checks the stored configuration, not values typed into the form but not saved.
-* Fix: the Export screen no longer reports a long packaging or deployment step as interrupted. It follows finalize progress and leaves the decision to the server heartbeat instead of counting only processed items.
-* Fix: Netlify connection results appear in the Netlify card instead of the first result box on the page.
-* Fix: a Netlify deployment is recorded as live only when Netlify reports it ready. A deploy that is still processing is accepted with a message that says so, and it no longer replaces the previous publication in the history.
-* Fix: publication history shows the repository folder a GitHub deployment used.
-* Fix: GitHub publications created before 2.0.1 show "Folder not recorded" instead of nothing, and the deploy card shows how long ago the connection was verified.
-* Fix: Overview shows publish mode as "On publish" instead of "Not scheduled", and no longer warns about a missing WP-Cron run in that mode.
-* Fix: uninstalling the plugin deletes the export lock option as well.
-* Internal: the writer and the generated _headers file read the uploads folder from the same helper as the redirects and server rules.
-* Internal: deployment retries skip the pause when the host disables usleep(), and repeated connection tests reuse one content-addressed probe blob instead of adding objects.
-* Internal: admin.css is plain UTF-8 without a BOM, and the accordion toggle uses a CSS escape for the minus sign.
+* Fix: with "Rewrite uploads path" on, old /wp-content/uploads/ URLs redirect to the new folder in _redirects, .htaccess and the nginx rules, including subdirectory installs. The nginx snippet points its 404 page and internal location at the configured base path.
+* Fix: WordPress speculation-rules script tags are removed from exported pages, because they prerender dynamic paths that do not exist on a static host.
+* Fix: deployment requests retry transient failures. Network errors, 408, 425, 429 and 5xx responses are retried twice with a short backoff that honours Retry-After, for GitHub, Cloudflare Pages and Netlify. Other 4xx responses stay final. The deployment lock is refreshed while a deployment runs.
+* Fix: a URL refused by the safety checks is not retried when the admin language is not English.
+* Fix: the GitHub "Delete repository files that are no longer in the export" checkbox is disabled until a repository folder is set.
+* Fix: the Export screen no longer reports a long packaging or deployment step as interrupted. Netlify connection results appear in the Netlify card, and a Netlify deployment is recorded as live only when Netlify reports it ready.
+* Fix: publication history shows the repository folder a GitHub deployment used. Publications created before 2.0.1 show "Folder not recorded", and the deploy card shows how long ago the connection was verified.
+* Fix: Overview shows publish mode as "On publish" instead of "Not scheduled" and no longer warns about a missing WP-Cron run in that mode. Uninstalling the plugin deletes the export lock option.
 
-= 2.0.0 =
-
-* New: rebuilt admin with eight screens (Overview, Export, Compare, Log, History, Settings, Deploy, Help), full-width cards and toast notices.
-* New: Overview is a working hub. Run an export with the saved settings, deploy to any configured host, and see the latest deployments, publication history and recent builds.
-* New: History tab lists every kept export (ZIP, restore) and every publication (status, rollback).
-* New: verified two-step deployment for GitHub, Cloudflare Pages and Netlify. Credentials are proven first, then the destination appears; a passing check saves the settings.
-* New: export operations in the admin and WP-CLI: restore, integrity verify, audit, compare and publication rollback.
-* New: settings for 'Exports on Overview', 'Publications on Overview' and 'Keep last publications'.
-* Improved: export progress counts skipped items, Resume is offered after 90 seconds without progress, and the completion notice appears once per run.
-* Fixed: automatic deployments are recorded in the publication history, and deployments that change nothing no longer create entries.
-* Fixed: a failed repository tree read reported an error instead of uploading the whole export again.
-* Fixed: an expired or revoked token is explained, marks the host 'Bad configuration' and hides the destination step until it is proven again.
-* Fixed: consistent spacing between cards on every screen.
-* Readme, README and the translation template updated.
-= 1.17.0 =
-* New: custom `_headers` rules. Enter `_headers` syntax in Settings and it is merged before the generated cache rules, so a matching path can override cache, add security headers, `X-Robots-Tag`, CSP or CORS. Invalid input is rejected with a notice and the previous value is kept.
-* New: custom automatic export interval from 1 to 168 hours, in addition to hourly, twice daily and daily. Changing the number reschedules the WP-Cron event.
-* New: Apache `.htaccess` generation for static hosting, optional in the ZIP, with pretty 404, cache headers, compression and dotfile protection.
-* New: copyable Apache and nginx server rules on the Deploy tab. nginx ignores `.htaccess`, so the separate snippet is shown.
-* Readme, README, settings help, changelog, upgrade notice and `.pot` updated.
-
-= 1.16.0 =
-* Large-site reliability: URL discovery now runs in chunks and saves a cursor, so a 10,000-post site no longer needs one huge discovery request. The queue is filled as URLs are found and an interrupted discovery resumes.
-* Finalize is staged: 404, sitemap, robots.txt, llms.txt, redirects and headers are written one stage at a time, then the ZIP is packed in chunks from a manifest. A timeout during packaging resumes at the next chunk, and duplicate ZIP entries are skipped on retry.
-* The export screen and WP-CLI now show "Discovering URLs", "Processing" and "Packing X of Y files"; pause, resume and cancel work in all three phases.
-* Status output reports discovery and finalize progress.
-* Readme large-site section, FAQ, settings help, changelog and upgrade notice updated.
-
-= 1.15.0 =
-* New: optional `llms.txt` for AI crawlers, on by default under Settings > Cleanup & output > Generated files. It lists exported pages, posts and other selected post types as Markdown with absolute URLs and short excerpts, grouped by type.
-* Only URLs that were actually exported are listed, so drafts, excluded URLs and disabled post types stay out. Links use the Public URL setting when set, otherwise the site URL.
-* The export log reports how many links `llms.txt` contains, and the file is included in the ZIP.
-* New: "Remove WordPress API and discovery links" cleanup setting, on by default. It removes wp-json/REST, oEmbed, EditURI/RSD, wlwmanifest, pingback and shortlink link tags from exported HTML.
-* Static mode now strips the matching `Link` response headers (`rel="https://api.w.org/"`, REST JSON alternate, shortlink, EditURI, wlwmanifest) and `X-Pingback`, so a static response no longer advertises wp-json endpoints. Canonical, hreflang, prev/next, author and feed links, plus preload/prefetch Link headers, are kept.
-* Body anchors that point at `/wp-json/` or `?rest_route=` are unwrapped instead of becoming dead `#` links. A post slug that merely contains "wp-json" is not affected.
-* The setting is part of the changed-only signature, so toggling it forces a full export.
-* Default on preserves the previous export output; turning it off keeps the links.
-
-= 1.14.0 =
-* New: optional on-server static mode (Settings > Static mode). The last finished export is served to anonymous GET and HEAD requests from disk, without rendering a template, so a site gets static delivery without moving hosting.
-* Bypass list: logged-in users, POST, REST, XML-RPC, previews, customizer, admin, AJAX, feeds, embeds, password-protected posts, WooCommerce cart/checkout/account, 404s, range requests and any request with a query string always use WordPress.
-* Maximum age setting (1 to 720 hours, 24 by default). An expired file is not served: WordPress renders that request and a WP-Cron rebuild refreshes the export in batches.
-* Publishing or updating a post deletes its page, the home page and the posts page immediately and schedules a rebuild.
-* "Purge static cache" on the Settings screen removes the served copy and schedules a rebuild. The downloaded ZIP is kept.
-* The Static mode section shows the last export, its page count and size on disk.
-* New: automatic exports (Settings > Automatic exports). Choose off (default), after a post is published, updated or deleted, or an hourly, twice-daily or daily schedule.
-* Publish mode is debounced: changes within a couple of minutes share one export. Automatic runs reuse the chunked exporter and the export lock, so two runs never overlap and a paused export is left untouched.
-* The recurring event is recreated when the plugin is activated again and removed on deactivation.
-* The crawler sends a marker header so the exporter's own loopback requests always read live WordPress output instead of the old static file.
-* Pre-compressed `.gz` copies are served with `Content-Encoding: gzip` when the browser accepts gzip.
-* No rewrite rules are added. Disabling the mode restores normal WordPress behavior at once.
-* Off by default; the export workflow is unchanged for existing users.
-* Readme, FAQ and `.pot` updated.
-
-= 1.13.0 =
-* New: optional HTML minification. Removes whitespace between tags and normal comments; text spacing, conditional comments, the credit comment and `pre`/`textarea`/`script`/`style` bodies stay byte-identical.
-* New: optional pre-compressed `.gz` sidecars for HTML, CSS, JS, JSON, SVG and XML, for nginx `gzip_static`. Off by default; hidden when PHP has no zlib extension.
-* Both settings are part of the changed-only signature, so toggling either forces a full export and never leaves a mixed tree.
-* The export log reports original and minified HTML sizes and the number/size of `.gz` files; the WP-CLI JSON summary gains a `stats` object.
-* Removing a page or asset also removes its `.gz` sidecar.
-* Readme/FAQ, settings table and `.pot` updated.
-
-= 1.12.0 =
-* New: `wp aouwal-static-export run --format=json` prints one JSON object on stdout and sends log lines to stderr. It includes job ID, counts, output directory, ZIP path, bytes, duration, timestamps and deployment results. `--porcelain` is an alias.
-* New: `--output-dir=<path>` and `--zip=<path>` copy the finished export to a stable path for cron and CI. Both are validated before the crawl; a non-empty folder or existing ZIP needs `--force`.
-* New: an export lock stops two cron or web runs from overlapping. The second process exits 2 with the running job ID and start time, and the lock is released on finish, pause or cancel. A stale lock is ignored after 20 minutes without a batch.
-* Documented exit codes: 0 success, 1 completed with failed items or cancelled, 2 could not start.
-* Readme: cron and CI examples for JSON output, stable ZIP/output paths and the exit-code contract.
-
-= 1.11.0 =
-* New: direct deployment to Cloudflare Pages. Add the account ID, Pages project name and an API token with Pages Edit access, then push the finished export from the Deploy tab. Off by default and hidden until enabled.
-* Files are hashed and checked against the project: only missing assets are uploaded, and one deployment is created with the full manifest. Unchanged files are reused on later runs.
-* `_headers` and `_redirects` are sent as Pages configuration, so caching and redirect rules work after a direct upload.
-* Optional branch field for a preview deployment; blank uses the production branch.
-* Test connection reads the project before uploading. Failures report the Cloudflare error text and keep the local ZIP and export folder.
-* Per-target automatic deployment: GitHub and Cloudflare Pages can each deploy after a successful export, independently.
-* "Test connection" now tests every enabled target and lists each result. "Deploy last export" deploys to every enabled target.
-* New: direct deployment to Netlify. Add the Project ID and a personal access token, then push the export. Only missing SHA1 hashes are uploaded, Netlify publishes the deploy atomically, and removed content disappears.
-* Per-target deploy buttons: deploy to GitHub, Cloudflare Pages or Netlify on its own, or use "Deploy all enabled". Results are merged per target instead of replacing the whole last-run table.
-* Optional Cloudflare cache purge after a successful deployment: set the zone ID and tick the option; the token then also needs Zone > Cache Purge permission.
-* Refactor: a single target registry drives labels, configuration checks, test and deploy methods for all targets.
-* Enforced Cloudflare limits (20,000 files, 25 MB per file) with a clear message before the upload starts.
-* Fix: when an archive type is disabled, links to it are removed instead of staying broken. Date archive links (`/2026/` and `/2026/11/`) disappear when date archives are off, and `feed/index.xml`, feed directories and every feed link disappear when RSS feeds are off.
-* Fix: a fallback 404 page is now self-contained and styled, with a clear message, a home link and a `noindex` robots tag. Themed 404 pages also get `noindex` when they do not already have it.
-* New 404 page setting: use the theme template or a built-in page that looks the same on every theme and has no search box or archive widgets. Both modes add a base URL so relative CSS and menu links keep working when the 404 is served at `/2026/11/` or any other depth.
-* Cloudflare token encrypted at rest, never rendered, never logged, and removed on uninstall with the rest of the deployment option.
-* Fix: when comment forms are removed, "Leave a comment" links and leftover comment wrappers (`comments-area`, `comment-respond`, `comment-list`, `comments-wrapper` and similar) are removed too. Tested with Twenty Twenty-Five, Twenty Twenty-Four, Twenty Twenty-Three, Astra, Kadence, OceanWP and GeneratePress.
-
-= 1.10.0 =
-* New: direct GitHub deployment from the Deploy tab. Add a repository owner, repository name, branch, optional folder and a personal access token, then push the finished export with one commit. Off by default and hidden until enabled.
-* Only changed files are uploaded: each exported file is hashed as a git blob and compared with the branch tree, so unchanged files are skipped.
-* A missing branch is created from the default branch on the first deployment. An optional setting removes repository files that are no longer in the export; it is off by default and limited to the selected folder.
-* The token is encrypted at rest with sodium or OpenSSL, never rendered back, never written to the export or the log, and cleared when the option is removed on uninstall.
-* "Test connection" verifies the token, repository and branch before a push. Failures report the GitHub error text and leave the local ZIP and export folder untouched.
-* New "Deploy automatically after every successful export" option, a "Deploy last export" button, and `wp aouwal-static-export deploy`.
-* Deployment results are stored on the export job and shown in the Deploy tab.
-
-= 1.9.0 =
-* New: changed-only export. Settings > Export mode adds a second mode that starts from the last export and re-exports only what changed, while full export stays the default.
-* Posts and pages are tracked by `post_modified`, so an unchanged page is not requested at all and its copied file is kept.
-* Taxonomy, author and date archives use a count plus modification-time sum, so editing, adding or removing a post re-exports every archive that contains it. The homepage, the posts page, feeds and additional URLs are always rebuilt.
-* Assets are revalidated with a conditional request (`If-None-Match` / `If-Modified-Since`). A 304 Not Modified keeps the copied file, so a replaced image with an unchanged URL is still picked up.
-* Files for deleted posts are removed from the new export and the log reports how many were dropped.
-* A run falls back to a full export automatically when the previous files cannot be trusted: a plugin, WordPress or theme update, a permalink or site URL change, or any output setting change. A missing or unreadable previous folder also forces a full export.
-* New WP-CLI flags `--changed-only` and `--full` for a single run without changing the saved setting. `status` now prints the export mode.
-* New database table `{prefix}aouwal_export_state` storing one fingerprint row per page and asset, with an automatic schema upgrade on update. The table is dropped on uninstall.
-* Fix: response headers are now read correctly, so content-type detection and asset validators see the real header values.
-
-= 1.8.0 =
-* New: transient crawl failures are retried automatically. Timeouts, HTTP 408, 425, 429 and 5xx responses are retried with a short backoff (0.25 s, 0.5 s, 1 s), honouring Retry-After when the server sends it.
-* The retry count is configurable in Settings > Network (0 to 5, default 2). Zero restores the old single-attempt behaviour.
-* Permanent errors such as 401, 403 or 404 are never retried, and a URL refused by the safety checks is not retried either.
-* New Crawl health report on the Export screen: exported, skipped and failed counts, the reason for each failure, the number of attempts, and the page or stylesheet that referenced a failed asset.
-* New "Retry failed" button reprocesses only the failed items of the last export, reuses the files already written and rebuilds the ZIP in place.
-* New WP-CLI command `wp aouwal-static-export retry [--batch=<n>]`. `status` now prints failure reasons and the failed URLs.
-* Retry attempts appear in the log, and the final notice lists the failure reasons.
-* Database: job items now store the origin URL and the attempt count, with an automatic schema upgrade on update.
-
-= 1.7.0 =
-* New: optional path rewrite for uploaded media. Settings > Paths can move /wp-content/uploads/ to a shorter folder such as /uploads/ or /media/ in the export.
-* When enabled, every reference and file uses the new folder: HTML attributes, CSS url() and @import, srcset variants, manifest icons, the file layout and the ZIP, plus the _headers cache rule.
-* Off by default, so the export keeps the live /wp-content/uploads/ structure byte for byte when it is disabled.
-* The change is URL-only: it does not remove other WordPress fingerprints such as generator meta tags or already-localized script paths.
-* Trade-off at the time: old /wp-content/uploads/ links stopped working unless you added redirects. The generated _redirects, .htaccess and nginx rules now do that for you.
-* Sanitizes the target folder to a safe relative path and ignores an empty or invalid value.
-
-= 1.6.0 =
-* New: Pause, Resume and Cancel controls on the Export screen. A long export can be stopped at a batch boundary without losing progress, and a wrong export can be aborted.
-* Pause keeps the output folder, the ZIP is not built, and Resume continues from the next pending URL. Pages exported before the pause stay in the final site.
-* Cancel deletes the partial output folder, the ZIP and the remaining queue rows, records the last processed URL in the log, and leaves the Start button ready for a new export.
-* The export phase is stored on the server (`crawl`, `paused`, `done`, `cancelled`), so reloading the screen restores the paused export with its Resume and Cancel buttons. The loop never resumes on its own.
-* A job that stopped making progress is marked as interrupted after five minutes without a written file, and the screen offers Resume or Cancel instead of showing a stalled crawl.
-* A batch or a finalize request that reaches the server after a cancel repeats the cleanup, so no file written by the in-flight batch survives.
-* New AJAX actions for pause, resume, cancel and status, so the controls act without reloading the screen.
-* New WP-CLI commands: `wp aouwal-static-export status`, `cancel` and `resume --batch=<n>`. `cancel` exits with 1 so a cron script stops before pushing a partial build.
-* The `_redirects`, `_headers`, `robots.txt` and `sitemap.xml` files are only written by a completed export, never by a paused or cancelled one.
-
-= 1.5.0 =
-* New Network settings section: request timeout, delay between requests, crawl concurrency, custom crawl origin, TLS verification and HTTP Basic Auth.
-* HTTP Basic Auth support for protected and staging sites. Credentials are sent only to the site's own hosts, never to external asset hosts, and never after a redirect to another domain.
-* The Basic Auth password is encrypted at rest with sodium or OpenSSL, keyed from your WordPress salts. It is never rendered back into the settings page and never written to the export log.
-* Custom crawl origin: crawl through a container name or reverse proxy while links, canonical URLs and sitemap entries keep the site URL. Link-local and cloud metadata addresses stay blocked.
-* TLS verification modes: verify everywhere, verify except on local hosts (previous behavior, still the default), or verify against a custom CA bundle.
-* Request timeout is now a setting (60 seconds by default, up to 120) instead of a hard-coded value, and the delay between requests can be set from 0 to 3000 milliseconds.
-* WP-CLI: `wp aouwal-static-export run` accepts `--timeout`, `--delay` and `--origin` for a single run without saving them.
-* Defaults reproduce the previous behavior exactly, so an untouched install crawls the same way as before.
-
-= 1.4.1 =
-* Documentation: new "Automate exports with WP-CLI and cron" section with a cron, unzip, commit and push recipe.
-* Documentation: the large-site FAQ now lists the real batch size range (1 to 50, default 5), explains that each batch is one request, and adds memory guidance.
-* Documentation: new FAQ about scheduling exports and publishing to Netlify, Cloudflare Pages or S3 automatically.
-* No code changes in this release.
-
-= 1.4.0 =
-* New display name: Aouwal Static Site Export – Static Site Generator, with a clearer short description and tags. The plugin directory slug is unchanged, so updates keep working as usual.
-* Archive pagination is now exported. The blog index, category, tag, custom taxonomy, author and date archives include page 2 and later, so older posts stay reachable in the static site.
-* Pagination follows your site settings: posts per page, the pagination base and the permalink style. Sites with plain permalinks skip pagination, because a static file server cannot serve ?paged=2 as its own page.
-* Paginated archive URLs are left out of sitemap.xml, matching WordPress core sitemap behaviour.
-* HTML5 markup is kept intact. `<picture>` and `<source>`, `<video>` and `<track>`, `<template>` blocks and custom elements survive the export without being re-nested.
-* Inline scripts that build HTML are no longer truncated by the parser.
-* SVG sprite references keep their fragment, so `sprite.svg#icon` icons keep working after asset localization.
-* New: automated checks on GitHub Actions for PHP syntax (7.4, 8.2, 8.4), PHP_CodeSniffer with the WordPress and WordPress-Extra rulesets, and Plugin Check.
-* New: the plugin ships a translation template at `languages/aouwal-static-site-export.pot`.
-* The codebase passes PHP_CodeSniffer WordPress and WordPress-Extra with no errors and no warnings.
-
-= 1.3.0 =
-* Files that cannot be written (permissions, full disk, WP_Filesystem unavailable) are now reported. The page or asset is marked as an error instead of "done", the log names the path, and the export finishes with a warning that counts the failures.
-* The generated files (404.html, sitemap.xml, robots.txt, _redirects, _headers) are checked the same way, and the log lists any that could not be written.
-* WP-CLI exits with a non-zero status when items fail, so automated exports stop reporting success for an incomplete site.
-* 404.html is only taken from the theme when the site actually answers 404 for unknown URLs. Sites that serve the homepage (or a 200 status) get the built-in 404 page and a note in the log. Settings > Cleanup &amp; output > 404 page lets you choose the built-in page on purpose: it has no search box or archive widgets, a home link and works at any URL depth.
-* New "Maximum asset size" setting (25 MB by default). Larger files are skipped with a clear error instead of being loaded into memory. HTML pages are never truncated.
-* Security: every redirect hop is validated by the SSRF guard, so a public URL cannot redirect the request to localhost, a private range or a link-local address.
-* Security: the guard resolves both A and AAAA records and validates every address. IPv6-only hosts now work, and IPv4-mapped IPv6 addresses cannot bypass the private-range checks. DNS results are cached per request.
-* The previous ZIP file is removed through WP_Filesystem instead of raw unlink(), with a clear error when it cannot be removed.
-* Documented the one deliberate WP_Filesystem exception (ZipArchive and the directory iterator used to build the archive).
-
-= 1.2.0 =
-* Settings now control what the export actually does:
-* "Remove comment forms and comment sections" now removes comment markup, the comment reply script, comment feed links and the unused block stylesheet.
-* "Cloudflare Pages _redirects file" now controls whether that file is written.
-* New "Cloudflare Pages _headers file" setting. The file is no longer written unconditionally.
-* The RSS feeds setting now also removes the feed rules from _redirects.
-* Fixed the nested feed rewrite rule, which used invalid Cloudflare Pages syntax. It is now `/*/feed/ /:splat/feed/index.xml 200`.
-* Page URLs with dots in the slug, such as /v1.2/, are exported as v1.2/index.html instead of a file named "v1.2".
-* /index.php is exported as index.html, and other .php pages as .html, instead of nested folders.
-* Sites installed in a subdirectory no longer treat sibling paths such as /w2/ as internal, and no longer strip their prefix.
-* The base element is removed from exported pages, because every URL is rewritten.
-* Images that use data-lazy-src with a URL the export does not download no longer lose their src attribute.
-* The "Strip cache-busting query strings" setting was removed. Query strings are always stripped, because a static file server cannot serve style.css?ver=1.2 differently from style.css.
-* Documentation, the settings table and the Deploy tab now describe the optional cleanup and generated files accurately.
-* Removed an unused deactivation cron hook and an undocumented WP-CLI --keep-zip option.
-
-= 1.1.2 =
-* The PHP zip extension is now checked when the export starts, before any page is crawled, instead of after a full export.
-* The Export tab shows a clear message and disables the start button when the zip extension is missing.
-
-= 1.1.1 =
-* Removed the unused localized AOUWAL.batch value. The batch size is read server-side on every request, so exports always use the current setting.
-* Corrected the project structure tree in the README so it matches the actual file layout.
-
-= 1.1.0 =
-* Security: export ZIP downloads now use a signed, expiring admin link instead of a permanent public URL. A shared or leaked link stops working when the nonce expires and when the job is pruned.
-* Security: the export folder is protected from direct browsing with an index.php guard and, on Apache, a .htaccess deny rule.
-* New aouwal_export_dir filter to store export files outside the web root (recommended on Nginx).
-* The Deploy tab shows a ready-to-paste Nginx deny rule when the server runs Nginx.
-* WP-CLI prints the local ZIP path instead of a public URL.
-* Fixed the Deploy tab and README instructions for exports that have no wrapper folder.
-
-= 1.0.3 =
-* Fixed link hint tags (preconnect, dns-prefetch, prerender, profile) being downloaded and rewritten to broken local files.
-* Fixed multi-token rel values (for example "preconnect dns-prefetch") being misclassified.
-* Localize web app manifest icon and shortcut URLs so they work on the static site.
-
-= 1.0.2 =
-* Removed the non-HTTP-API remote fetch fallback from the crawler; all remote requests now use the WordPress HTTP API (`wp_remote_get`) exclusively.
-
-= 1.0.1 =
-* Renamed to "Aouwal Static Site Export" (aouwal_) with a distinctive slug. Previous sts_ settings and job table are migrated automatically on activation.
-* Export output is written via WP_Filesystem only, inside the plugin's own uploads directory.
-* Server-side fetching is restricted to the site's own hosts and public IPs (SSRF hardening).
-
-= 1.0.0 =
-* Initial release.
-* Renamed from the pre-release "WP Static Export" (wse_) to "Site to Static" (sts_). Leftover pre-release options and database table are removed automatically on activation.
+* Older releases: see the full changelog at https://github.com/aouwalitshikkha/site-to-static/blob/main/changelog.md
 
 == Upgrade Notice ==
+
+= 2.1.1 =
+
+Fixes the Redirection import to write only plain URL redirects, Static mode paths such as /wp2/, an orphan branch on a failed GitHub default-branch lookup, and GitHub rate-limit errors. Recommended for Redirection, Static mode and GitHub deployment users.
 
 = 2.1.0 =
 

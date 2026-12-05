@@ -260,6 +260,29 @@ unset( $aouwal_post_types['attachment'] );
 				<label class="aouwal-inline"><input type="checkbox" name="aouwal_settings[generate_headers]" value="1" <?php checked( $aouwal['generate_headers'] ); ?> /> <?php esc_html_e( 'Cloudflare Pages _headers file', 'aouwal-static-site-export' ); ?></label><br />
 				<label class="aouwal-inline"><input type="checkbox" name="aouwal_settings[generate_htaccess]" value="1" <?php checked( $aouwal['generate_htaccess'] ); ?> /> <?php esc_html_e( 'Apache .htaccess file (static hosting)', 'aouwal-static-site-export' ); ?></label>
 				<p class="description"><?php esc_html_e( 'llms.txt is a Markdown index of exported pages and posts for AI crawlers. sitemap.xml and robots.txt are for search engines. The .htaccess file is written into the ZIP only when the box is ticked; nginx ignores it, so use the server rules on the Deploy tab instead. Redirection imports enabled rules from that plugin into _redirects, .htaccess and the nginx snippet; regex and wildcard rules are skipped.', 'aouwal-static-site-export' ); ?></p>
+				<?php if ( AOUWAL_Redirects::available() ) : ?>
+					<?php $aouwal_redir_summary = AOUWAL_Redirects::summary(); ?>
+					<p class="description aouwal-redirection-summary">
+						<?php
+						printf(
+							/* translators: %d: number of enabled redirect rules ready to import. */
+							esc_html( _n( '%d enabled rule is ready to import.', '%d enabled rules are ready to import.', (int) $aouwal_redir_summary['imported'], 'aouwal-static-site-export' ) ),
+							esc_html( number_format_i18n( (int) $aouwal_redir_summary['imported'] ) )
+						);
+
+						if ( $aouwal_redir_summary['skipped_total'] > 0 ) {
+							echo ' ';
+							printf(
+								/* translators: %d: number of enabled rules that cannot become a static redirect. */
+								esc_html( _n( '%d rule will be skipped because its action or pattern cannot be a static redirect.', '%d rules will be skipped because their action or pattern cannot be a static redirect.', (int) $aouwal_redir_summary['skipped_total'], 'aouwal-static-site-export' ) ),
+								esc_html( number_format_i18n( (int) $aouwal_redir_summary['skipped_total'] ) )
+							);
+						}
+						?>
+					</p>
+				<?php else : ?>
+					<p class="description aouwal-redirection-summary"><?php esc_html_e( 'Redirection is not active, so nothing is imported.', 'aouwal-static-site-export' ); ?></p>
+				<?php endif; ?>
 			</td>
 		</tr>
 		<tr>
