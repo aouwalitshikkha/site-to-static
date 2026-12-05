@@ -144,6 +144,22 @@ class AOUWAL_Deploy {
 			'netlify_token'         => '',
 			'netlify_site_id'       => '',
 			'netlify_on_export'     => 0,
+
+			'rest_enabled'          => 0,
+			'rest_url'              => '',
+			'rest_method'           => 'POST',
+			'rest_auth'             => 'none',
+			'rest_token'            => '',
+			'rest_user'             => '',
+			'rest_pass'             => '',
+			'rest_headers'          => '',
+			'rest_payload'          => 'manifest',
+			'rest_body'             => '',
+			'rest_success'          => '200,201,202,204',
+			'rest_timeout'          => 60,
+			'rest_retries'          => 2,
+			'rest_private'          => 0,
+			'rest_zip_max_mb'       => 25,
 		);
 	}
 
@@ -218,6 +234,9 @@ class AOUWAL_Deploy {
 		}
 		if ( '' === $scope || 'netlify' === $scope ) {
 			$out = self::sanitize_netlify( $input, $stored, $out );
+		}
+		if ( '' === $scope || 'rest' === $scope ) {
+			$out = AOUWAL_REST_Target::sanitize( $input, $stored, $d, $out );
 		}
 
 		return wp_parse_args( $out, $d );
@@ -1093,6 +1112,15 @@ class AOUWAL_Deploy {
 				'test'        => 'test_netlify',
 				'deploy'      => 'deploy_netlify',
 				'keys'        => array( 'netlify_site_id', 'netlify_token' ),
+			),
+			'rest'       => array(
+				'label'       => __( 'Generic REST API', 'aouwal-static-site-export' ),
+				'description' => __( 'Send a JSON manifest, the finished ZIP or a custom JSON body to your own endpoint.', 'aouwal-static-site-export' ),
+				'configured'  => array( 'AOUWAL_REST_Target', 'configured' ),
+				'summary'     => array( 'AOUWAL_REST_Target', 'summary' ),
+				'test'        => array( 'AOUWAL_REST_Target', 'test' ),
+				'deploy'      => array( 'AOUWAL_REST_Target', 'deploy' ),
+				'keys'        => array( 'rest_url', 'rest_method', 'rest_auth', 'rest_token', 'rest_headers', 'rest_payload' ),
 			),
 		);
 

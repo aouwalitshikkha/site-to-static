@@ -78,6 +78,98 @@ $aouwal_step_two     = $aouwal_credentials_ready;
 			</div>
 			<p class="description"><?php echo esc_html( $aouwal_target['description'] ); ?></p>
 
+			<?php if ( 'rest' === $aouwal_active_target ) : ?>
+				<table class="form-table" role="presentation">
+					<tr>
+						<th scope="row"><?php esc_html_e( 'Enable target', 'aouwal-static-site-export' ); ?></th>
+						<td><label><input type="checkbox" name="aouwal_deploy[rest_enabled]" value="1" <?php checked( $aouwal_deploy['rest_enabled'] ); ?> /> <?php esc_html_e( 'Enable Generic REST API', 'aouwal-static-site-export' ); ?></label></td>
+					</tr>
+					<tr>
+						<th scope="row"><label for="aouwal_rest_url"><?php esc_html_e( 'Endpoint URL', 'aouwal-static-site-export' ); ?></label></th>
+						<td>
+							<input type="url" id="aouwal_rest_url" name="aouwal_deploy[rest_url]" value="<?php echo esc_attr( $aouwal_deploy['rest_url'] ); ?>" class="regular-text" placeholder="https://deploy.example.com/hook" />
+							<p class="description"><?php esc_html_e( 'HTTPS is required. HTTP is accepted only for localhost and 127.0.0.1. Credentials in the URL are refused.', 'aouwal-static-site-export' ); ?></p>
+						</td>
+					</tr>
+					<tr>
+						<th scope="row"><?php esc_html_e( 'Method', 'aouwal-static-site-export' ); ?></th>
+						<td><select name="aouwal_deploy[rest_method]"><option value="POST" <?php selected( $aouwal_deploy['rest_method'], 'POST' ); ?>>POST</option><option value="PUT" <?php selected( $aouwal_deploy['rest_method'], 'PUT' ); ?>>PUT</option></select></td>
+					</tr>
+					<tr>
+						<th scope="row"><?php esc_html_e( 'Authentication', 'aouwal-static-site-export' ); ?></th>
+						<td>
+							<select name="aouwal_deploy[rest_auth]">
+								<?php
+								foreach ( array(
+									'none'   => __( 'None', 'aouwal-static-site-export' ),
+									'bearer' => __( 'Bearer token', 'aouwal-static-site-export' ),
+									'basic'  => __( 'Basic auth', 'aouwal-static-site-export' ),
+									'custom' => __( 'Custom Authorization value', 'aouwal-static-site-export' ),
+								) as $aouwal_rest_auth_key => $aouwal_rest_auth_label ) :
+									?>
+									<option value="<?php echo esc_attr( $aouwal_rest_auth_key ); ?>" <?php selected( $aouwal_deploy['rest_auth'], $aouwal_rest_auth_key ); ?>><?php echo esc_html( $aouwal_rest_auth_label ); ?></option>
+								<?php endforeach; ?>
+							</select>
+						</td>
+					</tr>
+					<tr>
+						<th scope="row"><label for="aouwal_rest_token"><?php esc_html_e( 'Token / Authorization', 'aouwal-static-site-export' ); ?></label></th>
+						<td>
+							<input type="password" id="aouwal_rest_token" name="aouwal_deploy[rest_token]" value="" class="regular-text" autocomplete="new-password" placeholder="<?php echo $aouwal_deploy['rest_token'] ? esc_attr__( 'Stored, leave blank to keep', 'aouwal-static-site-export' ) : ''; ?>" />
+							<label class="aouwal-inline"><input type="checkbox" name="aouwal_deploy[rest_token_clear]" value="1" /> <?php esc_html_e( 'Remove stored token', 'aouwal-static-site-export' ); ?></label>
+						</td>
+					</tr>
+					<tr>
+						<th scope="row"><?php esc_html_e( 'Basic auth user', 'aouwal-static-site-export' ); ?></th>
+						<td><input type="text" name="aouwal_deploy[rest_user]" value="<?php echo esc_attr( $aouwal_deploy['rest_user'] ); ?>" class="regular-text" autocomplete="off" /></td>
+					</tr>
+					<tr>
+						<th scope="row"><?php esc_html_e( 'Basic auth password', 'aouwal-static-site-export' ); ?></th>
+						<td>
+							<input type="password" name="aouwal_deploy[rest_pass]" value="" class="regular-text" autocomplete="new-password" placeholder="<?php echo $aouwal_deploy['rest_pass'] ? esc_attr__( 'Stored, leave blank to keep', 'aouwal-static-site-export' ) : ''; ?>" />
+							<label class="aouwal-inline"><input type="checkbox" name="aouwal_deploy[rest_pass_clear]" value="1" /> <?php esc_html_e( 'Remove stored password', 'aouwal-static-site-export' ); ?></label>
+						</td>
+					</tr>
+					<tr>
+						<th scope="row"><?php esc_html_e( 'Custom headers', 'aouwal-static-site-export' ); ?></th>
+						<td><textarea name="aouwal_deploy[rest_headers]" rows="3" class="large-text code" placeholder="X-Environment: production"><?php echo esc_textarea( $aouwal_deploy['rest_headers'] ); ?></textarea></td>
+					</tr>
+					<tr>
+						<th scope="row"><?php esc_html_e( 'Payload', 'aouwal-static-site-export' ); ?></th>
+						<td>
+							<select name="aouwal_deploy[rest_payload]">
+								<option value="manifest" <?php selected( $aouwal_deploy['rest_payload'], 'manifest' ); ?>><?php esc_html_e( 'JSON manifest', 'aouwal-static-site-export' ); ?></option>
+								<option value="zip" <?php selected( $aouwal_deploy['rest_payload'], 'zip' ); ?>><?php esc_html_e( 'Multipart ZIP', 'aouwal-static-site-export' ); ?></option>
+								<option value="custom" <?php selected( $aouwal_deploy['rest_payload'], 'custom' ); ?>><?php esc_html_e( 'Custom JSON body', 'aouwal-static-site-export' ); ?></option>
+							</select>
+						</td>
+					</tr>
+					<tr>
+						<th scope="row"><?php esc_html_e( 'Custom JSON body', 'aouwal-static-site-export' ); ?></th>
+						<td>
+							<textarea name="aouwal_deploy[rest_body]" rows="4" class="large-text code" placeholder='{"job_id":"{job_id}","site_url":"{site_url}","files":{files}}'><?php echo esc_textarea( $aouwal_deploy['rest_body'] ); ?></textarea>
+							<p class="description"><?php esc_html_e( 'Placeholders: {job_id}, {files}, {zip_url}, {site_url}, {zip_path}. Used only with the Custom JSON body payload.', 'aouwal-static-site-export' ); ?></p>
+						</td>
+					</tr>
+					<tr>
+						<th scope="row"><?php esc_html_e( 'Success codes', 'aouwal-static-site-export' ); ?></th>
+						<td><input type="text" name="aouwal_deploy[rest_success]" value="<?php echo esc_attr( $aouwal_deploy['rest_success'] ); ?>" class="regular-text" /><p class="description"><?php esc_html_e( 'Comma-separated, for example 200,201,202,204.', 'aouwal-static-site-export' ); ?></p></td>
+					</tr>
+					<tr>
+						<th scope="row"><?php esc_html_e( 'Timeout / retries', 'aouwal-static-site-export' ); ?></th>
+						<td><input type="number" min="1" max="300" name="aouwal_deploy[rest_timeout]" value="<?php echo esc_attr( (int) $aouwal_deploy['rest_timeout'] ); ?>" class="small-text" /> <?php esc_html_e( 'seconds', 'aouwal-static-site-export' ); ?> <input type="number" min="0" max="5" name="aouwal_deploy[rest_retries]" value="<?php echo esc_attr( (int) $aouwal_deploy['rest_retries'] ); ?>" class="small-text" /> <?php esc_html_e( 'retries', 'aouwal-static-site-export' ); ?></td>
+					</tr>
+					<tr>
+						<th scope="row"><?php esc_html_e( 'ZIP limit', 'aouwal-static-site-export' ); ?></th>
+						<td><input type="number" min="1" max="100" name="aouwal_deploy[rest_zip_max_mb]" value="<?php echo esc_attr( (int) $aouwal_deploy['rest_zip_max_mb'] ); ?>" class="small-text" /> <?php esc_html_e( 'MB', 'aouwal-static-site-export' ); ?></td>
+					</tr>
+					<tr>
+						<th scope="row"><?php esc_html_e( 'Private hosts', 'aouwal-static-site-export' ); ?></th>
+						<td><label><input type="checkbox" name="aouwal_deploy[rest_private]" value="1" <?php checked( $aouwal_deploy['rest_private'] ); ?> /> <?php esc_html_e( 'Allow private, non-public endpoints', 'aouwal-static-site-export' ); ?></label></td>
+					</tr>
+				</table>
+			<?php endif; ?>
+
 			<?php if ( $aouwal_is_github ) : ?>
 				<p class="aouwal-github-credentials-summary" id="aouwal-github-credentials-summary" <?php echo $aouwal_credentials_ready ? '' : 'hidden'; ?>>
 					<span class="aouwal-github-credentials-account">
