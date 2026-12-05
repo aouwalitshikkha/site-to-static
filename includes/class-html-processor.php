@@ -804,7 +804,11 @@ class AOUWAL_HTML_Processor {
 			if ( ! AOUWAL_Settings::get( 'download_assets' ) ) {
 				return null;
 			}
-			$asset_key = $this->strip_query( $resolved );
+			$is_external = ! $this->writer->is_internal_url( $resolved );
+			if ( $is_external && ! AOUWAL_External_Assets::is_allowed( $resolved ) ) {
+				return null;
+			}
+			$asset_key = $is_external ? $resolved : $this->strip_query( $resolved );
 			if ( ! $crawler->is_url_allowed_for_fetch( $asset_key ) ) {
 				return null;
 			}
@@ -912,8 +916,13 @@ class AOUWAL_HTML_Processor {
 			$desc = isset( $bits[1] ) ? $bits[1] : '';
 
 			if ( AOUWAL_Settings::get( 'download_assets' ) && ! preg_match( '~^(?:data:|#)~i', $url ) ) {
-				$resolved = $this->resolve_url( $source_url, $url );
-				$resolved = $this->strip_query( $resolved );
+				$resolved    = $this->resolve_url( $source_url, $url );
+				$is_external = ! $this->writer->is_internal_url( $resolved );
+				if ( $is_external && ! AOUWAL_External_Assets::is_allowed( $resolved ) ) {
+					$out[] = trim( $url . ' ' . $desc );
+					continue;
+				}
+				$resolved = $is_external ? $resolved : $this->strip_query( $resolved );
 				if ( ! $crawler->is_url_allowed_for_fetch( $resolved ) ) {
 					$out[] = trim( $url . ' ' . $desc );
 					continue;
@@ -956,7 +965,12 @@ class AOUWAL_HTML_Processor {
 				if ( ! AOUWAL_Settings::get( 'download_assets' ) ) {
 					return $m[0];
 				}
-				$resolved = $this->strip_query( $this->resolve_url( $source_url, $url ) );
+				$resolved    = $this->resolve_url( $source_url, $url );
+				$is_external = ! $this->writer->is_internal_url( $resolved );
+				if ( $is_external && ! AOUWAL_External_Assets::is_allowed( $resolved ) ) {
+					return $m[0];
+				}
+				$resolved = $is_external ? $resolved : $this->strip_query( $resolved );
 				if ( ! $crawler->is_url_allowed_for_fetch( $resolved ) ) {
 					return $m[0];
 				}

@@ -72,6 +72,7 @@ You keep WordPress as the editing tool and publish the result as a static site.
 * **Redirect files**: `_redirects` and `_headers` for Cloudflare Pages and Netlify.
 * **Manifest icons**: Web app manifest icons are localized like other assets.
 * **Responsive images**: `srcset`, `sizes` and `picture`/`source` kept and rewritten.
+* **External assets**: Optionally mirror Google Fonts, CDN files and Gravatars from an allowlist, with local CSS `@import` and `url()` recursion.
 * **SEO tags kept**: Canonical, hreflang, Open Graph, Twitter cards and JSON-LD survive the export.
 * **Export lock**: A second run cannot start while one is running.
 * **Network controls**: Timeout, delay between requests, TLS mode, custom origin and Basic Auth.
@@ -172,263 +173,56 @@ Keep WordPress, or move those to hosted services first. Static export suits blog
 
 = How do I export WordPress to HTML? =
 
-Install and activate the plugin, open Static Export in the admin menu, choose which post types and archives to include, then run the export. The plugin renders every page, localizes the assets and builds a ZIP file. Download the ZIP, unzip it, and upload the folder to your static host. The Deploy tab has the full walkthrough for GitHub and Cloudflare Pages.
+Install and activate the plugin, open Static Export, pick the post types and options, then run the export. The plugin crawls the site over loopback HTTP, localizes assets, rewrites links and packages a ZIP. It also writes sitemap.xml, robots.txt, a static 404 and llms.txt. Unzip it on any static host.
 
-= What does Aouwal Static Site Export do? =
+= Does it support custom post types, Elementor and WooCommerce? =
 
-It is a static site generator for WordPress. It converts your WordPress site into a static HTML site. The plugin crawls each public page, saves the rendered HTML, downloads and localizes all assets, and packages the result into a ZIP file. You can then host the site anywhere without WordPress, PHP or a database.
+Yes. Public custom post types appears in the post type list. Elementor pages keep their generated CSS and responsive layout. WooCommerce has a one-click preset that excludes cart, checkout and account pages.
 
-= Does it support custom post types? =
+= Does it export images, CSS and JavaScript? =
 
-Yes. Every public post type is listed in Settings and you choose which ones to export. Products, portfolio items, documentation pages and other custom post types are exported with the same permalink structure they use on your WordPress site.
+Yes. Assets are downloaded, rewritten to relative local paths and cached. CSS `url()` and `@import` references are followed, including fonts and responsive `srcset` images.
 
-= Does it work with Elementor? =
+= Can I mirror Google Fonts, CDN files and Gravatars? =
 
-Usually yes. Tested with Elementor 4.4.2: sections, columns, containers, global colors and fonts, per-device settings, heading, text and button widgets, template headers and footers, and Elementor's generated CSS and JS are exported and localized. Widgets that need a server, such as forms, AJAX popups, dynamic tags and WooCommerce widgets, keep their first render only and should be tested before you publish. The full matrix and the local fixture are at https://github.com/aouwalitshikkha/site-to-static/blob/main/docs/elementor.md.
-
-= Does it work with WooCommerce? =
-
-Product, category and shop pages can be exported as a catalog. The cart, checkout, my-account, order confirmation and product search pages cannot work without WordPress. A one-click preset on the Static Export screen enables the `product` post type and adds the recommended exclusions. Prices and stock are snapshots, and add-to-cart forms, filters and AJAX widgets stop working. Keep the checkout on WooCommerce or a hosted service. The full guide is at https://github.com/aouwalitshikkha/site-to-static/blob/main/docs/woocommerce.md.
-
-= Does it export images? =
-
-Yes. Images are downloaded and stored in the uploads structure the HTML expects, including `srcset` and `<picture>` sources. Images served from a CDN or another domain are localized too when they are reachable. Any single asset larger than the Maximum asset size setting (25 MB by default) is skipped and listed in the log.
-
-= Does it export CSS and JavaScript? =
-
-Yes. Stylesheets and scripts are downloaded and rewritten to local paths, including CSS `url()` and `@import` references, so icons, fonts and background images keep working. Inline styles and inline scripts stay in the page. Files are not minified or combined, so the export matches what your site already serves.
-
-= What happens to search and comments? =
-
-Search and comments are server-side features, so they cannot run on a static host. The plugin removes search forms, comment forms, comment sections and comment feeds from the export by default. Both cleanup steps can be turned off in Settings, for example when you only need a partial static copy. There is no built-in replacement for them.
-
-= Does the export include any credit or branding? =
-
-No, not unless you enable it. In Settings, under Attribution, you can turn on an invisible, source-code-only credit. It is off by default and never appears in the browser or in the exported pages your visitors see.
-
-= Can I deploy to Cloudflare Pages? =
-
-Yes. The export includes `_redirects` and `_headers` files, which Cloudflare Pages reads automatically, and the Deploy tab gives you the GitHub and Cloudflare Pages steps. Connect the repository once and every new export redeploys the site.
-
-= Can I add custom _headers or server rules? =
-
-Yes. Settings > Cleanup & output > Generated files has a Custom `_headers` box. Enter `_headers` syntax: a path on its own line, then indented `Name: value` lines. The block is written before the generated cache rules, so it can override cache or add security headers; invalid input is rejected with a notice and the previous value is kept.
-
-Tick "Apache .htaccess file" to include a static-hosting `.htaccess` in the ZIP with pretty 404, cache headers, compression and dotfile protection. The Deploy tab also shows copyable Apache and nginx snippets. nginx ignores `.htaccess`, so use the nginx snippet on nginx.
-
-= Can I schedule exports or publish automatically? =
-
-Yes. Settings > Automatic exports has six choices: off (default), after a post is published, updated or deleted, hourly, twice daily, daily, or a custom interval from 1 to 168 hours. Publish mode waits a couple of minutes after the last change and then runs one export, so a burst of edits produces a single build. Time-based modes use WP-Cron and keep the same chunked exporter, so a large site does not hit a timeout.
-
-Automatic runs share the export lock: a manual export, an automatic export and a WP-CLI run never overlap, and a paused export delays the next automatic attempt instead of being replaced. The recurring event is recreated when the plugin is activated and removed when it is deactivated. Direct deployment to GitHub, Cloudflare Pages and Netlify then runs after the export when automatic deploy is enabled for that target.
-
-For deploys that need git operations outside the plugin, use cron with `wp aouwal-static-site-export run --batch=10`; the "Automate exports with WP-CLI and cron" section has the exact commands.
-
-= Can I host the exported site anywhere? =
-
-Yes. The output is plain HTML, CSS, JavaScript and media, so it runs on any static hosting or CDN: Netlify, GitHub Pages, Cloudflare Pages, Amazon S3, Vercel, or a basic web host. No WordPress, PHP or database is required.
-
-= Can I serve the static site without moving hosting? =
-
-Yes. Enable Settings > Static mode, set Maximum age and run an export. Anonymous page requests are then served from the last finished export, and WordPress renders anything that is not a fresh static file. Logged-in users, forms, REST, AJAX, previews and WooCommerce cart, checkout and account pages always use WordPress. This is a read-only snapshot: comments, search and forms still need a dynamic service.
-
-= How does static mode stay up to date? =
-
-Updating or publishing a post deletes that page, the home page and the posts page right away, then schedules a background rebuild. Every served file also expires after the Maximum age setting, after which WordPress renders the page while the rebuild runs. Purge static cache does the same on demand. The export ZIP is never touched by a purge.
-
-= Can I export a site that is served by static mode? =
-
-Yes. The exporter marks its own loopback requests, so a re-export always reads live WordPress output instead of the copy it is about to replace. If an export takes very long, visitors may see a page that is one export behind until the next rebuild finishes.
-
-= Do I need to know how to code? =
-
-No. You run the export from the WordPress admin and download a ZIP file. The Deploy tab gives you copy-and-paste commands for GitHub and Cloudflare Pages, so you can publish the site without writing any code.
-
-= Does it generate llms.txt for AI crawlers? =
-
-Yes. Every export includes `llms.txt` with the site title, the tagline as a summary, and sections for pages, posts and other exported post types. Each entry is `- [Title](absolute URL): short excerpt`. Only URLs that were actually exported are listed, so drafts, excluded URLs and disabled post types stay out. Links use the site URL, or the Public URL setting when one is set. Turn it off under Settings > Cleanup & output > Generated files. `sitemap.xml` is still generated for search engines.
-
-= Does the plugin change my live site? =
-
-No, not by default. The plugin only reads your content and writes the export to a files folder inside your own WordPress uploads directory. Your live site, database and settings stay unchanged, and you can delete the export files at any time. The optional Static mode is the one exception: when you enable it, anonymous visitors are served from the last finished export until you disable it or purge the cache.
-
-= Where are export files stored, and are they public? =
-
-Exports are written to `wp-content/uploads/aouwal-static-site-export/`, the same area WordPress uses for its own export files. The folder is protected from browsing with an `index.php` file and, on Apache, a `.htaccess` deny rule. The ZIP is served only through a signed, expiring admin link, never a permanent public URL, and the file disappears when the job is pruned. Nginx ignores `.htaccess`, so on Nginx either add a deny rule for `wp-content/uploads/aouwal-static-site-export/` or move exports outside the web root. Developers can relocate the directory with the `aouwal_export_dir` filter.
-
-= Which WordPress and PHP versions are supported? =
-
-The plugin requires WordPress 6.0 or later and PHP 7.4 or later. It is tested up to WordPress 7.1. It uses only the WordPress HTTP API and the WordPress filesystem, so it works on standard shared hosting.
-
-= Can I update the exported site later? =
-
-Yes. Run a new export to create a fresh ZIP, then push the updated files. On Cloudflare Pages, every push to your connected repository redeploys the site automatically, so updates take only a few minutes.
-
-= Can I export only the pages that changed? =
-
-Yes. Set Settings > Export mode to "Changed-only export", or run `wp aouwal-static-export run --changed-only`. The export starts from the last one, keeps every file whose page or asset did not change, and re-exports edited posts, the archives that contain them, the homepage, the posts page and any asset whose ETag or Last-Modified changed.
-
-A changed-only run is much faster on a large site because unchanged pages are not requested at all and unchanged assets answer 304 Not Modified. The mode falls back to a full export automatically after a plugin, WordPress or theme update, a permalink or site URL change, or any setting that affects the output. Full export stays the default.
-
-= Does a changed-only export upload the whole site again? =
-
-Yes, the ZIP still contains the complete site, because the export is a static snapshot rather than a patch. The saving is in the crawl: only changed URLs are fetched and rewritten, and unchanged files are copied from the previous export. If you deploy with rsync or Git, your sync tool still transfers only the files that differ.
-
-= Can I deploy to GitHub from WordPress? =
-
-Yes. Open the Deploy tab, enable GitHub, and save the repository owner, repository name, branch and a personal access token. Then press "Deploy last export", or turn on automatic deployment so every successful export is pushed.
-
-The token needs contents read and write access for that repository; a fine-grained token limited to the single repository is enough. It is stored encrypted, never shown again and never written to the ZIP or the log.
-
-Only changed files are uploaded, using a git blob hash comparison, and one commit is created per deployment. Cloudflare Pages, Netlify and Vercel still deploy the new commit automatically when the repository is connected to them.
-
-= What happens if a GitHub deployment fails? =
-
-The Deploy tab shows the GitHub error text, such as `Bad credentials` or a permission message. The local ZIP and the export folder are kept, so you can fix the token or branch and press "Deploy last export" again without re-running the crawl.
-
-A failed deployment never changes the export result: the pages that were exported stay exported, and a partial commit is not left behind because the branch ref is updated only after the commit object exists.
-
-= Can I deploy to Cloudflare Pages from WordPress? =
-
-Yes. Open the Deploy tab, enable Cloudflare Pages, and save the account ID, the project name and an API token with the Cloudflare Pages permission set to Edit. Then press "Deploy last export", or enable automatic deployment.
-
-The target uploads the export with the Pages direct upload API. It hashes every file, uploads only the hashes the project does not have yet, and creates one deployment with the full manifest. `_headers` and `_redirects` are included as Pages configuration.
-
-The project must be a direct upload project. If it is connected to a Git repository, use the GitHub target instead: pushing a commit makes Pages rebuild the site automatically.
-
-= Why does the Cloudflare target reject my project? =
-
-The direct upload API only works with a Pages project that is not connected to Git. A Git-connected project builds from the repository, so uploading files to it is not possible. Either create a second project with Direct Upload, or enable the GitHub target and let the connected project rebuild.
-
-The other limits are 20,000 files per deployment and 25 MB per file. The plugin checks both before uploading and reports which file is too large.
+Yes, opt-in. Settings > Assets & URLs > External assets has a host allowlist with Google Fonts, jsDelivr, cdnjs and Gravatar by default. Allowlisted files are downloaded and their CSS references followed, with the same timeout, SSRF guard and size cap as internal assets. A host outside the list is never fetched. A failed download keeps the original URL and appears in the health report. Gravatars are frozen at export time, so avatar changes appear after the next export. 
 
 = Can I include or exclude URLs with ordered rules? =
 
-Yes. Settings > Assets & URLs > URL rules takes one rule per line: `include` or `exclude`, then a type, then a value. Types are `exact`, `prefix`, `glob` (`*` and `?`), `regex`, `query` (a key glob, bare key or key=value), `host`, `ext` and `contains`. The first matching rule wins, so put an `include contains /private/kept/` exception above the `exclude prefix /private/` rule that would otherwise remove it. A URL that matches no rule is exported. The Test rules box explains which rule matched an unsaved URL, and the settings summary shows included, excluded, duplicate and per-rule counts from the last export. Existing Additional URLs and Exclude URLs values are converted into rules on the first save and keep working until then. Excluded URLs never enter the queue, so they are also absent from sitemap.xml and llms.txt. Query-string URLs are excluded deliberately: the static writer drops the query string, so two variants would overwrite one file.
+Yes. Settings > Assets & URLs > URL rules takes one rule per line: include or exclude, then exact, prefix, glob, regex, query, host, ext or contains. The first match wins, so put an include above a broader exclude. The Test rules box explains the match, and the last export reports included, excluded, duplicate and per-rule counts. Old Additional URLs and Exclude URLs lists migrate into rules.
 
-= Can I use separate staging and production settings? =
+= Can I export only changed pages or a large site? =
 
-Yes, when you enable environments in Settings. Production keeps the existing settings. The staging profile stores its own public URL, crawl origin, timeout, delay, retries, TLS mode, HTTP Basic Auth and Static mode; the active-environment bar decides which values an export, the static server and the Deploy screen use. Deployment targets are stored separately, `aouwal_deploy` for production and `aouwal_deploy_staging` for staging, so tokens and enabled hosts never cross. A build records its environment, history and compare label it, and a staging build cannot be deployed to a production target. Use **Promote to production** on the Export screen to copy a finished staging build, rewrite its public URL, remove the staging noindex tag, and optionally deploy it to production, all without crawling again. Environments are off by default and existing sites and jobs are treated as production. The guide is at https://github.com/aouwalitshikkha/site-to-static/blob/main/docs/environments.md.
+Yes. Changed-only mode copies the previous export and re-exports edited posts, the archives that contain them, the home page and changed assets; a 304 keeps the copied file. Large sites use chunked discovery and a resumable finalize, so one request never has to hold every URL or the whole ZIP in memory.
+
+= Can I schedule exports and serve the static site from WordPress? =
+
+Yes. Automatic exports can run on publish, hourly, twice daily, daily or every 1-168 hours. Static mode serves the newest finished export to anonymous visitors and bypasses logged-in users, REST, previews, forms and WooCommerce cart/checkout/account. An expired file falls through to WordPress and a background rebuild is queued.
+
+= Can I deploy to GitHub, Cloudflare Pages, Netlify or my own endpoint? =
+
+Yes. GitHub pushes one commit with only the changed files. Cloudflare Pages uses direct upload with the documented asset hash. Netlify uploads only missing file hashes. The Generic REST target sends a JSON manifest, the ZIP or custom JSON to an HTTPS endpoint with encrypted auth. Tokens are encrypted and never rendered.
 
 = Can I keep staging and production separate? =
 
-Yes. Settings > Staging and production enables two profiles on one WordPress install. Each profile has its own public URL, crawl origin, timeout and delay, TLS mode, HTTP Basic Auth, Static mode and deployment targets. The active environment controls the Export screen, the latest build, Static mode and the Deploy tab, and every build records its environment in History and Compare. Staging deployment credentials live in a separate option, so a staging build cannot reach a production target. When a staging build is ready, Promote to production copies the pages, ZIP and queue rows to a new production build without crawling, removes the staging noindex tag, rewrites the staging public URL to the production one and can deploy it in the same step. Environments are off by default, existing jobs stay production, and the full guide is at https://github.com/aouwalitshikkha/site-to-static/blob/main/docs/environments.md.
+Yes. Enable environments in Settings to give staging and production their own public URL, crawl origin, network, auth, Static mode and deployment credentials. The active environment controls exports, the static server and the Deploy tab. Each build records its environment. A staging build cannot be deployed to production until Promote to production copies it without crawling, rewrites the public URL, removes staging noindex and optionally deploys it. 
 
-= Can I send webhooks when an export or a deployment finishes? =
+= Can I send webhooks or use the REST API? =
 
-Yes. Add an endpoint under Deploy > Webhooks and pick the events you want: export started, completed, finished with errors, skipped, paused or cancelled, deployment succeeded or failed, and publication rolled back. Each request is a JSON body signed with `X-Aouwal-Signature: sha256=HMAC` using your secret, so the receiver can verify it before trusting the message. Delivery runs on WP-Cron with timeouts, bounded retries and no redirects, and the last delivery status is shown on the endpoint. The full guide is at https://github.com/aouwalitshikkha/site-to-static/blob/main/docs/webhooks.md.
+Yes. Deploy > Webhooks sends signed JSON for export and deployment events with an HMAC-SHA256 signature, retries and a test event. The REST API under `aouwal-static-export/v1` starts and advances exports, reports status and history, deploys, rolls back and verifies, using application passwords or a REST nonce.
 
-= Can I deploy to my own REST endpoint? =
+= What happens to search, comments and failed pages? =
 
-Yes. The Generic REST target on the Deploy tab sends a JSON manifest (job ID, file paths, sizes and SHA-256 hashes), the finished ZIP as a multipart upload or a custom JSON body to an HTTPS endpoint you own. It supports Bearer, Basic and custom Authorization headers, custom headers, configurable success codes, timeout, retries and a test request. Credentials are encrypted, redirects are disabled so auth never follows a host change, and HTTP is accepted only for localhost. The full guide is at https://github.com/aouwalitshikkha/site-to-static/blob/main/docs/generic-rest.md.
+Search forms and native comments are removed by default. Comments can be replaced with Disqus, Giscus, utterances, Isso or custom code. A failed page or asset is reported in the crawl health report with its URL and reason, and the job ends with errors instead of pretending to succeed. Retry failed re-queues only those items.
 
-= Can I deploy to Netlify from WordPress? =
+= Where are files stored, and which versions are supported? =
 
-Yes. Open the Deploy tab, enable Netlify, and save the Project ID plus a personal access token from Applications > Personal access tokens. Then press "Deploy last export" or enable automatic deployment.
+Exports live under `wp-content/uploads/aouwal-static-site-export/`, protected from direct listing and deleted when old jobs are pruned. Download links are signed and expire. The plugin supports WordPress 6.0+ and PHP 7.4+, and needs the PHP zip, DOM and mbstring extensions.
 
-The plugin sends a SHA1 manifest, Netlify replies with the files it does not have, and only those are uploaded. Netlify then publishes the deploy atomically, so the new file set replaces the old one and removed content disappears.
 
-If the site answers 401 or shows a login page, the Netlify project is protected by team SSO or a site password. Set the project to public in Netlify, or disable SSO for that site, before deploying.
+= Can I pause, resume or retry an export? =
 
-= Does the plugin minify HTML or pre-compress files? =
-
-Yes, both are opt-in in Settings > Performance.
-
-HTML minification removes whitespace between tags and normal comments. Text spacing, conditional comments, the credit comment and the contents of `pre`, `textarea`, `script` and `style` stay byte-identical, so the page renders the same.
-
-Pre-compressed files adds `file.ext.gz` next to HTML, CSS, JS, JSON, SVG and XML. It is meant for nginx `gzip_static`; Cloudflare Pages and Netlify compress on the fly and may ignore the sidecars, and GitHub Pages does too. The ZIP includes them. If the server has no PHP zlib extension the option is hidden.
-
-= Does the plugin work on large sites? =
-
-Yes. The crawl runs in batches, and each batch is one request, so a PHP timeout applies to a batch, not to the whole site or to a single page.
-
-Batch size is set in Settings and accepts 1 to 50. The default is 5, so a 2,000-page site already exports in 5-page requests. Do not set 50 or 100: 50 is the maximum and 100 is not accepted. Lower it to 2 to 5 on shared hosting, raise it to 10 to 20 on a fast server. WP-CLI uses 10 URLs per batch by default:
-
-    wp aouwal-static-export run --batch=10
-
-Memory: 256 MB is the practical minimum and 512 MB is comfortable for large media libraries. Any single asset larger than the "Maximum asset size" setting (25 MB by default) is skipped and listed as an error in the log, so one huge video or archive cannot run the export out of memory.
-
-Discovery, crawling and packaging are all chunked. Discovery stores a cursor and resumes after an interruption; the crawl uses the batch size; packaging writes the ZIP in file chunks. The progress line shows "Discovered X URLs", "Processing" and "Packing X of Y files", and pause/resume works in all three phases. If a phase still hits a limit, lower the batch size, exclude heavy post types, raise max_execution_time temporarily, or run the export with WP-CLI.
-
-= Can I export a staging site protected by HTTP Basic Auth? =
-
-Yes. Enter the username and password in Settings > Network > HTTP Basic Auth, then run the export as usual. The plugin sends the `Authorization` header only to your site's own hosts, so credentials never reach Google Fonts, a CDN or a Gravatar, and the header is dropped when the origin redirects to another domain.
-
-The password is stored encrypted and is never rendered back into the settings page or written to the export log. Leave the password field blank to keep the saved value; tick "Remove stored credentials" to delete it. Basic Auth only: cookie-based protection and WordPress "site password" plugins are not supported, and without credentials a protected site still logs `HTTP 401` for every URL.
-
-= Why does the export time out or get rate-limited? =
-
-Two settings in Settings > Network control it. Raise "Request timeout" (60 seconds by default, up to 120) when a single slow page or a large file is abandoned. Add a "Delay between requests" of 200 to 1000 milliseconds when your host or a security plugin rate-limits the crawl.
-
-If PHP itself runs out of time, lower "Batch size (concurrency)" instead, because each batch is one PHP request. The same values are available for a single run with WP-CLI: `wp aouwal-static-site-export run --timeout=90 --delay=250 --batch=5`.
-
-= Can I crawl through a Docker container or a reverse proxy? =
-
-Yes. Set "Custom crawl origin" to the URL the server can actually reach, for example `http://wordpress:8080` for a container name or `http://127.0.0.1:8080` for a local proxy. The crawler requests pages and assets from that origin, while every link, canonical URL and sitemap entry still uses the normal site URL, so the exported site is identical to a direct crawl.
-
-The origin host is trusted like the site host, so it does not have to be publicly routable. Link-local and cloud metadata addresses such as 169.254.169.254 are always refused, and the origin URL cannot contain a username or password. On a proxy that uses a private certificate authority, choose "Verify against a custom CA bundle" and enter the absolute path to the PEM file on the server.
-
-= Is the exported site good for SEO? =
-
-Yes. The export keeps your page URLs, titles and content, generates a `sitemap.xml` and `robots.txt`, and strips version tags and staging "noindex" meta. Because the pages are static HTML, they load quickly and are easy for search engines and AI systems to crawl.
-
-= Can I move or remove /wp-content/uploads/ from the exported URLs? =
-
-Yes, optionally. In Settings > Paths, turn on "Rewrite uploads path" and choose a target folder such as "uploads" or "media". When enabled, every reference and file uses the new folder: /wp-content/uploads/2026/01/photo.jpg becomes /uploads/2026/01/photo.jpg, including HTML attributes, CSS url() and @import references, srcset variants and manifest icons.
-
-The setting is off by default, so the export keeps the live /wp-content/uploads/ structure byte for byte when it is disabled. It changes URLs only and does not remove other WordPress fingerprints such as generator meta tags or already-localized script paths.
-
-Old /wp-content/uploads/ links keep working: the generated _redirects file, the .htaccess file and the nginx snippet each include a permanent redirect from /wp-content/uploads/ to the configured folder. The _headers cache rule follows the configured folder. A path that collides with an existing page is reported as an error and is not overwritten.
-
-= Can I import redirects from the Redirection plugin? =
-
-Yes, optionally. Turn on "Import redirects from Redirection" in Settings > Output. The export reads enabled URL redirects from the Redirection plugin's own table and writes them after the built-in rules in `_redirects`, as `RewriteRule` lines in the generated `.htaccess`, and as `location` blocks in the nginx snippet.
-
-The import is read-only: the plugin's data is never changed. Only rules with the URL match type and the URL action type are imported. Regex, wildcard and query-based rules are skipped, and so are the pass, error, random and nothing action types, because `_redirects` cannot express them without changing their meaning. The Settings row shows how many rules are ready and how many will be skipped. Turn the option off to return to the built-in rules only, which keeps the export byte-identical to an export without the setting.
-
-Settings > Output also has a Custom redirects box. One rule per line: `source destination [status]`. The status defaults to 301 and accepts 301, 302, 303, 307 and 308. A line starting with `#` is a comment, and `*` with `:splat` wildcards are converted for Apache and nginx. Invalid lines are rejected with the line number, duplicate sources are skipped, and "Import old slugs from post meta" adds a 301 from each `_wp_old_slug` to the current permalink. "Disable built-in redirects" leaves only the custom, imported and old-slug rules.
-
-= Is there a REST API for exports and deployments? =
-
-Yes. The plugin registers `aouwal-static-export/v1` under `/wp-json/`, protected by `manage_options`. Start an export with `POST /export`, then call `POST /export/{job_id}/batch` until `phase` is `done`; each call processes one bounded chunk. `GET /status`, `GET /exports`, `POST /export/{job_id}/pause`, `resume` and `cancel`, `POST /exports/{job_id}/deploy`, `POST /exports/{job_id}/rollback` and `GET /verify/{job_id}` cover the rest. Use an application password or a cookie with an `X-WP-Nonce` header. A full reference with curl examples is at https://github.com/aouwalitshikkha/site-to-static/blob/main/docs/rest-api.md. A deployment still runs in one request, so use WP-CLI for the first push of a very large site until resumable deploys ship.
-
-= Where is the developer documentation? =
-
-Every public hook and filter is documented with arguments, examples and the version it was introduced in, plus a custom deployment target example and a GitHub Actions export workflow: https://github.com/aouwalitshikkha/site-to-static/blob/main/docs/developer.md. The REST API reference is at https://github.com/aouwalitshikkha/site-to-static/blob/main/docs/rest-api.md.
-
-= Can comments work on a static site? =
-
-Native comments cannot run without PHP or a database, so the plugin still removes the comment form, list, feeds and reply script. You can replace them with a hosted provider under Settings > Cleanup & output > Comments embed: Disqus, Giscus, utterances, Isso or your own embed code. The provider container is written on posts, and on pages when "Show on pages too" is on. It loads lazily near the viewport, and nothing is requested when the provider is None or its required fields are empty. The provider owns the comments: the plugin does not store, proxy or moderate them. The embed is a third-party request, so a strict Content Security Policy must allow the provider domain. A self-hosted Isso server also needs a CORS rule.
-
-= Can I pause or cancel an export that is already running? =
-
-Yes. The Export screen shows Pause and Cancel buttons while an export runs. Pause stops at the end of the current batch and keeps every page and asset already written, so Resume can continue from the next pending URL. Cancel stops the export and deletes the partial output folder and any ZIP, so a wrong or failed export leaves nothing on disk.
-
-Both actions are recorded in the log. A cancel adds a line naming the last URL that was processed and how many items had been exported, and the same line is still there after a page reload.
-
-= Can I resume an export after closing the browser? =
-
-Yes, if you paused it first. The state lives in the database, so reopening the Export screen shows the paused export with its Resume and Cancel buttons and the counts it reached. The crawl does not restart on its own, because two open tabs would otherwise drive the same queue at the same time.
-
-An export that was never paused and whose tab was simply closed stays in the "crawling" phase. The screen detects that no batch has touched the output folder for five minutes, marks it as interrupted, and offers Resume or Cancel. From the command line, `wp aouwal-static-export status` shows the same state.
-
-= What happens to the files when an export is cancelled? =
-
-They are deleted. Cancel removes the job's output folder and its ZIP, plus the remaining queue rows, so a cancelled export cannot be downloaded or resumed by mistake. Other completed exports are untouched and stay downloadable.
-
-The last processed URL is kept in the job log, which is the quick way to see where the crawl stopped. If you cancel because the settings were wrong, fix the settings and start a new export; it begins from a clean folder.
-
-= What happens when a page fails to export? =
-
-The export retries transient failures automatically. A timeout, an HTTP 429 or a 5xx response is tried again up to two times by default, with a short backoff and respect for the Retry-After header. Permanent errors such as 401, 403 or 404 are not retried, because a second attempt would fail the same way.
-
-After the run, the Crawl health section on the Export screen lists every failed URL with its HTTP status or error text, the number of attempts, and the page that linked to a failed asset. The final log line lists the failure reasons too.
-
-= Can I retry only the pages that failed? =
-
-Yes. When the last export finished with failures, the Export screen shows a "Retry failed" button. It requeues only the errored items, keeps every file that was already written, and rebuilds the ZIP in place, so a single timeout does not force a full re-crawl.
-
-From the command line, run `wp aouwal-static-export retry`. Add `--batch=5` to lower the concurrency. The command exits with 1 if failures remain, so a cron job can stop before deploying a partial build.
+Yes. Pause keeps the queue and finished files, Resume continues from the same job, and Cancel removes partial files and the ZIP. WP-CLI exposes status, cancel and resume for cron jobs. Use Retry failed to re-queue only failed pages and assets.
 
 == Screenshots ==
 
@@ -463,6 +257,7 @@ From the command line, run `wp aouwal-static-export retry`. Add `--batch=5` to l
 * New: signed webhooks for export and deployment events, with one screen per endpoint, HMAC-SHA256 signatures, custom headers, timeouts, retries, a test event and the last delivery status. Delivery runs on WP-Cron so a slow receiver never blocks an export.
 * New: ordered URL rules with include and exclude actions for exact URLs, prefixes, globs, regular expressions, query strings, hosts and file extensions. The first match wins, a test box explains the match, the last export shows included, excluded, duplicate and per-rule counts, and the old Additional URLs and Exclude URLs lists migrate into rules.
 * New: staging and production environments with separate public URL, crawl origin, network, auth, Static mode and deployment credentials. The active environment controls exports, Static mode and the Deploy tab; builds record their environment; a staging build can be promoted to production without crawling, with the staging noindex tag removed and the public URL rewritten, optionally deploying in the same step.
+* New: optional external asset mirroring for an allowlist of hosts (Google Fonts, jsDelivr, cdnjs and Gravatar by default), with query-safe local filenames, CSS @import and url() recursion, browser user-agent for Google Fonts woff2, per-file extension inference, failed-download URL restoration and host-level failure reporting.
 * New: staging and production environments. The public URL, crawl origin, network, auth and Static mode are stored per environment, deployment credentials use a separate option, a header switch changes the active environment, builds record it in history and compare, staging pages carry noindex, and Promote to production copies a finished build without crawling, rewrites the public URL, removes the noindex tag and can deploy it.
 
 = 2.1.1 =

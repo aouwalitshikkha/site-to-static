@@ -236,6 +236,25 @@ $aouwal_active_environment = AOUWAL_Environment::active();
 				<?php endif; ?>
 			</td>
 		</tr>
+		<tr>
+			<th scope="row"><?php esc_html_e( 'External assets', 'aouwal-static-site-export' ); ?></th>
+			<td>
+				<label class="aouwal-inline">
+					<input type="checkbox" name="aouwal_settings[mirror_external_assets]" value="1" <?php checked( $aouwal['mirror_external_assets'] ); ?> />
+					<?php esc_html_e( 'Mirror allowlisted external assets (Google Fonts, CDNs, Gravatars)', 'aouwal-static-site-export' ); ?>
+				</label>
+				<p class="description">
+					<?php esc_html_e( 'Off by default. When on, CSS, JS, images and fonts from the hosts below are downloaded, rewritten to local files and their CSS @import and url() references are followed. Every request uses the same timeout, HTTP API, SSRF guard and maximum asset size as the rest of the export. A host outside the list is never fetched.', 'aouwal-static-site-export' ); ?>
+				</p>
+				<p>
+					<label for="aouwal_external_asset_hosts"><strong><?php esc_html_e( 'Allowed hosts', 'aouwal-static-site-export' ); ?></strong></label><br />
+					<textarea class="large-text code" rows="5" id="aouwal_external_asset_hosts" name="aouwal_settings[external_asset_hosts]" placeholder="<?php echo esc_attr( AOUWAL_External_Assets::defaults_text() ); ?>"><?php echo esc_textarea( $aouwal['external_asset_hosts'] ); ?></textarea>
+				</p>
+				<p class="description">
+					<?php esc_html_e( 'One host per line. Leave blank to use the default list. Gravatar images are cached at export time, so a changed avatar appears after the next export; this is the privacy and cache-freshness trade-off of mirroring them. A failed download leaves a warning in the crawl health report with the asset host.', 'aouwal-static-site-export' ); ?>
+				</p>
+			</td>
+		</tr>
 	</table>
 
 	<h2><?php esc_html_e( 'Paths', 'aouwal-static-site-export' ); ?></h2>

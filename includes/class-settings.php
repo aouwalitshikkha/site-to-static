@@ -66,6 +66,8 @@ class AOUWAL_Settings {
 			'additional_urls'           => '',
 			'exclude_urls'              => '',
 			'url_rules'                 => '',
+			'mirror_external_assets'    => 0,
+			'external_asset_hosts'      => '',
 			'request_timeout'           => 60,
 			'request_delay'             => 0,
 			'retry_count'               => 2,
@@ -328,6 +330,20 @@ class AOUWAL_Settings {
 		}
 
 		$out['url_rules'] = $rules_clean;
+
+		$out['mirror_external_assets'] = ! empty( $input['mirror_external_assets'] ) ? 1 : 0;
+		$hosts                         = array();
+		$hosts_raw                     = isset( $input['external_asset_hosts'] ) ? (string) $input['external_asset_hosts'] : '';
+		foreach ( preg_split( '/\R/', $hosts_raw ) as $host_line ) {
+			$host = AOUWAL_External_Assets::normalize_host( $host_line );
+			if ( '' !== $host ) {
+				$hosts[] = $host;
+			}
+			if ( count( $hosts ) >= 50 ) {
+				break;
+			}
+		}
+		$out['external_asset_hosts'] = implode( "\n", array_values( array_unique( $hosts ) ) );
 
 		$out['request_timeout'] = min( 120, max( 1, isset( $input['request_timeout'] ) ? (int) $input['request_timeout'] : $d['request_timeout'] ) );
 		$out['request_delay']   = min( 3000, max( 0, isset( $input['request_delay'] ) ? (int) $input['request_delay'] : $d['request_delay'] ) );

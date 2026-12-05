@@ -256,6 +256,8 @@ class AOUWAL_Export_State {
 				'additional_urls'           => (string) AOUWAL_Settings::get( 'additional_urls' ),
 				'exclude_urls'              => (string) AOUWAL_Settings::get( 'exclude_urls' ),
 				'url_rules'                 => (string) AOUWAL_Settings::get( 'url_rules' ),
+				'mirror_external_assets'    => (int) AOUWAL_Settings::get( 'mirror_external_assets' ),
+				'external_asset_hosts'      => (string) AOUWAL_Settings::get( 'external_asset_hosts' ),
 				'strip_comments'            => (int) AOUWAL_Settings::get( 'strip_comments' ),
 				'strip_search'              => (int) AOUWAL_Settings::get( 'strip_search' ),
 				'strip_wp_links'            => (int) AOUWAL_Settings::get( 'strip_wp_links' ),

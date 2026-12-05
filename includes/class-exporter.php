@@ -1052,6 +1052,19 @@ class AOUWAL_Exporter {
 		$zip      = new AOUWAL_Zip();
 		$manifest = dirname( (string) $job['output_dir'] ) . '/zip-manifest.txt';
 
+		if ( empty( $fin['external_restored'] ) ) {
+			$failed_external                      = $this->restore_failed_external_assets( $job_id, (string) $job['output_dir'] );
+			$job['finalize']                      = $this->finalize_state( $job );
+			$job['finalize']['external_restored'] = true;
+			$job['finalize']['external_failed']   = (int) $failed_external['count'];
+			$job['finalize']['external_hosts']    = (string) $failed_external['hosts'];
+			if ( $failed_external['count'] > 0 ) {
+				$this->refresh_gzip_sidecars( (string) $job['output_dir'] );
+			}
+			$this->save_job( $job );
+			$fin = $this->finalize_state( $job );
+		}
+
 		if ( empty( $fin['zip_ready'] ) ) {
 			$info = $zip->manifest( (string) $job['output_dir'], $manifest );
 			if ( is_wp_error( $info ) ) {
@@ -1100,6 +1113,86 @@ class AOUWAL_Exporter {
 	}
 
 	/**
+	 * Restore the original URL for failed external assets before packaging.
+	 *
+	 * Pages are written before an asset is fetched, so a failed external
+	 * download would otherwise leave a link to a file that does not exist.
+	 *
+	 * @param string $job_id Job ID.
+	 * @param string $root   Output directory.
+	 * @return array{count:int,hosts:string}
+	 */
+	protected function restore_failed_external_assets( $job_id, $root ) {
+		global $wpdb;
+		$table = $this->table();
+
+		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table name is built from the prefix; the job ID is prepared.
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.NotPrepared,PluginCheck.Security.DirectDB.UnescapedDBParameter -- Custom job-queue table; values are prepared.
+		$rows = $wpdb->get_results(
+			$wpdb->prepare(
+				"SELECT source_url, local_path FROM {$table} WHERE job_id = %s AND item_type = 'asset' AND status = 'error'",
+				$job_id
+			)
+		);
+		// phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+
+		$map = array();
+		foreach ( (array) $rows as $row ) {
+			$url = (string) $row->source_url;
+			if ( ! AOUWAL_External_Assets::is_allowed( $url ) ) {
+				continue;
+			}
+			$local = ltrim( (string) $row->local_path, '/' );
+			if ( '' !== $local ) {
+				$map[ $local ] = $url;
+			}
+		}
+
+		if ( empty( $map ) || ! is_dir( $root ) ) {
+			return array(
+				'count' => 0,
+				'hosts' => '',
+			);
+		}
+
+		$hosts = array();
+		foreach ( $map as $url ) {
+			$host = (string) wp_parse_url( $url, PHP_URL_HOST );
+			if ( '' !== $host ) {
+				$hosts[ $host ] = true;
+			}
+		}
+
+		$iterator = new RecursiveIteratorIterator(
+			new RecursiveDirectoryIterator( untrailingslashit( $root ), FilesystemIterator::SKIP_DOTS )
+		);
+
+		foreach ( $iterator as $file ) {
+			if ( ! $file->isFile() || ! in_array( strtolower( $file->getExtension() ), array( 'html', 'htm', 'css' ), true ) ) {
+				continue;
+			}
+			$path = $file->getPathname();
+			$text = file_get_contents( $path ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Local exported file.
+			if ( ! is_string( $text ) || '' === $text ) {
+				continue;
+			}
+			$before = $text;
+			foreach ( $map as $local => $url ) {
+				$pattern = '~(?:(?:\.\.?/)*|/)?' . preg_quote( $local, '~' ) . '~';
+				$text    = (string) preg_replace( $pattern, $url, $text );
+			}
+			if ( $text !== $before ) {
+				file_put_contents( $path, $text ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents -- Local exported file, same path.
+			}
+		}
+
+		return array(
+			'count' => count( $map ),
+			'hosts' => implode( ', ', array_keys( $hosts ) ),
+		);
+	}
+
+	/**
 	 * Finish notices, state, baseline, deployment and mark the job done.
 	 *
 	 * @param string $job_id Job ID.
@@ -1132,6 +1225,20 @@ class AOUWAL_Exporter {
 				),
 				number_format_i18n( $counts['error'] ),
 				implode( ', ', $reasons )
+			);
+		}
+
+		if ( ! empty( $fin['external_failed'] ) ) {
+			$notices[] = sprintf(
+				/* translators: 1: number of failed external assets, 2: comma-separated hosts. */
+				_n(
+					'%1$s external asset could not be mirrored (%2$s). Its original URL was kept.',
+					'%1$s external assets could not be mirrored (%2$s). Their original URLs were kept.',
+					(int) $fin['external_failed'],
+					'aouwal-static-site-export'
+				),
+				number_format_i18n( (int) $fin['external_failed'] ),
+				(string) ( isset( $fin['external_hosts'] ) ? $fin['external_hosts'] : '' )
 			);
 		}
 
@@ -1443,6 +1550,7 @@ class AOUWAL_Exporter {
 		}
 
 		$this->strip_staging_noindex( $output );
+		$this->refresh_gzip_sidecars( $output );
 
 		$zip = new AOUWAL_Zip();
 		if ( ! $zip->zip_dir( $output, $zip_path ) ) {
@@ -1596,6 +1704,43 @@ class AOUWAL_Exporter {
 				$text = str_replace( $pair[0], $pair[1], $text );
 			}
 			file_put_contents( $path, $text ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents -- Local promoted export file, same path.
+		}
+	}
+
+	/**
+	 * Rebuild gzip sidecars after a promotion changed the plain files.
+	 *
+	 * @param string $root Output directory.
+	 * @return void
+	 */
+	protected function refresh_gzip_sidecars( $root ) {
+		if ( ! function_exists( 'gzencode' ) ) {
+			return;
+		}
+
+		$root = untrailingslashit( (string) $root );
+		if ( ! is_dir( $root ) ) {
+			return;
+		}
+
+		$iterator = new RecursiveIteratorIterator(
+			new RecursiveDirectoryIterator( $root, FilesystemIterator::SKIP_DOTS )
+		);
+
+		foreach ( $iterator as $file ) {
+			if ( ! $file->isFile() || 'gz' !== strtolower( $file->getExtension() ) ) {
+				continue;
+			}
+			$path = $file->getPathname();
+			$base = substr( $path, 0, -3 );
+			if ( ! is_file( $base ) ) {
+				continue;
+			}
+			$data = file_get_contents( $base ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Local promoted export file.
+			$gz   = is_string( $data ) ? gzencode( $data, 9 ) : false;
+			if ( false !== $gz ) {
+				file_put_contents( $path, $gz ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents -- Local promoted export sidecar.
+			}
 		}
 	}
 

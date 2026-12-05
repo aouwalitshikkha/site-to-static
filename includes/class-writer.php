@@ -228,7 +228,10 @@ class AOUWAL_Writer {
 				if ( ! empty( $parts['port'] ) ) {
 					$host .= '_' . $parts['port'];
 				}
-				$rel = 'assets/' . $host . '/' . ltrim( $rel, '/' );
+				$dir  = dirname( ltrim( $rel, '/' ) );
+				$dir  = ( '.' === $dir || '/' === $dir || '\\' === $dir ) ? '' : trim( $dir, '/' ) . '/';
+				$file = class_exists( 'AOUWAL_External_Assets' ) ? AOUWAL_External_Assets::filename( $url ) : basename( $rel );
+				$rel  = 'assets/' . $host . '/' . $dir . $file;
 			} elseif ( '' === $rel ) {
 				$rel = 'assets/' . md5( $url );
 			}

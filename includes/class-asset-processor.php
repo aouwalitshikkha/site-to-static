@@ -73,8 +73,10 @@ class AOUWAL_Asset_Processor {
 		$discovered = array();
 		$path       = (string) wp_parse_url( $url, PHP_URL_PATH );
 		$ext        = strtolower( pathinfo( $path, PATHINFO_EXTENSION ) );
+		$content    = isset( $result['headers']['content-type'] ) ? strtolower( (string) $result['headers']['content-type'] ) : '';
+		$is_css     = 'css' === $ext || false !== strpos( $content, 'text/css' );
 
-		if ( 'css' === $ext ) {
+		if ( $is_css ) {
 			$processed = $this->process_css( $result['body'], $url, $local_path );
 			$body      = $processed['css'];
 			if ( AOUWAL_Brand::should_include() ) {
@@ -214,7 +216,12 @@ class AOUWAL_Asset_Processor {
 			if ( '' === $url || preg_match( '~^(?:data:|#|about:)~i', $url ) ) {
 				return null;
 			}
-			$resolved = $this->strip_query( $this->resolve_url( $base_url, $url ) );
+			$resolved = $this->resolve_url( $base_url, $url );
+			$external = ! $this->writer->is_internal_url( $resolved );
+			if ( $external && ! AOUWAL_External_Assets::is_allowed( $resolved ) ) {
+				return null;
+			}
+			$resolved = $external ? $resolved : $this->strip_query( $resolved );
 			if ( ! $this->crawler->is_url_allowed_for_fetch( $resolved ) ) {
 				return null;
 			}

@@ -60,6 +60,13 @@ class AOUWAL_Crawler {
 			'user-agent'  => 'aouwal-static-site-export/' . AOUWAL_VERSION . '; ' . home_url(),
 		);
 
+		// Google Fonts serves woff2 only to a browser-like client. Allowlisted
+		// external assets use a normal browser string; internal requests keep
+		// the plugin identifier.
+		if ( $is_asset && class_exists( 'AOUWAL_External_Assets' ) && AOUWAL_External_Assets::is_allowed( $url ) ) {
+			$args['user-agent'] = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36';
+		}
+
 		$ca_bundle = AOUWAL_Network::ca_file();
 		if ( '' !== $ca_bundle ) {
 			$args['sslcertificates'] = $ca_bundle;
