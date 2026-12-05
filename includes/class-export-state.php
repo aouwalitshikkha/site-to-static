@@ -257,6 +257,25 @@ class AOUWAL_Export_State {
 				'disable_builtin_redirects' => (int) AOUWAL_Settings::get( 'disable_builtin_redirects' ),
 				'import_old_slugs'          => (int) AOUWAL_Settings::get( 'import_old_slugs' ),
 				'custom_redirects'          => md5( (string) wp_json_encode( AOUWAL_Redirects::custom_rules() ) ),
+				'comments_provider'         => (string) AOUWAL_Settings::get( 'comments_provider', 'none' ),
+				'comments_on_pages'         => (int) AOUWAL_Settings::get( 'comments_on_pages', 0 ),
+				'comments_embed'            => md5(
+					(string) wp_json_encode(
+						array(
+							'shortname'   => (string) AOUWAL_Settings::get( 'comments_shortname', '' ),
+							'repo'        => (string) AOUWAL_Settings::get( 'comments_repo', '' ),
+							'repo_id'     => (string) AOUWAL_Settings::get( 'comments_repo_id', '' ),
+							'category'    => (string) AOUWAL_Settings::get( 'comments_category', '' ),
+							'category_id' => (string) AOUWAL_Settings::get( 'comments_category_id', '' ),
+							'mapping'     => (string) AOUWAL_Settings::get( 'comments_mapping', 'pathname' ),
+							'theme'       => (string) AOUWAL_Settings::get( 'comments_theme', '' ),
+							'issue'       => (string) AOUWAL_Settings::get( 'comments_issue_term', 'pathname' ),
+							'isso'        => (string) AOUWAL_Settings::get( 'comments_isso_url', '' ),
+							'custom'      => (string) AOUWAL_Settings::get( 'comments_custom', '' ),
+							'lazy'        => (int) AOUWAL_Settings::get( 'comments_lazy', 1 ),
+						)
+					)
+				),
 				'generate_sitemap'          => (int) AOUWAL_Settings::get( 'generate_sitemap' ),
 				'generate_robots'           => (int) AOUWAL_Settings::get( 'generate_robots' ),
 				'generate_llms'             => (int) AOUWAL_Settings::get( 'generate_llms' ),

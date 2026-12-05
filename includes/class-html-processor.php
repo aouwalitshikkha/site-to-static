@@ -113,6 +113,7 @@ class AOUWAL_HTML_Processor {
 		$xpath = new DOMXPath( $doc );
 
 		$this->remove_dynamic( $xpath );
+		AOUWAL_Comments::mark( $doc, $xpath, $source_url, $local_path );
 		$this->strip_disabled_archive_links( $xpath, $source_url );
 		$this->strip_disabled_feed_links( $xpath, $source_url );
 		$crawler = new AOUWAL_Crawler();
@@ -132,6 +133,8 @@ class AOUWAL_HTML_Processor {
 		if ( AOUWAL_Settings::get( 'strip_wp_links', 1 ) ) {
 			$out = (string) preg_replace( '~<script\b[^>]*\btype=(["\']?)speculationrules\1[^>]*>.*?</script\s*>~is', '', $out );
 		}
+
+		$out = AOUWAL_Comments::render( $out, $source_url, $local_path );
 
 		if ( $include_credit && ! $branded ) {
 			$out = AOUWAL_Brand::html_comment() . "\n" . $out;

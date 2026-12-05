@@ -295,6 +295,116 @@ unset( $aouwal_post_types['attachment'] );
 			</td>
 		</tr>
 		<tr>
+			<th scope="row"><?php esc_html_e( 'Comments embed', 'aouwal-static-site-export' ); ?></th>
+			<td>
+				<p>
+					<label for="aouwal_comments_provider"><?php esc_html_e( 'Provider', 'aouwal-static-site-export' ); ?></label>
+					<select id="aouwal_comments_provider" name="aouwal_settings[comments_provider]">
+						<?php
+						$aouwal_comment_providers = array(
+							'none'       => __( 'None (comments stay removed)', 'aouwal-static-site-export' ),
+							'disqus'     => 'Disqus',
+							'giscus'     => 'Giscus',
+							'utterances' => 'utterances',
+							'isso'       => 'Isso',
+							'custom'     => __( 'Custom embed code', 'aouwal-static-site-export' ),
+						);
+						foreach ( $aouwal_comment_providers as $aouwal_comment_key => $aouwal_comment_label ) :
+							?>
+							<option value="<?php echo esc_attr( $aouwal_comment_key ); ?>" <?php selected( $aouwal['comments_provider'], $aouwal_comment_key ); ?>><?php echo esc_html( $aouwal_comment_label ); ?></option>
+						<?php endforeach; ?>
+					</select>
+					<label class="aouwal-inline"><input type="checkbox" name="aouwal_settings[comments_on_pages]" value="1" <?php checked( $aouwal['comments_on_pages'] ); ?> /> <?php esc_html_e( 'Show on pages too', 'aouwal-static-site-export' ); ?></label>
+					<label class="aouwal-inline"><input type="checkbox" name="aouwal_settings[comments_lazy]" value="1" <?php checked( $aouwal['comments_lazy'] ); ?> /> <?php esc_html_e( 'Lazy-load near the viewport', 'aouwal-static-site-export' ); ?></label>
+				</p>
+				<p><label><?php esc_html_e( 'Disqus shortname', 'aouwal-static-site-export' ); ?> <input type="text" name="aouwal_settings[comments_shortname]" value="<?php echo esc_attr( $aouwal['comments_shortname'] ); ?>" class="regular-text" /></label></p>
+				<p><label><?php esc_html_e( 'Giscus / utterances repository', 'aouwal-static-site-export' ); ?> <input type="text" name="aouwal_settings[comments_repo]" value="<?php echo esc_attr( $aouwal['comments_repo'] ); ?>" class="regular-text" placeholder="owner/repo" /></label></p>
+				<p>
+					<label><?php esc_html_e( 'Giscus repository ID', 'aouwal-static-site-export' ); ?> <input type="text" name="aouwal_settings[comments_repo_id]" value="<?php echo esc_attr( $aouwal['comments_repo_id'] ); ?>" class="regular-text" /></label>
+					<label><?php esc_html_e( 'Category', 'aouwal-static-site-export' ); ?> <input type="text" name="aouwal_settings[comments_category]" value="<?php echo esc_attr( $aouwal['comments_category'] ); ?>" class="regular-text" /></label>
+					<label><?php esc_html_e( 'Category ID', 'aouwal-static-site-export' ); ?> <input type="text" name="aouwal_settings[comments_category_id]" value="<?php echo esc_attr( $aouwal['comments_category_id'] ); ?>" class="regular-text" /></label>
+				</p>
+				<p>
+					<label><?php esc_html_e( 'Mapping', 'aouwal-static-site-export' ); ?>
+						<select name="aouwal_settings[comments_mapping]">
+							<?php foreach ( array( 'pathname', 'url', 'title', 'og:title' ) as $aouwal_comment_mapping ) : ?>
+								<option value="<?php echo esc_attr( $aouwal_comment_mapping ); ?>" <?php selected( $aouwal['comments_mapping'], $aouwal_comment_mapping ); ?>><?php echo esc_html( $aouwal_comment_mapping ); ?></option>
+							<?php endforeach; ?>
+						</select>
+					</label>
+					<label><?php esc_html_e( 'Theme', 'aouwal-static-site-export' ); ?> <input type="text" name="aouwal_settings[comments_theme]" value="<?php echo esc_attr( $aouwal['comments_theme'] ); ?>" class="regular-text" placeholder="preferred_color_scheme" /></label>
+					<label><?php esc_html_e( 'Utterances issue term', 'aouwal-static-site-export' ); ?>
+						<select name="aouwal_settings[comments_issue_term]">
+							<?php foreach ( array( 'pathname', 'url', 'title', 'og:title' ) as $aouwal_comment_term ) : ?>
+								<option value="<?php echo esc_attr( $aouwal_comment_term ); ?>" <?php selected( $aouwal['comments_issue_term'], $aouwal_comment_term ); ?>><?php echo esc_html( $aouwal_comment_term ); ?></option>
+							<?php endforeach; ?>
+						</select>
+					</label>
+				</p>
+				<p><label><?php esc_html_e( 'Isso URL', 'aouwal-static-site-export' ); ?> <input type="url" name="aouwal_settings[comments_isso_url]" value="<?php echo esc_attr( $aouwal['comments_isso_url'] ); ?>" class="regular-text" placeholder="https://comments.example.com" /></label></p>
+				<p>
+					<label for="aouwal_comments_custom"><?php esc_html_e( 'Custom embed code', 'aouwal-static-site-export' ); ?></label><br />
+					<textarea id="aouwal_comments_custom" name="aouwal_settings[comments_custom]" rows="4" class="large-text code"><?php echo esc_textarea( $aouwal['comments_custom'] ); ?></textarea>
+				</p>
+				<p class="description"><?php esc_html_e( 'The native WordPress comments are still removed. A configured provider replaces them on posts, and on pages when the box is ticked. The provider is a third-party request: strict Content Security Policy hosts must allow its domain. Nothing is requested when the provider is None or incomplete. Custom embed code is stored as entered and runs only on exported pages.', 'aouwal-static-site-export' ); ?></p>
+			</td>
+		</tr>
+		<tr>
+			<th scope="row"><?php esc_html_e( 'Comments embed', 'aouwal-static-site-export' ); ?></th>
+			<td>
+				<p>
+					<label for="aouwal_comments_provider"><?php esc_html_e( 'Provider', 'aouwal-static-site-export' ); ?></label>
+					<select id="aouwal_comments_provider" name="aouwal_settings[comments_provider]">
+						<?php
+						$aouwal_comment_providers = array(
+							'none'       => __( 'None (keep comments removed)', 'aouwal-static-site-export' ),
+							'disqus'     => 'Disqus',
+							'giscus'     => 'Giscus',
+							'utterances' => 'utterances',
+							'isso'       => 'Isso',
+							'custom'     => __( 'Custom embed code', 'aouwal-static-site-export' ),
+						);
+						foreach ( $aouwal_comment_providers as $aouwal_comment_key => $aouwal_comment_label ) :
+							?>
+							<option value="<?php echo esc_attr( $aouwal_comment_key ); ?>" <?php selected( $aouwal['comments_provider'], $aouwal_comment_key ); ?>><?php echo esc_html( $aouwal_comment_label ); ?></option>
+						<?php endforeach; ?>
+					</select>
+					<label class="aouwal-inline"><input type="checkbox" name="aouwal_settings[comments_on_pages]" value="1" <?php checked( $aouwal['comments_on_pages'] ); ?> /> <?php esc_html_e( 'Show on pages too', 'aouwal-static-site-export' ); ?></label>
+					<label class="aouwal-inline"><input type="checkbox" name="aouwal_settings[comments_lazy]" value="1" <?php checked( $aouwal['comments_lazy'] ); ?> /> <?php esc_html_e( 'Lazy-load near the viewport', 'aouwal-static-site-export' ); ?></label>
+				</p>
+				<p><label><?php esc_html_e( 'Disqus shortname', 'aouwal-static-site-export' ); ?> <input type="text" name="aouwal_settings[comments_shortname]" value="<?php echo esc_attr( $aouwal['comments_shortname'] ); ?>" class="regular-text" /></label></p>
+				<p><label><?php esc_html_e( 'Giscus / utterances repository', 'aouwal-static-site-export' ); ?> <input type="text" name="aouwal_settings[comments_repo]" value="<?php echo esc_attr( $aouwal['comments_repo'] ); ?>" class="regular-text" placeholder="owner/repo" /></label></p>
+				<p>
+					<label><?php esc_html_e( 'Giscus repository ID', 'aouwal-static-site-export' ); ?> <input type="text" name="aouwal_settings[comments_repo_id]" value="<?php echo esc_attr( $aouwal['comments_repo_id'] ); ?>" class="regular-text" /></label>
+					<label><?php esc_html_e( 'Category', 'aouwal-static-site-export' ); ?> <input type="text" name="aouwal_settings[comments_category]" value="<?php echo esc_attr( $aouwal['comments_category'] ); ?>" class="regular-text" /></label>
+					<label><?php esc_html_e( 'Category ID', 'aouwal-static-site-export' ); ?> <input type="text" name="aouwal_settings[comments_category_id]" value="<?php echo esc_attr( $aouwal['comments_category_id'] ); ?>" class="regular-text" /></label>
+				</p>
+				<p>
+					<label><?php esc_html_e( 'Mapping', 'aouwal-static-site-export' ); ?>
+						<select name="aouwal_settings[comments_mapping]">
+							<?php foreach ( array( 'pathname', 'url', 'title', 'og:title' ) as $aouwal_comment_mapping ) : ?>
+								<option value="<?php echo esc_attr( $aouwal_comment_mapping ); ?>" <?php selected( $aouwal['comments_mapping'], $aouwal_comment_mapping ); ?>><?php echo esc_html( $aouwal_comment_mapping ); ?></option>
+							<?php endforeach; ?>
+						</select>
+					</label>
+					<label><?php esc_html_e( 'Theme', 'aouwal-static-site-export' ); ?> <input type="text" name="aouwal_settings[comments_theme]" value="<?php echo esc_attr( $aouwal['comments_theme'] ); ?>" class="regular-text" placeholder="preferred_color_scheme" /></label>
+					<label><?php esc_html_e( 'Utterances issue term', 'aouwal-static-site-export' ); ?>
+						<select name="aouwal_settings[comments_issue_term]">
+							<?php foreach ( array( 'pathname', 'url', 'title', 'og:title' ) as $aouwal_comment_term ) : ?>
+								<option value="<?php echo esc_attr( $aouwal_comment_term ); ?>" <?php selected( $aouwal['comments_issue_term'], $aouwal_comment_term ); ?>><?php echo esc_html( $aouwal_comment_term ); ?></option>
+							<?php endforeach; ?>
+						</select>
+					</label>
+				</p>
+				<p><label><?php esc_html_e( 'Isso URL', 'aouwal-static-site-export' ); ?> <input type="url" name="aouwal_settings[comments_isso_url]" value="<?php echo esc_attr( $aouwal['comments_isso_url'] ); ?>" class="regular-text" placeholder="https://comments.example.com" /></label></p>
+				<p>
+					<label for="aouwal_comments_custom"><?php esc_html_e( 'Custom embed code', 'aouwal-static-site-export' ); ?></label><br />
+					<textarea id="aouwal_comments_custom" name="aouwal_settings[comments_custom]" rows="4" class="large-text code"><?php echo esc_textarea( $aouwal['comments_custom'] ); ?></textarea>
+				</p>
+				<p class="description"><?php esc_html_e( 'Native WordPress comments are still removed. A configured provider replaces them on posts, and on pages when the box is ticked. The provider is a third-party request: strict Content Security Policy hosts must allow its domain. Nothing is requested when the provider is None or incomplete. Custom embed code is stored as entered and runs only on exported pages.', 'aouwal-static-site-export' ); ?></p>
+			</td>
+		</tr>
+		<tr>
 			<th scope="row"><label for="aouwal_custom_headers"><?php esc_html_e( 'Custom _headers', 'aouwal-static-site-export' ); ?></label></th>
 			<td>
 				<textarea id="aouwal_custom_headers" name="aouwal_settings[custom_headers]" rows="6" class="large-text code" placeholder="/*&#10;  X-Content-Type-Options: nosniff&#10;  Referrer-Policy: strict-origin-when-cross-origin"><?php echo esc_textarea( $aouwal['custom_headers'] ); ?></textarea>

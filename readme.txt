@@ -44,6 +44,7 @@ You keep WordPress as the editing tool and publish the result as a static site.
 * **Custom `_headers`**: Merged ahead of the generated cache rules.
 * **`.htaccess` and nginx rules**: Apache file in the ZIP plus a copyable nginx snippet.
 * **Redirect rules**: Write your own rules in Settings, import enabled Redirection rules, import old post slugs as 301s, and turn the built-in redirects off. Every rule goes into `_redirects`, `.htaccess` and the nginx snippet.
+* **Comments embed**: Optional Disqus, Giscus, utterances, Isso or custom code on exported posts, loaded only near the viewport.
 * **Minify and gzip**: Conservative HTML minifier and `.gz` sidecars.
 * **Deploy to GitHub**: Verified setup, one commit per deployment, optional prune.
 * **Deploy to Cloudflare Pages**: Direct upload, changed assets only, optional zone cache purge.
@@ -370,6 +371,10 @@ Yes. The plugin registers `aouwal-static-export/v1` under `/wp-json/`, protected
 
 Every public hook and filter is documented with arguments, examples and the version it was introduced in, plus a custom deployment target example and a GitHub Actions export workflow: https://github.com/aouwalitshikkha/site-to-static/blob/main/docs/developer.md. The REST API reference is at https://github.com/aouwalitshikkha/site-to-static/blob/main/docs/rest-api.md.
 
+= Can comments work on a static site? =
+
+Native comments cannot run without PHP or a database, so the plugin still removes the comment form, list, feeds and reply script. You can replace them with a hosted provider under Settings > Cleanup & output > Comments embed: Disqus, Giscus, utterances, Isso or your own embed code. The provider container is written on posts, and on pages when "Show on pages too" is on. It loads lazily near the viewport, and nothing is requested when the provider is None or its required fields are empty. The provider owns the comments: the plugin does not store, proxy or moderate them. The embed is a third-party request, so a strict Content Security Policy must allow the provider domain. A self-hosted Isso server also needs a CORS rule.
+
 = Can I pause or cancel an export that is already running? =
 
 Yes. The Export screen shows Pause and Cancel buttons while an export runs. Pause stops at the end of the current batch and keeps every page and asset already written, so Resume can continue from the next pending URL. Cancel stops the export and deletes the partial output folder and any ZIP, so a wrong or failed export leaves nothing on disk.
@@ -426,6 +431,7 @@ From the command line, run `wp aouwal-static-export retry`. Add `--batch=5` to l
 * New: custom redirect rules in Settings, a toggle to disable the built-in redirects, and an import of old post slugs as 301s. Rules validate per line with the line number, apply to _redirects, .htaccess and the nginx snippet, and duplicate sources are skipped.
 * New: a documented REST API under `aouwal-static-export/v1` for starting and advancing exports, status, history, deploy, rollback and verify, authenticated with application passwords or a REST nonce.
 * New: developer documentation for every hook and filter, a custom deployment target example, and new filters for deployment targets, discovered items, static serving and a finished-export action.
+* New: an optional comments embed for exported posts: Disqus, Giscus, utterances, Isso or custom code, lazily loaded, with native comments still removed.
 
 = 2.1.1 =
 

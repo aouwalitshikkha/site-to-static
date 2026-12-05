@@ -78,6 +78,19 @@ class AOUWAL_Settings {
 			'disable_builtin_redirects' => 0,
 			'import_old_slugs'          => 0,
 			'custom_redirects'          => '',
+			'comments_provider'         => 'none',
+			'comments_on_pages'         => 0,
+			'comments_lazy'             => 1,
+			'comments_shortname'        => '',
+			'comments_repo'             => '',
+			'comments_repo_id'          => '',
+			'comments_category'         => '',
+			'comments_category_id'      => '',
+			'comments_mapping'          => 'pathname',
+			'comments_theme'            => 'preferred_color_scheme',
+			'comments_issue_term'       => 'pathname',
+			'comments_isso_url'         => '',
+			'comments_custom'           => '',
 			'generate_sitemap'          => 1,
 			'generate_robots'           => 1,
 			'generate_llms'             => 1,
@@ -205,6 +218,8 @@ class AOUWAL_Settings {
 			'import_redirection',
 			'disable_builtin_redirects',
 			'import_old_slugs',
+			'comments_on_pages',
+			'comments_lazy',
 			'generate_sitemap',
 			'generate_robots',
 			'generate_llms',
@@ -248,6 +263,24 @@ class AOUWAL_Settings {
 		foreach ( $redirect_errors as $index => $message ) {
 			self::notice( 'aouwal_custom_redirect_' . (int) $index, $message );
 		}
+
+		$provider                    = isset( $input['comments_provider'] ) ? sanitize_key( (string) $input['comments_provider'] ) : 'none';
+		$out['comments_provider']    = in_array( $provider, array( 'none', 'disqus', 'giscus', 'utterances', 'isso', 'custom' ), true ) ? $provider : 'none';
+		$out['comments_shortname']   = isset( $input['comments_shortname'] ) ? sanitize_key( (string) $input['comments_shortname'] ) : '';
+		$out['comments_repo']        = isset( $input['comments_repo'] ) ? sanitize_text_field( (string) $input['comments_repo'] ) : '';
+		$out['comments_repo_id']     = isset( $input['comments_repo_id'] ) ? sanitize_text_field( (string) $input['comments_repo_id'] ) : '';
+		$out['comments_category']    = isset( $input['comments_category'] ) ? sanitize_text_field( (string) $input['comments_category'] ) : '';
+		$out['comments_category_id'] = isset( $input['comments_category_id'] ) ? sanitize_text_field( (string) $input['comments_category_id'] ) : '';
+		$out['comments_isso_url']    = isset( $input['comments_isso_url'] ) ? esc_url_raw( trim( (string) $input['comments_isso_url'] ) ) : '';
+		$out['comments_custom']      = isset( $input['comments_custom'] ) ? wp_kses_post( (string) $input['comments_custom'] ) : '';
+
+		$mapping                 = isset( $input['comments_mapping'] ) ? sanitize_key( (string) $input['comments_mapping'] ) : 'pathname';
+		$out['comments_mapping'] = in_array( $mapping, array( 'pathname', 'url', 'title', 'og:title' ), true ) ? $mapping : 'pathname';
+
+		$issue                      = isset( $input['comments_issue_term'] ) ? sanitize_key( (string) $input['comments_issue_term'] ) : 'pathname';
+		$out['comments_issue_term'] = in_array( $issue, array( 'pathname', 'url', 'title', 'og:title' ), true ) ? $issue : 'pathname';
+
+		$out['comments_theme'] = isset( $input['comments_theme'] ) ? sanitize_key( (string) $input['comments_theme'] ) : 'preferred_color_scheme';
 
 		$out['page_404'] = ( isset( $input['page_404'] ) && 'builtin' === $input['page_404'] ) ? 'builtin' : 'theme';
 

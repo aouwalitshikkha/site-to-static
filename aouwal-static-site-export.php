@@ -50,6 +50,7 @@ require_once AOUWAL_PLUGIN_DIR . 'includes/class-redirects.php';
 require_once AOUWAL_PLUGIN_DIR . 'includes/class-export-state.php';
 require_once AOUWAL_PLUGIN_DIR . 'includes/class-url-discovery.php';
 require_once AOUWAL_PLUGIN_DIR . 'includes/class-crawler.php';
+require_once AOUWAL_PLUGIN_DIR . 'includes/class-comments.php';
 require_once AOUWAL_PLUGIN_DIR . 'includes/class-html-processor.php';
 require_once AOUWAL_PLUGIN_DIR . 'includes/class-asset-processor.php';
 require_once AOUWAL_PLUGIN_DIR . 'includes/class-zip.php';
