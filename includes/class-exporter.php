@@ -615,7 +615,9 @@ class AOUWAL_Exporter {
 			$state['done']   = true;
 			$job['discover'] = $state;
 			$job['phase']    = self::PHASE_CRAWL;
-			$this->save_job( $job );
+			if ( ! $this->save_job_safe( $job_id, $job ) ) {
+				return $this->stopped_result( $job_id );
+			}
 			return array(
 				'done'   => false,
 				'counts' => $this->counts( $job_id ),
@@ -684,7 +686,9 @@ class AOUWAL_Exporter {
 			$job['phase']              = self::PHASE_CRAWL;
 		}
 
-		$this->save_job( $job );
+		if ( ! $this->save_job_safe( $job_id, $job ) ) {
+			return $this->stopped_result( $job_id );
+		}
 
 		return array(
 			'done'     => false,
@@ -983,7 +987,7 @@ class AOUWAL_Exporter {
 		$job['phase']     = self::PHASE_FINALIZE;
 		$job['heartbeat'] = time();
 		if ( ! $this->save_job_safe( $job_id, $job ) ) {
-			return $this->finalize_stopped( $job_id );
+			return $this->stopped_result( $job_id );
 		}
 
 		$budget   = max( 1, (int) apply_filters( 'aouwal_finalize_budget', 15, $job_id ) );
@@ -1877,7 +1881,7 @@ class AOUWAL_Exporter {
 		$job['notice']                = $notices;
 		$job['finished']              = current_time( 'mysql' );
 		if ( ! $this->save_job_safe( $job_id, $job ) ) {
-			return $this->finalize_stopped( $job_id );
+			return $this->stopped_result( $job_id );
 		}
 		delete_option( self::ACTIVE_OPTION );
 
@@ -3435,7 +3439,7 @@ class AOUWAL_Exporter {
 	 * @param string $job_id Job ID.
 	 * @return array
 	 */
-	protected function finalize_stopped( $job_id ) {
+	protected function stopped_result( $job_id ) {
 		$fresh = $this->get_job( $job_id );
 		if ( $fresh && self::PHASE_CANCELLED === $fresh['phase'] ) {
 			$counts = $this->counts( $job_id );
