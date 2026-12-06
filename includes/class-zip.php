@@ -230,6 +230,7 @@ class AOUWAL_Zip {
 		}
 
 		$count    = 0;
+		$entries  = 0;
 		$iterator = new RecursiveIteratorIterator(
 			new RecursiveDirectoryIterator( $source_dir, FilesystemIterator::SKIP_DOTS ),
 			RecursiveIteratorIterator::SELF_FIRST
@@ -240,16 +241,54 @@ class AOUWAL_Zip {
 			$relative = str_replace( '\\', '/', substr( $pathname, strlen( $source_dir ) + 1 ) );
 
 			if ( $item->isDir() ) {
-				$zip->addEmptyDir( $relative );
+				if ( ! $zip->addEmptyDir( $relative ) ) {
+					$zip->close();
+					$this->delete_partial_zip( $zip_path );
+					return new WP_Error( 'aouwal_zip_dir', __( 'A folder could not be added to the ZIP archive.', 'aouwal-static-site-export' ) );
+				}
+				++$entries;
 				continue;
 			}
 
-			$zip->addFile( $pathname, $relative );
+			if ( ! $zip->addFile( $pathname, $relative ) ) {
+				$zip->close();
+				$this->delete_partial_zip( $zip_path );
+				return new WP_Error( 'aouwal_zip_file', __( 'A file could not be added to the ZIP archive.', 'aouwal-static-site-export' ) );
+			}
 			++$count;
+			++$entries;
 		}
 
-		$zip->close();
+		if ( ! $zip->close() ) {
+			$this->delete_partial_zip( $zip_path );
+			return new WP_Error( 'aouwal_zip_close', __( 'The ZIP archive could not be finalized.', 'aouwal-static-site-export' ) );
+		}
+
+		$check = new ZipArchive();
+		if ( true !== $check->open( $zip_path ) ) {
+			$this->delete_partial_zip( $zip_path );
+			return new WP_Error( 'aouwal_zip_read', __( 'The finished ZIP archive could not be read back.', 'aouwal-static-site-export' ) );
+		}
+		$num = $check->numFiles;
+		$check->close();
+		if ( (int) $num !== (int) $entries ) {
+			$this->delete_partial_zip( $zip_path );
+			return new WP_Error( 'aouwal_zip_count', __( 'The finished ZIP archive does not contain every exported file.', 'aouwal-static-site-export' ) );
+		}
 
 		return $count;
+	}
+
+	/**
+	 * Delete an incomplete archive after a packaging failure.
+	 *
+	 * @param string $zip_path Archive path.
+	 * @return void
+	 */
+	protected function delete_partial_zip( $zip_path ) {
+		$fs = AOUWAL_Writer::filesystem_instance();
+		if ( $fs && $fs->exists( $zip_path ) ) {
+			$fs->delete( $zip_path );
+		}
 	}
 }

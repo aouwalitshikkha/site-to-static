@@ -284,11 +284,23 @@ class AOUWAL_Exporter {
 			array(
 				'job_id' => (string) $job_id,
 				'time'   => time(),
-				'pid'    => (int) getmypid(),
+				'pid'    => $this->process_id(),
 			),
 			false
 		);
 		return true;
+	}
+
+	/**
+	 * Current process ID when the host allows getmypid().
+	 *
+	 * Some hosts disable getmypid() through disable_functions; the lock only
+	 * uses the PID for diagnostics, so 0 is a safe fallback.
+	 *
+	 * @return int
+	 */
+	protected function process_id() {
+		return function_exists( 'getmypid' ) ? (int) getmypid() : 0;
 	}
 
 	/**
@@ -305,7 +317,7 @@ class AOUWAL_Exporter {
 				array(
 					'job_id' => (string) $job_id,
 					'time'   => time(),
-					'pid'    => (int) getmypid(),
+					'pid'    => $this->process_id(),
 				),
 				false
 			);
@@ -1928,15 +1940,19 @@ class AOUWAL_Exporter {
 		$this->strip_staging_noindex( $output );
 		$this->refresh_gzip_sidecars( $output );
 
-		$zip = new AOUWAL_Zip();
-		if ( ! $zip->zip_dir( $output, $zip_path ) ) {
+		$zip    = new AOUWAL_Zip();
+		$zipped = $zip->zip_dir( $output, $zip_path );
+		if ( is_wp_error( $zipped ) || ! $zipped ) {
 			$this->cleanup_output(
 				array(
 					'output_dir' => $output,
 					'zip_path'   => $zip_path,
 				)
 			);
-			return new WP_Error( 'aouwal_promote_zip', __( 'The promoted ZIP could not be built.', 'aouwal-static-site-export' ) );
+			return new WP_Error(
+				'aouwal_promote_zip',
+				is_wp_error( $zipped ) ? $zipped->get_error_message() : __( 'The promoted ZIP could not be built.', 'aouwal-static-site-export' )
+			);
 		}
 
 		$counts                   = $this->counts( $job_id );
@@ -3718,8 +3734,8 @@ class AOUWAL_Exporter {
 			}
 			$full = (string) wp_parse_url( $row->source_url, PHP_URL_PATH );
 			$path = $full;
-			if ( '' !== $base && 0 === strpos( $path, $base ) ) {
-				$path = substr( $path, strlen( $base ) );
+			if ( '' !== $base ) {
+				$path = AOUWAL_Writer::strip_path_base( $path, $base );
 			}
 			$path = '/' . ltrim( $path, '/' );
 			if ( preg_match( '~/feed/?$~', $path ) || preg_match( '~\.(?:xml|json|txt)$~i', $path ) ) {
@@ -3994,8 +4010,8 @@ class AOUWAL_Exporter {
 		$base  = (string) wp_parse_url( home_url(), PHP_URL_PATH );
 		$base  = ( '' === $base || '/' === $base ) ? '' : untrailingslashit( $base );
 
-		if ( '' !== $base && 0 === strpos( $path, $base ) ) {
-			$path = substr( $path, strlen( $base ) );
+		if ( '' !== $base ) {
+			$path = AOUWAL_Writer::strip_path_base( $path, $base );
 		}
 
 		$path = untrailingslashit( '/' . ltrim( $path, '/' ) );

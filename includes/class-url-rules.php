@@ -344,9 +344,8 @@ class AOUWAL_URL_Rules {
 
 		$path = isset( $parts['path'] ) ? (string) $parts['path'] : '/';
 		$home = wp_parse_url( home_url( '/' ), PHP_URL_PATH );
-		if ( is_string( $home ) && '' !== $home && '/' !== $home && 0 === strpos( $path, $home ) ) {
-			$path = substr( $path, strlen( $home ) );
-			$path = '/' . ltrim( $path, '/' );
+		if ( is_string( $home ) && '' !== $home && '/' !== $home ) {
+			$path = AOUWAL_Writer::strip_path_base( $path, $home );
 		}
 
 		if ( '' === $path ) {

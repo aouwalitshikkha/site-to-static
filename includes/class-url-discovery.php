@@ -708,9 +708,8 @@ class AOUWAL_URL_Discovery {
 		$home = untrailingslashit( home_url() );
 
 		$path = $base;
-		if ( 0 === strpos( $path, $home ) ) {
-			$path = ltrim( substr( $path, strlen( $home ) ), '/' );
-		}
+		$path = AOUWAL_Writer::strip_path_base( $path, $home );
+		$path = ltrim( $path, '/' );
 
 		$index = '';
 		if ( $wp_rewrite instanceof WP_Rewrite && $wp_rewrite->using_index_permalinks() ) {

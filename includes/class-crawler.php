@@ -440,8 +440,8 @@ class AOUWAL_Crawler {
 		$origin_base = ( '/' === $origin_base ) ? '' : untrailingslashit( $origin_base );
 
 		$path = isset( $parts['path'] ) ? (string) $parts['path'] : '/';
-		if ( '' !== $site_base && 0 === strpos( $path, $site_base ) ) {
-			$path = substr( $path, strlen( $site_base ) );
+		if ( '' !== $site_base ) {
+			$path = AOUWAL_Writer::strip_path_base( $path, $site_base );
 		}
 		if ( '' === $path ) {
 			$path = '/';
