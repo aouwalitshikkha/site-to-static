@@ -246,14 +246,86 @@ class AOUWAL_Exporter {
 			return null;
 		}
 		if ( ( time() - (int) $lock['time'] ) > self::LOCK_STALE ) {
-			delete_option( self::LOCK_OPTION );
-			return null;
+			// Delete only the stale value that was just read. An unconditional
+			// delete could remove a fresh lock another request acquired in
+			// between, which would let two exports run at once.
+			if ( $this->delete_lock_if( $lock ) ) {
+				return null;
+			}
+
+			$lock = get_option( self::LOCK_OPTION, array() );
+			if ( ! is_array( $lock ) || empty( $lock['time'] ) || ( time() - (int) $lock['time'] ) > self::LOCK_STALE ) {
+				return null;
+			}
 		}
 		return array(
 			'job_id' => isset( $lock['job_id'] ) ? (string) $lock['job_id'] : '',
 			'time'   => (int) $lock['time'],
 			'pid'    => isset( $lock['pid'] ) ? (int) $lock['pid'] : 0,
 		);
+	}
+
+	/**
+	 * Replace the lock only while it still holds an expected value.
+	 *
+	 * @param array $expected Value that was read before this call.
+	 * @param array $data     New lock value.
+	 * @return bool True when this request won the compare-and-swap.
+	 */
+	protected function update_lock_if( array $expected, array $data ) {
+		global $wpdb;
+		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Core options table; values are prepared.
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.NotPrepared,PluginCheck.Security.DirectDB.UnescapedDBParameter -- Atomic lock compare-and-swap on the options table; values are prepared.
+		$updated = $wpdb->query(
+			$wpdb->prepare(
+				"UPDATE {$wpdb->options} SET option_value = %s WHERE option_name = %s AND option_value = %s",
+				maybe_serialize( $data ),
+				self::LOCK_OPTION,
+				maybe_serialize( $expected )
+			)
+		);
+		// phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		wp_cache_delete( self::LOCK_OPTION, 'options' );
+		wp_cache_delete( 'alloptions', 'options' );
+
+		if ( 1 === (int) $updated ) {
+			return true;
+		}
+
+		// An UPDATE that writes the same value reports 0 affected rows. Treat
+		// that as success when the stored value is already the intended one.
+		$current = get_option( self::LOCK_OPTION, array() );
+		return is_array( $current ) && maybe_serialize( $current ) === maybe_serialize( $data );
+	}
+
+	/**
+	 * Delete the lock only while it still holds an expected value.
+	 *
+	 * @param array $expected Value that was read before this call.
+	 * @return bool True when this request deleted it.
+	 */
+	protected function delete_lock_if( array $expected ) {
+		global $wpdb;
+		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Core options table; values are prepared.
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.NotPrepared,PluginCheck.Security.DirectDB.UnescapedDBParameter -- Atomic lock compare-and-delete on the options table; values are prepared.
+		$deleted = $wpdb->query(
+			$wpdb->prepare(
+				"DELETE FROM {$wpdb->options} WHERE option_name = %s AND option_value = %s",
+				self::LOCK_OPTION,
+				maybe_serialize( $expected )
+			)
+		);
+		// phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		wp_cache_delete( self::LOCK_OPTION, 'options' );
+		wp_cache_delete( 'alloptions', 'options' );
+
+		if ( 1 === (int) $deleted ) {
+			return true;
+		}
+
+		// The row may already be gone because another request released it.
+		// That is success; a different value means the lock moved on.
+		return false === get_option( self::LOCK_OPTION, false );
 	}
 
 	/**
@@ -288,22 +360,7 @@ class AOUWAL_Exporter {
 		// Take over a stale lock, or refresh this job's own lock, only when the
 		// stored value is still the one just read. A conditional UPDATE closes
 		// the read-then-write window between two starting requests.
-		global $wpdb;
-		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Core options table; values are prepared.
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.NotPrepared,PluginCheck.Security.DirectDB.UnescapedDBParameter -- Atomic lock compare-and-swap on the options table; values are prepared.
-		$updated = $wpdb->query(
-			$wpdb->prepare(
-				"UPDATE {$wpdb->options} SET option_value = %s WHERE option_name = %s AND option_value = %s",
-				maybe_serialize( $data ),
-				self::LOCK_OPTION,
-				maybe_serialize( $current )
-			)
-		);
-		// phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-		wp_cache_delete( self::LOCK_OPTION, 'options' );
-		wp_cache_delete( 'alloptions', 'options' );
-
-		if ( 1 === (int) $updated ) {
+		if ( $this->update_lock_if( is_array( $current ) ? $current : array(), $data ) ) {
 			return true;
 		}
 
@@ -311,6 +368,13 @@ class AOUWAL_Exporter {
 		if ( is_array( $again ) && isset( $again['job_id'] ) && (string) $again['job_id'] === (string) $job_id ) {
 			return true;
 		}
+
+		// The lock disappeared between the read and the swap (another request
+		// released a stale lock). Try to create it once more before failing.
+		if ( empty( $again ) && add_option( self::LOCK_OPTION, $data, '', 'no' ) ) {
+			return true;
+		}
+
 		return $this->lock_error( is_array( $again ) ? $again : array() );
 	}
 
@@ -347,36 +411,63 @@ class AOUWAL_Exporter {
 	/**
 	 * Refresh the lock timestamp while a crawl is making progress.
 	 *
+	 * The write is conditional on the lock still holding the value that was
+	 * read. If another request took the lock over, this returns false and the
+	 * caller must stop instead of continuing a second crawl.
+	 *
 	 * @param string $job_id Job ID.
-	 * @return void
+	 * @return bool True when the lock still belongs to this job.
 	 */
 	protected function heartbeat_lock( $job_id ) {
 		$lock = $this->lock_info();
-		if ( $lock && $lock['job_id'] === (string) $job_id ) {
-			update_option(
-				self::LOCK_OPTION,
-				array(
-					'job_id' => (string) $job_id,
-					'time'   => time(),
-					'pid'    => $this->process_id(),
-				),
-				false
-			);
+		if ( ! $lock || $lock['job_id'] !== (string) $job_id ) {
+			return false;
 		}
+
+		return $this->update_lock_if(
+			$lock,
+			array(
+				'job_id' => (string) $job_id,
+				'time'   => time(),
+				'pid'    => $this->process_id(),
+			)
+		);
 	}
 
 	/**
 	 * Release the lock, optionally only when it belongs to this job.
 	 *
+	 * The delete is conditional on the value that was read, so a lock acquired
+	 * by another request between the read and the delete is left alone.
+	 *
 	 * @param string $job_id Job ID, or an empty string to force release.
-	 * @return void
+	 * @return bool True when the lock is gone or belonged to another job.
 	 */
 	public function release_lock( $job_id = '' ) {
 		$lock = get_option( self::LOCK_OPTION, array() );
-		if ( '' !== $job_id && is_array( $lock ) && isset( $lock['job_id'] ) && (string) $lock['job_id'] !== (string) $job_id ) {
-			return;
+
+		if ( '' !== $job_id ) {
+			if ( is_array( $lock ) && isset( $lock['job_id'] ) && (string) $lock['job_id'] !== (string) $job_id ) {
+				return false;
+			}
 		}
-		delete_option( self::LOCK_OPTION );
+
+		if ( ! is_array( $lock ) ) {
+			delete_option( self::LOCK_OPTION );
+			return true;
+		}
+
+		if ( $this->delete_lock_if( $lock ) ) {
+			return true;
+		}
+
+		// A concurrent request replaced the lock. Release only if the current
+		// value still belongs to this job, otherwise leave it alone.
+		$current = get_option( self::LOCK_OPTION, array() );
+		if ( ! is_array( $current ) || empty( $current['job_id'] ) ) {
+			return true;
+		}
+		return (string) $current['job_id'] !== (string) $job_id;
 	}
 
 	/*
@@ -693,7 +784,15 @@ class AOUWAL_Exporter {
 			return new WP_Error( 'aouwal_no_job', __( 'Export job not found.', 'aouwal-static-site-export' ) );
 		}
 
-		$this->heartbeat_lock( $job_id );
+		if ( ! $this->heartbeat_lock( $job_id ) ) {
+			$lock = $this->lock_info();
+			if ( $lock && $lock['job_id'] !== (string) $job_id ) {
+				return new WP_Error(
+					'aouwal_export_lock_lost',
+					__( 'This export lost its lock to another request. Reload the Export screen and check the job status before continuing.', 'aouwal-static-site-export' )
+				);
+			}
+		}
 
 		// A pause or cancel arrives in a different request. Honour it before
 		// touching the queue, then check again after the batch below.
@@ -883,7 +982,9 @@ class AOUWAL_Exporter {
 		}
 		$job['phase']     = self::PHASE_FINALIZE;
 		$job['heartbeat'] = time();
-		$this->save_job( $job );
+		if ( ! $this->save_job_safe( $job_id, $job ) ) {
+			return $this->finalize_stopped( $job_id );
+		}
 
 		$budget   = max( 1, (int) apply_filters( 'aouwal_finalize_budget', 15, $job_id ) );
 		$deadline = time() + $budget;
@@ -1017,7 +1118,11 @@ class AOUWAL_Exporter {
 		}
 		$job['finalize']['stage'] = $this->next_finalize_stage( $stage );
 		$job['heartbeat']         = time();
-		$this->save_job( $job );
+		if ( ! $this->save_job_safe( $job_id, $job ) ) {
+			// A pause or cancel landed during this stage. Leave the row alone;
+			// the caller re-reads it and stops.
+			return array( 'continue' => true );
+		}
 
 		return array( 'continue' => true );
 	}
@@ -1395,7 +1500,9 @@ class AOUWAL_Exporter {
 			if ( $failed_external['count'] > 0 ) {
 				$this->refresh_gzip_sidecars( (string) $job['output_dir'] );
 			}
-			$this->save_job( $job );
+			if ( ! $this->save_job_safe( $job_id, $job ) ) {
+				return array( 'continue' => true );
+			}
 			$fin = $this->finalize_state( $job );
 		}
 
@@ -1407,7 +1514,9 @@ class AOUWAL_Exporter {
 			if ( $rewritten > 0 ) {
 				$this->refresh_gzip_sidecars( (string) $job['output_dir'] );
 			}
-			$this->save_job( $job );
+			if ( ! $this->save_job_safe( $job_id, $job ) ) {
+				return array( 'continue' => true );
+			}
 			$fin = $this->finalize_state( $job );
 		}
 
@@ -1422,7 +1531,9 @@ class AOUWAL_Exporter {
 			$job['finalize']['zip_bytes']  = (int) $info['bytes'];
 			$job['finalize']['zip_offset'] = 0;
 			$job['heartbeat']              = time();
-			$this->save_job( $job );
+			if ( ! $this->save_job_safe( $job_id, $job ) ) {
+				return array( 'continue' => true );
+			}
 			return array( 'continue' => true );
 		}
 
@@ -1454,7 +1565,9 @@ class AOUWAL_Exporter {
 			$zip->delete_manifest( $manifest );
 		}
 
-		$this->save_job( $job );
+		if ( ! $this->save_job_safe( $job_id, $job ) ) {
+			return array( 'continue' => true );
+		}
 		return array( 'continue' => true );
 	}
 
@@ -1752,7 +1865,9 @@ class AOUWAL_Exporter {
 		$job['phase']                 = self::PHASE_DONE;
 		$job['notice']                = $notices;
 		$job['finished']              = current_time( 'mysql' );
-		$this->save_job( $job );
+		if ( ! $this->save_job_safe( $job_id, $job ) ) {
+			return $this->finalize_stopped( $job_id );
+		}
 		delete_option( self::ACTIVE_OPTION );
 
 		$deploy = array();
@@ -1766,7 +1881,7 @@ class AOUWAL_Exporter {
 				$stored = $this->get_job( $job_id );
 				if ( $stored ) {
 					$stored['notice'] = $notices;
-					$this->save_job( $stored );
+					$this->save_job_safe( $job_id, $stored );
 				}
 				// An automatic deployment is a publication like any other: it
 				// has to reach the history, which is also what tells the deploy
@@ -1825,7 +1940,7 @@ class AOUWAL_Exporter {
 			$stats[ $key ] = ( isset( $stats[ $key ] ) ? (int) $stats[ $key ] : 0 ) + ( isset( $delta[ $key ] ) ? (int) $delta[ $key ] : 0 );
 		}
 		$job['stats'] = $stats;
-		$this->save_job( $job );
+		$this->save_job_safe( $job_id, $job );
 		$this->writer->reset_stats();
 	}
 
@@ -1872,7 +1987,7 @@ class AOUWAL_Exporter {
 		}
 
 		$job['stats'] = $stats;
-		$this->save_job( $job );
+		$this->save_job_safe( $job_id, $job );
 		AOUWAL_Image_Optimizer::reset_stats();
 	}
 
@@ -3255,11 +3370,80 @@ class AOUWAL_Exporter {
 			// phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 			wp_cache_delete( self::JOBS_OPTION, 'options' );
 			wp_cache_delete( 'alloptions', 'options' );
-			return 1 === (int) $updated;
+
+			if ( 1 === (int) $updated ) {
+				return true;
+			}
+
+			// MySQL reports 0 affected rows when the new value is identical to
+			// the stored one. That is still a successful write, so compare the
+			// values instead of reporting a lost race.
+			$current = get_option( self::JOBS_OPTION, array() );
+			return is_array( $current ) && maybe_serialize( $current ) === maybe_serialize( $jobs );
 		}
 
 		update_option( self::JOBS_OPTION, $jobs );
 		return true;
+	}
+
+	/**
+	 * Save a job unless a pause or cancel landed while the step was running.
+	 *
+	 * Finalize steps span several requests and read the job at the start. An
+	 * unconditional write at the end would put a stopped job back into crawl
+	 * or finalize and lose the stop. This re-reads the row, refuses to
+	 * overwrite a stopped phase, and writes with a compare-and-swap so a
+	 * concurrent stop is never replaced.
+	 *
+	 * @param string $job_id Job ID.
+	 * @param array  $job    Job data.
+	 * @return bool True when the row was written.
+	 */
+	protected function save_job_safe( $job_id, array $job ) {
+		wp_cache_delete( 'alloptions', 'options' );
+		$raw = get_option( self::JOBS_OPTION, array() );
+		if ( ! is_array( $raw ) || ! isset( $raw[ $job_id ] ) ) {
+			return false;
+		}
+
+		$current = (array) $raw[ $job_id ];
+		$stopped = array( self::PHASE_PAUSED, self::PHASE_CANCELLED );
+		$now     = isset( $current['phase'] ) ? (string) $current['phase'] : '';
+		$next    = isset( $job['phase'] ) ? (string) $job['phase'] : '';
+
+		if ( in_array( $now, $stopped, true ) && ! in_array( $next, $stopped, true ) ) {
+			return false;
+		}
+
+		return $this->save_job( $job, maybe_serialize( $raw ) );
+	}
+
+	/**
+	 * Result for a finalize step that lost to a pause or cancel.
+	 *
+	 * @param string $job_id Job ID.
+	 * @return array
+	 */
+	protected function finalize_stopped( $job_id ) {
+		$fresh = $this->get_job( $job_id );
+		if ( $fresh && self::PHASE_CANCELLED === $fresh['phase'] ) {
+			$counts = $this->counts( $job_id );
+			$this->cleanup_output( $fresh );
+			$this->delete_queue( $job_id );
+			$this->release_lock( $job_id );
+			return array(
+				'done'      => true,
+				'cancelled' => true,
+				'counts'    => $counts,
+			);
+		}
+
+		$this->release_lock( $job_id );
+		return array(
+			'done'   => false,
+			'paused' => true,
+			'counts' => $this->counts( $job_id ),
+		);
 	}
 
 	/**

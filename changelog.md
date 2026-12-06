@@ -2,9 +2,14 @@
 
 Every release of Aouwal Static Site Export, newest first. The `readme.txt` changelog keeps the current and previous release; this file keeps the full history.
 
-## Unreleased
+## 2.3.0
 
 * New: optional Pagefind search. Install the Pagefind binary on the server, select Pagefind in Settings > Cleanup & output > Search, and the export runs it against the finished pages to build a compressed local index with its own UI. The built-in JSON index and Pagefind are mutually exclusive. A missing binary or a failed build is reported in the export log and never fails the export, the 404 page is excluded from the index, and `wp aouwal-static-export pagefind` builds the index later for CI. The plugin does not bundle the binary or any Node package.
+* Fix: outbound webhook and REST requests validate the address they pin at request time, not only the address checked earlier, and abort when the host now answers with a refused address.
+* Fix: the ZIP manifest is written while the tree is walked instead of building a full path array and a second joined string in memory.
+* Fix: the export lock uses compare-and-swap for heartbeat, stale-lock removal and release, so a lock cannot be refreshed or deleted after another request took it over.
+* Fix: finalize steps write the job with a compare-and-swap and refuse to overwrite a pause or cancel that landed while the step was running.
+* Fix: the Generic REST manifest cap counts the PHP array overhead and both JSON copies, and compares the projection with the request's real memory growth.
 
 ## 2.2.0
 

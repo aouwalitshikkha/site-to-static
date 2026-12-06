@@ -244,7 +244,10 @@ class AOUWAL_REST_Target {
 
 		$response = null;
 		for ( $attempt = 0; $attempt <= $tries; $attempt++ ) {
-			$pin = AOUWAL_Network::pin_curl( $url );
+			$pin = AOUWAL_Network::pin_curl( $url, (bool) self::setting( 'private', 0 ) );
+			if ( is_wp_error( $pin ) ) {
+				return $pin;
+			}
 			if ( $pin ) {
 				add_action( 'http_api_curl', $pin, 10, 3 );
 			}
@@ -403,10 +406,14 @@ class AOUWAL_REST_Target {
 	 * @return array|WP_Error
 	 */
 	protected static function manifest( $root ) {
-		$files = array();
-		$root  = untrailingslashit( $root );
-		$limit = max( 1, min( 200, (int) self::setting( 'manifest_max_mb', 50 ) ) ) * MB_IN_BYTES;
-		$bytes = 0;
+		$files       = array();
+		$root        = untrailingslashit( $root );
+		$limit       = max( 1, min( 200, (int) self::setting( 'manifest_max_mb', 50 ) ) ) * MB_IN_BYTES;
+		$json_bytes  = 0;
+		$array_bytes = 0;
+		$count       = 0;
+		$available   = self::memory_available();
+		$start       = memory_get_usage( true );
 
 		if ( ! is_dir( $root ) ) {
 			return $files;
@@ -423,17 +430,23 @@ class AOUWAL_REST_Target {
 			$path    = wp_normalize_path( $file->getPathname() );
 			$rel     = ltrim( substr( $path, strlen( $root ) ), '/' );
 			$type    = wp_check_filetype( $rel );
+			$type    = isset( $type['type'] ) && $type['type'] ? (string) $type['type'] : 'application/octet-stream';
 			$files[] = array(
 				'path'   => $rel,
 				'size'   => (int) $file->getSize(),
 				'sha256' => (string) hash_file( 'sha256', $path ),
-				'type'   => isset( $type['type'] ) && $type['type'] ? (string) $type['type'] : 'application/octet-stream',
+				'type'   => $type,
 			);
+			++$count;
 
-			// Approximate the encoded manifest size as entries are added, so a
-			// huge export fails before the array and JSON string double up.
-			$bytes += strlen( $rel ) + 180;
-			if ( $bytes > $limit ) {
+			// Track the encoded JSON and the PHP array separately. The array
+			// holds one zval, a hash bucket and four strings per entry, and
+			// wp_json_encode() then makes another copy, so the old
+			// "path + 180 bytes" estimate was far below real consumption.
+			$json_bytes  += strlen( $rel ) + strlen( $type ) + 110;
+			$array_bytes += 360 + strlen( $rel );
+
+			if ( $json_bytes > $limit ) {
 				return new WP_Error(
 					'aouwal_rest_manifest_size',
 					sprintf(
@@ -443,6 +456,20 @@ class AOUWAL_REST_Target {
 					)
 				);
 			}
+
+			// Check the projected peak every 500 entries instead of waiting for
+			// the array and the encoded body to exhaust the request.
+			if ( 0 === $count % 500 ) {
+				$memory_error = self::manifest_memory_error( $array_bytes, $json_bytes, $available, $start );
+				if ( is_wp_error( $memory_error ) ) {
+					return $memory_error;
+				}
+			}
+		}
+
+		$memory_error = self::manifest_memory_error( $array_bytes, $json_bytes, $available, $start );
+		if ( is_wp_error( $memory_error ) ) {
+			return $memory_error;
 		}
 
 		usort(
@@ -453,6 +480,47 @@ class AOUWAL_REST_Target {
 		);
 
 		return $files;
+	}
+
+	/**
+	 * Error when the manifest would not fit in the request memory.
+	 *
+	 * The array and the encoded JSON exist at the same time, so the projection
+	 * counts the PHP array overhead plus two copies of the JSON body.
+	 *
+	 * @param int $array_bytes Estimated PHP array size.
+	 * @param int $json_bytes  Estimated encoded JSON size.
+	 * @param int $available   Free PHP memory, or 0 when unlimited.
+	 * @param int $start       Memory usage when the scan started.
+	 * @return true|WP_Error
+	 */
+	protected static function manifest_memory_error( $array_bytes, $json_bytes, $available = 0, $start = 0 ) {
+		if ( $available <= 0 ) {
+			$available = self::memory_available();
+		}
+		if ( $available <= 0 ) {
+			return true;
+		}
+
+		$projected = (int) $array_bytes + ( (int) $json_bytes * 2 );
+		if ( $start > 0 ) {
+			// Real growth catches allocator overhead the estimate cannot see.
+			$projected = max( $projected, max( 0, memory_get_usage( true ) - (int) $start ) + (int) $json_bytes );
+		}
+
+		if ( $projected <= ( $available * 0.8 ) ) {
+			return true;
+		}
+
+		return new WP_Error(
+			'aouwal_rest_manifest_memory',
+			sprintf(
+				/* translators: 1: estimated memory, 2: available PHP memory. */
+				__( 'The JSON manifest would need about %1$s of PHP memory, but only %2$s is free. Raise the memory limit, lower the manifest limit or use the ZIP payload.', 'aouwal-static-site-export' ),
+				size_format( $projected ),
+				size_format( $available )
+			)
+		);
 	}
 
 	/**
