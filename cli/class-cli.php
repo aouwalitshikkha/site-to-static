@@ -1134,6 +1134,48 @@ class AOUWAL_CLI {
 	}
 
 	/**
+	 * Build the Pagefind index for a finished export.
+	 *
+	 * The binary must be installed on the server. This command is useful in CI
+	 * after `wp aouwal-static-export run`, where Pagefind can run even when the
+	 * export itself did not wait for it.
+	 *
+	 * ## OPTIONS
+	 *
+	 * [<job-id>]
+	 * : Export ID. Defaults to the active or newest finished export.
+	 *
+	 * ## EXAMPLES
+	 *
+	 *     wp aouwal-static-export pagefind
+	 *     wp aouwal-static-export pagefind 0123456789abcdef0123
+	 *
+	 * @param array $args       Positional args.
+	 * @param array $assoc_args Associative args.
+	 * @return void
+	 */
+	public function pagefind( $args, $assoc_args ) {
+		unset( $assoc_args );
+		$job_id = isset( $args[0] ) ? sanitize_text_field( (string) $args[0] ) : $this->default_job_id();
+		if ( '' === $job_id ) {
+			WP_CLI::error( 'No finished export to index.' );
+		}
+
+		$job = ( new AOUWAL_Exporter() )->get_job( $job_id );
+		if ( ! $job || empty( $job['output_dir'] ) ) {
+			WP_CLI::error( 'Export job not found.' );
+		}
+
+		$result = AOUWAL_Pagefind::build( (string) $job['output_dir'] );
+		if ( empty( $result['ok'] ) ) {
+			WP_CLI::warning( $result['message'] );
+			WP_CLI::halt( 1 );
+		}
+
+		WP_CLI::success( $result['message'] );
+	}
+
+	/**
 	 * Audit a finished export for broken links, SEO and sitemap problems.
 	 *
 	 * ## OPTIONS

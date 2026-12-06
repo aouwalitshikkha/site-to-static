@@ -181,10 +181,41 @@
 		sync();
 	}
 
-	if ( 'loading' === document.readyState ) {
-		document.addEventListener( 'DOMContentLoaded', syncCommentsProvider );
-	} else {
+	// Show only the options for the selected search engine.
+	function syncSearchEngine() {
+		var radios = document.querySelectorAll( '[data-aouwal-search-engine] input[type="radio"]' );
+		if ( ! radios.length ) {
+			return;
+		}
+
+		var blocks = document.querySelectorAll( '[data-search-engine]' );
+		function sync() {
+			var value = '';
+			for ( var i = 0; i < radios.length; i++ ) {
+				if ( radios[ i ].checked ) {
+					value = radios[ i ].value;
+				}
+			}
+			for ( var j = 0; j < blocks.length; j++ ) {
+				blocks[ j ].hidden = blocks[ j ].getAttribute( 'data-search-engine' ) !== value;
+			}
+		}
+
+		for ( var i = 0; i < radios.length; i++ ) {
+			radios[ i ].addEventListener( 'change', sync );
+		}
+		sync();
+	}
+
+	function syncSettingsPanels() {
 		syncCommentsProvider();
+		syncSearchEngine();
+	}
+
+	if ( 'loading' === document.readyState ) {
+		document.addEventListener( 'DOMContentLoaded', syncSettingsPanels );
+	} else {
+		syncSettingsPanels();
 	}
 
 	config.toast = toast;

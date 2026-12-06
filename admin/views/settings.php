@@ -406,18 +406,38 @@ $aouwal_active_environment = AOUWAL_Environment::active();
 			</td>
 		</tr>
 		<tr>
-			<th scope="row"><?php esc_html_e( 'Static search', 'aouwal-static-site-export' ); ?></th>
+			<th scope="row"><?php esc_html_e( 'Search', 'aouwal-static-site-export' ); ?></th>
 			<td>
-				<label class="aouwal-inline">
-					<input type="checkbox" name="aouwal_settings[static_search]" value="1" <?php checked( $aouwal['static_search'] ); ?> />
-					<?php esc_html_e( 'Build an offline search index and add a search box to every exported page', 'aouwal-static-site-export' ); ?>
-				</label>
-				<p>
-					<label><?php esc_html_e( 'Index size limit (MB)', 'aouwal-static-site-export' ); ?> <input type="number" min="1" max="50" class="small-text" name="aouwal_settings[search_index_max_mb]" value="<?php echo esc_attr( (int) $aouwal['search_index_max_mb'] ); ?>" /></label>
-				</p>
-				<p class="description">
-					<?php esc_html_e( 'Off by default. Writes search-index.json from the exported pages only, so URL rules, excluded post types and unpublished content stay out. A dependency-free script and stylesheet are added to the ZIP and injected into the pages; everything works offline with no external requests. When the index reaches the size limit, the export finishes with the first pages indexed and a log note instead of failing. With search off, the existing search-form removal behavior is unchanged.', 'aouwal-static-site-export' ); ?>
-				</p>
+				<?php $aouwal_search_engine = AOUWAL_Settings::search_engine(); ?>
+				<fieldset class="aouwal-search-engine" data-aouwal-search-engine>
+					<label class="aouwal-inline"><input type="radio" name="aouwal_settings[search_engine]" value="none" <?php checked( $aouwal_search_engine, 'none' ); ?> /> <?php esc_html_e( 'No search box (remove search forms)', 'aouwal-static-site-export' ); ?></label><br />
+					<label class="aouwal-inline"><input type="radio" name="aouwal_settings[search_engine]" value="builtin" <?php checked( $aouwal_search_engine, 'builtin' ); ?> /> <?php esc_html_e( 'Built-in JSON index (no dependencies)', 'aouwal-static-site-export' ); ?></label><br />
+					<label class="aouwal-inline"><input type="radio" name="aouwal_settings[search_engine]" value="pagefind" <?php checked( $aouwal_search_engine, 'pagefind' ); ?> /> <?php esc_html_e( 'Pagefind (separate binary, smaller index)', 'aouwal-static-site-export' ); ?></label>
+				</fieldset>
+
+				<div class="aouwal-search-engine-options" data-search-engine="builtin">
+					<p>
+						<label><?php esc_html_e( 'Index size limit (MB)', 'aouwal-static-site-export' ); ?> <input type="number" min="1" max="50" class="small-text" name="aouwal_settings[search_index_max_mb]" value="<?php echo esc_attr( (int) $aouwal['search_index_max_mb'] ); ?>" /></label>
+					</p>
+					<p class="description">
+						<?php esc_html_e( 'Writes search-index.json from the exported pages only, so URL rules, excluded post types and unpublished content stay out. A dependency-free script and stylesheet are added to the ZIP and injected into the pages; everything works offline with no external requests. When the index reaches the size limit, the export finishes with the first pages indexed and a log note instead of failing.', 'aouwal-static-site-export' ); ?>
+					</p>
+				</div>
+
+				<div class="aouwal-search-engine-options" data-search-engine="pagefind">
+					<p>
+						<label><?php esc_html_e( 'Pagefind binary', 'aouwal-static-site-export' ); ?> <input type="text" class="regular-text code" name="aouwal_settings[pagefind_binary]" value="<?php echo esc_attr( $aouwal['pagefind_binary'] ); ?>" placeholder="pagefind" /></label>
+						<label><?php esc_html_e( 'Time limit (seconds)', 'aouwal-static-site-export' ); ?> <input type="number" min="10" max="600" class="small-text" name="aouwal_settings[pagefind_max_seconds]" value="<?php echo esc_attr( AOUWAL_Pagefind::time_limit() ); ?>" /></label>
+					</p>
+					<?php if ( AOUWAL_Pagefind::available() ) : ?>
+						<p class="aouwal-pagefind-state is-ok"><?php esc_html_e( 'Pagefind binary found. It runs after the crawl and writes pagefind/ into the export.', 'aouwal-static-site-export' ); ?></p>
+					<?php else : ?>
+						<p class="aouwal-pagefind-state is-warning"><?php esc_html_e( 'Pagefind binary not found. Install it on the server (npm install -g pagefind) or enter an absolute path. The export still finishes and the log explains what is missing.', 'aouwal-static-site-export' ); ?></p>
+					<?php endif; ?>
+					<p class="description">
+						<?php esc_html_e( 'Pagefind is a separate binary and is not bundled with this plugin. The plugin runs it against the finished export, indexes only exported HTML pages, and writes a self-contained bundle that works without PHP or an external request. The search UI is injected into every page. With Pagefind on, the built-in JSON index is not written.', 'aouwal-static-site-export' ); ?>
+					</p>
+				</div>
 			</td>
 		</tr>
 		<tr>

@@ -1029,7 +1029,7 @@ class AOUWAL_Exporter {
 	 * @return string
 	 */
 	protected function next_finalize_stage( $stage ) {
-		$stages = array( '404', 'sitemap', 'robots', 'llms', 'search', 'redirects', 'headers', 'zip', 'post' );
+		$stages = array( '404', 'sitemap', 'robots', 'llms', 'search', 'pagefind', 'redirects', 'headers', 'zip', 'post' );
 		$index  = array_search( $stage, $stages, true );
 		if ( false === $index || ! isset( $stages[ $index + 1 ] ) ) {
 			return 'post';
@@ -1123,6 +1123,18 @@ class AOUWAL_Exporter {
 			if ( ! empty( $search['failed'] ) ) {
 				$result['failed'] = implode( ', ', $search['failed'] );
 			}
+			return $result;
+		}
+
+		if ( 'pagefind' === $stage ) {
+			if ( ! AOUWAL_Pagefind::enabled() ) {
+				return $result;
+			}
+			$job              = $this->get_job( $job_id );
+			$build            = AOUWAL_Pagefind::build( isset( $job['output_dir'] ) ? (string) $job['output_dir'] : '' );
+			$result['notice'] = $build['message'];
+			// A missing binary or a failed build never fails the export: the
+			// static site is still complete and usable without search.
 			return $result;
 		}
 
@@ -3697,8 +3709,13 @@ class AOUWAL_Exporter {
 			. '<h1>' . esc_html__( 'Page not found', 'aouwal-static-site-export' ) . '</h1>'
 			. '<p>' . esc_html__( 'The page you are looking for does not exist or has moved.', 'aouwal-static-site-export' ) . '</p>'
 			. '<a href="./">'
-			/* translators: %s: site name. */
-			. esc_html( sprintf( __( 'Back to %s', 'aouwal-static-site-export' ), $name ) )
+			. esc_html(
+				sprintf(
+					/* translators: %s: site name. */
+					__( 'Back to %s', 'aouwal-static-site-export' ),
+					$name
+				)
+			)
 			. '</a></main></body></html>';
 
 		if ( AOUWAL_Brand::should_include() ) {
@@ -3738,7 +3755,15 @@ class AOUWAL_Exporter {
 	 * @return string
 	 */
 	protected function add_404_base( $html ) {
-		if ( preg_match( '/<base\b/i', (string) $html ) ) {
+		$html = (string) $html;
+
+		// Keep the 404 page out of the Pagefind index without changing how the
+		// page renders.
+		if ( AOUWAL_Pagefind::enabled() && false === stripos( $html, 'data-pagefind-ignore' ) ) {
+			$html = (string) preg_replace( '/<body\b/i', '<body data-pagefind-ignore', $html, 1 );
+		}
+
+		if ( preg_match( '/<base\b/i', $html ) ) {
 			return $html;
 		}
 

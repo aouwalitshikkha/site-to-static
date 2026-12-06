@@ -156,7 +156,13 @@ class AOUWAL_HTML_Processor {
 	 * @return void
 	 */
 	protected function add_static_search( DOMDocument $doc, DOMXPath $xpath, $local_path ) {
-		if ( ! AOUWAL_Settings::get( 'static_search', 0 ) ) {
+		$engine = AOUWAL_Settings::search_engine();
+		if ( 'pagefind' === $engine ) {
+			$this->add_pagefind_search( $doc, $xpath, $local_path );
+			return;
+		}
+
+		if ( 'builtin' !== $engine ) {
 			return;
 		}
 
@@ -194,6 +200,67 @@ class AOUWAL_HTML_Processor {
 		$script->setAttribute( 'data-index', $this->writer->href( $local_path, 'search-index.json', false ) );
 		$script->setAttribute( 'data-aouwal-search-assets', '' );
 		$head->appendChild( $script );
+	}
+
+	/**
+	 * Add the Pagefind UI and its generated assets to a page.
+	 *
+	 * The bundle is written by the Pagefind binary after the crawl, so the
+	 * markup is only added when the binary is installed. Without it the export
+	 * stays usable and the finalize stage reports the missing requirement.
+	 *
+	 * @param DOMDocument $doc        Document.
+	 * @param DOMXPath    $xpath      XPath.
+	 * @param string      $local_path Local page path.
+	 * @return void
+	 */
+	protected function add_pagefind_search( DOMDocument $doc, DOMXPath $xpath, $local_path ) {
+		if ( ! AOUWAL_Pagefind::available() ) {
+			return;
+		}
+
+		$bodies = $doc->getElementsByTagName( 'body' );
+		if ( ! $bodies->length ) {
+			return;
+		}
+
+		if ( 0 === $xpath->query( '//*[@data-aouwal-pagefind]' )->length ) {
+			$widget = $doc->createElement( 'div' );
+			$widget->setAttribute( 'class', 'aouwal-search aouwal-pagefind' );
+			$widget->setAttribute( 'data-aouwal-pagefind', '' );
+			$bodies->item( 0 )->appendChild( $widget );
+		}
+
+		if ( $xpath->query( '//script[@data-aouwal-pagefind-assets]' )->length ) {
+			return;
+		}
+
+		$heads = $doc->getElementsByTagName( 'head' );
+		if ( ! $heads->length ) {
+			return;
+		}
+		$head = $heads->item( 0 );
+
+		$link = $doc->createElement( 'link' );
+		$link->setAttribute( 'rel', 'stylesheet' );
+		$link->setAttribute( 'href', $this->writer->href( $local_path, 'pagefind/pagefind-ui.css', false ) );
+		$link->setAttribute( 'data-aouwal-pagefind-assets', '' );
+		$head->appendChild( $link );
+
+		$script = $doc->createElement( 'script' );
+		$script->setAttribute( 'src', $this->writer->href( $local_path, 'pagefind/pagefind-ui.js', false ) );
+		$script->setAttribute( 'defer', 'defer' );
+		$script->setAttribute( 'data-aouwal-pagefind-assets', '' );
+		$head->appendChild( $script );
+
+		$init = $doc->createElement( 'script' );
+		$init->setAttribute( 'data-aouwal-pagefind-assets', '' );
+		$init->appendChild(
+			$doc->createTextNode(
+				"(function(){function start(){if(!window.PagefindUI){return;}var boxes=document.querySelectorAll('[data-aouwal-pagefind]');for(var i=0;i<boxes.length;i++){new window.PagefindUI({element:boxes[i],showSubResults:true,showImages:false});}}if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',start);}else{start();}})();"
+			)
+		);
+		$head->appendChild( $init );
 	}
 
 	/**
