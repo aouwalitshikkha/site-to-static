@@ -8,8 +8,8 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-06T14:27:25+01:00\n"
-"Project-Id-Version: Aouwal Static Site Export 2.2.0\n"
+"POT-Creation-Date: 2026-12-06T15:07:47+01:00\n"
+"Project-Id-Version: Aouwal Static Site Export 2.3.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/aouwal-static-site-export\n"
 "X-Domain: aouwal-static-site-export\n"
 "X-Generator: WP-CLI 3.0.1\n"
@@ -229,18 +229,18 @@ msgstr ""
 #: includes/class-deploy.php:2246
 #: includes/class-deploy.php:2428
 #: includes/class-deploy.php:2699
-#: includes/class-exporter.php:693
-#: includes/class-exporter.php:827
-#: includes/class-exporter.php:894
-#: includes/class-exporter.php:1008
-#: includes/class-exporter.php:1443
-#: includes/class-exporter.php:1944
-#: includes/class-exporter.php:2013
-#: includes/class-exporter.php:2284
-#: includes/class-exporter.php:2397
-#: includes/class-exporter.php:2435
-#: includes/class-exporter.php:2484
-#: includes/class-exporter.php:3395
+#: includes/class-exporter.php:784
+#: includes/class-exporter.php:926
+#: includes/class-exporter.php:995
+#: includes/class-exporter.php:1109
+#: includes/class-exporter.php:1554
+#: includes/class-exporter.php:2059
+#: includes/class-exporter.php:2128
+#: includes/class-exporter.php:2399
+#: includes/class-exporter.php:2512
+#: includes/class-exporter.php:2550
+#: includes/class-exporter.php:2599
+#: includes/class-exporter.php:3579
 #: includes/class-rest-api.php:262
 #: includes/class-rest-api.php:305
 #: includes/class-rest-api.php:369
@@ -808,7 +808,7 @@ msgstr ""
 
 #: admin/class-admin.php:1081
 #: admin/class-admin.php:1115
-#: includes/class-webhooks.php:409
+#: includes/class-webhooks.php:413
 msgid "Webhook endpoint not found."
 msgstr ""
 
@@ -1657,7 +1657,7 @@ msgstr ""
 
 #. translators: 1: number of failed items, 2: failure reason such as "HTTP 503" or "timeout".
 #: admin/views/export.php:214
-#: includes/class-exporter.php:1634
+#: includes/class-exporter.php:1747
 #, php-format
 msgid "%1$d× %2$s"
 msgstr ""
@@ -3390,7 +3390,7 @@ msgstr ""
 
 #. translators: %s: local file path.
 #: includes/class-asset-processor.php:102
-#: includes/class-exporter.php:3055
+#: includes/class-exporter.php:3170
 #, php-format
 msgid "Could not write %s"
 msgstr ""
@@ -3412,7 +3412,7 @@ msgid "[retry %1$d/%2$d] %3$s %4$s (%5$d ms)"
 msgstr ""
 
 #: includes/class-crawler.php:321
-#: includes/class-exporter.php:2601
+#: includes/class-exporter.php:2716
 msgid "network error"
 msgstr ""
 
@@ -3986,29 +3986,30 @@ msgstr ""
 msgid "No GitHub token is saved."
 msgstr ""
 
-#: includes/class-deploy.php:3692
+#. translators: %d: HTTP status code.
+#: includes/class-deploy.php:3693
 #, php-format
 msgid "GitHub returned HTTP %d."
 msgstr ""
 
 #. translators: %s: message returned by GitHub.
-#: includes/class-deploy.php:3715
+#: includes/class-deploy.php:3718
 #, php-format
 msgid "GitHub rejected the access token: %s. A personal access token can expire or be revoked, so create a new token and check the connection again."
 msgstr ""
 
 #. translators: %s: date and time when the GitHub rate limit resets.
-#: includes/class-deploy.php:3730
+#: includes/class-deploy.php:3733
 #, php-format
 msgid "GitHub rate limit reached. Try again after %s."
 msgstr ""
 
-#: includes/class-deploy.php:3734
+#: includes/class-deploy.php:3737
 msgid "GitHub rate limit reached. Try again shortly."
 msgstr ""
 
 #. translators: %s: message returned by GitHub.
-#: includes/class-deploy.php:3752
+#: includes/class-deploy.php:3755
 #, php-format
 msgid "GitHub refused the request: %s. The token may be missing a permission it needs, such as contents read and write, or it may not have access to this repository."
 msgstr ""
@@ -4379,28 +4380,32 @@ msgid "A _headers rule points at a missing path: %s"
 msgstr ""
 
 #. translators: 1: job ID, 2: human time difference.
-#: includes/class-exporter.php:328
+#: includes/class-exporter.php:392
 #, php-format
 msgid "Another export is already running (job %1$s, started %2$s ago). Wait for it to finish or cancel it first."
 msgstr ""
 
-#: includes/class-exporter.php:395
-#: includes/class-zip.php:90
-#: includes/class-zip.php:230
+#: includes/class-exporter.php:486
+#: includes/class-zip.php:100
+#: includes/class-zip.php:240
 msgid "The PHP zip extension is not available."
 msgstr ""
 
-#: includes/class-exporter.php:402
-#: includes/class-exporter.php:2025
+#: includes/class-exporter.php:493
+#: includes/class-exporter.php:2140
 msgid "Could not determine the export directory."
 msgstr ""
 
-#: includes/class-exporter.php:409
+#: includes/class-exporter.php:500
 msgid "Could not create the export directory."
 msgstr ""
 
+#: includes/class-exporter.php:792
+msgid "This export lost its lock to another request. Reload the Export screen and check the job status before continuing."
+msgstr ""
+
 #. translators: %s: number of links in llms.txt.
-#: includes/class-exporter.php:1085
+#: includes/class-exporter.php:1190
 #, php-format
 msgid "llms.txt lists %s page for AI crawlers."
 msgid_plural "llms.txt lists %s pages for AI crawlers."
@@ -4408,7 +4413,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number of pages in the search index.
-#: includes/class-exporter.php:1105
+#: includes/class-exporter.php:1210
 #, php-format
 msgid "Static search index contains %s page."
 msgid_plural "Static search index contains %s pages."
@@ -4416,21 +4421,21 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: index size limit in megabytes.
-#: includes/class-exporter.php:1118
+#: includes/class-exporter.php:1223
 #, php-format
 msgid "The index reached the %s MB limit, so later pages were not indexed."
 msgstr ""
 
-#: includes/class-exporter.php:1451
+#: includes/class-exporter.php:1562
 msgid "The ZIP archive did not contain every exported file."
 msgstr ""
 
-#: includes/class-exporter.php:1627
+#: includes/class-exporter.php:1740
 msgid "No pages were exported. Check your post type settings."
 msgstr ""
 
 #. translators: 1: number of failed pages or assets, 2: comma-separated list of failure reasons.
-#: includes/class-exporter.php:1638
+#: includes/class-exporter.php:1751
 #, php-format
 msgid "%1$s item could not be exported (%2$s). See the health report on the Export screen for each URL."
 msgid_plural "%1$s items could not be exported (%2$s). See the health report on the Export screen for each URL."
@@ -4438,7 +4443,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: 1: number of failed external assets, 2: comma-separated hosts.
-#: includes/class-exporter.php:1652
+#: includes/class-exporter.php:1765
 #, php-format
 msgid "%1$s external asset could not be mirrored (%2$s). Its original URL was kept."
 msgid_plural "%1$s external assets could not be mirrored (%2$s). Their original URLs were kept."
@@ -4446,29 +4451,29 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: 1: number of images, 2: original size, 3: new size, 4: percentage saved.
-#: includes/class-exporter.php:1670
+#: includes/class-exporter.php:1783
 #, php-format
 msgid "Images: %1$d optimized, %2$s to %3$s (%4$d%% smaller)."
 msgstr ""
 
 #. translators: 1: number of skipped images, 2: comma-separated reasons.
-#: includes/class-exporter.php:1680
+#: includes/class-exporter.php:1793
 #, php-format
 msgid "Images: %1$d skipped (%2$s); the originals were kept."
 msgstr ""
 
-#: includes/class-exporter.php:1686
+#: includes/class-exporter.php:1799
 msgid "Image optimization stopped early to stay within the request time or memory budget. Remaining images kept their originals."
 msgstr ""
 
 #. translators: %s: comma-separated list of file names.
-#: includes/class-exporter.php:1692
+#: includes/class-exporter.php:1805
 #, php-format
 msgid "These files could not be written: %s"
 msgstr ""
 
 #. translators: %s: number of removed files.
-#: includes/class-exporter.php:1701
+#: includes/class-exporter.php:1814
 #, php-format
 msgid "%s file from the previous export is no longer part of the site and was removed."
 msgid_plural "%s files from the previous export are no longer part of the site and were removed."
@@ -4476,133 +4481,134 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: 1: original HTML size, 2: minified size, 3: percentage saved.
-#: includes/class-exporter.php:1729
+#: includes/class-exporter.php:1842
 #, php-format
 msgid "HTML minified: %1$s → %2$s (%3$d%% smaller)."
 msgstr ""
 
 #. translators: 1: number of .gz files, 2: total compressed size.
-#: includes/class-exporter.php:1738
+#: includes/class-exporter.php:1851
 #, php-format
 msgid "Pre-compressed: %1$d .gz file(s) (%2$s)."
 msgstr ""
 
-#: includes/class-exporter.php:1961
+#: includes/class-exporter.php:2076
 msgid "This export already finished, so there is nothing to cancel."
 msgstr ""
 
 #. translators: 1: last processed URL, 2: number of processed items, 3: total number of items.
-#: includes/class-exporter.php:1968
+#: includes/class-exporter.php:2083
 #, php-format
 msgid "Export cancelled after %1$s (%2$s of %3$s items processed)."
 msgstr ""
 
-#: includes/class-exporter.php:1973
+#: includes/class-exporter.php:2088
 msgid "Export cancelled before any item was processed."
 msgstr ""
 
-#: includes/class-exporter.php:2008
+#: includes/class-exporter.php:2123
 msgid "Enable staging and production environments before promoting a build."
 msgstr ""
 
-#: includes/class-exporter.php:2016
+#: includes/class-exporter.php:2131
 msgid "Only a finished export can be promoted."
 msgstr ""
 
-#: includes/class-exporter.php:2019
+#: includes/class-exporter.php:2134
 msgid "Only a staging build can be promoted to production."
 msgstr ""
 
-#: includes/class-exporter.php:2034
+#: includes/class-exporter.php:2149
 msgid "The staging pages could not be copied. Check the export folder permissions."
 msgstr ""
 
-#: includes/class-exporter.php:2058
+#: includes/class-exporter.php:2173
 msgid "The promoted ZIP could not be built."
 msgstr ""
 
 #. translators: %s: source job ID.
-#: includes/class-exporter.php:2077
+#: includes/class-exporter.php:2192
 #, php-format
 msgid "Promoted from staging build %s without a new crawl."
 msgstr ""
 
 #. translators: 1: new job ID, 2: number of pages.
-#: includes/class-exporter.php:2102
+#: includes/class-exporter.php:2217
 #, php-format
 msgid "Promoted to production build %1$s with %2$d pages."
 msgstr ""
 
-#: includes/class-exporter.php:2288
+#: includes/class-exporter.php:2403
 msgid "Cancel the running or paused export before deleting it."
 msgstr ""
 
-#: includes/class-exporter.php:2300
+#: includes/class-exporter.php:2415
 msgid "This export is a rollback candidate. Confirm the force delete to remove it and its publication history."
 msgstr ""
 
-#: includes/class-exporter.php:2310
+#: includes/class-exporter.php:2425
 msgid "Some export files could not be deleted. Check the folder permissions and try again."
 msgstr ""
 
-#: includes/class-exporter.php:2401
-#: includes/class-exporter.php:2439
+#: includes/class-exporter.php:2516
+#: includes/class-exporter.php:2554
 msgid "This export was cancelled. Start a new export."
 msgstr ""
 
-#: includes/class-exporter.php:2405
-#: includes/class-exporter.php:2443
+#: includes/class-exporter.php:2520
+#: includes/class-exporter.php:2558
 msgid "This export already finished."
 msgstr ""
 
-#: includes/class-exporter.php:2488
+#: includes/class-exporter.php:2603
 msgid "Only a finished export can retry its failed items."
 msgstr ""
 
-#: includes/class-exporter.php:2493
+#: includes/class-exporter.php:2608
 msgid "There are no failed items to retry."
 msgstr ""
 
-#: includes/class-exporter.php:2595
+#: includes/class-exporter.php:2710
 msgid "timeout"
 msgstr ""
 
-#: includes/class-exporter.php:2603
+#: includes/class-exporter.php:2718
 msgid "failed"
 msgstr ""
 
-#: includes/class-exporter.php:3400
+#: includes/class-exporter.php:3584
 msgid "Only a finished export can be restored."
 msgstr ""
 
-#: includes/class-exporter.php:3403
+#: includes/class-exporter.php:3587
 msgid "The export folder for this job no longer exists."
 msgstr ""
 
-#: includes/class-exporter.php:3654
+#: includes/class-exporter.php:3838
 msgid "The site did not return a 404 for unknown URLs, so a generic 404 page was generated instead of the theme template."
 msgstr ""
 
 #. translators: %s: site name.
-#: includes/class-exporter.php:3689
+#: includes/class-exporter.php:3873
 #, php-format
 msgid "Page not found – %s"
 msgstr ""
 
-#: includes/class-exporter.php:3709
+#: includes/class-exporter.php:3893
 msgid "Page not found"
 msgstr ""
 
-#: includes/class-exporter.php:3710
+#: includes/class-exporter.php:3894
 msgid "The page you are looking for does not exist or has moved."
 msgstr ""
 
-#: includes/class-exporter.php:3713
+#. translators: %s: site name.
+#: includes/class-exporter.php:3899
 #, php-format
 msgid "Back to %s"
 msgstr ""
 
-#: includes/class-exporter.php:4121
+#: includes/class-exporter.php:4310
 msgid "(no title)"
 msgstr ""
 
@@ -4613,6 +4619,10 @@ msgstr ""
 
 #: includes/class-network.php:343
 msgid "The password cannot be stored securely because this server has neither the sodium extension nor OpenSSL support."
+msgstr ""
+
+#: includes/class-network.php:555
+msgid "The endpoint resolved to an address that is not allowed. The request was not sent."
 msgstr ""
 
 #. translators: %s: Pagefind binary name or path.
@@ -4729,28 +4739,34 @@ msgstr ""
 
 #: includes/class-rest-target.php:226
 #: includes/class-webhooks.php:286
-#: includes/class-webhooks.php:416
-#: includes/class-webhooks.php:419
+#: includes/class-webhooks.php:420
+#: includes/class-webhooks.php:423
 msgid "The endpoint failed the outbound URL safety check."
 msgstr ""
 
 #. translators: %d: HTTP status code.
-#: includes/class-rest-target.php:360
+#: includes/class-rest-target.php:363
 #, php-format
 msgid "The endpoint returned HTTP %d."
 msgstr ""
 
 #. translators: %s: manifest size limit in megabytes.
-#: includes/class-rest-target.php:441
+#: includes/class-rest-target.php:454
 #, php-format
 msgid "The JSON manifest would exceed the %s MB manifest limit. Raise the manifest limit or use the ZIP payload."
 msgstr ""
 
-#: includes/class-rest-target.php:557
+#. translators: 1: estimated memory, 2: available PHP memory.
+#: includes/class-rest-target.php:519
+#, php-format
+msgid "The JSON manifest would need about %1$s of PHP memory, but only %2$s is free. Raise the memory limit, lower the manifest limit or use the ZIP payload."
+msgstr ""
+
+#: includes/class-rest-target.php:625
 msgid "The Generic REST endpoint was not saved. Use HTTPS, or a localhost URL, and do not put credentials in the URL."
 msgstr ""
 
-#: includes/class-rest-target.php:612
+#: includes/class-rest-target.php:680
 msgid "The custom JSON body contains an unknown placeholder and was not saved."
 msgstr ""
 
@@ -4874,23 +4890,23 @@ msgstr ""
 msgid "A previous publication was restored on its target."
 msgstr ""
 
-#: includes/class-webhooks.php:423
+#: includes/class-webhooks.php:427
 msgid "Test event from the settings screen."
 msgstr ""
 
 #. translators: %d: HTTP status code.
-#: includes/class-webhooks.php:467
+#: includes/class-webhooks.php:478
 #, php-format
 msgid "Test event accepted with HTTP %d."
 msgstr ""
 
 #. translators: %d: HTTP status code.
-#: includes/class-webhooks.php:472
+#: includes/class-webhooks.php:483
 #, php-format
 msgid "Test event failed with HTTP %d."
 msgstr ""
 
-#: includes/class-webhooks.php:499
+#: includes/class-webhooks.php:510
 msgid "A webhook URL was refused. Use HTTPS, or a localhost URL, and enable private hosts explicitly."
 msgstr ""
 
@@ -4923,7 +4939,7 @@ msgid "You do not have permission to do that."
 msgstr ""
 
 #: includes/class-zip.php:37
-#: includes/class-zip.php:235
+#: includes/class-zip.php:245
 msgid "Output directory not found."
 msgstr ""
 
@@ -4931,44 +4947,44 @@ msgstr ""
 msgid "Could not access the filesystem."
 msgstr ""
 
-#: includes/class-zip.php:64
+#: includes/class-zip.php:59
 msgid "Could not write the ZIP manifest."
 msgstr ""
 
-#: includes/class-zip.php:95
+#: includes/class-zip.php:105
 msgid "The ZIP manifest is missing."
 msgstr ""
 
-#: includes/class-zip.php:104
+#: includes/class-zip.php:114
 msgid "Could not read the ZIP manifest."
 msgstr ""
 
-#: includes/class-zip.php:125
-#: includes/class-zip.php:241
+#: includes/class-zip.php:135
+#: includes/class-zip.php:251
 msgid "Could not remove the previous ZIP file. Check the uploads directory permissions."
 msgstr ""
 
-#: includes/class-zip.php:130
-#: includes/class-zip.php:247
+#: includes/class-zip.php:140
+#: includes/class-zip.php:257
 msgid "Could not create the ZIP archive."
 msgstr ""
 
-#: includes/class-zip.php:265
+#: includes/class-zip.php:275
 msgid "A folder could not be added to the ZIP archive."
 msgstr ""
 
-#: includes/class-zip.php:274
+#: includes/class-zip.php:284
 msgid "A file could not be added to the ZIP archive."
 msgstr ""
 
-#: includes/class-zip.php:282
+#: includes/class-zip.php:292
 msgid "The ZIP archive could not be finalized."
 msgstr ""
 
-#: includes/class-zip.php:288
+#: includes/class-zip.php:298
 msgid "The finished ZIP archive could not be read back."
 msgstr ""
 
-#: includes/class-zip.php:294
+#: includes/class-zip.php:304
 msgid "The finished ZIP archive does not contain every exported file."
 msgstr ""
