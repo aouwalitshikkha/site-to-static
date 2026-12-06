@@ -11,11 +11,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-$aouwal_jobs = get_option( AOUWAL_Exporter::JOBS_OPTION, array() );
-$aouwal_last = null;
-if ( is_array( $aouwal_jobs ) && ! empty( $aouwal_jobs ) ) {
-	$aouwal_last = end( $aouwal_jobs );
-}
+$aouwal_last         = AOUWAL_Exporter::latest_done_job( AOUWAL_Environment::active() );
 $aouwal_download_url = '';
 if ( $aouwal_last && ! empty( $aouwal_last['id'] ) ) {
 	$aouwal_exporter     = new AOUWAL_Exporter();
@@ -35,7 +31,7 @@ if ( empty( $aouwal_uploads['error'] ) && ! empty( $aouwal_uploads['baseurl'] ) 
 $aouwal_deploy      = AOUWAL_Deploy::all();
 $aouwal_targets_map = AOUWAL_Deploy::targets();
 $aouwal_targets     = AOUWAL_Deploy::enabled_targets();
-$aouwal_can_deploy  = $aouwal_last && isset( $aouwal_last['phase'] ) && AOUWAL_Exporter::PHASE_DONE === $aouwal_last['phase'];
+$aouwal_can_deploy  = (bool) $aouwal_last;
 
 $aouwal_deploy_url = add_query_arg(
 	array(
@@ -48,6 +44,12 @@ $aouwal_deploy_url = add_query_arg(
 $aouwal_active_target = isset( $_GET['target'] ) ? sanitize_key( wp_unslash( $_GET['target'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 if ( '' !== $aouwal_active_target && ! isset( $aouwal_targets_map[ $aouwal_active_target ] ) ) {
 	$aouwal_active_target = '';
+}
+
+$aouwal_screen = isset( $_GET['screen'] ) ? sanitize_key( wp_unslash( $_GET['screen'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+if ( 'webhooks' === $aouwal_screen ) {
+	require AOUWAL_PLUGIN_DIR . 'admin/views/webhooks.php';
+	return;
 }
 
 if ( '' !== $aouwal_active_target ) {
@@ -74,7 +76,7 @@ if ( '' !== $aouwal_active_target ) {
 				<code><?php echo esc_html( $aouwal_last['id'] ); ?></code>
 			</p>
 		<?php else : ?>
-			<p class="description"><?php esc_html_e( 'No export yet. Run an export from the Export tab first.', 'aouwal-static-site-export' ); ?></p>
+			<p class="description"><?php esc_html_e( 'No finished export for this environment yet. Run an export from the Export tab first.', 'aouwal-static-site-export' ); ?></p>
 		<?php endif; ?>
 	</section>
 
@@ -88,13 +90,35 @@ if ( '' !== $aouwal_active_target ) {
 		<p class="description">
 			<?php esc_html_e( 'Push the finished export to a host from this screen. Deployment targets are off by default, so nothing is sent anywhere until you enable one, test the connection and save a token.', 'aouwal-static-site-export' ); ?>
 		</p>
+		<?php if ( AOUWAL_Environment::is_enabled() ) : ?>
+			<p class="description aouwal-deploy-environment">
+				<span class="aouwal-badge aouwal-env-<?php echo esc_attr( AOUWAL_Environment::active() ); ?>"><?php echo esc_html( AOUWAL_Environment::label( AOUWAL_Environment::active() ) ); ?></span>
+				<?php
+				printf(
+					/* translators: %s: active environment name. */
+					esc_html__( 'These credentials and enabled targets belong to %s only. A build from the other environment is refused until it is promoted.', 'aouwal-static-site-export' ),
+					esc_html( AOUWAL_Environment::label( AOUWAL_Environment::active() ) )
+				);
+				?>
+			</p>
+		<?php endif; ?>
 
 		<div class="aouwal-deploy-targets-grid">
+			<?php
+			$aouwal_last_results = $aouwal_last ? AOUWAL_Deploy::last_results( $aouwal_last ) : array();
+			$aouwal_results_map  = array();
+			foreach ( $aouwal_last_results as $aouwal_result_row ) {
+				if ( is_array( $aouwal_result_row ) && isset( $aouwal_result_row['target'] ) ) {
+					$aouwal_results_map[ (string) $aouwal_result_row['target'] ] = $aouwal_result_row;
+				}
+			}
+			?>
 			<?php foreach ( $aouwal_targets_map as $aouwal_key => $aouwal_target ) : ?>
 				<?php
 				$aouwal_status     = AOUWAL_Deploy::status( $aouwal_key );
 				$aouwal_summary    = AOUWAL_Deploy::summary( $aouwal_key );
 				$aouwal_target_url = add_query_arg( 'target', $aouwal_key, $aouwal_deploy_url );
+				$aouwal_result     = isset( $aouwal_results_map[ $aouwal_key ] ) ? $aouwal_results_map[ $aouwal_key ] : null;
 				?>
 				<section class="aouwal-card aouwal-deploy-target-card">
 					<div class="aouwal-card-head">
@@ -131,9 +155,50 @@ if ( '' !== $aouwal_active_target ) {
 								</button>
 							<?php endif; ?>
 						</div>
+						<?php if ( is_array( $aouwal_result ) ) : ?>
+							<p class="aouwal-deploy-last <?php echo ! empty( $aouwal_result['ok'] ) ? 'is-ok' : 'is-error'; ?>">
+								<span class="aouwal-deploy-last-label"><?php esc_html_e( 'Last deploy', 'aouwal-static-site-export' ); ?></span>
+								<span class="aouwal-deploy-last-message"><?php echo esc_html( isset( $aouwal_result['message'] ) ? (string) $aouwal_result['message'] : '' ); ?></span>
+								<?php if ( ! empty( $aouwal_result['url'] ) ) : ?>
+									<a href="<?php echo esc_url( (string) $aouwal_result['url'] ); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'View commit', 'aouwal-static-site-export' ); ?></a>
+								<?php endif; ?>
+								<?php if ( ! empty( $aouwal_result['time'] ) ) : ?>
+									<span class="aouwal-deploy-last-time"><?php echo esc_html( (string) $aouwal_result['time'] ); ?></span>
+								<?php endif; ?>
+							</p>
+						<?php endif; ?>
 					</div>
 				</section>
 			<?php endforeach; ?>
+
+			<?php $aouwal_hook_count = count( AOUWAL_Webhooks::all() ); ?>
+			<section class="aouwal-card aouwal-deploy-target-card">
+				<div class="aouwal-card-head">
+					<div>
+						<p class="aouwal-eyebrow"><?php esc_html_e( 'Automation', 'aouwal-static-site-export' ); ?></p>
+						<h2><?php esc_html_e( 'Webhooks', 'aouwal-static-site-export' ); ?></h2>
+					</div>
+					<span class="aouwal-deploy-status is-<?php echo $aouwal_hook_count ? 'on' : 'off'; ?>">
+						<?php
+						echo esc_html(
+							sprintf(
+								/* translators: %d: number of webhook endpoints. */
+								_n( '%d endpoint', '%d endpoints', $aouwal_hook_count, 'aouwal-static-site-export' ),
+								$aouwal_hook_count
+							)
+						);
+						?>
+					</span>
+				</div>
+				<div class="aouwal-deploy-target-body">
+					<p class="description"><?php esc_html_e( 'Send a signed JSON message to your own service when an export or a deployment succeeds or fails.', 'aouwal-static-site-export' ); ?></p>
+					<div class="aouwal-deploy-target-actions">
+						<a class="button button-primary" href="<?php echo esc_url( add_query_arg( 'screen', 'webhooks', $aouwal_deploy_url ) ); ?>">
+							<?php esc_html_e( 'Configure webhooks', 'aouwal-static-site-export' ); ?>
+						</a>
+					</div>
+				</div>
+			</section>
 		</div>
 
 		<?php $aouwal_planned = AOUWAL_Deploy::planned_targets(); ?>

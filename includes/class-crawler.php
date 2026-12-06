@@ -60,6 +60,13 @@ class AOUWAL_Crawler {
 			'user-agent'  => 'aouwal-static-site-export/' . AOUWAL_VERSION . '; ' . home_url(),
 		);
 
+		// Google Fonts serves woff2 only to a browser-like client. Allowlisted
+		// external assets use a normal browser string; internal requests keep
+		// the plugin identifier.
+		if ( $is_asset && class_exists( 'AOUWAL_External_Assets' ) && AOUWAL_External_Assets::is_allowed( $url ) ) {
+			$args['user-agent'] = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36';
+		}
+
 		$ca_bundle = AOUWAL_Network::ca_file();
 		if ( '' !== $ca_bundle ) {
 			$args['sslcertificates'] = $ca_bundle;
@@ -289,12 +296,15 @@ class AOUWAL_Crawler {
 			if ( is_array( $after ) ) {
 				$after = reset( $after );
 			}
-			if ( is_numeric( $after ) ) {
-				$delay = max( $delay, (int) $after * 1000 );
+			$seconds = AOUWAL_Network::retry_after_seconds( $after );
+			if ( $seconds > 0 ) {
+				$delay = max( $delay, $seconds * 1000 );
 			}
 		}
 
-		return (int) min( 5000, max( 0, $delay ) );
+		// No cap here: fetch_with_retry() compares the delay with the remaining
+		// sleep budget and stops instead of retrying sooner than the origin said.
+		return (int) max( 0, $delay );
 	}
 
 	/**
@@ -430,8 +440,8 @@ class AOUWAL_Crawler {
 		$origin_base = ( '/' === $origin_base ) ? '' : untrailingslashit( $origin_base );
 
 		$path = isset( $parts['path'] ) ? (string) $parts['path'] : '/';
-		if ( '' !== $site_base && 0 === strpos( $path, $site_base ) ) {
-			$path = substr( $path, strlen( $site_base ) );
+		if ( '' !== $site_base ) {
+			$path = AOUWAL_Writer::strip_path_base( $path, $site_base );
 		}
 		if ( '' === $path ) {
 			$path = '/';

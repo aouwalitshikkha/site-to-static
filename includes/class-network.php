@@ -83,6 +83,50 @@ class AOUWAL_Network {
 	}
 
 	/**
+	 * Seconds to wait from a Retry-After value.
+	 *
+	 * RFC 9110 allows delta-seconds and an HTTP-date. A date in the past or an
+	 * unparsable value returns 0, so the caller keeps its normal backoff.
+	 *
+	 * @param string $value Raw header value.
+	 * @return int
+	 */
+	public static function retry_after_seconds( $value ) {
+		$value = trim( (string) $value );
+
+		if ( '' === $value ) {
+			return 0;
+		}
+		if ( ctype_digit( $value ) ) {
+			return max( 0, (int) $value );
+		}
+
+		$timestamp = strtotime( $value );
+		if ( false === $timestamp ) {
+			return 0;
+		}
+
+		return max( 0, $timestamp - time() );
+	}
+
+	/**
+	 * Whether a header value is a valid Retry-After, including a date in the
+	 * past (which still signals a rate limit, just with no wait left).
+	 *
+	 * @param string $value Raw header value.
+	 * @return bool
+	 */
+	public static function is_retry_after( $value ) {
+		$value = trim( (string) $value );
+
+		if ( '' === $value ) {
+			return false;
+		}
+
+		return ctype_digit( $value ) || false !== strtotime( $value );
+	}
+
+	/**
 	 * Custom crawl origin, or an empty string when the site is crawled at its
 	 * own URL.
 	 *
@@ -344,6 +388,83 @@ class AOUWAL_Network {
 		self::$decrypted[ $blob ] = $pass;
 
 		return $pass;
+	}
+
+	/**
+	 * Resolve a host to one address for a pinned request.
+	 *
+	 * @param string $url URL.
+	 * @return string IP address, or empty when it cannot be resolved.
+	 */
+	public static function resolve_ip( $url ) {
+		$host = (string) wp_parse_url( $url, PHP_URL_HOST );
+		$host = strtolower( trim( $host, '[]' ) );
+		if ( '' === $host ) {
+			return '';
+		}
+		if ( in_array( $host, array( 'localhost', '127.0.0.1', '::1' ), true ) ) {
+			return '127.0.0.1';
+		}
+		if ( filter_var( $host, FILTER_VALIDATE_IP ) ) {
+			return $host;
+		}
+
+		$ips = array();
+		if ( function_exists( 'dns_get_record' ) ) {
+			// phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- A failed lookup is handled below.
+			$records = @dns_get_record( $host, DNS_A | DNS_AAAA );
+			foreach ( (array) $records as $record ) {
+				if ( ! empty( $record['ip'] ) ) {
+					$ips[] = (string) $record['ip'];
+				}
+				if ( ! empty( $record['ipv6'] ) ) {
+					$ips[] = (string) $record['ipv6'];
+				}
+			}
+		}
+		if ( empty( $ips ) && function_exists( 'gethostbynamel' ) ) {
+			$ips = (array) gethostbynamel( $host );
+		}
+
+		return empty( $ips ) ? '' : (string) reset( $ips );
+	}
+
+	/**
+	 * Pin a cURL request to the address resolved before the request.
+	 *
+	 * The WordPress HTTP API does not expose a resolver, so this uses the
+	 * http_api_curl hook to set CURLOPT_RESOLVE. TLS still verifies the original
+	 * hostname and SNI, but the connection cannot be redirected to another
+	 * address by a second DNS answer. The streams transport has no equivalent;
+	 * callers must still revalidate before every request.
+	 *
+	 * @param string $url URL.
+	 * @return callable|null Hook callback, or null when pinning is not possible.
+	 */
+	public static function pin_curl( $url ) {
+		if ( ! defined( 'CURLOPT_RESOLVE' ) || ! function_exists( 'curl_setopt' ) ) {
+			return null;
+		}
+
+		$ip   = self::resolve_ip( $url );
+		$host = strtolower( (string) wp_parse_url( $url, PHP_URL_HOST ) );
+		if ( '' === $ip || '' === $host || filter_var( trim( $host, '[]' ), FILTER_VALIDATE_IP ) ) {
+			return null;
+		}
+
+		$port = (int) wp_parse_url( $url, PHP_URL_PORT );
+		if ( $port <= 0 ) {
+			$port = 'https' === strtolower( (string) wp_parse_url( $url, PHP_URL_SCHEME ) ) ? 443 : 80;
+		}
+		$target = $host . ':' . $port . ':' . ( false !== strpos( $ip, ':' ) ? '[' . $ip . ']' : $ip );
+
+		return static function ( $handle, $args, $request_url ) use ( $host, $target ) {
+			if ( strtolower( (string) wp_parse_url( $request_url, PHP_URL_HOST ) ) !== $host ) {
+				return;
+			}
+			// phpcs:ignore WordPress.WP.AlternativeFunctions.curl_curl_setopt -- Pin the validated IP on the handle WordPress created for its own HTTP API request; TLS still verifies the hostname.
+			curl_setopt( $handle, CURLOPT_RESOLVE, array( $target ) );
+		};
 	}
 
 	/**

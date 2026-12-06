@@ -151,6 +151,36 @@ class AOUWAL_Writer {
 	}
 
 	/**
+	 * Strip a base path only when it ends on a path boundary.
+	 *
+	 * `/wp` strips from `/wp` and `/wp/about/`, but not from `/wp2/about/` or
+	 * `/wp-admin/`. Shared by URL discovery, the crawler, sitemap/llms output
+	 * and URL Rules so subdirectory installs behave the same everywhere.
+	 *
+	 * @param string $path Path or URL.
+	 * @param string $base Base path or URL.
+	 * @return string
+	 */
+	public static function strip_path_base( $path, $base ) {
+		$path = (string) $path;
+		$base = (string) $base;
+
+		if ( '' === $base || '/' === $base ) {
+			return $path;
+		}
+
+		$base = untrailingslashit( $base );
+		if ( $path === $base ) {
+			return '/';
+		}
+		if ( 0 === strpos( $path, $base . '/' ) ) {
+			return substr( $path, strlen( $base ) );
+		}
+
+		return $path;
+	}
+
+	/**
 	 * Strip the site base path from a URL path.
 	 *
 	 * The base is only stripped on a path boundary, so a site installed in
@@ -164,8 +194,9 @@ class AOUWAL_Writer {
 			if ( '' === $base ) {
 				continue;
 			}
-			if ( $path === $base || 0 === strpos( $path, $base . '/' ) ) {
-				$path = substr( $path, strlen( $base ) );
+			$stripped = self::strip_path_base( $path, $base );
+			if ( $stripped !== $path ) {
+				$path = $stripped;
 				break;
 			}
 		}
@@ -228,7 +259,10 @@ class AOUWAL_Writer {
 				if ( ! empty( $parts['port'] ) ) {
 					$host .= '_' . $parts['port'];
 				}
-				$rel = 'assets/' . $host . '/' . ltrim( $rel, '/' );
+				$dir  = dirname( ltrim( $rel, '/' ) );
+				$dir  = ( '.' === $dir || '/' === $dir || '\\' === $dir ) ? '' : trim( $dir, '/' ) . '/';
+				$file = class_exists( 'AOUWAL_External_Assets' ) ? AOUWAL_External_Assets::filename( $url ) : basename( $rel );
+				$rel  = 'assets/' . $host . '/' . $dir . $file;
 			} elseif ( '' === $rel ) {
 				$rel = 'assets/' . md5( $url );
 			}

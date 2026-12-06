@@ -113,10 +113,12 @@ class AOUWAL_HTML_Processor {
 		$xpath = new DOMXPath( $doc );
 
 		$this->remove_dynamic( $xpath );
+		AOUWAL_Comments::mark( $doc, $xpath, $source_url, $local_path );
 		$this->strip_disabled_archive_links( $xpath, $source_url );
 		$this->strip_disabled_feed_links( $xpath, $source_url );
 		$crawler = new AOUWAL_Crawler();
 		$this->rewrite_urls( $doc, $xpath, $source_url, $local_path, $assets, $crawler );
+		$this->add_static_search( $doc, $xpath, $local_path );
 
 		$include_credit = AOUWAL_Brand::should_include();
 		$branded        = false;
@@ -133,6 +135,8 @@ class AOUWAL_HTML_Processor {
 			$out = (string) preg_replace( '~<script\b[^>]*\btype=(["\']?)speculationrules\1[^>]*>.*?</script\s*>~is', '', $out );
 		}
 
+		$out = AOUWAL_Comments::render( $out, $source_url, $local_path );
+
 		if ( $include_credit && ! $branded ) {
 			$out = AOUWAL_Brand::html_comment() . "\n" . $out;
 		}
@@ -141,6 +145,55 @@ class AOUWAL_HTML_Processor {
 			'html'   => $out,
 			'assets' => array_values( array_unique( $assets ) ),
 		);
+	}
+
+	/**
+	 * Add the offline search box and its local assets to a page.
+	 *
+	 * @param DOMDocument $doc        Document.
+	 * @param DOMXPath    $xpath      XPath.
+	 * @param string      $local_path Local page path.
+	 * @return void
+	 */
+	protected function add_static_search( DOMDocument $doc, DOMXPath $xpath, $local_path ) {
+		if ( ! AOUWAL_Settings::get( 'static_search', 0 ) ) {
+			return;
+		}
+
+		$bodies = $doc->getElementsByTagName( 'body' );
+		if ( ! $bodies->length ) {
+			return;
+		}
+
+		if ( 0 === $xpath->query( '//*[@data-aouwal-search]' )->length ) {
+			$widget = $doc->createElement( 'div' );
+			$widget->setAttribute( 'class', 'aouwal-search' );
+			$widget->setAttribute( 'data-aouwal-search', '' );
+			$bodies->item( 0 )->appendChild( $widget );
+		}
+
+		if ( $xpath->query( '//script[@data-aouwal-search-assets]' )->length ) {
+			return;
+		}
+
+		$heads = $doc->getElementsByTagName( 'head' );
+		if ( ! $heads->length ) {
+			return;
+		}
+		$head = $heads->item( 0 );
+
+		$link = $doc->createElement( 'link' );
+		$link->setAttribute( 'rel', 'stylesheet' );
+		$link->setAttribute( 'href', $this->writer->href( $local_path, 'assets/aouwal-search.css', false ) );
+		$link->setAttribute( 'data-aouwal-search-assets', '' );
+		$head->appendChild( $link );
+
+		$script = $doc->createElement( 'script' );
+		$script->setAttribute( 'src', $this->writer->href( $local_path, 'assets/aouwal-search.js', false ) );
+		$script->setAttribute( 'defer', 'defer' );
+		$script->setAttribute( 'data-index', $this->writer->href( $local_path, 'search-index.json', false ) );
+		$script->setAttribute( 'data-aouwal-search-assets', '' );
+		$head->appendChild( $script );
 	}
 
 	/**
@@ -441,6 +494,7 @@ class AOUWAL_HTML_Processor {
 			$queries[] = '//*[@id="comment-box"]';
 		}
 
+		$search_start = count( $queries );
 		if ( AOUWAL_Settings::get( 'strip_search' ) ) {
 			$queries[] = '//form[@role="search"]';
 			$queries[] = '//*[contains(@class,"search-form")]';
@@ -449,7 +503,10 @@ class AOUWAL_HTML_Processor {
 			$queries[] = '//form[contains(@class,"wp-block-search")]';
 		}
 
-		foreach ( $queries as $query ) {
+		$static_search      = (bool) AOUWAL_Settings::get( 'static_search', 0 );
+		$search_placeholder = false;
+
+		foreach ( $queries as $query_index => $query ) {
 			$nodes = $xpath->query( $query );
 			if ( ! $nodes ) {
 				continue;
@@ -459,6 +516,13 @@ class AOUWAL_HTML_Processor {
 				$remove[] = $node;
 			}
 			foreach ( $remove as $node ) {
+				if ( $static_search && ! $search_placeholder && $query_index >= $search_start && $node->parentNode ) {
+					$widget = $xpath->document->createElement( 'div' );
+					$widget->setAttribute( 'class', 'aouwal-search' );
+					$widget->setAttribute( 'data-aouwal-search', '' );
+					$node->parentNode->insertBefore( $widget, $node );
+					$search_placeholder = true;
+				}
 				if ( $node->parentNode ) {
 					$node->parentNode->removeChild( $node );
 				}
@@ -801,7 +865,11 @@ class AOUWAL_HTML_Processor {
 			if ( ! AOUWAL_Settings::get( 'download_assets' ) ) {
 				return null;
 			}
-			$asset_key = $this->strip_query( $resolved );
+			$is_external = ! $this->writer->is_internal_url( $resolved );
+			if ( $is_external && ! AOUWAL_External_Assets::is_allowed( $resolved ) ) {
+				return null;
+			}
+			$asset_key = $is_external ? $resolved : $this->strip_query( $resolved );
 			if ( ! $crawler->is_url_allowed_for_fetch( $asset_key ) ) {
 				return null;
 			}
@@ -909,8 +977,13 @@ class AOUWAL_HTML_Processor {
 			$desc = isset( $bits[1] ) ? $bits[1] : '';
 
 			if ( AOUWAL_Settings::get( 'download_assets' ) && ! preg_match( '~^(?:data:|#)~i', $url ) ) {
-				$resolved = $this->resolve_url( $source_url, $url );
-				$resolved = $this->strip_query( $resolved );
+				$resolved    = $this->resolve_url( $source_url, $url );
+				$is_external = ! $this->writer->is_internal_url( $resolved );
+				if ( $is_external && ! AOUWAL_External_Assets::is_allowed( $resolved ) ) {
+					$out[] = trim( $url . ' ' . $desc );
+					continue;
+				}
+				$resolved = $is_external ? $resolved : $this->strip_query( $resolved );
 				if ( ! $crawler->is_url_allowed_for_fetch( $resolved ) ) {
 					$out[] = trim( $url . ' ' . $desc );
 					continue;
@@ -953,7 +1026,12 @@ class AOUWAL_HTML_Processor {
 				if ( ! AOUWAL_Settings::get( 'download_assets' ) ) {
 					return $m[0];
 				}
-				$resolved = $this->strip_query( $this->resolve_url( $source_url, $url ) );
+				$resolved    = $this->resolve_url( $source_url, $url );
+				$is_external = ! $this->writer->is_internal_url( $resolved );
+				if ( $is_external && ! AOUWAL_External_Assets::is_allowed( $resolved ) ) {
+					return $m[0];
+				}
+				$resolved = $is_external ? $resolved : $this->strip_query( $resolved );
 				if ( ! $crawler->is_url_allowed_for_fetch( $resolved ) ) {
 					return $m[0];
 				}

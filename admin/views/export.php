@@ -25,6 +25,14 @@ $aouwal_health      = ( '' !== $aouwal_state['job_id'] )
 	);
 $aouwal_is_done     = ( 'done' === $aouwal_state['phase'] );
 $aouwal_jobs        = AOUWAL_Export_Inspector::jobs();
+$aouwal_jobs        = array_values(
+	array_filter(
+		$aouwal_jobs,
+		static function ( $job ) {
+			return AOUWAL_Environment::job_environment( $job ) === AOUWAL_Environment::active();
+		}
+	)
+);
 $aouwal_done        = array_values(
 	array_filter(
 		$aouwal_jobs,
@@ -49,8 +57,59 @@ $aouwal_log_url     = add_query_arg(
 	),
 	admin_url( 'admin.php' )
 );
+
+$aouwal_promote_notice = get_transient( 'aouwal_promote_notice_' . get_current_user_id() );
+if ( false !== $aouwal_promote_notice ) {
+	delete_transient( 'aouwal_promote_notice_' . get_current_user_id() );
+}
+$aouwal_promote_job = ( AOUWAL_Environment::is_enabled() && AOUWAL_Environment::is_staging() )
+	? AOUWAL_Exporter::latest_done_job( 'staging' )
+	: null;
 ?>
 <div class="aouwal-export">
+	<?php if ( is_array( $aouwal_promote_notice ) ) : ?>
+		<div class="notice <?php echo ! empty( $aouwal_promote_notice['ok'] ) ? 'notice-success' : 'notice-error'; ?> is-dismissible">
+			<p><?php echo esc_html( (string) $aouwal_promote_notice['message'] ); ?></p>
+		</div>
+	<?php endif; ?>
+
+	<?php if ( $aouwal_promote_job ) : ?>
+		<section class="aouwal-card aouwal-promote-card">
+			<div class="aouwal-card-head">
+				<div>
+					<p class="aouwal-eyebrow"><?php esc_html_e( 'Staging', 'aouwal-static-site-export' ); ?></p>
+					<h2><?php esc_html_e( 'Promote to production', 'aouwal-static-site-export' ); ?></h2>
+				</div>
+				<span class="aouwal-badge aouwal-badge-active"><?php esc_html_e( 'Ready', 'aouwal-static-site-export' ); ?></span>
+			</div>
+			<p class="description">
+				<?php
+				printf(
+					/* translators: 1: staging job ID, 2: finished time. */
+					esc_html__( 'Copy the finished staging build %1$s (%2$s) to production without crawling again. The staging noindex tag is removed. You can deploy it to the enabled production targets in the same step.', 'aouwal-static-site-export' ),
+					'<code>' . esc_html( (string) $aouwal_promote_job['id'] ) . '</code>',
+					esc_html( isset( $aouwal_promote_job['finished'] ) ? (string) $aouwal_promote_job['finished'] : '' )
+				);
+				?>
+			</p>
+			<?php
+			$aouwal_promote_base = wp_nonce_url(
+				add_query_arg(
+					array(
+						'action' => 'aouwal_promote',
+						'job_id' => (string) $aouwal_promote_job['id'],
+					),
+					admin_url( 'admin-post.php' )
+				),
+				'aouwal_promote'
+			);
+			?>
+			<p class="aouwal-promote-form">
+				<a class="button" href="<?php echo esc_url( add_query_arg( 'deploy', '0', $aouwal_promote_base ) ); ?>"><?php esc_html_e( 'Promote build', 'aouwal-static-site-export' ); ?></a>
+				<a class="button button-primary" href="<?php echo esc_url( add_query_arg( 'deploy', '1', $aouwal_promote_base ) ); ?>"><?php esc_html_e( 'Promote and deploy', 'aouwal-static-site-export' ); ?></a>
+			</p>
+		</section>
+	<?php endif; ?>
 	<?php if ( ! $aouwal_zip_available ) : ?>
 		<div class="notice notice-error">
 			<p><?php esc_html_e( 'The PHP zip extension is not available. The export is disabled because Aouwal Static Site Export – Static Site Generator cannot package the exported files without it. Ask your host to enable the zip extension, then reload this page.', 'aouwal-static-site-export' ); ?></p>

@@ -1,0 +1,69 @@
+.aouwal-search {
+	background: #f8fafc;
+	border: 1px solid #e2e8f0;
+	border-radius: 12px;
+	margin: 1.5rem auto;
+	max-width: 720px;
+	padding: 0.9rem 1rem;
+}
+
+.aouwal-search-input {
+	background: #fff;
+	border: 1px solid #cbd5e1;
+	border-radius: 8px;
+	box-sizing: border-box;
+	font-size: 1rem;
+	padding: 0.55rem 0.7rem;
+	width: 100%;
+}
+
+.aouwal-search-input:focus {
+	border-color: #4f46e5;
+	box-shadow: 0 0 0 2px rgba(79, 70, 229, 0.15);
+	outline: none;
+}
+
+.aouwal-search-status {
+	color: #475569;
+	font-size: 0.85rem;
+	margin: 0.5rem 0 0;
+	min-height: 1.2em;
+}
+
+.aouwal-search-results {
+	list-style: none;
+	margin: 0.5rem 0 0;
+	padding: 0;
+}
+
+.aouwal-search-results li {
+	border-top: 1px solid #e2e8f0;
+	padding: 0.55rem 0;
+}
+
+.aouwal-search-results a {
+	color: #4338ca;
+	display: block;
+	font-weight: 600;
+	text-decoration: none;
+}
+
+.aouwal-search-results a:hover,
+.aouwal-search-results a:focus {
+	text-decoration: underline;
+}
+
+.aouwal-search-excerpt {
+	color: #475569;
+	display: block;
+	font-size: 0.85rem;
+	line-height: 1.5;
+	margin-top: 0.15rem;
+}
+
+@media (max-width: 600px) {
+	.aouwal-search {
+		margin-left: 0.75rem;
+		margin-right: 0.75rem;
+	}
+}

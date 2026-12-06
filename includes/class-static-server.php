@@ -30,6 +30,12 @@ class AOUWAL_Static_Server {
 	public static function init() {
 		add_action( 'template_redirect', array( __CLASS__, 'maybe_serve' ), 20 );
 		add_action( 'transition_post_status', array( __CLASS__, 'on_post_change' ), 10, 3 );
+		add_action( 'wp_update_nav_menu', array( __CLASS__, 'on_template_change' ) );
+		add_action( 'wp_update_nav_menu_item', array( __CLASS__, 'on_template_change' ) );
+		add_action( 'customize_save_after', array( __CLASS__, 'on_template_change' ) );
+		add_action( 'switch_theme', array( __CLASS__, 'on_template_change' ) );
+		add_action( 'update_option_sidebars_widgets', array( __CLASS__, 'on_template_change' ) );
+		add_action( 'upgrader_process_complete', array( __CLASS__, 'on_template_change' ) );
 		add_action( self::CRON_HOOK, array( __CLASS__, 'refresh' ) );
 	}
 
@@ -72,6 +78,10 @@ class AOUWAL_Static_Server {
 			return;
 		}
 
+		if ( ! apply_filters( 'aouwal_serve_static', true, $relative ) ) {
+			return;
+		}
+
 		if (
 			is_admin()
 			|| wp_doing_ajax()
@@ -101,7 +111,7 @@ class AOUWAL_Static_Server {
 			return;
 		}
 
-		$job  = AOUWAL_Exporter::latest_done_job();
+		$job  = AOUWAL_Exporter::latest_done_job( AOUWAL_Environment::active() );
 		$root = $job ? untrailingslashit( wp_normalize_path( (string) $job['output_dir'] ) ) : '';
 		if ( ! $job || ! is_dir( $root ) ) {
 			return;
@@ -122,7 +132,15 @@ class AOUWAL_Static_Server {
 			return;
 		}
 
-		self::serve( $real, max( 0, $ttl - $age ), $method );
+		$remaining = max( 0, $ttl - $age );
+		$compress  = self::compressed_variant( $real );
+		$etag      = self::etag( $real, $compress );
+
+		if ( self::request_not_modified( $etag, (int) filemtime( $real ) ) ) {
+			self::serve_not_modified( $etag, (int) filemtime( $real ), $remaining );
+		}
+
+		self::serve( $real, $remaining, $method );
 	}
 
 	/**
@@ -182,6 +200,87 @@ class AOUWAL_Static_Server {
 	}
 
 	/**
+	 * ETag for one file and representation.
+	 *
+	 * @param string $file     Source file path.
+	 * @param string $compress Compressed variant path, or empty string.
+	 * @return string
+	 */
+	protected static function etag( $file, $compress ) {
+		$send = '' !== $compress ? $compress : $file;
+		$size = filesize( $send );
+		$size = false === $size ? 0 : (int) $size;
+
+		return '"' . dechex( (int) filemtime( $file ) ) . '-' . dechex( $size ) . ( '' !== $compress ? '-gz' : '' ) . '"';
+	}
+
+	/**
+	 * Whether the request validators match the current file.
+	 *
+	 * If-None-Match takes precedence over If-Modified-Since, and weak
+	 * comparison is used because the header is about the content, not bytes.
+	 *
+	 * @param string $etag     Current ETag.
+	 * @param int    $modified File modification time.
+	 * @return bool
+	 */
+	protected static function request_not_modified( $etag, $modified ) {
+		$none_match = isset( $_SERVER['HTTP_IF_NONE_MATCH'] ) ? sanitize_text_field( wp_unslash( $_SERVER['HTTP_IF_NONE_MATCH'] ) ) : '';
+		if ( '' !== $none_match ) {
+			foreach ( explode( ',', $none_match ) as $token ) {
+				$token = trim( $token );
+				if ( '*' === $token ) {
+					return true;
+				}
+				if ( 0 === strpos( $token, 'W/' ) ) {
+					$token = substr( $token, 2 );
+				}
+				if ( trim( $token, '"' ) === trim( $etag, '"' ) ) {
+					return true;
+				}
+			}
+			return false;
+		}
+
+		$since = isset( $_SERVER['HTTP_IF_MODIFIED_SINCE'] ) ? sanitize_text_field( wp_unslash( $_SERVER['HTTP_IF_MODIFIED_SINCE'] ) ) : '';
+		if ( '' === $since ) {
+			return false;
+		}
+
+		$time = strtotime( $since );
+
+		return false !== $time && $modified <= $time;
+	}
+
+	/**
+	 * Answer a conditional request with 304 and the same cache metadata.
+	 *
+	 * @param string $etag      Current ETag.
+	 * @param int    $modified  File modification time.
+	 * @param int    $remaining Remaining TTL seconds.
+	 * @return void
+	 */
+	protected static function serve_not_modified( $etag, $modified, $remaining ) {
+		if ( headers_sent() ) {
+			return;
+		}
+
+		self::filter_api_headers();
+
+		while ( ob_get_level() > 0 ) {
+			ob_end_clean();
+		}
+
+		status_header( 304 );
+		header( 'ETag: ' . $etag );
+		header( 'Last-Modified: ' . gmdate( 'D, d M Y H:i:s', $modified ) . ' GMT' );
+		header( 'Cache-Control: public, max-age=' . (int) $remaining );
+		header( 'Vary: Cookie, Accept-Encoding' );
+		header( 'X-Aouwal-Static: 1' );
+		exit;
+	}
+
+	/**
 	 * Send a static file with a short cache header.
 	 *
 	 * @param string $file      Absolute file path.
@@ -211,6 +310,8 @@ class AOUWAL_Static_Server {
 		status_header( 200 );
 		header( 'Content-Type: ' . $mime );
 		header( 'Content-Length: ' . (string) filesize( $send ) );
+		header( 'ETag: ' . self::etag( $file, $compress ) );
+		header( 'Last-Modified: ' . gmdate( 'D, d M Y H:i:s', (int) filemtime( $file ) ) . ' GMT' );
 		header( 'Cache-Control: public, max-age=' . (int) $remaining );
 		header( 'Vary: Cookie, Accept-Encoding' );
 		header( 'X-Aouwal-Static: 1' );
@@ -379,7 +480,7 @@ class AOUWAL_Static_Server {
 	 * @return array{pages:int,files:int,bytes:int}|null
 	 */
 	public static function stats() {
-		$job = AOUWAL_Exporter::latest_done_job();
+		$job = AOUWAL_Exporter::latest_done_job( AOUWAL_Environment::active() );
 		if ( ! $job || empty( $job['output_dir'] ) || ! is_dir( (string) $job['output_dir'] ) ) {
 			return null;
 		}
@@ -454,7 +555,7 @@ class AOUWAL_Static_Server {
 	 * @return bool
 	 */
 	public static function purge_cache() {
-		$job = AOUWAL_Exporter::latest_done_job();
+		$job = AOUWAL_Exporter::latest_done_job( AOUWAL_Environment::active() );
 		if ( ! $job || empty( $job['output_dir'] ) ) {
 			return false;
 		}
@@ -482,6 +583,26 @@ class AOUWAL_Static_Server {
 	}
 
 	/**
+	 * Purge the served copy when the template layer changes.
+	 *
+	 * Menus, widgets, theme mods and theme or plugin updates can change every
+	 * page without touching any post, so the per-post deletion in
+	 * on_post_change() cannot see them. Purging keeps the old copy from being
+	 * served while the debounced rebuild runs.
+	 *
+	 * @return void
+	 */
+	public static function on_template_change() {
+		if ( ! self::enabled() ) {
+			return;
+		}
+
+		if ( ! self::purge_cache() ) {
+			self::schedule_refresh();
+		}
+	}
+
+	/**
 	 * Delete static files for a post that was published or updated.
 	 *
 	 * Archives and listings are left to the scheduled refresh; the post page,
@@ -506,7 +627,7 @@ class AOUWAL_Static_Server {
 			return;
 		}
 
-		$job = AOUWAL_Exporter::latest_done_job();
+		$job = AOUWAL_Exporter::latest_done_job( AOUWAL_Environment::active() );
 		if ( ! $job ) {
 			return;
 		}

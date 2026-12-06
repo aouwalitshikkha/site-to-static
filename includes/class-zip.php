@@ -94,18 +94,29 @@ class AOUWAL_Zip {
 		if ( ! $fs || ! $fs->exists( $manifest_path ) ) {
 			return new WP_Error( 'aouwal_zip_manifest', __( 'The ZIP manifest is missing.', 'aouwal-static-site-export' ) );
 		}
-		$content = $fs->get_contents( $manifest_path );
-		if ( false === $content ) {
+
+		// Read only the lines for this chunk. Expanding the whole manifest into
+		// an array on every request made memory grow with the site even though
+		// only $limit entries are added.
+		try {
+			$manifest = new SplFileObject( $manifest_path, 'r' );
+		} catch ( RuntimeException $e ) {
 			return new WP_Error( 'aouwal_zip_manifest', __( 'Could not read the ZIP manifest.', 'aouwal-static-site-export' ) );
 		}
-		$entries = array_values( array_filter( explode( "\n", (string) $content ), 'strlen' ) );
-		$total   = count( $entries );
-		$offset  = max( 0, min( (int) $offset, $total ) );
+		$manifest->setFlags( SplFileObject::DROP_NEW_LINE | SplFileObject::SKIP_EMPTY );
 
-		// A missing archive means the run is starting over; never resume from
-		// an offset without the files it represents.
+		$offset = max( 0, (int) $offset );
 		if ( $offset > 0 && ! file_exists( $zip_path ) ) {
 			$offset = 0;
+		}
+
+		if ( $offset > 0 ) {
+			try {
+				$manifest->seek( $offset );
+			} catch ( RuntimeException $e ) {
+				$offset = 0;
+				$manifest->rewind();
+			}
 		}
 
 		$mode = 0 === $offset ? ( ZipArchive::CREATE | ZipArchive::OVERWRITE ) : ZipArchive::CREATE;
@@ -120,12 +131,18 @@ class AOUWAL_Zip {
 		}
 
 		$added  = 0;
+		$read   = 0;
 		$start  = microtime( true );
 		$source = rtrim( $source_dir, '/\\' );
 
-		while ( $offset < $total ) {
-			$relative = $entries[ $offset ];
-			++$offset;
+		while ( ! $manifest->eof() && $read < $limit ) {
+			$relative = $manifest->current();
+			$manifest->next();
+			++$read;
+
+			if ( ! is_string( $relative ) || '' === $relative ) {
+				continue;
+			}
 
 			if ( '/' === substr( $relative, -1 ) ) {
 				$dir = rtrim( $relative, '/' );
@@ -148,11 +165,12 @@ class AOUWAL_Zip {
 			}
 		}
 
+		$offset += $read;
 		$zip->close();
 
 		return array(
 			'offset' => $offset,
-			'done'   => $offset >= $total,
+			'done'   => $manifest->eof(),
 			'added'  => $added,
 		);
 	}
@@ -230,6 +248,7 @@ class AOUWAL_Zip {
 		}
 
 		$count    = 0;
+		$entries  = 0;
 		$iterator = new RecursiveIteratorIterator(
 			new RecursiveDirectoryIterator( $source_dir, FilesystemIterator::SKIP_DOTS ),
 			RecursiveIteratorIterator::SELF_FIRST
@@ -240,16 +259,54 @@ class AOUWAL_Zip {
 			$relative = str_replace( '\\', '/', substr( $pathname, strlen( $source_dir ) + 1 ) );
 
 			if ( $item->isDir() ) {
-				$zip->addEmptyDir( $relative );
+				if ( ! $zip->addEmptyDir( $relative ) ) {
+					$zip->close();
+					$this->delete_partial_zip( $zip_path );
+					return new WP_Error( 'aouwal_zip_dir', __( 'A folder could not be added to the ZIP archive.', 'aouwal-static-site-export' ) );
+				}
+				++$entries;
 				continue;
 			}
 
-			$zip->addFile( $pathname, $relative );
+			if ( ! $zip->addFile( $pathname, $relative ) ) {
+				$zip->close();
+				$this->delete_partial_zip( $zip_path );
+				return new WP_Error( 'aouwal_zip_file', __( 'A file could not be added to the ZIP archive.', 'aouwal-static-site-export' ) );
+			}
 			++$count;
+			++$entries;
 		}
 
-		$zip->close();
+		if ( ! $zip->close() ) {
+			$this->delete_partial_zip( $zip_path );
+			return new WP_Error( 'aouwal_zip_close', __( 'The ZIP archive could not be finalized.', 'aouwal-static-site-export' ) );
+		}
+
+		$check = new ZipArchive();
+		if ( true !== $check->open( $zip_path ) ) {
+			$this->delete_partial_zip( $zip_path );
+			return new WP_Error( 'aouwal_zip_read', __( 'The finished ZIP archive could not be read back.', 'aouwal-static-site-export' ) );
+		}
+		$num = $check->numFiles;
+		$check->close();
+		if ( (int) $num !== (int) $entries ) {
+			$this->delete_partial_zip( $zip_path );
+			return new WP_Error( 'aouwal_zip_count', __( 'The finished ZIP archive does not contain every exported file.', 'aouwal-static-site-export' ) );
+		}
 
 		return $count;
+	}
+
+	/**
+	 * Delete an incomplete archive after a packaging failure.
+	 *
+	 * @param string $zip_path Archive path.
+	 * @return void
+	 */
+	protected function delete_partial_zip( $zip_path ) {
+		$fs = AOUWAL_Writer::filesystem_instance();
+		if ( $fs && $fs->exists( $zip_path ) ) {
+			$fs->delete( $zip_path );
+		}
 	}
 }

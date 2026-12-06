@@ -221,13 +221,14 @@ class AOUWAL_Export_State {
 		$theme = wp_get_theme();
 
 		$parts = array(
-			'plugin'    => AOUWAL_VERSION,
-			'wp'        => (string) get_bloginfo( 'version' ),
-			'theme'     => get_stylesheet() . ':' . (string) $theme->get( 'Version' ),
-			'home'      => home_url( '/' ),
-			'site'      => site_url( '/' ),
-			'permalink' => (string) get_option( 'permalink_structure' ),
-			'front'     => implode(
+			'plugin'      => AOUWAL_VERSION,
+			'wp'          => (string) get_bloginfo( 'version' ),
+			'theme'       => get_stylesheet() . ':' . (string) $theme->get( 'Version' ),
+			'home'        => home_url( '/' ),
+			'site'        => site_url( '/' ),
+			'permalink'   => (string) get_option( 'permalink_structure' ),
+			'environment' => AOUWAL_Environment::active() . ':' . (int) AOUWAL_Environment::is_enabled(),
+			'front'       => implode(
 				':',
 				array(
 					(string) get_option( 'show_on_front' ),
@@ -235,39 +236,148 @@ class AOUWAL_Export_State {
 					(string) get_option( 'page_for_posts' ),
 				)
 			),
-			'settings'  => array(
-				'post_types'           => array_values( (array) AOUWAL_Settings::get( 'post_types', array() ) ),
-				'include_taxonomies'   => (int) AOUWAL_Settings::get( 'include_taxonomies' ),
-				'include_authors'      => (int) AOUWAL_Settings::get( 'include_authors' ),
-				'include_dates'        => (int) AOUWAL_Settings::get( 'include_dates' ),
-				'include_feeds'        => (int) AOUWAL_Settings::get( 'include_feeds' ),
-				'include_attachments'  => (int) AOUWAL_Settings::get( 'include_attachments' ),
-				'download_assets'      => (int) AOUWAL_Settings::get( 'download_assets' ),
-				'url_style'            => (string) AOUWAL_Settings::get( 'url_style' ),
-				'rewrite_uploads_path' => (int) AOUWAL_Settings::get( 'rewrite_uploads_path' ),
-				'uploads_path'         => (string) AOUWAL_Settings::get( 'uploads_path' ),
-				'public_url'           => (string) AOUWAL_Settings::get( 'public_url' ),
-				'additional_urls'      => (string) AOUWAL_Settings::get( 'additional_urls' ),
-				'exclude_urls'         => (string) AOUWAL_Settings::get( 'exclude_urls' ),
-				'strip_comments'       => (int) AOUWAL_Settings::get( 'strip_comments' ),
-				'strip_search'         => (int) AOUWAL_Settings::get( 'strip_search' ),
-				'strip_wp_links'       => (int) AOUWAL_Settings::get( 'strip_wp_links' ),
-				'preserve_redirects'   => (int) AOUWAL_Settings::get( 'preserve_redirects' ),
-				'import_redirection'   => (int) AOUWAL_Settings::get( 'import_redirection' ),
-				'generate_sitemap'     => (int) AOUWAL_Settings::get( 'generate_sitemap' ),
-				'generate_robots'      => (int) AOUWAL_Settings::get( 'generate_robots' ),
-				'generate_llms'        => (int) AOUWAL_Settings::get( 'generate_llms' ),
-				'generate_headers'     => (int) AOUWAL_Settings::get( 'generate_headers' ),
-				'generate_htaccess'    => (int) AOUWAL_Settings::get( 'generate_htaccess' ),
-				'custom_headers'       => (string) AOUWAL_Settings::get( 'custom_headers' ),
-				'minify_html'          => (int) AOUWAL_Settings::get( 'minify_html' ),
-				'gzip_static'          => (int) AOUWAL_Settings::get( 'gzip_static' ),
-				'page_404'             => (string) AOUWAL_Settings::get( 'page_404' ),
-				'show_credit'          => AOUWAL_Brand::should_include() ? 1 : 0,
+			'settings'    => array(
+				'post_types'                => array_values( (array) AOUWAL_Settings::get( 'post_types', array() ) ),
+				'include_taxonomies'        => (int) AOUWAL_Settings::get( 'include_taxonomies' ),
+				'include_authors'           => (int) AOUWAL_Settings::get( 'include_authors' ),
+				'include_dates'             => (int) AOUWAL_Settings::get( 'include_dates' ),
+				'include_feeds'             => (int) AOUWAL_Settings::get( 'include_feeds' ),
+				'include_attachments'       => (int) AOUWAL_Settings::get( 'include_attachments' ),
+				'download_assets'           => (int) AOUWAL_Settings::get( 'download_assets' ),
+				'url_style'                 => (string) AOUWAL_Settings::get( 'url_style' ),
+				'rewrite_uploads_path'      => (int) AOUWAL_Settings::get( 'rewrite_uploads_path' ),
+				'uploads_path'              => (string) AOUWAL_Settings::get( 'uploads_path' ),
+				'public_url'                => (string) AOUWAL_Settings::get( 'public_url' ),
+				'crawl_origin'              => (string) AOUWAL_Settings::get( 'crawl_origin' ),
+				'request_timeout'           => (int) AOUWAL_Settings::get( 'request_timeout' ),
+				'request_delay'             => (int) AOUWAL_Settings::get( 'request_delay' ),
+				'tls_mode'                  => (string) AOUWAL_Settings::get( 'tls_mode' ),
+				'auth_user'                 => (string) AOUWAL_Settings::get( 'auth_user' ),
+				'additional_urls'           => (string) AOUWAL_Settings::get( 'additional_urls' ),
+				'exclude_urls'              => (string) AOUWAL_Settings::get( 'exclude_urls' ),
+				'url_rules'                 => (string) AOUWAL_Settings::get( 'url_rules' ),
+				'mirror_external_assets'    => (int) AOUWAL_Settings::get( 'mirror_external_assets' ),
+				'external_asset_hosts'      => (string) AOUWAL_Settings::get( 'external_asset_hosts' ),
+				'image_optimization'        => (string) AOUWAL_Settings::get( 'image_optimization' ),
+				'image_quality'             => (int) AOUWAL_Settings::get( 'image_quality' ),
+				'image_max_mb'              => (int) AOUWAL_Settings::get( 'image_max_mb' ),
+				'image_budget'              => (int) AOUWAL_Settings::get( 'image_budget' ),
+				'static_search'             => (int) AOUWAL_Settings::get( 'static_search' ),
+				'search_index_max_mb'       => (int) AOUWAL_Settings::get( 'search_index_max_mb' ),
+				'strip_comments'            => (int) AOUWAL_Settings::get( 'strip_comments' ),
+				'strip_search'              => (int) AOUWAL_Settings::get( 'strip_search' ),
+				'strip_wp_links'            => (int) AOUWAL_Settings::get( 'strip_wp_links' ),
+				'preserve_redirects'        => (int) AOUWAL_Settings::get( 'preserve_redirects' ),
+				'import_redirection'        => (int) AOUWAL_Settings::get( 'import_redirection' ),
+				'disable_builtin_redirects' => (int) AOUWAL_Settings::get( 'disable_builtin_redirects' ),
+				'import_old_slugs'          => (int) AOUWAL_Settings::get( 'import_old_slugs' ),
+				'custom_redirects'          => md5( (string) wp_json_encode( AOUWAL_Redirects::custom_rules() ) ),
+				'comments_provider'         => (string) AOUWAL_Settings::get( 'comments_provider', 'none' ),
+				'comments_on_pages'         => (int) AOUWAL_Settings::get( 'comments_on_pages', 0 ),
+				'comments_embed'            => md5(
+					(string) wp_json_encode(
+						array(
+							'shortname'   => (string) AOUWAL_Settings::get( 'comments_shortname', '' ),
+							'repo'        => (string) AOUWAL_Settings::get( 'comments_repo', '' ),
+							'repo_id'     => (string) AOUWAL_Settings::get( 'comments_repo_id', '' ),
+							'category'    => (string) AOUWAL_Settings::get( 'comments_category', '' ),
+							'category_id' => (string) AOUWAL_Settings::get( 'comments_category_id', '' ),
+							'mapping'     => (string) AOUWAL_Settings::get( 'comments_mapping', 'pathname' ),
+							'theme'       => (string) AOUWAL_Settings::get( 'comments_theme', '' ),
+							'issue'       => (string) AOUWAL_Settings::get( 'comments_issue_term', 'pathname' ),
+							'isso'        => (string) AOUWAL_Settings::get( 'comments_isso_url', '' ),
+							'custom'      => (string) AOUWAL_Settings::get( 'comments_custom', '' ),
+							'lazy'        => (int) AOUWAL_Settings::get( 'comments_lazy', 1 ),
+						)
+					)
+				),
+				'generate_sitemap'          => (int) AOUWAL_Settings::get( 'generate_sitemap' ),
+				'generate_robots'           => (int) AOUWAL_Settings::get( 'generate_robots' ),
+				'generate_llms'             => (int) AOUWAL_Settings::get( 'generate_llms' ),
+				'generate_headers'          => (int) AOUWAL_Settings::get( 'generate_headers' ),
+				'generate_htaccess'         => (int) AOUWAL_Settings::get( 'generate_htaccess' ),
+				'custom_headers'            => (string) AOUWAL_Settings::get( 'custom_headers' ),
+				'minify_html'               => (int) AOUWAL_Settings::get( 'minify_html' ),
+				'gzip_static'               => (int) AOUWAL_Settings::get( 'gzip_static' ),
+				'page_404'                  => (string) AOUWAL_Settings::get( 'page_404' ),
+				'show_credit'               => AOUWAL_Brand::should_include() ? 1 : 0,
+			),
+			'template'    => array(
+				'stylesheet'      => get_stylesheet(),
+				'template'        => get_template(),
+				'blogname'        => (string) get_option( 'blogname' ),
+				'blogdescription' => (string) get_option( 'blogdescription' ),
+				'site_icon'       => (int) get_option( 'site_icon' ),
+				'menus'           => self::template_hash( self::menu_snapshot() ),
+				'widgets'         => self::template_hash( self::widget_snapshot() ),
+				'mods'            => self::template_hash( (array) get_option( 'theme_mods_' . get_stylesheet(), array() ) ),
 			),
 		);
 
 		return md5( (string) wp_json_encode( $parts ) );
+	}
+
+	/**
+	 * Stable hash of a template snapshot.
+	 *
+	 * @param mixed $value Snapshot.
+	 * @return string
+	 */
+	protected static function template_hash( $value ) {
+		return md5( (string) wp_json_encode( $value ) );
+	}
+
+	/**
+	 * Menus, their items and their assigned locations.
+	 *
+	 * A menu edit changes rendered pages without changing any post's
+	 * post_modified, so it has to be part of the export signature.
+	 *
+	 * @return array
+	 */
+	protected static function menu_snapshot() {
+		global $wpdb;
+
+		$menus = array();
+		foreach ( wp_get_nav_menus() as $menu ) {
+			$menus[] = array(
+				'id'    => (int) $menu->term_id,
+				'name'  => (string) $menu->name,
+				'slug'  => (string) $menu->slug,
+				'count' => (int) $menu->count,
+			);
+		}
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,PluginCheck.Security.DirectDB.UnescapedDBParameter -- One read of core posts at export start; caching could hide a menu edit.
+		$items = $wpdb->get_results( "SELECT ID, post_modified_gmt, menu_order, post_status FROM {$wpdb->posts} WHERE post_type = 'nav_menu_item' ORDER BY ID" );
+
+		return array(
+			'menus'     => $menus,
+			'items'     => $items,
+			'locations' => get_nav_menu_locations(),
+		);
+	}
+
+	/**
+	 * Widget options and sidebar assignments.
+	 *
+	 * @return array
+	 */
+	protected static function widget_snapshot() {
+		global $wpdb;
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,PluginCheck.Security.DirectDB.UnescapedDBParameter -- One read of widget options at export start; caching could hide a widget edit.
+		$rows = $wpdb->get_results( "SELECT option_name, option_value FROM {$wpdb->options} WHERE option_name LIKE 'widget_%'" );
+
+		$widgets = array();
+		foreach ( (array) $rows as $row ) {
+			$widgets[ (string) $row->option_name ] = (string) $row->option_value;
+		}
+
+		return array(
+			'options'  => $widgets,
+			'sidebars' => get_option( 'sidebars_widgets', array() ),
+		);
 	}
 
 	/**

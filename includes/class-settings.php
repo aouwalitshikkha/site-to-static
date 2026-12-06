@@ -46,53 +46,78 @@ class AOUWAL_Settings {
 	 */
 	public static function defaults() {
 		return array(
-			'post_types'           => array( 'post', 'page' ),
-			'include_taxonomies'   => 1,
-			'include_authors'      => 1,
-			'include_dates'        => 0,
-			'include_feeds'        => 1,
-			'include_attachments'  => 0,
-			'download_assets'      => 1,
-			'max_asset_mb'         => 25,
-			'export_mode'          => 'full',
-			'url_style'            => 'relative',
-			'rewrite_uploads_path' => 0,
-			'uploads_path'         => 'uploads',
-			'strip_comments'       => 1,
-			'strip_search'         => 1,
-			'strip_wp_links'       => 1,
-			'batch_size'           => 5,
-			'public_url'           => '',
-			'additional_urls'      => '',
-			'exclude_urls'         => '',
-			'request_timeout'      => 60,
-			'request_delay'        => 0,
-			'retry_count'          => 2,
-			'crawl_origin'         => '',
-			'tls_mode'             => 'auto',
-			'tls_ca_file'          => '',
-			'auth_user'            => '',
-			'auth_pass'            => '',
-			'preserve_redirects'   => 1,
-			'import_redirection'   => 0,
-			'generate_sitemap'     => 1,
-			'generate_robots'      => 1,
-			'generate_llms'        => 1,
-			'generate_headers'     => 1,
-			'generate_htaccess'    => 0,
-			'custom_headers'       => '',
-			'minify_html'          => 0,
-			'gzip_static'          => 0,
-			'serve_static'         => 0,
-			'serve_static_ttl'     => 24,
-			'schedule_mode'        => 'off',
-			'schedule_interval'    => 6,
-			'keep_exports'         => 5,
-			'history_show'         => 3,
-			'publications_show'    => 3,
-			'publications_keep'    => 10,
-			'page_404'             => 'theme',
-			'show_credit'          => 0,
+			'post_types'                => array( 'post', 'page' ),
+			'include_taxonomies'        => 1,
+			'include_authors'           => 1,
+			'include_dates'             => 0,
+			'include_feeds'             => 1,
+			'include_attachments'       => 0,
+			'download_assets'           => 1,
+			'max_asset_mb'              => 25,
+			'export_mode'               => 'full',
+			'url_style'                 => 'relative',
+			'rewrite_uploads_path'      => 0,
+			'uploads_path'              => 'uploads',
+			'strip_comments'            => 1,
+			'strip_search'              => 1,
+			'strip_wp_links'            => 1,
+			'batch_size'                => 5,
+			'public_url'                => '',
+			'additional_urls'           => '',
+			'exclude_urls'              => '',
+			'url_rules'                 => '',
+			'mirror_external_assets'    => 0,
+			'external_asset_hosts'      => '',
+			'image_optimization'        => 'off',
+			'image_quality'             => 82,
+			'image_max_mb'              => 10,
+			'image_budget'              => 20,
+			'static_search'             => 0,
+			'search_index_max_mb'       => 5,
+			'request_timeout'           => 60,
+			'request_delay'             => 0,
+			'retry_count'               => 2,
+			'crawl_origin'              => '',
+			'tls_mode'                  => 'auto',
+			'tls_ca_file'               => '',
+			'auth_user'                 => '',
+			'auth_pass'                 => '',
+			'preserve_redirects'        => 1,
+			'import_redirection'        => 0,
+			'disable_builtin_redirects' => 0,
+			'import_old_slugs'          => 0,
+			'custom_redirects'          => '',
+			'comments_provider'         => 'none',
+			'comments_on_pages'         => 0,
+			'comments_lazy'             => 1,
+			'comments_shortname'        => '',
+			'comments_repo'             => '',
+			'comments_repo_id'          => '',
+			'comments_category'         => '',
+			'comments_category_id'      => '',
+			'comments_mapping'          => 'pathname',
+			'comments_theme'            => 'preferred_color_scheme',
+			'comments_issue_term'       => 'pathname',
+			'comments_isso_url'         => '',
+			'comments_custom'           => '',
+			'generate_sitemap'          => 1,
+			'generate_robots'           => 1,
+			'generate_llms'             => 1,
+			'generate_headers'          => 1,
+			'generate_htaccess'         => 0,
+			'custom_headers'            => '',
+			'minify_html'               => 0,
+			'gzip_static'               => 0,
+			'serve_static'              => 0,
+			'serve_static_ttl'          => 24,
+			'schedule_mode'             => 'off',
+			'schedule_interval'         => 6,
+			'keep_exports'              => 5,
+			'history_show'              => 3,
+			'publications_show'         => 3,
+			'publications_keep'         => 10,
+			'page_404'                  => 'theme',
+			'show_credit'               => 0,
 		);
 	}
 
@@ -106,7 +131,9 @@ class AOUWAL_Settings {
 		if ( ! is_array( $saved ) ) {
 			$saved = array();
 		}
-		return wp_parse_args( $saved, self::defaults() );
+		$all = wp_parse_args( $saved, self::defaults() );
+
+		return class_exists( 'AOUWAL_Environment' ) ? AOUWAL_Environment::apply( $all ) : $all;
 	}
 
 	/**
@@ -200,6 +227,10 @@ class AOUWAL_Settings {
 			'strip_wp_links',
 			'preserve_redirects',
 			'import_redirection',
+			'disable_builtin_redirects',
+			'import_old_slugs',
+			'comments_on_pages',
+			'comments_lazy',
 			'generate_sitemap',
 			'generate_robots',
 			'generate_llms',
@@ -234,6 +265,34 @@ class AOUWAL_Settings {
 		$raw_headers           = isset( $input['custom_headers'] ) ? (string) $input['custom_headers'] : (string) self::get( 'custom_headers', '' );
 		$out['custom_headers'] = self::sanitize_custom_headers( $raw_headers );
 
+		$raw_redirects           = isset( $input['custom_redirects'] ) ? (string) $input['custom_redirects'] : (string) self::get( 'custom_redirects', '' );
+		$redirect_errors         = array();
+		$out['custom_redirects'] = class_exists( 'AOUWAL_Redirects' )
+			? AOUWAL_Redirects::sanitize_text( $raw_redirects, $redirect_errors )
+			: '';
+
+		foreach ( $redirect_errors as $index => $message ) {
+			self::notice( 'aouwal_custom_redirect_' . (int) $index, $message );
+		}
+
+		$provider                    = isset( $input['comments_provider'] ) ? sanitize_key( (string) $input['comments_provider'] ) : 'none';
+		$out['comments_provider']    = in_array( $provider, array( 'none', 'disqus', 'giscus', 'utterances', 'isso', 'custom' ), true ) ? $provider : 'none';
+		$out['comments_shortname']   = isset( $input['comments_shortname'] ) ? sanitize_key( (string) $input['comments_shortname'] ) : '';
+		$out['comments_repo']        = isset( $input['comments_repo'] ) ? sanitize_text_field( (string) $input['comments_repo'] ) : '';
+		$out['comments_repo_id']     = isset( $input['comments_repo_id'] ) ? sanitize_text_field( (string) $input['comments_repo_id'] ) : '';
+		$out['comments_category']    = isset( $input['comments_category'] ) ? sanitize_text_field( (string) $input['comments_category'] ) : '';
+		$out['comments_category_id'] = isset( $input['comments_category_id'] ) ? sanitize_text_field( (string) $input['comments_category_id'] ) : '';
+		$out['comments_isso_url']    = isset( $input['comments_isso_url'] ) ? esc_url_raw( trim( (string) $input['comments_isso_url'] ) ) : '';
+		$out['comments_custom']      = isset( $input['comments_custom'] ) ? wp_kses_post( (string) $input['comments_custom'] ) : '';
+
+		$mapping                 = isset( $input['comments_mapping'] ) ? sanitize_key( (string) $input['comments_mapping'] ) : 'pathname';
+		$out['comments_mapping'] = in_array( $mapping, array( 'pathname', 'url', 'title', 'og:title' ), true ) ? $mapping : 'pathname';
+
+		$issue                      = isset( $input['comments_issue_term'] ) ? sanitize_key( (string) $input['comments_issue_term'] ) : 'pathname';
+		$out['comments_issue_term'] = in_array( $issue, array( 'pathname', 'url', 'title', 'og:title' ), true ) ? $issue : 'pathname';
+
+		$out['comments_theme'] = isset( $input['comments_theme'] ) ? sanitize_key( (string) $input['comments_theme'] ) : 'preferred_color_scheme';
+
 		$out['page_404'] = ( isset( $input['page_404'] ) && 'builtin' === $input['page_404'] ) ? 'builtin' : 'theme';
 
 		// Path rewrite (opt-in). Sanitize to a safe, relative, single-segment-or-
@@ -262,6 +321,44 @@ class AOUWAL_Settings {
 		$out['public_url']      = isset( $input['public_url'] ) ? esc_url_raw( trim( (string) $input['public_url'] ) ) : '';
 		$out['additional_urls'] = isset( $input['additional_urls'] ) ? sanitize_textarea_field( (string) $input['additional_urls'] ) : '';
 		$out['exclude_urls']    = isset( $input['exclude_urls'] ) ? sanitize_textarea_field( (string) $input['exclude_urls'] ) : '';
+
+		$rules_input = isset( $input['url_rules'] ) ? (string) $input['url_rules'] : '';
+		$rules_clean = AOUWAL_URL_Rules::sanitize_text( $rules_input );
+
+		// Migrate the legacy lists the first time the new box is saved. An
+		// explicit rule list always wins, and clearing it brings the legacy
+		// lists back only while they still hold values.
+		if ( '' === $rules_clean && '' === trim( (string) self::get( 'url_rules', '' ) ) ) {
+			$legacy = AOUWAL_URL_Rules::legacy_text( $out['additional_urls'], $out['exclude_urls'] );
+			if ( '' !== $legacy ) {
+				$rules_clean = AOUWAL_URL_Rules::sanitize_text( $legacy );
+			}
+		}
+
+		$out['url_rules'] = $rules_clean;
+
+		$out['mirror_external_assets'] = ! empty( $input['mirror_external_assets'] ) ? 1 : 0;
+		$hosts                         = array();
+		$hosts_raw                     = isset( $input['external_asset_hosts'] ) ? (string) $input['external_asset_hosts'] : '';
+		foreach ( preg_split( '/\R/', $hosts_raw ) as $host_line ) {
+			$host = AOUWAL_External_Assets::normalize_host( $host_line );
+			if ( '' !== $host ) {
+				$hosts[] = $host;
+			}
+			if ( count( $hosts ) >= 50 ) {
+				break;
+			}
+		}
+		$out['external_asset_hosts'] = implode( "\n", array_values( array_unique( $hosts ) ) );
+
+		$image_mode                = isset( $input['image_optimization'] ) ? sanitize_key( (string) $input['image_optimization'] ) : 'off';
+		$out['image_optimization'] = in_array( $image_mode, AOUWAL_Image_Optimizer::MODES, true ) ? $image_mode : 'off';
+		$out['image_quality']      = min( 100, max( 30, isset( $input['image_quality'] ) ? absint( $input['image_quality'] ) : 82 ) );
+		$out['image_max_mb']       = min( 100, max( 1, isset( $input['image_max_mb'] ) ? absint( $input['image_max_mb'] ) : 10 ) );
+		$out['image_budget']       = min( 120, max( 5, isset( $input['image_budget'] ) ? absint( $input['image_budget'] ) : 20 ) );
+
+		$out['static_search']       = ! empty( $input['static_search'] ) ? 1 : 0;
+		$out['search_index_max_mb'] = min( 50, max( 1, isset( $input['search_index_max_mb'] ) ? absint( $input['search_index_max_mb'] ) : 5 ) );
 
 		$out['request_timeout'] = min( 120, max( 1, isset( $input['request_timeout'] ) ? (int) $input['request_timeout'] : $d['request_timeout'] ) );
 		$out['request_delay']   = min( 3000, max( 0, isset( $input['request_delay'] ) ? (int) $input['request_delay'] : $d['request_delay'] ) );
@@ -306,6 +403,21 @@ class AOUWAL_Settings {
 			} else {
 				$out['auth_pass'] = (string) $encrypted;
 			}
+		}
+
+		// While staging is active the same fields edit the staging profile, so
+		// the production values stay untouched. Shared settings still save to
+		// the base option in both environments.
+		if ( class_exists( 'AOUWAL_Environment' ) && AOUWAL_Environment::is_enabled() && AOUWAL_Environment::is_staging() ) {
+			$base    = AOUWAL_Environment::base_settings();
+			$staging = array();
+			foreach ( AOUWAL_Environment::scoped_keys() as $key ) {
+				if ( array_key_exists( $key, $out ) ) {
+					$staging[ $key ] = $out[ $key ];
+					$out[ $key ]     = array_key_exists( $key, $base ) ? $base[ $key ] : '';
+				}
+			}
+			AOUWAL_Environment::store_staging( $staging );
 		}
 
 		return wp_parse_args( $out, $d );

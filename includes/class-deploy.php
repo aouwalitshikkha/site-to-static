@@ -114,6 +114,18 @@ class AOUWAL_Deploy {
 	protected static $lock_at = 0;
 
 	/**
+	 * Deployment settings option for the active environment.
+	 *
+	 * Production keeps the historical option name; staging has its own option
+	 * so credentials and enabled targets never cross environments.
+	 *
+	 * @return string
+	 */
+	public static function option_name() {
+		return class_exists( 'AOUWAL_Environment' ) ? AOUWAL_Environment::deploy_option_name() : self::OPTION;
+	}
+
+	/**
 	 * Default deployment settings.
 	 *
 	 * @return array
@@ -144,6 +156,23 @@ class AOUWAL_Deploy {
 			'netlify_token'         => '',
 			'netlify_site_id'       => '',
 			'netlify_on_export'     => 0,
+
+			'rest_enabled'          => 0,
+			'rest_url'              => '',
+			'rest_method'           => 'POST',
+			'rest_auth'             => 'none',
+			'rest_token'            => '',
+			'rest_user'             => '',
+			'rest_pass'             => '',
+			'rest_headers'          => '',
+			'rest_payload'          => 'manifest',
+			'rest_body'             => '',
+			'rest_success'          => '200,201,202,204',
+			'rest_timeout'          => 60,
+			'rest_retries'          => 2,
+			'rest_private'          => 0,
+			'rest_zip_max_mb'       => 25,
+			'rest_manifest_max_mb'  => 50,
 		);
 	}
 
@@ -157,7 +186,7 @@ class AOUWAL_Deploy {
 			return self::$preview;
 		}
 
-		$saved = get_option( self::OPTION, array() );
+		$saved = get_option( self::option_name(), array() );
 		if ( ! is_array( $saved ) ) {
 			$saved = array();
 		}
@@ -218,6 +247,9 @@ class AOUWAL_Deploy {
 		}
 		if ( '' === $scope || 'netlify' === $scope ) {
 			$out = self::sanitize_netlify( $input, $stored, $out );
+		}
+		if ( '' === $scope || 'rest' === $scope ) {
+			$out = AOUWAL_REST_Target::sanitize( $input, $stored, $d, $out );
 		}
 
 		return wp_parse_args( $out, $d );
@@ -617,6 +649,11 @@ class AOUWAL_Deploy {
 		$map   = array();
 		$known = self::targets();
 
+		$job         = ( new AOUWAL_Exporter() )->get_job( $job_id );
+		$environment = ( is_array( $job ) && class_exists( 'AOUWAL_Environment' ) )
+			? AOUWAL_Environment::job_environment( $job )
+			: 'production';
+
 		foreach ( $results as $row ) {
 			if ( empty( $row['ok'] ) || empty( $row['target'] ) || ! isset( $known[ $row['target'] ] ) ) {
 				continue;
@@ -663,6 +700,7 @@ class AOUWAL_Deploy {
 				'id'          => $id,
 				'target'      => $target,
 				'job_id'      => (string) $job_id,
+				'environment' => $environment,
 				'time'        => current_time( 'mysql' ),
 				'reference'   => $ref,
 				'tree'        => isset( $row['tree'] ) ? (string) $row['tree'] : '',
@@ -740,16 +778,24 @@ class AOUWAL_Deploy {
 			return self::fail_result( $target, __( 'The export for that publication is no longer available.', 'aouwal-static-site-export' ) );
 		}
 
-		$method = 'rollback_' . $target;
-		if ( ! method_exists( __CLASS__, $method ) ) {
+		$callback = null;
+		if ( isset( $known[ $target ]['rollback'] ) ) {
+			$callback = self::callable_for( $known[ $target ]['rollback'] );
+		} elseif ( method_exists( __CLASS__, 'rollback_' . $target ) ) {
+			$callback = array( __CLASS__, 'rollback_' . $target );
+		}
+
+		if ( null === $callback ) {
 			return self::fail_result( $target, __( 'Rollback is not available for this target.', 'aouwal-static-site-export' ) );
 		}
 
-		$result = call_user_func( array( __CLASS__, $method ), $pub, $job );
+		$result = call_user_func( $callback, $pub, $job );
 		if ( ! empty( $result['ok'] ) ) {
 			$result['rollback_of'] = (string) $publication_id;
 			$exporter->record_deploy( (string) $pub['job_id'], array( $result ) );
 		}
+
+		do_action( 'aouwal_rollback_finished', $target, $publication_id, $result );
 
 		return $result;
 	}
@@ -1060,7 +1106,7 @@ class AOUWAL_Deploy {
 	 * @return array<string,array{label:string,description:string,configured:string,summary:string,test:string,deploy:string,keys:string[]}>
 	 */
 	public static function targets() {
-		return array(
+		$targets = array(
 			'github'     => array(
 				'label'       => __( 'GitHub', 'aouwal-static-site-export' ),
 				'description' => __( 'Push the export to a GitHub repository with one commit per deployment.', 'aouwal-static-site-export' ),
@@ -1088,7 +1134,36 @@ class AOUWAL_Deploy {
 				'deploy'      => 'deploy_netlify',
 				'keys'        => array( 'netlify_site_id', 'netlify_token' ),
 			),
+			'rest'       => array(
+				'label'       => __( 'Generic REST API', 'aouwal-static-site-export' ),
+				'description' => __( 'Send a JSON manifest, the finished ZIP or a custom JSON body to your own endpoint.', 'aouwal-static-site-export' ),
+				'configured'  => array( 'AOUWAL_REST_Target', 'configured' ),
+				'summary'     => array( 'AOUWAL_REST_Target', 'summary' ),
+				'test'        => array( 'AOUWAL_REST_Target', 'test' ),
+				'deploy'      => array( 'AOUWAL_REST_Target', 'deploy' ),
+				'keys'        => array( 'rest_url', 'rest_method', 'rest_auth', 'rest_token', 'rest_headers', 'rest_payload' ),
+			),
 		);
+
+		return apply_filters( 'aouwal_deploy_targets', $targets );
+	}
+
+	/**
+	 * Resolve a target callback.
+	 *
+	 * Built-in targets use a method name on this class. A target added through
+	 * the aouwal_deploy_targets filter may use any callable, such as an array
+	 * or a closure from another plugin.
+	 *
+	 * @param string|callable $value Callback.
+	 * @return callable
+	 */
+	protected static function callable_for( $value ) {
+		if ( is_string( $value ) ) {
+			return array( __CLASS__, $value );
+		}
+
+		return $value;
 	}
 
 	/**
@@ -1126,10 +1201,6 @@ class AOUWAL_Deploy {
 				'label'       => __( 'SFTP', 'aouwal-static-site-export' ),
 				'description' => __( 'Send changed files to any SFTP server with key or password authentication.', 'aouwal-static-site-export' ),
 			),
-			'rest'       => array(
-				'label'       => __( 'Generic REST API', 'aouwal-static-site-export' ),
-				'description' => __( 'Post a manifest or the ZIP to your own endpoint, for a host without a native API.', 'aouwal-static-site-export' ),
-			),
 		);
 	}
 
@@ -1144,7 +1215,7 @@ class AOUWAL_Deploy {
 		if ( ! isset( $targets[ $target ]['summary'] ) ) {
 			return '';
 		}
-		$summary = call_user_func( array( __CLASS__, $targets[ $target ]['summary'] ) );
+		$summary = call_user_func( self::callable_for( $targets[ $target ]['summary'] ) );
 		return is_string( $summary ) ? $summary : '';
 	}
 
@@ -1165,7 +1236,7 @@ class AOUWAL_Deploy {
 
 		$check   = self::check( $target );
 		$enabled = (bool) self::get( $target . '_enabled' );
-		$ready   = (bool) call_user_func( array( __CLASS__, $targets[ $target ]['configured'] ) );
+		$ready   = (bool) call_user_func( self::callable_for( $targets[ $target ]['configured'] ) );
 
 		// A failed connection test outranks every other state: the saved values
 		// are known to be wrong, so the card must not look healthy.
@@ -1471,7 +1542,7 @@ class AOUWAL_Deploy {
 	public static function enabled_targets() {
 		$targets = array();
 		foreach ( self::targets() as $key => $target ) {
-			if ( self::get( $key . '_enabled' ) && call_user_func( array( __CLASS__, $target['configured'] ) ) ) {
+			if ( self::get( $key . '_enabled' ) && call_user_func( self::callable_for( $target['configured'] ) ) ) {
 				$targets[] = $key;
 			}
 		}
@@ -1530,7 +1601,7 @@ class AOUWAL_Deploy {
 			self::$preview = self::sanitize( array_merge( $values, array( '_scope' => $target ) ) );
 		}
 
-		$test       = call_user_func( array( __CLASS__, $map[ $target ]['test'] ) );
+		$test       = call_user_func( self::callable_for( $map[ $target ]['test'] ) );
 		$error_code = is_wp_error( $test ) ? $test->get_error_code() : '';
 
 		$ok      = ! is_wp_error( $test );
@@ -1618,27 +1689,81 @@ class AOUWAL_Deploy {
 			return array();
 		}
 
+		$exporter = new AOUWAL_Exporter();
+		$job      = $exporter->get_job( $job_id );
+		if ( ! $job ) {
+			return array( self::fail_result( 'deploy', __( 'Export job not found.', 'aouwal-static-site-export' ) ) );
+		}
+
+		if ( class_exists( 'AOUWAL_Environment' ) ) {
+			$job_env     = AOUWAL_Environment::job_environment( (array) $job );
+			$current_env = AOUWAL_Environment::deploy_environment();
+			if ( $job_env !== $current_env ) {
+				return array(
+					self::fail_result(
+						'deploy',
+						sprintf(
+							/* translators: 1: build environment, 2: active environment. */
+							__( 'This export was built for %1$s. Switch the active environment to %1$s, or promote the build to %2$s before deploying.', 'aouwal-static-site-export' ),
+							AOUWAL_Environment::label( $job_env ),
+							AOUWAL_Environment::label( $current_env )
+						)
+					),
+				);
+			}
+		}
+
 		$lock = self::lock_key( $job_id );
 		if ( get_transient( $lock ) ) {
-			return array( self::fail_result( 'deploy', __( 'A deployment for this export is already running.', 'aouwal-static-site-export' ) ) );
+			return array(
+				self::fail_result(
+					'deploy',
+					__( 'A deployment for this export is already running. It releases automatically when the run finishes; if the request timed out, retry in a few minutes.', 'aouwal-static-site-export' )
+				),
+			);
 		}
+
+		// A first deployment uploads one blob per file. That regularly runs
+		// longer than the PHP execution limit on a large export, and a killed
+		// request would leave the lock and an unrecorded result behind.
+		if ( function_exists( 'set_time_limit' ) ) {
+			// phpcs:ignore Squiz.PHP.DiscouragedFunctions.Discouraged,WordPress.PHP.NoSilencedErrors.Discouraged -- Disabled on some hosts; the run still proceeds. A first deploy can outlast the default execution limit.
+			@set_time_limit( 0 );
+		}
+
 		set_transient( $lock, 1, self::LOCK_TTL );
 
 		self::$lock_job = (string) $job_id;
 		self::$lock_at  = time();
+
+		// A fatal error or a PHP timeout still runs shutdown functions. Without
+		// this the lock would outlive the request and block the next deployment
+		// for the full TTL, with no run behind it.
+		$lock_job = (string) $job_id;
+		register_shutdown_function(
+			static function () use ( $lock, $lock_job ) {
+				if ( self::$lock_job === $lock_job ) {
+					delete_transient( $lock );
+					self::$lock_job = '';
+					self::$lock_at  = 0;
+				}
+			}
+		);
 
 		$results = array();
 		$map     = self::targets();
 		foreach ( $targets as $target ) {
 			if ( isset( $map[ $target ] ) ) {
 				self::touch_lock( true );
-				$results[] = call_user_func( array( __CLASS__, $map[ $target ]['deploy'] ), $job_id );
+				$results[] = call_user_func( self::callable_for( $map[ $target ]['deploy'] ), $job_id );
 			}
 		}
 
 		delete_transient( $lock );
 		self::$lock_job = '';
 		self::$lock_at  = 0;
+
+		do_action( 'aouwal_deploy_finished', $job_id, $results );
 
 		return $results;
 	}
@@ -1665,7 +1790,7 @@ class AOUWAL_Deploy {
 			if ( ! isset( $map[ $target ] ) ) {
 				continue;
 			}
-			$test = call_user_func( array( __CLASS__, $map[ $target ]['test'] ) );
+			$test = call_user_func( self::callable_for( $map[ $target ]['test'] ) );
 
 			if ( is_wp_error( $test ) ) {
 				$message   = $test->get_error_message();
@@ -2829,58 +2954,85 @@ class AOUWAL_Deploy {
 			}
 		}
 
-		$commit_body = array(
-			'message' => self::commit_message(),
-			'tree'    => $tree_sha,
-		);
-		if ( '' !== $head ) {
-			$commit_body['parents'] = array( $head );
-		}
+		$sha = '';
+		for ( $attempt = 0; $attempt < 3; $attempt++ ) {
+			$commit_body = array(
+				'message' => self::commit_message(),
+				'tree'    => $tree_sha,
+			);
+			if ( '' !== $head ) {
+				$commit_body['parents'] = array( $head );
+			}
 
-		$commit = self::request( 'POST', self::repo_path( '/git/commits' ), $commit_body );
-		if ( is_wp_error( $commit ) ) {
-			return self::fail_result(
-				'github',
-				sprintf(
-				/* translators: %s: GitHub error text. */
-					__( 'Creating the commit failed: %s', 'aouwal-static-site-export' ),
-					self::error_message( $commit )
-				)
-			);
-		}
-		if ( empty( $commit['sha'] ) ) {
-			return self::fail_result( 'github', __( 'GitHub did not return a commit SHA.', 'aouwal-static-site-export' ) );
-		}
+			$commit = self::request( 'POST', self::repo_path( '/git/commits' ), $commit_body );
+			if ( is_wp_error( $commit ) ) {
+				return self::fail_result(
+					'github',
+					sprintf(
+					/* translators: %s: GitHub error text. */
+						__( 'Creating the commit failed: %s', 'aouwal-static-site-export' ),
+						self::error_message( $commit )
+					)
+				);
+			}
+			if ( empty( $commit['sha'] ) ) {
+				return self::fail_result( 'github', __( 'GitHub did not return a commit SHA.', 'aouwal-static-site-export' ) );
+			}
 
-		$sha = (string) $commit['sha'];
-		if ( $branch_exists ) {
-			$updated = self::request(
-				'PATCH',
-				self::repo_path( '/git/refs/heads/' . self::encode_ref( $branch ) ),
-				array(
-					'sha'   => $sha,
-					'force' => false,
-				)
-			);
-		} else {
-			$updated = self::request(
-				'POST',
-				self::repo_path( '/git/refs' ),
-				array(
-					'ref' => 'refs/heads/' . $branch,
-					'sha' => $sha,
-				)
-			);
-		}
-		if ( is_wp_error( $updated ) ) {
-			return self::fail_result(
-				'github',
-				sprintf(
-				/* translators: %s: GitHub error text. */
-					__( 'Updating the branch failed: %s', 'aouwal-static-site-export' ),
-					self::error_message( $updated )
-				)
-			);
+			$sha = (string) $commit['sha'];
+			if ( $branch_exists ) {
+				$updated = self::request(
+					'PATCH',
+					self::repo_path( '/git/refs/heads/' . self::encode_ref( $branch ) ),
+					array(
+						'sha'   => $sha,
+						'force' => false,
+					)
+				);
+			} else {
+				$updated = self::request(
+					'POST',
+					self::repo_path( '/git/refs' ),
+					array(
+						'ref' => 'refs/heads/' . $branch,
+						'sha' => $sha,
+					)
+				);
+			}
+
+			if ( ! is_wp_error( $updated ) ) {
+				break;
+			}
+
+			// The branch moved between the head read and the update (a rollback,
+			// another deploy or a commit on GitHub). The tree already holds this
+			// export, so parent it on the new head and try again instead of
+			// failing the deployment.
+			$moved = false !== stripos( self::error_message( $updated ), 'fast forward' ) || 409 === self::error_status( $updated );
+			if ( ! $moved || $attempt >= 2 ) {
+				return self::fail_result(
+					'github',
+					sprintf(
+					/* translators: %s: GitHub error text. */
+						__( 'Updating the branch failed: %s', 'aouwal-static-site-export' ),
+						self::error_message( $updated )
+					)
+				);
+			}
+
+			$again = self::request( 'GET', self::repo_path( '/git/ref/heads/' . self::encode_ref( $branch ) ) );
+			if ( is_wp_error( $again ) || empty( $again['object']['sha'] ) ) {
+				return self::fail_result(
+					'github',
+					sprintf(
+					/* translators: %s: GitHub error text. */
+						__( 'Updating the branch failed: %s', 'aouwal-static-site-export' ),
+						self::error_message( $updated )
+					)
+				);
+			}
+			$head          = (string) $again['object']['sha'];
+			$branch_exists = true;
 		}
 
 		$result['ok']      = true;
@@ -3397,9 +3549,9 @@ class AOUWAL_Deploy {
 
 			$wait = 500 * (int) pow( 2, $attempt );
 			if ( ! is_wp_error( $response ) ) {
-				$after = (string) wp_remote_retrieve_header( $response, 'retry-after' );
-				if ( '' !== $after && ctype_digit( $after ) ) {
-					$wait = max( $wait, (int) $after * 1000 );
+				$seconds = AOUWAL_Network::retry_after_seconds( (string) wp_remote_retrieve_header( $response, 'retry-after' ) );
+				if ( $seconds > 0 ) {
+					$wait = max( $wait, $seconds * 1000 );
 				}
 			}
 			if ( $rate_wait > 0 ) {
@@ -3440,7 +3592,7 @@ class AOUWAL_Deploy {
 		}
 
 		$after = trim( (string) wp_remote_retrieve_header( $response, 'retry-after' ) );
-		if ( '' !== $after && ctype_digit( $after ) ) {
+		if ( AOUWAL_Network::is_retry_after( $after ) ) {
 			return true;
 		}
 
@@ -3460,10 +3612,10 @@ class AOUWAL_Deploy {
 			return 500;
 		}
 
-		$wait  = 0;
-		$after = trim( (string) wp_remote_retrieve_header( $response, 'retry-after' ) );
-		if ( '' !== $after && ctype_digit( $after ) ) {
-			$wait = (int) $after * 1000;
+		$wait    = 0;
+		$seconds = AOUWAL_Network::retry_after_seconds( (string) wp_remote_retrieve_header( $response, 'retry-after' ) );
+		if ( $seconds > 0 ) {
+			$wait = $seconds * 1000;
 		}
 
 		$reset = trim( (string) wp_remote_retrieve_header( $response, 'x-ratelimit-reset' ) );
@@ -3481,9 +3633,9 @@ class AOUWAL_Deploy {
 	 * @return int
 	 */
 	protected static function rate_limit_until( $response ) {
-		$after = trim( (string) wp_remote_retrieve_header( $response, 'retry-after' ) );
-		if ( '' !== $after && ctype_digit( $after ) ) {
-			return time() + (int) $after;
+		$seconds = AOUWAL_Network::retry_after_seconds( (string) wp_remote_retrieve_header( $response, 'retry-after' ) );
+		if ( $seconds > 0 ) {
+			return time() + $seconds;
 		}
 
 		$reset = trim( (string) wp_remote_retrieve_header( $response, 'x-ratelimit-reset' ) );

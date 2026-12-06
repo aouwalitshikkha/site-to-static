@@ -162,6 +162,31 @@
 		}
 	} );
 
+	// Show only the fields for the selected comments provider.
+	function syncCommentsProvider() {
+		var select = document.querySelector( '[data-aouwal-comments-provider]' );
+		if ( ! select ) {
+			return;
+		}
+
+		var groups = document.querySelectorAll( '.aouwal-comments-provider' );
+		function sync() {
+			for ( var i = 0; i < groups.length; i++ ) {
+				var on = groups[ i ].getAttribute( 'data-provider' ) === select.value;
+				groups[ i ].hidden = ! on;
+			}
+		}
+
+		select.addEventListener( 'change', sync );
+		sync();
+	}
+
+	if ( 'loading' === document.readyState ) {
+		document.addEventListener( 'DOMContentLoaded', syncCommentsProvider );
+	} else {
+		syncCommentsProvider();
+	}
+
 	config.toast = toast;
 	config.flash = flash;
 	window.AOUWAL_UI = config;
