@@ -42,30 +42,40 @@ class AOUWAL_Zip {
 			return new WP_Error( 'aouwal_zip_fs', __( 'Could not access the filesystem.', 'aouwal-static-site-export' ) );
 		}
 
-		$lines    = array();
+		$count    = 0;
 		$bytes    = 0;
 		$iterator = new RecursiveIteratorIterator(
 			new RecursiveDirectoryIterator( $source_dir, FilesystemIterator::SKIP_DOTS ),
 			RecursiveIteratorIterator::SELF_FIRST
 		);
+
+		// Write the manifest as it is walked. Building a path array and then a
+		// single implode() kept two full copies of every filename in memory, so
+		// a site with hundreds of thousands of files could exhaust PHP before
+		// the first ZIP entry was added.
+		try {
+			$out = new SplFileObject( $manifest_path, 'wb' );
+		} catch ( RuntimeException $e ) {
+			return new WP_Error( 'aouwal_zip_manifest', __( 'Could not write the ZIP manifest.', 'aouwal-static-site-export' ) );
+		}
+
 		foreach ( $iterator as $item ) {
 			$pathname = $item->getPathname();
 			$relative = str_replace( '\\', '/', substr( $pathname, strlen( $source_dir ) + 1 ) );
 			if ( $item->isDir() ) {
-				$lines[] = $relative . '/';
+				$out->fwrite( $relative . "/\n" );
+				++$count;
 				continue;
 			}
-			$lines[] = $relative;
-			$bytes  += (int) $item->getSize();
+			$out->fwrite( $relative . "\n" );
+			++$count;
+			$bytes += (int) $item->getSize();
 		}
 
-		$content = implode( "\n", $lines ) . ( empty( $lines ) ? '' : "\n" );
-		if ( ! $fs->put_contents( $manifest_path, $content, FS_CHMOD_FILE ) ) {
-			return new WP_Error( 'aouwal_zip_manifest', __( 'Could not write the ZIP manifest.', 'aouwal-static-site-export' ) );
-		}
+		$out = null;
 
 		return array(
-			'files' => count( $lines ),
+			'files' => $count,
 			'bytes' => $bytes,
 		);
 	}

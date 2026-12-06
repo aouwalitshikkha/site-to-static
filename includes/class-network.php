@@ -397,16 +397,27 @@ class AOUWAL_Network {
 	 * @return string IP address, or empty when it cannot be resolved.
 	 */
 	public static function resolve_ip( $url ) {
+		$ips = self::resolve_ips( $url );
+		return empty( $ips ) ? '' : (string) reset( $ips );
+	}
+
+	/**
+	 * Resolve a URL host to every address it currently answers with.
+	 *
+	 * @param string $url URL.
+	 * @return string[]
+	 */
+	public static function resolve_ips( $url ) {
 		$host = (string) wp_parse_url( $url, PHP_URL_HOST );
 		$host = strtolower( trim( $host, '[]' ) );
 		if ( '' === $host ) {
-			return '';
+			return array();
 		}
 		if ( in_array( $host, array( 'localhost', '127.0.0.1', '::1' ), true ) ) {
-			return '127.0.0.1';
+			return array( '127.0.0.1' );
 		}
 		if ( filter_var( $host, FILTER_VALIDATE_IP ) ) {
-			return $host;
+			return array( $host );
 		}
 
 		$ips = array();
@@ -426,11 +437,78 @@ class AOUWAL_Network {
 			$ips = (array) gethostbynamel( $host );
 		}
 
-		return empty( $ips ) ? '' : (string) reset( $ips );
+		return array_values( array_unique( array_filter( $ips ) ) );
 	}
 
 	/**
-	 * Pin a cURL request to the address resolved before the request.
+	 * Whether an address may be used for an outbound request.
+	 *
+	 * Loopback is allowed because the callers already accept localhost URLs.
+	 * Link-local and metadata addresses are never allowed. Private ranges are
+	 * allowed only when the caller explicitly opted in.
+	 *
+	 * @param string $ip            Address.
+	 * @param bool   $allow_private Private ranges allowed.
+	 * @return bool
+	 */
+	public static function is_allowed_ip( $ip, $allow_private = false ) {
+		$ip = trim( (string) $ip, '[]' );
+		if ( '' === $ip ) {
+			return false;
+		}
+
+		// Unwrap IPv4-mapped IPv6 addresses before judging the range.
+		if ( preg_match( '/^::ffff:(\d{1,3}(?:\.\d{1,3}){3})$/i', $ip, $match ) ) {
+			$ip = $match[1];
+		}
+
+		if ( ! filter_var( $ip, FILTER_VALIDATE_IP ) ) {
+			return false;
+		}
+
+		if ( self::is_metadata_ip( $ip ) ) {
+			return false;
+		}
+
+		if ( self::is_loopback_ip( $ip ) ) {
+			return true;
+		}
+
+		if ( $allow_private ) {
+			return true;
+		}
+
+		return false !== filter_var( $ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE );
+	}
+
+	/**
+	 * Whether an address is a loopback address.
+	 *
+	 * @param string $ip Address.
+	 * @return bool
+	 */
+	protected static function is_loopback_ip( $ip ) {
+		if ( '::1' === $ip ) {
+			return true;
+		}
+		return 0 === strpos( $ip, '127.' );
+	}
+
+	/**
+	 * Whether an address belongs to the link-local or metadata range.
+	 *
+	 * @param string $ip Address.
+	 * @return bool
+	 */
+	protected static function is_metadata_ip( $ip ) {
+		if ( false !== strpos( $ip, ':' ) ) {
+			return (bool) preg_match( '/^fe[89ab][0-9a-f]:/i', $ip );
+		}
+		return 0 === strpos( $ip, '169.254.' );
+	}
+
+	/**
+	 * Pin a cURL request to an address validated at pin time.
 	 *
 	 * The WordPress HTTP API does not expose a resolver, so this uses the
 	 * http_api_curl hook to set CURLOPT_RESOLVE. TLS still verifies the original
@@ -438,18 +516,44 @@ class AOUWAL_Network {
 	 * address by a second DNS answer. The streams transport has no equivalent;
 	 * callers must still revalidate before every request.
 	 *
-	 * @param string $url URL.
-	 * @return callable|null Hook callback, or null when pinning is not possible.
+	 * The address is resolved again here, not reused from an earlier check, and
+	 * every candidate is validated. If the host now answers with a refused
+	 * address the request is aborted instead of being pinned to it.
+	 *
+	 * @param string $url           URL.
+	 * @param bool   $allow_private Private ranges allowed.
+	 * @return callable|WP_Error|null Hook callback, an error when the address is
+	 *                                refused, or null when pinning is not possible.
 	 */
-	public static function pin_curl( $url ) {
+	public static function pin_curl( $url, $allow_private = false ) {
 		if ( ! defined( 'CURLOPT_RESOLVE' ) || ! function_exists( 'curl_setopt' ) ) {
 			return null;
 		}
 
-		$ip   = self::resolve_ip( $url );
 		$host = strtolower( (string) wp_parse_url( $url, PHP_URL_HOST ) );
-		if ( '' === $ip || '' === $host || filter_var( trim( $host, '[]' ), FILTER_VALIDATE_IP ) ) {
+		$host = trim( $host, '[]' );
+		if ( '' === $host ) {
 			return null;
+		}
+
+		$candidates = self::resolve_ips( $url );
+		if ( empty( $candidates ) ) {
+			return null;
+		}
+
+		$ip = '';
+		foreach ( $candidates as $candidate ) {
+			if ( self::is_allowed_ip( $candidate, $allow_private ) ) {
+				$ip = (string) $candidate;
+				break;
+			}
+		}
+
+		if ( '' === $ip ) {
+			return new WP_Error(
+				'aouwal_pin_blocked',
+				__( 'The endpoint resolved to an address that is not allowed. The request was not sent.', 'aouwal-static-site-export' )
+			);
 		}
 
 		$port = (int) wp_parse_url( $url, PHP_URL_PORT );

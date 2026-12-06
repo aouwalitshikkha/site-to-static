@@ -2,6 +2,14 @@
 
 Every release of Aouwal Static Site Export, newest first. The `readme.txt` changelog keeps the current and previous release; this file keeps the full history.
 
+## Unreleased
+
+* Fix: outbound webhook and REST requests validate the address they pin at request time, not only the address checked earlier, and abort when the host now answers with a refused address.
+* Fix: the ZIP manifest is written while the tree is walked instead of building a full path array and a second joined string in memory.
+* Fix: the export lock uses compare-and-swap for heartbeat, stale-lock removal and release, so a lock cannot be refreshed or deleted after another request took it over.
+* Fix: finalize steps write the job with a compare-and-swap and refuse to overwrite a pause or cancel that landed while the step was running.
+* Fix: the Generic REST manifest cap counts the PHP array overhead and both JSON copies, and compares the projection with the request's real memory growth.
+
 ## 2.2.0
 
 * Fix: Retry-After is honored in both the delta-seconds and HTTP-date forms, for the crawler and for GitHub, Cloudflare Pages and Netlify deployment retries.

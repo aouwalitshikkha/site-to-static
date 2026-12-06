@@ -318,7 +318,11 @@ class AOUWAL_Webhooks {
 
 		$response = null;
 		for ( $attempt = 0; $attempt <= $tries; $attempt++ ) {
-			$pin = AOUWAL_Network::pin_curl( $url );
+			$pin = AOUWAL_Network::pin_curl( $url, ! empty( $endpoint['private'] ) );
+			if ( is_wp_error( $pin ) ) {
+				self::record( $endpoint_id, $event, 0, $pin->get_error_message() );
+				return;
+			}
 			if ( $pin ) {
 				add_action( 'http_api_curl', $pin, 10, 3 );
 			}
@@ -429,7 +433,14 @@ class AOUWAL_Webhooks {
 			$headers['X-Aouwal-Signature'] = 'sha256=' . hash_hmac( 'sha256', (string) $body, $secret );
 		}
 
-		$pin = AOUWAL_Network::pin_curl( $url );
+		$pin = AOUWAL_Network::pin_curl( $url, ! empty( $endpoint['private'] ) );
+		if ( is_wp_error( $pin ) ) {
+			self::record( $id, 'webhook.test', 0, $pin->get_error_message() );
+			return array(
+				'ok'      => false,
+				'message' => $pin->get_error_message(),
+			);
+		}
 		if ( $pin ) {
 			add_action( 'http_api_curl', $pin, 10, 3 );
 		}
