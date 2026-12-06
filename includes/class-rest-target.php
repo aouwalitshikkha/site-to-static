@@ -244,6 +244,13 @@ class AOUWAL_REST_Target {
 			'body'        => $body,
 		);
 
+		if ( ! AOUWAL_Network::is_loopback_target( $target ) && ! AOUWAL_Network::transport_can_pin( $args, $url ) ) {
+			return new WP_Error(
+				'aouwal_rest_pin_transport',
+				__( 'The request was not sent because WordPress selected an HTTP transport that cannot pin the validated IP. Enable the cURL transport or use a loopback endpoint.', 'aouwal-static-site-export' )
+			);
+		}
+
 		$response = null;
 		for ( $attempt = 0; $attempt <= $tries; $attempt++ ) {
 			$pin = AOUWAL_Network::pin_curl( $url, $private, $target );

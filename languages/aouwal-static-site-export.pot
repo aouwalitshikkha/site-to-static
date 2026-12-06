@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-06T16:04:11+01:00\n"
+"POT-Creation-Date: 2026-12-06T16:23:15+01:00\n"
 "Project-Id-Version: Aouwal Static Site Export 2.3.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/aouwal-static-site-export\n"
 "X-Domain: aouwal-static-site-export\n"
@@ -808,7 +808,7 @@ msgstr ""
 
 #: admin/class-admin.php:1081
 #: admin/class-admin.php:1115
-#: includes/class-webhooks.php:419
+#: includes/class-webhooks.php:423
 msgid "Webhook endpoint not found."
 msgstr ""
 
@@ -3427,7 +3427,7 @@ msgid "File is larger than the %s MB asset limit. Raise the limit in Settings or
 msgstr ""
 
 #: includes/class-crawler.php:562
-#: includes/class-network.php:524
+#: includes/class-network.php:576
 msgid "The URL has no host."
 msgstr ""
 
@@ -4639,11 +4639,11 @@ msgstr ""
 msgid "The password cannot be stored securely because this server has neither the sodium extension nor OpenSSL support."
 msgstr ""
 
-#: includes/class-network.php:529
+#: includes/class-network.php:581
 msgid "The host could not be resolved."
 msgstr ""
 
-#: includes/class-network.php:549
+#: includes/class-network.php:601
 msgid "The endpoint resolved to an address that is not allowed. The request was not sent."
 msgstr ""
 
@@ -4761,40 +4761,46 @@ msgstr ""
 
 #: includes/class-rest-target.php:228
 #: includes/class-webhooks.php:288
-#: includes/class-webhooks.php:428
-#: includes/class-webhooks.php:431
+#: includes/class-webhooks.php:432
+#: includes/class-webhooks.php:435
 msgid "The endpoint failed the outbound URL safety check."
 msgstr ""
 
-#: includes/class-rest-target.php:256
-#: includes/class-webhooks.php:329
-#: includes/class-webhooks.php:453
+#: includes/class-rest-target.php:250
+#: includes/class-webhooks.php:330
+#: includes/class-webhooks.php:472
+msgid "The request was not sent because WordPress selected an HTTP transport that cannot pin the validated IP. Enable the cURL transport or use a loopback endpoint."
+msgstr ""
+
+#: includes/class-rest-target.php:263
+#: includes/class-webhooks.php:342
+#: includes/class-webhooks.php:457
 msgid "The endpoint cannot be pinned to its validated IP because the cURL extension is unavailable. The request was not sent."
 msgstr ""
 
 #. translators: %d: HTTP status code.
-#: includes/class-rest-target.php:371
+#: includes/class-rest-target.php:378
 #, php-format
 msgid "The endpoint returned HTTP %d."
 msgstr ""
 
 #. translators: %s: manifest size limit in megabytes.
-#: includes/class-rest-target.php:462
+#: includes/class-rest-target.php:469
 #, php-format
 msgid "The JSON manifest would exceed the %s MB manifest limit. Raise the manifest limit or use the ZIP payload."
 msgstr ""
 
 #. translators: 1: estimated memory, 2: available PHP memory.
-#: includes/class-rest-target.php:533
+#: includes/class-rest-target.php:540
 #, php-format
 msgid "The JSON manifest would need about %1$s of PHP memory, but only %2$s is free. Raise the memory limit, lower the manifest limit or use the ZIP payload."
 msgstr ""
 
-#: includes/class-rest-target.php:620
+#: includes/class-rest-target.php:627
 msgid "The Generic REST endpoint was not saved. Use HTTPS, or a localhost URL, and do not put credentials in the URL."
 msgstr ""
 
-#: includes/class-rest-target.php:675
+#: includes/class-rest-target.php:682
 msgid "The custom JSON body contains an unknown placeholder and was not saved."
 msgstr ""
 
@@ -4918,23 +4924,23 @@ msgstr ""
 msgid "A previous publication was restored on its target."
 msgstr ""
 
-#: includes/class-webhooks.php:435
+#: includes/class-webhooks.php:439
 msgid "Test event from the settings screen."
 msgstr ""
 
 #. translators: %d: HTTP status code.
-#: includes/class-webhooks.php:494
+#: includes/class-webhooks.php:504
 #, php-format
 msgid "Test event accepted with HTTP %d."
 msgstr ""
 
 #. translators: %d: HTTP status code.
-#: includes/class-webhooks.php:499
+#: includes/class-webhooks.php:509
 #, php-format
 msgid "Test event failed with HTTP %d."
 msgstr ""
 
-#: includes/class-webhooks.php:526
+#: includes/class-webhooks.php:536
 msgid "A webhook URL was refused. Use HTTPS, or a localhost URL, and enable private hosts explicitly."
 msgstr ""
 

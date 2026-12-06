@@ -318,6 +318,19 @@ class AOUWAL_Webhooks {
 		$timeout = max( 1, min( 60, isset( $endpoint['timeout'] ) ? (int) $endpoint['timeout'] : 10 ) );
 		$tries   = max( 0, min( 5, isset( $endpoint['retries'] ) ? (int) $endpoint['retries'] : 2 ) );
 
+		$request_args = array(
+			'method'      => $method,
+			'timeout'     => $timeout,
+			'redirection' => 0,
+			'headers'     => $headers,
+			'body'        => $body,
+		);
+
+		if ( ! AOUWAL_Network::is_loopback_target( $target ) && ! AOUWAL_Network::transport_can_pin( $request_args, $url ) ) {
+			self::record( $endpoint_id, $event, 0, __( 'The request was not sent because WordPress selected an HTTP transport that cannot pin the validated IP. Enable the cURL transport or use a loopback endpoint.', 'aouwal-static-site-export' ) );
+			return;
+		}
+
 		$response = null;
 		for ( $attempt = 0; $attempt <= $tries; $attempt++ ) {
 			$pin = AOUWAL_Network::pin_curl( $url, $private, $target );
@@ -332,16 +345,7 @@ class AOUWAL_Webhooks {
 			if ( $pin ) {
 				add_action( 'http_api_curl', $pin, 10, 3 );
 			}
-			$response = wp_remote_request(
-				$url,
-				array(
-					'method'      => $method,
-					'timeout'     => $timeout,
-					'redirection' => 0,
-					'headers'     => $headers,
-					'body'        => $body,
-				)
-			);
+			$response = wp_remote_request( $url, $request_args );
 			if ( $pin ) {
 				remove_action( 'http_api_curl', $pin, 10 );
 			}
@@ -457,19 +461,25 @@ class AOUWAL_Webhooks {
 				'message' => $message,
 			);
 		}
+		$test_args = array(
+			'method'      => 'POST',
+			'timeout'     => 15,
+			'redirection' => 0,
+			'headers'     => $headers,
+			'body'        => (string) $body,
+		);
+		if ( ! AOUWAL_Network::is_loopback_target( $target ) && ! AOUWAL_Network::transport_can_pin( $test_args, $url ) ) {
+			$message = __( 'The request was not sent because WordPress selected an HTTP transport that cannot pin the validated IP. Enable the cURL transport or use a loopback endpoint.', 'aouwal-static-site-export' );
+			self::record( $id, 'webhook.test', 0, $message );
+			return array(
+				'ok'      => false,
+				'message' => $message,
+			);
+		}
 		if ( $pin ) {
 			add_action( 'http_api_curl', $pin, 10, 3 );
 		}
-		$response = wp_remote_request(
-			$url,
-			array(
-				'method'      => 'POST',
-				'timeout'     => 15,
-				'redirection' => 0,
-				'headers'     => $headers,
-				'body'        => (string) $body,
-			)
-		);
+		$response = wp_remote_request( $url, $test_args );
 		if ( $pin ) {
 			remove_action( 'http_api_curl', $pin, 10 );
 		}

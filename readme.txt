@@ -243,7 +243,7 @@ Yes. Pause keeps the queue and finished files, Resume continues from the same jo
 * New: optional Pagefind search. Install the Pagefind binary, select Pagefind in Settings > Cleanup & output > Search, and the export runs it against the finished pages to build a compressed local index with its own UI. The built-in JSON index and Pagefind are mutually exclusive. A missing binary or a failed build is logged and never fails the export, the 404 page is excluded, and `wp aouwal-static-export pagefind` builds it later for CI. No binary or Node package is bundled.
 * New: sitemap.xml splits into child sitemaps when an export exceeds 50,000 URLs or 50 MB uncompressed, and becomes a sitemapindex. Children keep lastmod, rows are read in batches, and Static mode serves the child files.
 * Fix: Static mode ETags are derived from the response bytes, so a same-size overwrite within the same second changes the validator instead of returning a stale 304.
-* Fix: webhook and REST requests pin the exact validated address, and refuse a non-loopback request when cURL pinning is unavailable.
+* Fix: webhook and REST requests pin the exact validated address, verify that WordPress selected the cURL transport before sending, and refuse a non-loopback request when pinning cannot be guaranteed.
 * Fix: the ZIP manifest is written while the tree is walked instead of holding every path in an array and a second joined string.
 * Fix: heartbeat, stale-lock removal and release use a compare-and-swap, and a lost lock stops the batch instead of continuing a second crawl.
 * Fix: finalize steps write the job with a compare-and-swap and cannot overwrite a pause or cancel that landed while the step ran.

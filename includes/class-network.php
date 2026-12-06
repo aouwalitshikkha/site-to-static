@@ -508,6 +508,58 @@ class AOUWAL_Network {
 	}
 
 	/**
+	 * The HTTP transport WordPress will use for a request.
+	 *
+	 * The IP pin is applied through the http_api_curl hook, which only runs on
+	 * the cURL transport. Another plugin can reorder or disable transports, so
+	 * the request must check the actual selection before sending.
+	 *
+	 * @param array  $args Request arguments.
+	 * @param string $url  URL.
+	 * @return string Transport class name, or an empty string.
+	 */
+	public static function selected_transport( array $args, $url ) {
+		if ( class_exists( 'WP_Http' ) && method_exists( 'WP_Http', '_get_first_available_transport' ) ) {
+			try {
+				$method = new ReflectionMethod( 'WP_Http', '_get_first_available_transport' );
+				$method->setAccessible( true );
+				$transport = $method->invoke( new WP_Http(), $args, $url );
+				if ( is_string( $transport ) ) {
+					return $transport;
+				}
+			} catch ( ReflectionException $e ) {
+				$transport = null;
+			}
+		}
+
+		// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Core filter, used only to read the transport order.
+		$transports = apply_filters( 'http_api_transports', array( 'curl', 'streams' ), $args, $url );
+		foreach ( (array) $transports as $transport ) {
+			$class = 'WP_Http_' . ucfirst( (string) $transport );
+			if ( ! class_exists( $class ) ) {
+				continue;
+			}
+			$object = new $class();
+			if ( method_exists( $object, 'test' ) && $object->test( $args ) ) {
+				return $class;
+			}
+		}
+
+		return '';
+	}
+
+	/**
+	 * Whether the selected transport can pin the validated address.
+	 *
+	 * @param array  $args Request arguments.
+	 * @param string $url  URL.
+	 * @return bool
+	 */
+	public static function transport_can_pin( array $args, $url ) {
+		return 'WP_Http_Curl' === self::selected_transport( $args, $url );
+	}
+
+	/**
 	 * Resolve and validate one address for an outbound request.
 	 *
 	 * The returned target is what the connection must use: callers pass it to
