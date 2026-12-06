@@ -42,6 +42,8 @@ The script:
 
 The exporter stops adding pages when the index reaches the configured limit and sets `"truncated": true`. The export still finishes with a valid JSON index and a log notice. If the encoded JSON is still over the limit, entries are removed until it fits.
 
+Rows are read in bounded database chunks and entries are written to a temporary file as they are built, so peak memory does not grow with the number of pages.
+
 A large site therefore gets a partial index instead of a failed export.
 
 ## Changed-only exports

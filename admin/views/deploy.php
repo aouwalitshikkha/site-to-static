@@ -104,11 +104,21 @@ if ( '' !== $aouwal_active_target ) {
 		<?php endif; ?>
 
 		<div class="aouwal-deploy-targets-grid">
+			<?php
+			$aouwal_last_results = $aouwal_last ? AOUWAL_Deploy::last_results( $aouwal_last ) : array();
+			$aouwal_results_map  = array();
+			foreach ( $aouwal_last_results as $aouwal_result_row ) {
+				if ( is_array( $aouwal_result_row ) && isset( $aouwal_result_row['target'] ) ) {
+					$aouwal_results_map[ (string) $aouwal_result_row['target'] ] = $aouwal_result_row;
+				}
+			}
+			?>
 			<?php foreach ( $aouwal_targets_map as $aouwal_key => $aouwal_target ) : ?>
 				<?php
 				$aouwal_status     = AOUWAL_Deploy::status( $aouwal_key );
 				$aouwal_summary    = AOUWAL_Deploy::summary( $aouwal_key );
 				$aouwal_target_url = add_query_arg( 'target', $aouwal_key, $aouwal_deploy_url );
+				$aouwal_result     = isset( $aouwal_results_map[ $aouwal_key ] ) ? $aouwal_results_map[ $aouwal_key ] : null;
 				?>
 				<section class="aouwal-card aouwal-deploy-target-card">
 					<div class="aouwal-card-head">
@@ -145,6 +155,18 @@ if ( '' !== $aouwal_active_target ) {
 								</button>
 							<?php endif; ?>
 						</div>
+						<?php if ( is_array( $aouwal_result ) ) : ?>
+							<p class="aouwal-deploy-last <?php echo ! empty( $aouwal_result['ok'] ) ? 'is-ok' : 'is-error'; ?>">
+								<span class="aouwal-deploy-last-label"><?php esc_html_e( 'Last deploy', 'aouwal-static-site-export' ); ?></span>
+								<span class="aouwal-deploy-last-message"><?php echo esc_html( isset( $aouwal_result['message'] ) ? (string) $aouwal_result['message'] : '' ); ?></span>
+								<?php if ( ! empty( $aouwal_result['url'] ) ) : ?>
+									<a href="<?php echo esc_url( (string) $aouwal_result['url'] ); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'View commit', 'aouwal-static-site-export' ); ?></a>
+								<?php endif; ?>
+								<?php if ( ! empty( $aouwal_result['time'] ) ) : ?>
+									<span class="aouwal-deploy-last-time"><?php echo esc_html( (string) $aouwal_result['time'] ); ?></span>
+								<?php endif; ?>
+							</p>
+						<?php endif; ?>
 					</div>
 				</section>
 			<?php endforeach; ?>

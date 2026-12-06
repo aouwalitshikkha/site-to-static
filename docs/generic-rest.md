@@ -16,6 +16,7 @@ Open Deploy > Generic REST API.
 | Success codes | Comma-separated, default `200,201,202,204`. |
 | Timeout / retries | 1 to 300 seconds; 0 to 5 retries. |
 | ZIP limit | 1 to 100 MB for multipart mode. |
+| Manifest limit | 1 to 200 MB for JSON manifests. The deployment stops before the manifest array and JSON body exceed server memory. |
 | Private hosts | Explicit opt-in for endpoints that resolve to a private address. |
 
 Credentials are encrypted with the same sodium or OpenSSL helper as the other targets. A blank field keeps the stored value; the clear checkbox removes it. The value is never rendered, logged or written to the job.
@@ -35,7 +36,9 @@ Credentials are encrypted with the same sodium or OpenSSL helper as the other ta
 }
 ```
 
-The manifest is built from the finished export folder. The target never re-crawls.
+The manifest is built from the finished export folder. The target never re-crawls. The manifest is capped by the Manifest limit setting; if the estimated JSON would exceed it, the deployment stops with a clear error before the full array and body are kept in memory.
+
+A multipart ZIP upload also checks the free PHP memory first. The archive and the multipart body both exist in memory, so the target refuses an archive that would need more than about 80 percent of the free memory and tells you to raise the limit or use the JSON manifest.
 
 ### Multipart ZIP
 

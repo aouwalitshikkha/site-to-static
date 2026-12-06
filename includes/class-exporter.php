@@ -266,29 +266,70 @@ class AOUWAL_Exporter {
 	 * @return true|WP_Error
 	 */
 	protected function acquire_lock( $job_id ) {
-		$lock = $this->lock_info();
-		if ( $lock && $lock['job_id'] !== (string) $job_id ) {
-			return new WP_Error(
-				'aouwal_export_locked',
-				sprintf(
-					/* translators: 1: job ID, 2: human time difference. */
-					__( 'Another export is already running (job %1$s, started %2$s ago). Wait for it to finish or cancel it first.', 'aouwal-static-site-export' ),
-					$lock['job_id'],
-					human_time_diff( $lock['time'], time() )
-				)
-			);
+		$data = array(
+			'job_id' => (string) $job_id,
+			'time'   => time(),
+			'pid'    => $this->process_id(),
+		);
+
+		// add_option() is atomic at the database level: exactly one concurrent
+		// request can create the option. It fails when a lock already exists.
+		if ( add_option( self::LOCK_OPTION, $data, '', 'no' ) ) {
+			return true;
 		}
 
-		update_option(
-			self::LOCK_OPTION,
-			array(
-				'job_id' => (string) $job_id,
-				'time'   => time(),
-				'pid'    => $this->process_id(),
-			),
-			false
+		$current = get_option( self::LOCK_OPTION, array() );
+		$stale   = ! is_array( $current ) || empty( $current['time'] ) || ( time() - (int) $current['time'] ) > self::LOCK_STALE;
+
+		if ( ! $stale && isset( $current['job_id'] ) && (string) $current['job_id'] !== (string) $job_id ) {
+			return $this->lock_error( $current );
+		}
+
+		// Take over a stale lock, or refresh this job's own lock, only when the
+		// stored value is still the one just read. A conditional UPDATE closes
+		// the read-then-write window between two starting requests.
+		global $wpdb;
+		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Core options table; values are prepared.
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.NotPrepared,PluginCheck.Security.DirectDB.UnescapedDBParameter -- Atomic lock compare-and-swap on the options table; values are prepared.
+		$updated = $wpdb->query(
+			$wpdb->prepare(
+				"UPDATE {$wpdb->options} SET option_value = %s WHERE option_name = %s AND option_value = %s",
+				maybe_serialize( $data ),
+				self::LOCK_OPTION,
+				maybe_serialize( $current )
+			)
 		);
-		return true;
+		// phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		wp_cache_delete( self::LOCK_OPTION, 'options' );
+		wp_cache_delete( 'alloptions', 'options' );
+
+		if ( 1 === (int) $updated ) {
+			return true;
+		}
+
+		$again = get_option( self::LOCK_OPTION, array() );
+		if ( is_array( $again ) && isset( $again['job_id'] ) && (string) $again['job_id'] === (string) $job_id ) {
+			return true;
+		}
+		return $this->lock_error( is_array( $again ) ? $again : array() );
+	}
+
+	/**
+	 * Build the locked-job error.
+	 *
+	 * @param array $lock Lock row.
+	 * @return WP_Error
+	 */
+	protected function lock_error( array $lock ) {
+		return new WP_Error(
+			'aouwal_export_locked',
+			sprintf(
+				/* translators: 1: job ID, 2: human time difference. */
+				__( 'Another export is already running (job %1$s, started %2$s ago). Wait for it to finish or cancel it first.', 'aouwal-static-site-export' ),
+				isset( $lock['job_id'] ) ? (string) $lock['job_id'] : '',
+				human_time_diff( isset( $lock['time'] ) ? (int) $lock['time'] : time(), time() )
+			)
+		);
 	}
 
 	/**
@@ -369,6 +410,15 @@ class AOUWAL_Exporter {
 		}
 
 		$lock = $this->acquire_lock( $job_id );
+		if ( is_wp_error( $lock ) ) {
+			$this->cleanup_output(
+				array(
+					'output_dir' => $output,
+					'zip_path'   => $zip_path,
+				)
+			);
+			return $lock;
+		}
 		if ( is_wp_error( $lock ) ) {
 			return $lock;
 		}
@@ -721,7 +771,8 @@ class AOUWAL_Exporter {
 		// copy to observe the other request's write. Without this an in-flight
 		// batch could recreate the output that cancel() just deleted.
 		wp_cache_delete( 'alloptions', 'options' );
-		$fresh = $this->get_job( $job_id );
+		$raw_jobs = get_option( self::JOBS_OPTION, array() );
+		$fresh    = ( is_array( $raw_jobs ) && isset( $raw_jobs[ $job_id ] ) ) ? (array) $raw_jobs[ $job_id ] : null;
 
 		if ( $fresh && self::PHASE_CANCELLED === $fresh['phase'] ) {
 			$this->cleanup_output( $fresh );
@@ -744,7 +795,7 @@ class AOUWAL_Exporter {
 
 		if ( $fresh ) {
 			$fresh['heartbeat'] = time();
-			$this->save_job( $fresh );
+			$this->save_job( $fresh, is_array( $raw_jobs ) ? maybe_serialize( $raw_jobs ) : '' );
 		}
 
 		return array(
@@ -1026,7 +1077,7 @@ class AOUWAL_Exporter {
 				return $result;
 			}
 			$llms = $this->build_llms( $job_id );
-			if ( ! $this->writer->write( 'llms.txt', $llms['content'] ) ) {
+			if ( ! empty( $llms['failed'] ) ) {
 				$result['failed'] = 'llms.txt';
 			} elseif ( $llms['count'] > 0 ) {
 				$result['notice'] = sprintf(
@@ -1108,70 +1159,111 @@ class AOUWAL_Exporter {
 		global $wpdb;
 		$table = $this->table();
 
-		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table name is built from the prefix; the job ID is prepared.
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.NotPrepared,PluginCheck.Security.DirectDB.UnescapedDBParameter -- Custom job-queue table; values are prepared.
-		$rows = $wpdb->get_results(
-			$wpdb->prepare(
-				"SELECT source_url, local_path FROM {$table} WHERE job_id = %s AND item_type = 'page' AND status IN ('done','skipped') ORDER BY id ASC",
-				$job_id
-			)
-		);
-		// phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		$max     = max( 1, min( 50, (int) AOUWAL_Settings::get( 'search_index_max_mb', 5 ) ) ) * MB_IN_BYTES;
+		$target  = $this->writer->abs_path( 'search-index.json' );
+		$tmp     = $target . '.tmp';
+		$failed  = array();
+		$count   = 0;
+		$bytes   = 0;
+		$cursor  = 0;
+		$more    = true;
+		$trunc   = false;
+		$started = false;
 
-		$max       = max( 1, min( 50, (int) AOUWAL_Settings::get( 'search_index_max_mb', 5 ) ) ) * MB_IN_BYTES;
-		$reserve   = 512;
-		$pages     = array();
-		$bytes     = 0;
-		$truncated = false;
-
-		foreach ( (array) $rows as $row ) {
-			$local = ltrim( (string) $row->local_path, '/' );
-			if ( ! preg_match( '/\.html?$/i', $local ) ) {
-				continue;
-			}
-			$file = $this->writer->abs_path( $local );
-			if ( ! is_file( $file ) ) {
-				continue;
-			}
-
-			$html = file_get_contents( $file ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Local exported page.
-			if ( ! is_string( $html ) || '' === trim( $html ) ) {
-				continue;
-			}
-
-			$entry     = $this->search_page_data( $html, (string) $row->source_url );
-			$encoded   = (string) wp_json_encode( $entry );
-			$entry_len = strlen( $encoded ) + 1;
-			if ( $bytes + $entry_len > $max - $reserve ) {
-				$truncated = true;
-				break;
-			}
-			$pages[] = $entry;
-			$bytes  += $entry_len;
+		try {
+			$out = new SplFileObject( $tmp, 'wb' );
+			$out->fwrite( '{"version":1,"pages":[' );
+			$bytes  += 21;
+			$started = true;
+		} catch ( RuntimeException $e ) {
+			$out = null;
 		}
 
-		$index  = array(
-			'version'   => 1,
-			'truncated' => $truncated,
-			'count'     => count( $pages ),
-			'pages'     => $pages,
-		);
-		$json   = (string) wp_json_encode( $index );
-		$length = strlen( $json );
+		if ( $started && $out ) {
+			while ( $more ) {
+				// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table name is built from the prefix; values are prepared.
+				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.NotPrepared,PluginCheck.Security.DirectDB.UnescapedDBParameter -- Custom job-queue table; values are prepared.
+				$rows = $wpdb->get_results(
+					$wpdb->prepare(
+						"SELECT id, source_url, local_path FROM {$table} WHERE job_id = %s AND item_type = 'page' AND status IN ('done','skipped') AND id > %d ORDER BY id ASC LIMIT 200",
+						$job_id,
+						$cursor
+					)
+				);
+				// phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 
-		while ( $length > $max && ! empty( $pages ) ) {
-			array_pop( $pages );
-			$truncated          = true;
-			$index['pages']     = $pages;
-			$index['count']     = count( $pages );
-			$index['truncated'] = true;
-			$json               = (string) wp_json_encode( $index );
-			$length             = strlen( $json );
+				if ( empty( $rows ) ) {
+					break;
+				}
+
+				foreach ( $rows as $row ) {
+					$cursor = (int) $row->id;
+					$local  = ltrim( (string) $row->local_path, '/' );
+					if ( ! preg_match( '/\.html?$/i', $local ) ) {
+						continue;
+					}
+					$file = $this->writer->abs_path( $local );
+					if ( ! is_file( $file ) ) {
+						continue;
+					}
+
+					$html = file_get_contents( $file ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Local exported page.
+					if ( ! is_string( $html ) || '' === trim( $html ) ) {
+						continue;
+					}
+
+					$entry   = $this->search_page_data( $html, (string) $row->source_url );
+					$encoded = (string) wp_json_encode( $entry );
+					$length  = strlen( $encoded ) + 1;
+
+					if ( $bytes + $length > $max - 256 ) {
+						$trunc = true;
+						$more  = false;
+						break 2;
+					}
+
+					try {
+						if ( $count > 0 ) {
+							$out->fwrite( ',' );
+							++$bytes;
+						}
+						$out->fwrite( $encoded );
+					} catch ( RuntimeException $e ) {
+						$started = false;
+						break 2;
+					}
+
+					$bytes += $length;
+					++$count;
+				}
+
+				if ( count( $rows ) < 200 ) {
+					$more = false;
+				}
+			}
+
+			if ( $started && $out ) {
+				try {
+					$out->fwrite( '],"count":' . $count . ',"truncated":' . ( $trunc ? 'true' : 'false' ) . '}' );
+				} catch ( RuntimeException $e ) {
+					$started = false;
+				}
+			}
 		}
 
-		$failed = array();
-		if ( ! $this->writer->write( 'search-index.json', $json ) ) {
+		if ( $started && $out ) {
+			$fs = AOUWAL_Writer::filesystem_instance();
+			if ( ! $fs || ! $fs->move( $tmp, $target, true ) ) {
+				$failed[] = 'search-index.json';
+			}
+		} else {
 			$failed[] = 'search-index.json';
+		}
+		if ( is_file( $tmp ) ) {
+			$fs = AOUWAL_Writer::filesystem_instance();
+			if ( $fs ) {
+				$fs->delete( $tmp );
+			}
 		}
 
 		$assets = array(
@@ -1190,8 +1282,8 @@ class AOUWAL_Exporter {
 		}
 
 		return array(
-			'count'     => count( $pages ),
-			'truncated' => $truncated,
+			'count'     => $count,
+			'truncated' => $trunc,
 			'failed'    => $failed,
 		);
 	}
@@ -3104,10 +3196,12 @@ class AOUWAL_Exporter {
 	/**
 	 * Save job data.
 	 *
-	 * @param array $job Job data.
-	 * @return void
+	 * @param array       $job      Job data.
+	 * @param string|null $expected Serialized jobs option read before a
+	 *                              conditional write, or null for a normal write.
+	 * @return bool True when the job was stored.
 	 */
-	protected function save_job( array $job ) {
+	protected function save_job( array $job, $expected = null ) {
 		$jobs = get_option( self::JOBS_OPTION, array() );
 		if ( ! is_array( $jobs ) ) {
 			$jobs = array();
@@ -3134,7 +3228,26 @@ class AOUWAL_Exporter {
 			}
 			$jobs = $keep;
 		}
+		if ( null !== $expected ) {
+			global $wpdb;
+			// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Core options table; values are prepared.
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.NotPrepared,PluginCheck.Security.DirectDB.UnescapedDBParameter -- Conditional job write; values are prepared.
+			$updated = $wpdb->query(
+				$wpdb->prepare(
+					"UPDATE {$wpdb->options} SET option_value = %s WHERE option_name = %s AND option_value = %s",
+					maybe_serialize( $jobs ),
+					self::JOBS_OPTION,
+					$expected
+				)
+			);
+			// phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+			wp_cache_delete( self::JOBS_OPTION, 'options' );
+			wp_cache_delete( 'alloptions', 'options' );
+			return 1 === (int) $updated;
+		}
+
 		update_option( self::JOBS_OPTION, $jobs );
+		return true;
 	}
 
 	/**
@@ -3872,132 +3985,176 @@ class AOUWAL_Exporter {
 	protected function build_llms( $job_id ) {
 		global $wpdb;
 		$table = $this->table();
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,PluginCheck.Security.DirectDB.UnescapedDBParameter -- Custom job-queue table ($wpdb->prefix + static name); one-shot export read. Values are prepared.
-		$rows = $wpdb->get_results(
-			$wpdb->prepare(
-				"SELECT source_url FROM {$table} WHERE job_id = %s AND item_type = 'page' AND status IN ('done','skipped')", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-				$job_id
-			)
-		);
-
-		$exported = array();
-		foreach ( (array) $rows as $row ) {
-			$exported[ $this->llms_url_key( (string) $row->source_url ) ] = true;
-		}
 
 		$public = AOUWAL_Settings::get( 'public_url' );
 		$public = $public ? untrailingslashit( (string) $public ) : untrailingslashit( home_url() );
 
-		$types = array_values( array_filter( (array) AOUWAL_Settings::get( 'post_types', array( 'post', 'page' ) ) ) );
-		$ids   = array();
-		if ( ! empty( $types ) ) {
-			// IDs only: loading every post object (with post_content) would be
-			// needlessly heavy on a 10,000-page export.
-			$ids = get_posts(
-				array(
-					'post_type'        => $types,
-					'post_status'      => 'publish',
-					'numberposts'      => -1,
-					'orderby'          => 'menu_order title',
-					'order'            => 'ASC',
-					'suppress_filters' => false,
-					'no_found_rows'    => true,
-					'fields'           => 'ids',
-				)
+		$target = $this->writer->abs_path( 'llms.txt' );
+		$tmp    = $target . '.tmp';
+		$count  = 0;
+		$failed = false;
+
+		try {
+			$out = new SplFileObject( $tmp, 'wb' );
+		} catch ( RuntimeException $e ) {
+			return array(
+				'count'  => 0,
+				'failed' => true,
 			);
 		}
 
-		$groups = array();
-		foreach ( $ids as $id ) {
-			$post = get_post( $id );
-			if ( ! $post instanceof WP_Post ) {
-				continue;
-			}
-			$permalink = get_permalink( $post );
-			if ( ! is_string( $permalink ) || '' === $permalink ) {
-				continue;
-			}
-			if ( ! isset( $exported[ $this->llms_url_key( $permalink ) ] ) ) {
-				continue;
+		$write = static function ( $text ) use ( $out ) {
+			$out->fwrite( $text );
+		};
+
+		try {
+			$write( '# ' . wp_strip_all_tags( (string) get_bloginfo( 'name', 'display' ) ) . "\n\n" );
+			$tagline = wp_strip_all_tags( (string) get_bloginfo( 'description', 'display' ) );
+			if ( '' !== $tagline ) {
+				$write( '> ' . $tagline . "\n\n" );
 			}
 
-			$type = (string) $post->post_type;
-			if ( ! isset( $groups[ $type ] ) ) {
-				$object          = get_post_type_object( $type );
-				$label           = ( $object && isset( $object->labels->name ) && '' !== (string) $object->labels->name )
-					? (string) $object->labels->name
-					: ucfirst( $type );
-				$groups[ $type ] = array(
-					'label' => $label,
-					'lines' => array(),
-				);
+			$types = array_values( array_filter( (array) AOUWAL_Settings::get( 'post_types', array( 'post', 'page' ) ) ) );
+			$order = array();
+			foreach ( array( 'page', 'post' ) as $preferred ) {
+				if ( in_array( $preferred, $types, true ) ) {
+					$order[] = $preferred;
+				}
+			}
+			$rest = array_values( array_diff( $types, $order ) );
+			sort( $rest );
+			$order = array_merge( $order, $rest );
+
+			foreach ( $order as $type ) {
+				$offset  = 0;
+				$section = false;
+
+				do {
+					$ids     = get_posts(
+						array(
+							'post_type'        => $type,
+							'post_status'      => 'publish',
+							// phpcs:ignore WordPress.WP.PostsPerPage.posts_per_page_numberposts -- Bounded chunk; the loop advances by the returned count.
+							'numberposts'      => 200,
+							'offset'           => $offset,
+							'orderby'          => 'menu_order title',
+							'order'            => 'ASC',
+							'suppress_filters' => false,
+							'no_found_rows'    => true,
+							'fields'           => 'ids',
+						)
+					);
+					$ids     = array_map( 'intval', (array) $ids );
+					$got     = count( $ids );
+					$offset += $got;
+
+					$links = array();
+					foreach ( $ids as $id ) {
+						$link = get_permalink( $id );
+						if ( is_string( $link ) && '' !== $link ) {
+							$links[ $id ] = $link;
+						}
+					}
+
+					if ( ! empty( $links ) ) {
+						$placeholders = implode( ',', array_fill( 0, count( $links ), '%s' ) );
+						$args         = array_merge( array( $job_id ), array_values( $links ) );
+
+						// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table name is built from the prefix; values are prepared.
+						// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.NotPrepared,PluginCheck.Security.DirectDB.UnescapedDBParameter -- Custom job-queue table; values are prepared.
+						$rows = $wpdb->get_col(
+							$wpdb->prepare(
+								"SELECT source_url FROM {$table} WHERE job_id = %s AND item_type = 'page' AND status IN ('done','skipped') AND source_url IN ({$placeholders})",
+								$args
+							)
+						);
+						// phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+
+						$exported = array();
+						foreach ( (array) $rows as $url ) {
+							$exported[ $this->llms_url_key( (string) $url ) ] = true;
+						}
+
+						foreach ( $links as $id => $permalink ) {
+							if ( ! isset( $exported[ $this->llms_url_key( $permalink ) ] ) ) {
+								continue;
+							}
+
+							$post = get_post( $id );
+							if ( ! $post instanceof WP_Post ) {
+								continue;
+							}
+
+							if ( ! $section ) {
+								$object = get_post_type_object( $type );
+								$label  = ( $object && isset( $object->labels->name ) && '' !== (string) $object->labels->name )
+									? (string) $object->labels->name
+									: ucfirst( $type );
+								$write( '## ' . $label . "\n\n" );
+								$section = true;
+							}
+
+							$title = wp_strip_all_tags( (string) get_the_title( $post ) );
+							$title = wp_specialchars_decode( $title, ENT_QUOTES );
+							$title = str_replace( array( '[', ']' ), array( '\\[', '\\]' ), $title );
+							if ( '' === $title ) {
+								$title = __( '(no title)', 'aouwal-static-site-export' );
+							}
+
+							$description = wp_strip_all_tags( (string) get_the_excerpt( $post ) );
+							$description = html_entity_decode( $description, ENT_QUOTES, 'UTF-8' );
+							$description = trim( (string) preg_replace( '/\s+/u', ' ', $description ) );
+							if ( '' !== $description ) {
+								$description = wp_trim_words( $description, 30, '…' );
+							}
+
+							$url = $permalink;
+							if ( untrailingslashit( home_url() ) !== $public ) {
+								$url = str_replace( untrailingslashit( home_url() ), $public, $url );
+							}
+
+							$line = '- [' . $title . '](' . esc_url_raw( $url ) . ')';
+							if ( '' !== $description ) {
+								$line .= ': ' . $description;
+							}
+
+							$write( $line . "\n" );
+							++$count;
+						}
+					}
+				} while ( $got >= 200 );
+
+				if ( $section ) {
+					$write( "\n" );
+				}
 			}
 
-			$title = wp_strip_all_tags( (string) get_the_title( $post ) );
-			$title = wp_specialchars_decode( $title, ENT_QUOTES );
-			$title = str_replace( array( '[', ']' ), array( '\\[', '\\]' ), $title );
-			if ( '' === $title ) {
-				$title = __( '(no title)', 'aouwal-static-site-export' );
+			if ( AOUWAL_Brand::should_include() ) {
+				$write( AOUWAL_Brand::html_comment() . "\n" );
 			}
-
-			$description = wp_strip_all_tags( (string) get_the_excerpt( $post ) );
-			$description = html_entity_decode( $description, ENT_QUOTES, 'UTF-8' );
-			$description = trim( (string) preg_replace( '/\s+/u', ' ', $description ) );
-			if ( '' !== $description ) {
-				$description = wp_trim_words( $description, 30, '…' );
-			}
-
-			$url = $permalink;
-			if ( untrailingslashit( home_url() ) !== $public ) {
-				$url = str_replace( untrailingslashit( home_url() ), $public, $url );
-			}
-
-			$line = '- [' . $title . '](' . esc_url_raw( $url ) . ')';
-			if ( '' !== $description ) {
-				$line .= ': ' . $description;
-			}
-			$groups[ $type ]['lines'][] = $line;
+		} catch ( RuntimeException $e ) {
+			$failed = true;
 		}
 
-		$order = array();
-		foreach ( array( 'page', 'post' ) as $preferred ) {
-			if ( isset( $groups[ $preferred ] ) ) {
-				$order[] = $preferred;
-			}
-		}
-		$rest = array_values( array_diff( array_keys( $groups ), $order ) );
-		sort( $rest );
-		$order = array_merge( $order, $rest );
-
-		$out     = '# ' . wp_strip_all_tags( (string) get_bloginfo( 'name', 'display' ) ) . "\n\n";
-		$tagline = wp_strip_all_tags( (string) get_bloginfo( 'description', 'display' ) );
-		if ( '' !== $tagline ) {
-			$out .= '> ' . $tagline . "\n\n";
+		$out = null;
+		unset( $write );
+		$fs = AOUWAL_Writer::filesystem_instance();
+		if ( ! $failed && $fs && $fs->move( $tmp, $target, true ) ) {
+			return array(
+				'count'  => $count,
+				'failed' => false,
+			);
 		}
 
-		$count = 0;
-		foreach ( $order as $type ) {
-			if ( empty( $groups[ $type ]['lines'] ) ) {
-				continue;
-			}
-			$out .= '## ' . $groups[ $type ]['label'] . "\n\n";
-			foreach ( $groups[ $type ]['lines'] as $line ) {
-				$out .= $line . "\n";
-				++$count;
-			}
-			$out .= "\n";
-		}
-
-		if ( AOUWAL_Brand::should_include() ) {
-			$out .= AOUWAL_Brand::html_comment() . "\n";
+		if ( $fs && is_file( $tmp ) ) {
+			$fs->delete( $tmp );
 		}
 
 		return array(
-			'content' => $out,
-			'count'   => $count,
+			'count'  => $count,
+			'failed' => true,
 		);
 	}
-
 	/**
 	 * Normalised path key used to match exported URLs and permalinks.
 	 *

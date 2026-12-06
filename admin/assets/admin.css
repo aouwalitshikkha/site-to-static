@@ -1939,3 +1939,135 @@
 	flex-wrap: wrap;
 	gap: 8px;
 }
+
+/* Comments embed */
+.aouwal-comments-embed .aouwal-comments-provider-row,
+.aouwal-comments-embed .aouwal-comments-options {
+	margin: 0 0 12px;
+}
+
+.aouwal-comments-embed .aouwal-comments-options label {
+	margin-right: 18px;
+}
+
+.aouwal-comments-embed .aouwal-comments-provider {
+	border-top: 1px solid #f1f5f9;
+	margin-top: 4px;
+	padding-top: 12px;
+}
+
+.aouwal-comments-embed .aouwal-comments-provider[hidden] {
+	display: none;
+}
+
+.aouwal-comments-embed .aouwal-comments-provider p {
+	margin: 0 0 10px;
+}
+
+.aouwal-comments-embed .aouwal-comments-provider label {
+	display: inline-block;
+	margin: 0 18px 6px 0;
+}
+
+.aouwal-comments-embed .aouwal-comments-note {
+	margin: 14px 0 0;
+	max-width: 78ch;
+}
+
+/* Environments card */
+.aouwal-environments-card .form-table {
+	margin: 6px 0 16px;
+	border: 0;
+	border-radius: 0;
+	box-shadow: none;
+	background: transparent;
+	overflow: visible;
+}
+
+.aouwal-environments-card .form-table th,
+.aouwal-environments-card .form-table td {
+	border-bottom: 1px solid #f1f5f9;
+	padding-top: 14px;
+	padding-bottom: 14px;
+	vertical-align: top;
+}
+
+.aouwal-environments-card .form-table tr:last-child th,
+.aouwal-environments-card .form-table tr:last-child td {
+	border-bottom: 0;
+}
+
+.aouwal-environments-card .form-table th {
+	padding-left: 0;
+	width: 220px;
+}
+
+.aouwal-environments-card .description {
+	max-width: 78ch;
+}
+
+.aouwal-environments-card .aouwal-inline {
+	align-items: center;
+	display: inline-flex;
+	gap: 8px;
+}
+
+.aouwal-comments-grid {
+	display: grid;
+	gap: 12px 18px;
+	grid-template-columns: repeat(2, minmax(220px, 1fr));
+	margin: 0 0 12px;
+}
+
+.aouwal-comments-grid label {
+	display: flex;
+	flex-direction: column;
+	font-weight: 600;
+	gap: 4px;
+}
+
+.aouwal-comments-grid input,
+.aouwal-comments-grid select {
+	max-width: none;
+	width: 100%;
+}
+
+.aouwal-environments-card > .description {
+	max-width: 110ch;
+}
+
+.aouwal-deploy-last {
+	align-items: baseline;
+	background: #f8fafc;
+	border: 1px solid #e2e8f0;
+	border-radius: 8px;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px 10px;
+	margin: 12px 0 0;
+	padding: 8px 10px;
+	font-size: 12px;
+	line-height: 1.5;
+}
+
+.aouwal-deploy-last.is-ok {
+	background: #f0fdf4;
+	border-color: #bbf7d0;
+}
+
+.aouwal-deploy-last.is-error {
+	background: #fef2f2;
+	border-color: #fecaca;
+}
+
+.aouwal-deploy-last-label {
+	color: #64748b;
+	font-weight: 700;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+}
+
+.aouwal-deploy-last-time {
+	color: #94a3b8;
+	margin-left: auto;
+}

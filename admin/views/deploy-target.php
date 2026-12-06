@@ -164,6 +164,10 @@ $aouwal_step_two     = $aouwal_credentials_ready;
 						<td><input type="number" min="1" max="100" name="aouwal_deploy[rest_zip_max_mb]" value="<?php echo esc_attr( (int) $aouwal_deploy['rest_zip_max_mb'] ); ?>" class="small-text" /> <?php esc_html_e( 'MB', 'aouwal-static-site-export' ); ?></td>
 					</tr>
 					<tr>
+						<th scope="row"><?php esc_html_e( 'Manifest limit', 'aouwal-static-site-export' ); ?></th>
+						<td><input type="number" min="1" max="200" name="aouwal_deploy[rest_manifest_max_mb]" value="<?php echo esc_attr( (int) $aouwal_deploy['rest_manifest_max_mb'] ); ?>" class="small-text" /> <?php esc_html_e( 'MB', 'aouwal-static-site-export' ); ?><p class="description"><?php esc_html_e( 'Approximate JSON size. The deployment stops with a clear error before the manifest array and JSON body exceed server memory.', 'aouwal-static-site-export' ); ?></p></td>
+					</tr>
+					<tr>
 						<th scope="row"><?php esc_html_e( 'Private hosts', 'aouwal-static-site-export' ); ?></th>
 						<td><label><input type="checkbox" name="aouwal_deploy[rest_private]" value="1" <?php checked( $aouwal_deploy['rest_private'] ); ?> /> <?php esc_html_e( 'Allow private, non-public endpoints', 'aouwal-static-site-export' ); ?></label></td>
 					</tr>

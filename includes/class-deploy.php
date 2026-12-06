@@ -172,6 +172,7 @@ class AOUWAL_Deploy {
 			'rest_retries'          => 2,
 			'rest_private'          => 0,
 			'rest_zip_max_mb'       => 25,
+			'rest_manifest_max_mb'  => 50,
 		);
 	}
 
@@ -1200,10 +1201,6 @@ class AOUWAL_Deploy {
 				'label'       => __( 'SFTP', 'aouwal-static-site-export' ),
 				'description' => __( 'Send changed files to any SFTP server with key or password authentication.', 'aouwal-static-site-export' ),
 			),
-			'rest'       => array(
-				'label'       => __( 'Generic REST API', 'aouwal-static-site-export' ),
-				'description' => __( 'Post a manifest or the ZIP to your own endpoint, for a host without a native API.', 'aouwal-static-site-export' ),
-			),
 		);
 	}
 
@@ -1718,12 +1715,40 @@ class AOUWAL_Deploy {
 
 		$lock = self::lock_key( $job_id );
 		if ( get_transient( $lock ) ) {
-			return array( self::fail_result( 'deploy', __( 'A deployment for this export is already running.', 'aouwal-static-site-export' ) ) );
+			return array(
+				self::fail_result(
+					'deploy',
+					__( 'A deployment for this export is already running. It releases automatically when the run finishes; if the request timed out, retry in a few minutes.', 'aouwal-static-site-export' )
+				),
+			);
 		}
+
+		// A first deployment uploads one blob per file. That regularly runs
+		// longer than the PHP execution limit on a large export, and a killed
+		// request would leave the lock and an unrecorded result behind.
+		if ( function_exists( 'set_time_limit' ) ) {
+			// phpcs:ignore Squiz.PHP.DiscouragedFunctions.Discouraged,WordPress.PHP.NoSilencedErrors.Discouraged -- Disabled on some hosts; the run still proceeds. A first deploy can outlast the default execution limit.
+			@set_time_limit( 0 );
+		}
+
 		set_transient( $lock, 1, self::LOCK_TTL );
 
 		self::$lock_job = (string) $job_id;
 		self::$lock_at  = time();
+
+		// A fatal error or a PHP timeout still runs shutdown functions. Without
+		// this the lock would outlive the request and block the next deployment
+		// for the full TTL, with no run behind it.
+		$lock_job = (string) $job_id;
+		register_shutdown_function(
+			static function () use ( $lock, $lock_job ) {
+				if ( self::$lock_job === $lock_job ) {
+					delete_transient( $lock );
+					self::$lock_job = '';
+					self::$lock_at  = 0;
+				}
+			}
+		);
 
 		$results = array();
 		$map     = self::targets();
@@ -2929,58 +2954,85 @@ class AOUWAL_Deploy {
 			}
 		}
 
-		$commit_body = array(
-			'message' => self::commit_message(),
-			'tree'    => $tree_sha,
-		);
-		if ( '' !== $head ) {
-			$commit_body['parents'] = array( $head );
-		}
+		$sha = '';
+		for ( $attempt = 0; $attempt < 3; $attempt++ ) {
+			$commit_body = array(
+				'message' => self::commit_message(),
+				'tree'    => $tree_sha,
+			);
+			if ( '' !== $head ) {
+				$commit_body['parents'] = array( $head );
+			}
 
-		$commit = self::request( 'POST', self::repo_path( '/git/commits' ), $commit_body );
-		if ( is_wp_error( $commit ) ) {
-			return self::fail_result(
-				'github',
-				sprintf(
-				/* translators: %s: GitHub error text. */
-					__( 'Creating the commit failed: %s', 'aouwal-static-site-export' ),
-					self::error_message( $commit )
-				)
-			);
-		}
-		if ( empty( $commit['sha'] ) ) {
-			return self::fail_result( 'github', __( 'GitHub did not return a commit SHA.', 'aouwal-static-site-export' ) );
-		}
+			$commit = self::request( 'POST', self::repo_path( '/git/commits' ), $commit_body );
+			if ( is_wp_error( $commit ) ) {
+				return self::fail_result(
+					'github',
+					sprintf(
+					/* translators: %s: GitHub error text. */
+						__( 'Creating the commit failed: %s', 'aouwal-static-site-export' ),
+						self::error_message( $commit )
+					)
+				);
+			}
+			if ( empty( $commit['sha'] ) ) {
+				return self::fail_result( 'github', __( 'GitHub did not return a commit SHA.', 'aouwal-static-site-export' ) );
+			}
 
-		$sha = (string) $commit['sha'];
-		if ( $branch_exists ) {
-			$updated = self::request(
-				'PATCH',
-				self::repo_path( '/git/refs/heads/' . self::encode_ref( $branch ) ),
-				array(
-					'sha'   => $sha,
-					'force' => false,
-				)
-			);
-		} else {
-			$updated = self::request(
-				'POST',
-				self::repo_path( '/git/refs' ),
-				array(
-					'ref' => 'refs/heads/' . $branch,
-					'sha' => $sha,
-				)
-			);
-		}
-		if ( is_wp_error( $updated ) ) {
-			return self::fail_result(
-				'github',
-				sprintf(
-				/* translators: %s: GitHub error text. */
-					__( 'Updating the branch failed: %s', 'aouwal-static-site-export' ),
-					self::error_message( $updated )
-				)
-			);
+			$sha = (string) $commit['sha'];
+			if ( $branch_exists ) {
+				$updated = self::request(
+					'PATCH',
+					self::repo_path( '/git/refs/heads/' . self::encode_ref( $branch ) ),
+					array(
+						'sha'   => $sha,
+						'force' => false,
+					)
+				);
+			} else {
+				$updated = self::request(
+					'POST',
+					self::repo_path( '/git/refs' ),
+					array(
+						'ref' => 'refs/heads/' . $branch,
+						'sha' => $sha,
+					)
+				);
+			}
+
+			if ( ! is_wp_error( $updated ) ) {
+				break;
+			}
+
+			// The branch moved between the head read and the update (a rollback,
+			// another deploy or a commit on GitHub). The tree already holds this
+			// export, so parent it on the new head and try again instead of
+			// failing the deployment.
+			$moved = false !== stripos( self::error_message( $updated ), 'fast forward' ) || 409 === self::error_status( $updated );
+			if ( ! $moved || $attempt >= 2 ) {
+				return self::fail_result(
+					'github',
+					sprintf(
+					/* translators: %s: GitHub error text. */
+						__( 'Updating the branch failed: %s', 'aouwal-static-site-export' ),
+						self::error_message( $updated )
+					)
+				);
+			}
+
+			$again = self::request( 'GET', self::repo_path( '/git/ref/heads/' . self::encode_ref( $branch ) ) );
+			if ( is_wp_error( $again ) || empty( $again['object']['sha'] ) ) {
+				return self::fail_result(
+					'github',
+					sprintf(
+					/* translators: %s: GitHub error text. */
+						__( 'Updating the branch failed: %s', 'aouwal-static-site-export' ),
+						self::error_message( $updated )
+					)
+				);
+			}
+			$head          = (string) $again['object']['sha'];
+			$branch_exists = true;
 		}
 
 		$result['ok']      = true;

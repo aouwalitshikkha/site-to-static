@@ -107,6 +107,8 @@ Without a secret the header is omitted, so a receiver that requires a signature 
 - A hostname that resolves to a private or reserved address is refused unless **Allow private hosts** is on.
 - The signing secret is encrypted at rest with the same key helper as deployment tokens. A blank field keeps the stored secret; **Remove stored secret** clears it.
 - Custom headers: one `Name: value` per line, up to 20. Header names are validated and line breaks are stripped from values.
+- The endpoint is revalidated before every delivery and every test, not only when it is saved. A hostname that later resolves to a private, loopback, link-local or metadata address is refused.
+- When cURL is available, the request is pinned with `CURLOPT_RESOLVE` to the address that was validated, so a second DNS answer cannot move the connection. TLS still verifies the original hostname. The streams transport has no equivalent pin, so revalidation remains the gate there.
 
 ## Test
 

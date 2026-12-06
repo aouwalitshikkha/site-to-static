@@ -281,6 +281,12 @@ class AOUWAL_Webhooks {
 			return;
 		}
 
+		$url = (string) $endpoint['url'];
+		if ( ! self::url_allowed( $url, ! empty( $endpoint['private'] ) ) ) {
+			self::record( $endpoint_id, $event, 0, __( 'The endpoint failed the outbound URL safety check.', 'aouwal-static-site-export' ) );
+			return;
+		}
+
 		$body = wp_json_encode( $payload );
 		if ( ! is_string( $body ) ) {
 			return;
@@ -312,8 +318,12 @@ class AOUWAL_Webhooks {
 
 		$response = null;
 		for ( $attempt = 0; $attempt <= $tries; $attempt++ ) {
+			$pin = AOUWAL_Network::pin_curl( $url );
+			if ( $pin ) {
+				add_action( 'http_api_curl', $pin, 10, 3 );
+			}
 			$response = wp_remote_request(
-				(string) $endpoint['url'],
+				$url,
 				array(
 					'method'      => $method,
 					'timeout'     => $timeout,
@@ -322,6 +332,9 @@ class AOUWAL_Webhooks {
 					'body'        => $body,
 				)
 			);
+			if ( $pin ) {
+				remove_action( 'http_api_curl', $pin, 10 );
+			}
 
 			if ( is_wp_error( $response ) ) {
 				if ( $attempt < $tries ) {
@@ -398,17 +411,30 @@ class AOUWAL_Webhooks {
 		}
 
 		$endpoint = $all[ $id ];
-		$payload  = self::payload( 'webhook.test', array( 'notice' => __( 'Test event from the settings screen.', 'aouwal-static-site-export' ) ) );
-		$body     = wp_json_encode( $payload );
-		$headers  = array( 'Content-Type' => 'application/json' );
+		$url      = (string) $endpoint['url'];
+		if ( ! self::url_allowed( $url, ! empty( $endpoint['private'] ) ) ) {
+			self::record( $id, 'webhook.test', 0, __( 'The endpoint failed the outbound URL safety check.', 'aouwal-static-site-export' ) );
+			return array(
+				'ok'      => false,
+				'message' => __( 'The endpoint failed the outbound URL safety check.', 'aouwal-static-site-export' ),
+			);
+		}
+
+		$payload = self::payload( 'webhook.test', array( 'notice' => __( 'Test event from the settings screen.', 'aouwal-static-site-export' ) ) );
+		$body    = wp_json_encode( $payload );
+		$headers = array( 'Content-Type' => 'application/json' );
 
 		$secret = isset( $endpoint['secret'] ) ? (string) AOUWAL_Network::decrypt( (string) $endpoint['secret'] ) : '';
 		if ( '' !== $secret ) {
 			$headers['X-Aouwal-Signature'] = 'sha256=' . hash_hmac( 'sha256', (string) $body, $secret );
 		}
 
+		$pin = AOUWAL_Network::pin_curl( $url );
+		if ( $pin ) {
+			add_action( 'http_api_curl', $pin, 10, 3 );
+		}
 		$response = wp_remote_request(
-			(string) $endpoint['url'],
+			$url,
 			array(
 				'method'      => 'POST',
 				'timeout'     => 15,
@@ -417,6 +443,9 @@ class AOUWAL_Webhooks {
 				'body'        => (string) $body,
 			)
 		);
+		if ( $pin ) {
+			remove_action( 'http_api_curl', $pin, 10 );
+		}
 
 		if ( is_wp_error( $response ) ) {
 			self::record( $id, 'webhook.test', 0, $response->get_error_message() );

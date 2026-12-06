@@ -144,6 +144,19 @@ class AOUWAL_REST_Target {
 				);
 			}
 
+			$available = self::memory_available();
+			if ( $available > 0 && ( $size * 2 + MB_IN_BYTES ) > ( $available * 0.8 ) ) {
+				return self::result(
+					false,
+					sprintf(
+						/* translators: 1: ZIP size, 2: available PHP memory. */
+						__( 'The ZIP is %1$s, but this server has only %2$s of PHP memory free. A multipart upload needs the archive plus the request body in memory. Raise the memory limit or use the JSON manifest payload.', 'aouwal-static-site-export' ),
+						size_format( $size ),
+						size_format( $available )
+					)
+				);
+			}
+
 			$content = file_get_contents( $zip_path ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Reading the local finished ZIP for a multipart upload.
 			if ( false === $content ) {
 				return self::result( false, __( 'The export ZIP could not be read.', 'aouwal-static-site-export' ) );
@@ -154,7 +167,10 @@ class AOUWAL_REST_Target {
 			$type     = 'multipart/form-data; boundary=' . $boundary;
 		} else {
 			$manifest = self::manifest( (string) $job['output_dir'] );
-			$files    = count( $manifest );
+			if ( is_wp_error( $manifest ) ) {
+				return self::result( false, $manifest->get_error_message() );
+			}
+			$files = count( $manifest );
 
 			if ( 'custom' === $mode ) {
 				$body = self::custom_body( $job_id, $manifest, $exporter );
@@ -205,7 +221,10 @@ class AOUWAL_REST_Target {
 	 * @return array|WP_Error
 	 */
 	protected static function send( $body, $content_type ) {
-		$url     = (string) self::setting( 'url', '' );
+		$url = (string) self::setting( 'url', '' );
+		if ( ! self::url_allowed( $url ) ) {
+			return new WP_Error( 'aouwal_rest_safety', __( 'The endpoint failed the outbound URL safety check.', 'aouwal-static-site-export' ) );
+		}
 		$method  = 'PUT' === self::setting( 'method', 'POST' ) ? 'PUT' : 'POST';
 		$timeout = max( 1, min( 300, (int) self::setting( 'timeout', 60 ) ) );
 		$tries   = max( 0, min( 5, (int) self::setting( 'retries', 2 ) ) );
@@ -225,7 +244,14 @@ class AOUWAL_REST_Target {
 
 		$response = null;
 		for ( $attempt = 0; $attempt <= $tries; $attempt++ ) {
+			$pin = AOUWAL_Network::pin_curl( $url );
+			if ( $pin ) {
+				add_action( 'http_api_curl', $pin, 10, 3 );
+			}
 			$response = wp_remote_request( $url, $args );
+			if ( $pin ) {
+				remove_action( 'http_api_curl', $pin, 10 );
+			}
 			if ( is_wp_error( $response ) ) {
 				if ( $attempt < $tries ) {
 					self::pause( $attempt );
@@ -354,14 +380,33 @@ class AOUWAL_REST_Target {
 	}
 
 	/**
+	 * PHP memory currently free, or 0 when the limit is unlimited.
+	 *
+	 * @return int Bytes.
+	 */
+	protected static function memory_available() {
+		$limit = (string) ini_get( 'memory_limit' );
+		if ( '' === $limit || '-1' === $limit || ! function_exists( 'wp_convert_hr_to_bytes' ) ) {
+			return 0;
+		}
+		$bytes = (int) wp_convert_hr_to_bytes( $limit );
+		if ( $bytes <= 0 ) {
+			return 0;
+		}
+		return max( 0, $bytes - memory_get_usage( true ) );
+	}
+
+	/**
 	 * JSON manifest for the export directory.
 	 *
 	 * @param string $root Directory.
-	 * @return array
+	 * @return array|WP_Error
 	 */
 	protected static function manifest( $root ) {
 		$files = array();
 		$root  = untrailingslashit( $root );
+		$limit = max( 1, min( 200, (int) self::setting( 'manifest_max_mb', 50 ) ) ) * MB_IN_BYTES;
+		$bytes = 0;
 
 		if ( ! is_dir( $root ) ) {
 			return $files;
@@ -384,6 +429,20 @@ class AOUWAL_REST_Target {
 				'sha256' => (string) hash_file( 'sha256', $path ),
 				'type'   => isset( $type['type'] ) && $type['type'] ? (string) $type['type'] : 'application/octet-stream',
 			);
+
+			// Approximate the encoded manifest size as entries are added, so a
+			// huge export fails before the array and JSON string double up.
+			$bytes += strlen( $rel ) + 180;
+			if ( $bytes > $limit ) {
+				return new WP_Error(
+					'aouwal_rest_manifest_size',
+					sprintf(
+						/* translators: %s: manifest size limit in megabytes. */
+						__( 'The JSON manifest would exceed the %s MB manifest limit. Raise the manifest limit or use the ZIP payload.', 'aouwal-static-site-export' ),
+						number_format_i18n( (int) self::setting( 'manifest_max_mb', 50 ) )
+					)
+				);
+			}
 		}
 
 		usort(
@@ -568,10 +627,11 @@ class AOUWAL_REST_Target {
 		}
 		$out['rest_success'] = empty( $codes ) ? '200,201,202,204' : implode( ',', array_unique( $codes ) );
 
-		$out['rest_timeout']    = max( 1, min( 300, isset( $input['rest_timeout'] ) ? absint( $input['rest_timeout'] ) : 60 ) );
-		$out['rest_retries']    = max( 0, min( 5, isset( $input['rest_retries'] ) ? absint( $input['rest_retries'] ) : 2 ) );
-		$out['rest_private']    = ! empty( $input['rest_private'] ) ? 1 : 0;
-		$out['rest_zip_max_mb'] = max( 1, min( 100, isset( $input['rest_zip_max_mb'] ) ? absint( $input['rest_zip_max_mb'] ) : 25 ) );
+		$out['rest_timeout']         = max( 1, min( 300, isset( $input['rest_timeout'] ) ? absint( $input['rest_timeout'] ) : 60 ) );
+		$out['rest_retries']         = max( 0, min( 5, isset( $input['rest_retries'] ) ? absint( $input['rest_retries'] ) : 2 ) );
+		$out['rest_private']         = ! empty( $input['rest_private'] ) ? 1 : 0;
+		$out['rest_zip_max_mb']      = max( 1, min( 100, isset( $input['rest_zip_max_mb'] ) ? absint( $input['rest_zip_max_mb'] ) : 25 ) );
+		$out['rest_manifest_max_mb'] = max( 1, min( 200, isset( $input['rest_manifest_max_mb'] ) ? absint( $input['rest_manifest_max_mb'] ) : 50 ) );
 
 		return $out;
 	}

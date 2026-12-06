@@ -22,6 +22,16 @@ Every release of Aouwal Static Site Export, newest first. The `readme.txt` chang
 * New: optional external asset mirroring for an allowlist of hosts (Google Fonts, jsDelivr, cdnjs and Gravatar by default), with query-safe local filenames, CSS @import and url() recursion, browser user-agent for Google Fonts woff2, per-file extension inference, failed-download URL restoration and host-level failure reporting.
 * New: optional image optimization with WordPress-native GD/Imagick handling. Compress JPEG/PNG in place at a configurable quality, or write WebP siblings and rewrite img, srcset and picture sources while keeping the originals. SVG, GIF, oversized, already-WebP and non-smaller results are skipped, conversions respect a per-request time and memory budget, and the report shows converted files, bytes saved and skip reasons.
 * New: optional static search. The export writes search-index.json from exported pages only, copies a dependency-free local script and stylesheet, and injects a search box into every page. URL rules and post types are respected, no external request is made, and the index stops at a configurable size without failing the export.
+* Fix: hosts that disable `getmypid()` no longer fatal when an export starts; the lock PID falls back to 0.
+* Fix: export AJAX failures now show the server message, HTTP status and failed action instead of a generic error, and never print a raw HTML error page.
+* Fix: WordPress home paths are stripped only on a path boundary, so `/wp2/` and `/wp-admin/` are no longer treated as `/wp` in the crawler, pagination, sitemap, llms.txt and URL rules.
+* Fix: promotion checks every ZIP entry and the archive close, then verifies the finished archive before reporting success.
+* Fix: the ZIP manifest is streamed, the search index and llms.txt are built in chunks, and Generic REST manifests have a size limit, so large exports do not hold whole-site arrays in memory.
+* Fix: Generic REST ZIP uploads check free PHP memory before reading the archive and fail with a clear message instead of exhausting memory.
+* Fix: the export lock is acquired atomically, pause and cancel win over an in-flight batch, and webhook/REST destinations are revalidated and pinned to the validated IP.
+* Fix: the Deploy tab shows the last deployment result per target, with the commit link and time, so a finished run is visible without reloading the job. A deployment that times out releases its lock, retries when the branch moved under it, and no longer reports "already running" with nothing behind it.
+* Fix: the Comments embed settings render once, with only the fields for the selected provider, instead of a duplicated block that overwrote its own values. The Environments card uses a flat, evenly spaced table.
+* Fix: Generic REST API no longer appears twice on the Deploy tab; it was listed as both an available target and a planned one.
 * New: staging and production environments. The public URL, crawl origin, network, auth and Static mode are stored per environment, deployment credentials use a separate option, a header switch changes the active environment, builds record it in history and compare, staging pages carry noindex, and Promote to production copies a finished build without crawling, rewrites the public URL, removes the noindex tag and can deploy it.
 
 ## 2.1.1
