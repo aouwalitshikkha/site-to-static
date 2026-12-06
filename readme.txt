@@ -4,7 +4,7 @@ Tags: static site generator, static html, cloudflare pages, jamstack, netlify
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 2.1.1
+Stable tag: 2.2.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -298,6 +298,10 @@ Yes. Pause keeps the queue and finished files, Resume continues from the same jo
 * Older releases: see the full changelog at https://github.com/aouwalitshikkha/site-to-static/blob/main/changelog.md
 
 == Upgrade Notice ==
+
+= 2.2.0 =
+
+Adds static search, staging and production environments, comments embeds, image optimization, external assets, URL rules, Generic REST, webhooks and a REST API. Large exports are memory-safe and Deploy shows the last run. Existing settings carry over.
 
 = 2.1.1 =
 
