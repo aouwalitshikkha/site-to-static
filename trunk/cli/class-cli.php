@@ -796,10 +796,16 @@ class AOUWAL_CLI {
 	 * [--job=<id>]
 	 * : Deploy this job instead of the newest one.
 	 *
+	 * [--target=<targets>]
+	 * : Comma-separated target keys to deploy, for example github or
+	 * cloudflare,netlify. Defaults to every enabled target.
+	 *
 	 * ## EXAMPLES
 	 *
 	 *     wp aouwal-static-export deploy
 	 *     wp aouwal-static-export deploy --job=0123456789abcdef0123
+	 *     wp aouwal-static-export deploy --target=cloudflare
+	 *     wp aouwal-static-export deploy --target=github,netlify
 	 *
 	 * @param array $args       Positional args.
 	 * @param array $assoc_args Associative args.
@@ -823,7 +829,32 @@ class AOUWAL_CLI {
 			WP_CLI::error( 'Only a finished export can be deployed.' );
 		}
 
-		$results = AOUWAL_Deploy::deploy_job( $job_id );
+		$targets = array();
+		if ( isset( $assoc_args['target'] ) ) {
+			$raw = trim( (string) $assoc_args['target'] );
+			if ( '' === $raw ) {
+				WP_CLI::error( 'The --target option needs at least one target key.', false );
+				WP_CLI::halt( 2 );
+			}
+
+			$enabled = AOUWAL_Deploy::enabled_targets();
+			foreach ( array_filter( array_map( 'sanitize_key', explode( ',', $raw ) ) ) as $target ) {
+				if ( ! in_array( $target, $enabled, true ) ) {
+					WP_CLI::error(
+						sprintf(
+							'Deployment target "%1$s" is not enabled. Enabled targets: %2$s.',
+							$target,
+							empty( $enabled ) ? 'none' : implode( ', ', $enabled )
+						),
+						false
+					);
+					WP_CLI::halt( 2 );
+				}
+				$targets[] = $target;
+			}
+		}
+
+		$results = AOUWAL_Deploy::deploy_job( $job_id, empty( $targets ) ? null : $targets );
 		if ( empty( $results ) ) {
 			WP_CLI::error( 'No deployment target is enabled. Enable a target and save its settings in the Deploy tab first.' );
 		}

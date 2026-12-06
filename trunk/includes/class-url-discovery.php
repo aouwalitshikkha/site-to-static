@@ -13,17 +13,17 @@ defined( 'ABSPATH' ) || exit;
 class AOUWAL_URL_Discovery {
 
 	/**
-	 * Exclude patterns.
+	 * Ordered URL rules.
 	 *
-	 * @var string[]
+	 * @var AOUWAL_URL_Rules
 	 */
-	protected $excludes;
+	protected $rules;
 
 	/**
 	 * Constructor.
 	 */
 	public function __construct() {
-		$this->excludes = AOUWAL_Settings::exclude_urls();
+		$this->rules = new AOUWAL_URL_Rules();
 	}
 
 	/**
@@ -80,6 +80,8 @@ class AOUWAL_URL_Discovery {
 
 		$urls = array_map( array( $this, 'normalize' ), $urls );
 		$urls = array_filter( $urls );
+
+		$this->rules->reset_stats();
 		$urls = array_values( array_unique( $urls ) );
 
 		return array_values( array_filter( $urls, array( $this, 'is_allowed' ) ) );
@@ -159,6 +161,8 @@ class AOUWAL_URL_Discovery {
 		$items  = array();
 		$type   = isset( $task['type'] ) ? (string) $task['type'] : '';
 
+		$this->rules->reset_stats();
+
 		if ( 'posts' === $type ) {
 			$post_type = isset( $task['post_type'] ) ? (string) $task['post_type'] : 'post';
 			$ids       = get_posts(
@@ -192,6 +196,7 @@ class AOUWAL_URL_Discovery {
 				'items'  => $items,
 				'done'   => count( $ids ) < $limit,
 				'cursor' => $cursor + count( $ids ),
+				'rules'  => $this->rules->stats(),
 			);
 		}
 
@@ -226,6 +231,7 @@ class AOUWAL_URL_Discovery {
 				'items'  => $items,
 				'done'   => true,
 				'cursor' => 0,
+				'rules'  => $this->rules->stats(),
 			);
 		}
 
@@ -240,6 +246,7 @@ class AOUWAL_URL_Discovery {
 				'items'  => $items,
 				'done'   => true,
 				'cursor' => 0,
+				'rules'  => $this->rules->stats(),
 			);
 		}
 
@@ -247,6 +254,7 @@ class AOUWAL_URL_Discovery {
 			'items'  => array(),
 			'done'   => true,
 			'cursor' => 0,
+			'rules'  => $this->rules->stats(),
 		);
 	}
 
@@ -334,10 +342,16 @@ class AOUWAL_URL_Discovery {
 			return null;
 		}
 
-		return array(
-			'url'         => $url,
-			'kind'        => (string) $kind,
-			'fingerprint' => (string) $fingerprint,
+		return apply_filters(
+			'aouwal_discovery_item',
+			array(
+				'url'         => $url,
+				'kind'        => (string) $kind,
+				'fingerprint' => (string) $fingerprint,
+			),
+			$url,
+			$kind,
+			$fingerprint
 		);
 	}
 
@@ -426,10 +440,11 @@ class AOUWAL_URL_Discovery {
 	/**
 	 * Fingerprint of every archive URL, keyed by URL.
 	 *
-	 * Archives use a count plus the sum of their posts' modification times.
-	 * A sum (not a maximum) means editing, adding or removing any post in the
-	 * archive changes the fingerprint, which is what re-exports "the archives
-	 * that contain it".
+	 * Archives use a count, the sum of their posts' modification times and the
+	 * newest modification. A sum (not a maximum) means editing, adding or
+	 * removing any post in the archive changes the fingerprint, which is what
+	 * re-exports "the archives that contain it". The newest modification is
+	 * carried so sitemap.xml can emit lastmod without an extra query.
 	 *
 	 * @return array<string,string>
 	 */
@@ -455,7 +470,7 @@ class AOUWAL_URL_Discovery {
 						continue;
 					}
 					$key                              = $taxonomy . ':' . (int) $term->term_id;
-					$map[ $this->normalize( $link ) ] = isset( $sums[ $key ] ) ? $sums[ $key ] : (string) (int) $term->count;
+					$map[ $this->normalize( $link ) ] = isset( $sums[ $key ] ) ? $sums[ $key ] : (string) (int) $term->count . ':0:0';
 				}
 			}
 		}
@@ -475,7 +490,7 @@ class AOUWAL_URL_Discovery {
 				}
 				$map[ $this->normalize( $link ) ] = isset( $sums[ (int) $user_id ] )
 					? $sums[ (int) $user_id ]
-					: (string) (int) count_user_posts( (int) $user_id, 'post', true );
+					: (string) (int) count_user_posts( (int) $user_id, 'post', true ) . ':0:0';
 			}
 		}
 
@@ -494,7 +509,7 @@ class AOUWAL_URL_Discovery {
 					if ( ! preg_match( '#/(\d{4})/?$#', $link, $year ) || ! isset( $counts['year'][ $year[1] ] ) ) {
 						continue;
 					}
-					$map[ $this->normalize( $link ) ] = $counts['year'][ $year[1] ] . ':' . ( isset( $counts['year_sum'][ $year[1] ] ) ? $counts['year_sum'][ $year[1] ] : 0 );
+					$map[ $this->normalize( $link ) ] = $counts['year'][ $year[1] ] . ':' . ( isset( $counts['year_sum'][ $year[1] ] ) ? $counts['year_sum'][ $year[1] ] : 0 ) . ':' . ( isset( $counts['year_max'][ $year[1] ] ) ? $counts['year_max'][ $year[1] ] : '0' );
 				}
 			}
 
@@ -514,7 +529,7 @@ class AOUWAL_URL_Discovery {
 					if ( ! isset( $counts['month'][ $key ] ) ) {
 						continue;
 					}
-					$map[ $this->normalize( $link ) ] = $counts['month'][ $key ] . ':' . ( isset( $counts['month_sum'][ $key ] ) ? $counts['month_sum'][ $key ] : 0 );
+					$map[ $this->normalize( $link ) ] = $counts['month'][ $key ] . ':' . ( isset( $counts['month_sum'][ $key ] ) ? $counts['month_sum'][ $key ] : 0 ) . ':' . ( isset( $counts['month_max'][ $key ] ) ? $counts['month_max'][ $key ] : '0' );
 				}
 			}
 		}
@@ -542,7 +557,7 @@ class AOUWAL_URL_Discovery {
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,PluginCheck.Security.DirectDB.UnescapedDBParameter,WordPress.DB.PreparedSQL.NotPrepared -- One aggregate lookup per discovery run over core tables with no user input; caching would serve stale fingerprints.
 		$rows = $wpdb->get_results(
-			"SELECT tt.taxonomy, tt.term_id, COUNT(p.ID) AS n, COALESCE(SUM(UNIX_TIMESTAMP(p.post_modified)), 0) AS s
+			"SELECT tt.taxonomy, tt.term_id, COUNT(p.ID) AS n, COALESCE(SUM(UNIX_TIMESTAMP(p.post_modified)), 0) AS s, COALESCE(DATE_FORMAT(MAX(p.post_modified_gmt), '%Y%m%d%H%i%s'), '0') AS m
 			FROM {$wpdb->term_relationships} tr
 			INNER JOIN {$wpdb->term_taxonomy} tt ON tt.term_taxonomy_id = tr.term_taxonomy_id
 			INNER JOIN {$wpdb->posts} p ON p.ID = tr.object_id AND p.post_status = 'publish'
@@ -550,7 +565,7 @@ class AOUWAL_URL_Discovery {
 		);
 
 		foreach ( (array) $rows as $row ) {
-			$sums[ $row->taxonomy . ':' . (int) $row->term_id ] = (int) $row->n . ':' . (int) $row->s;
+			$sums[ $row->taxonomy . ':' . (int) $row->term_id ] = (int) $row->n . ':' . (int) $row->s . ':' . (string) $row->m;
 		}
 
 		return $sums;
@@ -574,13 +589,13 @@ class AOUWAL_URL_Discovery {
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,PluginCheck.Security.DirectDB.UnescapedDBParameter -- One aggregate lookup per discovery run; caching would serve stale fingerprints. Values are prepared.
 		$rows = $wpdb->get_results(
 			$wpdb->prepare(
-				"SELECT post_author, COUNT(ID) AS n, COALESCE(SUM(UNIX_TIMESTAMP(post_modified)), 0) AS s FROM {$wpdb->posts} WHERE post_type = %s AND post_status = 'publish' GROUP BY post_author", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+				"SELECT post_author, COUNT(ID) AS n, COALESCE(SUM(UNIX_TIMESTAMP(post_modified)), 0) AS s, COALESCE(DATE_FORMAT(MAX(post_modified_gmt), '%%Y%%m%%d%%H%%i%%s'), '0') AS m FROM {$wpdb->posts} WHERE post_type = %s AND post_status = 'publish' GROUP BY post_author", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 				'post'
 			)
 		);
 
 		foreach ( (array) $rows as $row ) {
-			$sums[ (int) $row->post_author ] = (int) $row->n . ':' . (int) $row->s;
+			$sums[ (int) $row->post_author ] = (int) $row->n . ':' . (int) $row->s . ':' . (string) $row->m;
 		}
 
 		return $sums;
@@ -693,9 +708,8 @@ class AOUWAL_URL_Discovery {
 		$home = untrailingslashit( home_url() );
 
 		$path = $base;
-		if ( 0 === strpos( $path, $home ) ) {
-			$path = ltrim( substr( $path, strlen( $home ) ), '/' );
-		}
+		$path = AOUWAL_Writer::strip_path_base( $path, $home );
+		$path = ltrim( $path, '/' );
 
 		$index = '';
 		if ( $wp_rewrite instanceof WP_Rewrite && $wp_rewrite->using_index_permalinks() ) {
@@ -740,7 +754,7 @@ class AOUWAL_URL_Discovery {
 	 * instead of one WP_Query per archive. The modification-time sums feed
 	 * the archive fingerprints used by a changed-only export.
 	 *
-	 * @return array{year:array<string,int>,month:array<string,int>,year_sum:array<string,int>,month_sum:array<string,int>}
+	 * @return array{year:array<string,int>,month:array<string,int>,year_sum:array<string,int>,month_sum:array<string,int>,year_max:array<string,string>,month_max:array<string,string>}
 	 */
 	protected function date_counts() {
 		static $counts = null;
@@ -755,12 +769,14 @@ class AOUWAL_URL_Discovery {
 			'month'     => array(),
 			'year_sum'  => array(),
 			'month_sum' => array(),
+			'year_max'  => array(),
+			'month_max' => array(),
 		);
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- One aggregate lookup per discovery run; caching would serve stale counts to the next export.
 		$rows = $wpdb->get_results(
 			$wpdb->prepare(
-				"SELECT YEAR(post_date) AS y, MONTH(post_date) AS m, COUNT(ID) AS total, COALESCE(SUM(UNIX_TIMESTAMP(post_modified)), 0) AS s FROM {$wpdb->posts} WHERE post_type = %s AND post_status = 'publish' GROUP BY y, m",
+				"SELECT YEAR(post_date) AS y, MONTH(post_date) AS m, COUNT(ID) AS total, COALESCE(SUM(UNIX_TIMESTAMP(post_modified)), 0) AS s, COALESCE(DATE_FORMAT(MAX(post_modified_gmt), '%%Y%%m%%d%%H%%i%%s'), '0') AS mx FROM {$wpdb->posts} WHERE post_type = %s AND post_status = 'publish' GROUP BY y, m",
 				'post'
 			)
 		);
@@ -770,11 +786,17 @@ class AOUWAL_URL_Discovery {
 			$month = str_pad( (string) (int) $row->m, 2, '0', STR_PAD_LEFT );
 			$key   = $year . '-' . $month;
 			$sum   = isset( $row->s ) ? (int) $row->s : 0;
+			$max   = isset( $row->mx ) ? (string) $row->mx : '0';
 
 			$counts['year'][ $year ]     = ( isset( $counts['year'][ $year ] ) ? $counts['year'][ $year ] : 0 ) + (int) $row->total;
 			$counts['year_sum'][ $year ] = ( isset( $counts['year_sum'][ $year ] ) ? $counts['year_sum'][ $year ] : 0 ) + $sum;
 			$counts['month'][ $key ]     = (int) $row->total;
 			$counts['month_sum'][ $key ] = $sum;
+
+			if ( ! isset( $counts['year_max'][ $year ] ) || strcmp( $max, $counts['year_max'][ $year ] ) > 0 ) {
+				$counts['year_max'][ $year ] = $max;
+			}
+			$counts['month_max'][ $key ] = $max;
 		}
 
 		return $counts;
@@ -954,6 +976,15 @@ class AOUWAL_URL_Discovery {
 	}
 
 	/**
+	 * Rule counters from the last discover() or discover_chunk() call.
+	 *
+	 * @return array{evaluated:int,included:int,excluded:int,by_rule:array<string,int>}
+	 */
+	public function stats() {
+		return $this->rules->stats();
+	}
+
+	/**
 	 * Whether a URL passes exclusion rules.
 	 *
 	 * @param string $url URL.
@@ -969,20 +1000,6 @@ class AOUWAL_URL_Discovery {
 			return false;
 		}
 
-		foreach ( $this->excludes as $pattern ) {
-			if ( '' === $pattern ) {
-				continue;
-			}
-			if ( strlen( $pattern ) > 2 && '/' === $pattern[0] && '/' === substr( $pattern, -1 ) ) {
-				$regex = substr( $pattern, 1, -1 );
-				if ( @preg_match( '#' . str_replace( '#', '\\#', $regex ) . '#i', $url ) ) { // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
-					return false;
-				}
-			} elseif ( false !== stripos( $url, $pattern ) ) {
-				return false;
-			}
-		}
-
-		return true;
+		return $this->rules->is_allowed( $url );
 	}
 }

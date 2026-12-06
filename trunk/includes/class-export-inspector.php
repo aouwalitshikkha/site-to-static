@@ -54,6 +54,7 @@ class AOUWAL_Export_Inspector {
 				'id'          => (string) ( isset( $job['id'] ) ? $job['id'] : $id ),
 				'phase'       => isset( $job['phase'] ) ? (string) $job['phase'] : '',
 				'mode'        => isset( $job['mode'] ) ? (string) $job['mode'] : 'full',
+				'environment' => AOUWAL_Environment::job_environment( (array) $job ),
 				'started'     => isset( $job['started'] ) ? (string) $job['started'] : '',
 				'finished'    => isset( $job['finished'] ) ? (string) $job['finished'] : '',
 				'notice'      => isset( $job['notice'] ) ? (array) $job['notice'] : array(),

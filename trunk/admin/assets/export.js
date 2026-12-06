@@ -118,16 +118,31 @@
 		);
 	}
 
-	function fail( res ) {
+	function describeFailure( res, action ) {
 		var message = AOUWAL.i18n.error;
-		if ( res && res.data && res.data.message ) {
-			message = res.data.message;
-		} else if ( typeof res === 'string' ) {
-			message = res;
+		var status  = res && res.status ? parseInt( res.status, 10 ) : 0;
+		var payload = res && res.responseJSON ? res.responseJSON : res;
+
+		if ( payload && payload.data && typeof payload.data.message === 'string' && payload.data.message ) {
+			message = payload.data.message;
+		} else if ( payload && typeof payload.message === 'string' && payload.message ) {
+			message = payload.message;
+		} else if ( status ) {
+			message = AOUWAL.i18n.error + ' (HTTP ' + status + ')';
 		}
+
+		if ( action ) {
+			message += ' [' + action + ']';
+		}
+		return message;
+	}
+
+	function fail( res, action ) {
+		var message = describeFailure( res, action );
 		phase( AOUWAL.i18n.error );
 		setButtons( 'idle' );
 		notice( message, 'notice-error' );
+		log( [ message ] );
 	}
 
 	function showCancelled( lines ) {
@@ -190,9 +205,9 @@
 				);
 				$( '#aouwal-download-latest' ).attr( 'href', res.data.zip || '#download' ).prop( 'hidden', ! res.data.zip );
 			} )
-			.fail( function () {
+			.fail( function ( jqXHR ) {
 				if ( ! stopped ) {
-					fail();
+					fail( jqXHR, 'aouwal_finalize' );
 				}
 			} );
 	}
@@ -228,9 +243,9 @@
 					runBatch();
 				}
 			} )
-			.fail( function () {
+			.fail( function ( jqXHR ) {
 				if ( ! stopped ) {
-					fail();
+					fail( jqXHR, 'aouwal_batch' );
 				}
 			} );
 	}
@@ -331,8 +346,8 @@
 					setButtons( 'running' );
 					runBatch();
 				} )
-				.fail( function () {
-					fail();
+				.fail( function ( jqXHR ) {
+					fail( jqXHR, 'aouwal_start' );
 				} );
 		}
 
@@ -351,8 +366,8 @@
 					log( AOUWAL.i18n.paused );
 					showPaused( res.data.counts );
 				} )
-				.fail( function () {
-					fail();
+				.fail( function ( jqXHR ) {
+					fail( jqXHR, 'aouwal_pause' );
 				} );
 		} );
 
@@ -459,8 +474,8 @@
 					setButtons( 'running' );
 					runBatch();
 				} )
-				.fail( function () {
-					fail();
+				.fail( function ( jqXHR ) {
+					fail( jqXHR, 'aouwal_resume' );
 				} );
 		} );
 
@@ -487,10 +502,10 @@
 					log( res.data.log );
 					showCancelled( res.data.log );
 				} )
-				.fail( function () {
+				.fail( function ( jqXHR ) {
 					$( '#aouwal-cancel' ).prop( 'disabled', false );
 					phase( AOUWAL.i18n.cancelled );
-					notice( AOUWAL.i18n.cancel_failed, 'notice-error' );
+					notice( AOUWAL.i18n.cancel_failed + ' ' + describeFailure( jqXHR, 'aouwal_cancel' ), 'notice-error' );
 				} );
 		} );
 
@@ -522,8 +537,8 @@
 					setCounts( res.data.counts );
 					runBatch();
 				} )
-				.fail( function () {
-					fail();
+				.fail( function ( jqXHR ) {
+					fail( jqXHR, 'aouwal_retry' );
 				} );
 		} );
 
