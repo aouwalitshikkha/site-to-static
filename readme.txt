@@ -62,6 +62,7 @@ You keep WordPress as the editing tool and publish the result as a static site.
 * **Scheduled exports**: Publish-triggered, hourly, twice daily, daily or every 1-168 hours.
 * **Static mode**: Serves the last export from WordPress, with a maximum age.
 * **Static search**: Optional offline search index with a local dependency-free script and a search box injected into exported pages.
+* **Pagefind search**: Optional Pagefind integration for a smaller, compressed index. The plugin runs the binary against the finished export and injects the Pagefind UI; the binary is not bundled.
 * **Staging and production**: Two profiles for the public URL, crawl origin, network, auth, Static mode and deployment targets, with a single active-environment switch and a promote step that copies a staging build to production without crawling.
 * **Pause, resume, cancel**: Stops and continues a crawl without losing finished pages.
 * **WP-CLI**: Full automation of export, history and deployment.
@@ -214,7 +215,7 @@ Yes. Deploy > Webhooks sends signed JSON for export and deployment events with a
 
 = What happens to search, comments and failed pages? =
 
-Search forms and native comments are removed by default. Static search is opt-in: it builds search-index.json from exported pages and injects a local script and search box, so search works offline. The index respects URL rules and post types and stops at a size cap. Comments can be replaced with Disqus, Giscus, utterances, Isso or custom code. A failed page or asset is reported in the crawl health report with its URL and reason; Retry failed re-queues only those items.
+Search forms and native comments are removed by default. Static search is opt-in: it builds search-index.json from exported pages and injects a local script and search box, so search works offline. The index respects URL rules and post types and stops at a size cap. Pagefind is the alternative: install the binary, select Pagefind in Settings, and the export runs it to build a smaller compressed index with its own UI. The two engines are mutually exclusive, and a missing Pagefind binary never fails the export. Comments can be replaced with Disqus, Giscus, utterances, Isso or custom code. A failed page or asset is reported in the crawl health report with its URL and reason; Retry failed re-queues only those items.
 
 
 = Can I pause, resume or retry an export? =

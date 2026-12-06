@@ -2071,3 +2071,33 @@
 	color: #94a3b8;
 	margin-left: auto;
 }
+
+/* Search engine */
+.aouwal-search-engine-options {
+	border-top: 1px solid #f1f5f9;
+	margin-top: 12px;
+	padding-top: 12px;
+}
+
+.aouwal-search-engine-options[hidden] {
+	display: none;
+}
+
+.aouwal-pagefind-state {
+	border-radius: 6px;
+	font-size: 12px;
+	margin: 8px 0;
+	padding: 6px 10px;
+}
+
+.aouwal-pagefind-state.is-ok {
+	background: #f0fdf4;
+	border: 1px solid #bbf7d0;
+	color: #166534;
+}
+
+.aouwal-pagefind-state.is-warning {
+	background: #fffbeb;
+	border: 1px solid #fde68a;
+	color: #92400e;
+}

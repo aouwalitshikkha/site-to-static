@@ -2,6 +2,10 @@
 
 Every release of Aouwal Static Site Export, newest first. The `readme.txt` changelog keeps the current and previous release; this file keeps the full history.
 
+## Unreleased
+
+* New: optional Pagefind search. Install the Pagefind binary on the server, select Pagefind in Settings > Cleanup & output > Search, and the export runs it against the finished pages to build a compressed local index with its own UI. The built-in JSON index and Pagefind are mutually exclusive. A missing binary or a failed build is reported in the export log and never fails the export, the 404 page is excluded from the index, and `wp aouwal-static-export pagefind` builds the index later for CI. The plugin does not bundle the binary or any Node package.
+
 ## 2.2.0
 
 * Fix: Retry-After is honored in both the delta-seconds and HTTP-date forms, for the crawler and for GitHub, Cloudflare Pages and Netlify deployment retries.
