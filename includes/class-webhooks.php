@@ -281,8 +281,10 @@ class AOUWAL_Webhooks {
 			return;
 		}
 
-		$url = (string) $endpoint['url'];
-		if ( ! self::url_allowed( $url, ! empty( $endpoint['private'] ) ) ) {
+		$url     = (string) $endpoint['url'];
+		$private = ! empty( $endpoint['private'] );
+		$target  = self::url_target( $url, $private );
+		if ( false === $target ) {
 			self::record( $endpoint_id, $event, 0, __( 'The endpoint failed the outbound URL safety check.', 'aouwal-static-site-export' ) );
 			return;
 		}
@@ -318,9 +320,13 @@ class AOUWAL_Webhooks {
 
 		$response = null;
 		for ( $attempt = 0; $attempt <= $tries; $attempt++ ) {
-			$pin = AOUWAL_Network::pin_curl( $url, ! empty( $endpoint['private'] ) );
+			$pin = AOUWAL_Network::pin_curl( $url, $private, $target );
 			if ( is_wp_error( $pin ) ) {
 				self::record( $endpoint_id, $event, 0, $pin->get_error_message() );
+				return;
+			}
+			if ( null === $pin && ! AOUWAL_Network::is_loopback_target( $target ) ) {
+				self::record( $endpoint_id, $event, 0, __( 'The endpoint cannot be pinned to its validated IP because the cURL extension is unavailable. The request was not sent.', 'aouwal-static-site-export' ) );
 				return;
 			}
 			if ( $pin ) {
@@ -416,7 +422,9 @@ class AOUWAL_Webhooks {
 
 		$endpoint = $all[ $id ];
 		$url      = (string) $endpoint['url'];
-		if ( ! self::url_allowed( $url, ! empty( $endpoint['private'] ) ) ) {
+		$private  = ! empty( $endpoint['private'] );
+		$target   = self::url_target( $url, $private );
+		if ( false === $target ) {
 			self::record( $id, 'webhook.test', 0, __( 'The endpoint failed the outbound URL safety check.', 'aouwal-static-site-export' ) );
 			return array(
 				'ok'      => false,
@@ -433,12 +441,20 @@ class AOUWAL_Webhooks {
 			$headers['X-Aouwal-Signature'] = 'sha256=' . hash_hmac( 'sha256', (string) $body, $secret );
 		}
 
-		$pin = AOUWAL_Network::pin_curl( $url, ! empty( $endpoint['private'] ) );
+		$pin = AOUWAL_Network::pin_curl( $url, $private, $target );
 		if ( is_wp_error( $pin ) ) {
 			self::record( $id, 'webhook.test', 0, $pin->get_error_message() );
 			return array(
 				'ok'      => false,
 				'message' => $pin->get_error_message(),
+			);
+		}
+		if ( null === $pin && ! AOUWAL_Network::is_loopback_target( $target ) ) {
+			$message = __( 'The endpoint cannot be pinned to its validated IP because the cURL extension is unavailable. The request was not sent.', 'aouwal-static-site-export' );
+			self::record( $id, 'webhook.test', 0, $message );
+			return array(
+				'ok'      => false,
+				'message' => $message,
 			);
 		}
 		if ( $pin ) {
@@ -563,13 +579,24 @@ class AOUWAL_Webhooks {
 	}
 
 	/**
-	 * URL guard for webhooks.
+	 * Whether a webhook URL passes the outbound safety check.
 	 *
 	 * @param string $url           URL.
 	 * @param bool   $allow_private Private hosts allowed.
 	 * @return bool
 	 */
 	protected static function url_allowed( $url, $allow_private ) {
+		return false !== self::url_target( $url, $allow_private );
+	}
+
+	/**
+	 * Resolve a webhook URL to the validated address that must be pinned.
+	 *
+	 * @param string $url           URL.
+	 * @param bool   $allow_private Private hosts allowed.
+	 * @return array{ip:string,host:string,port:int}|false
+	 */
+	protected static function url_target( $url, $allow_private ) {
 		$parts = wp_parse_url( $url );
 		if ( ! is_array( $parts ) || empty( $parts['scheme'] ) || empty( $parts['host'] ) ) {
 			return false;
@@ -581,41 +608,13 @@ class AOUWAL_Webhooks {
 			return false;
 		}
 
-		$host = strtolower( trim( $parts['host'], '[]' ) );
-		if ( in_array( $host, array( 'localhost', '127.0.0.1', '::1' ), true ) ) {
-			return true;
-		}
-		if ( 'http' === strtolower( $parts['scheme'] ) ) {
+		$host  = strtolower( trim( $parts['host'], '[]' ) );
+		$local = in_array( $host, array( 'localhost', '127.0.0.1', '::1' ), true );
+		if ( 'http' === strtolower( $parts['scheme'] ) && ! $local ) {
 			return false;
 		}
-		if ( $allow_private ) {
-			return true;
-		}
 
-		$ips = array();
-		if ( filter_var( $host, FILTER_VALIDATE_IP ) ) {
-			$ips[] = $host;
-		} else {
-			$records = function_exists( 'dns_get_record' ) ? @dns_get_record( $host, DNS_A | DNS_AAAA ) : array(); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- A failed lookup is handled below.
-			foreach ( (array) $records as $record ) {
-				if ( ! empty( $record['ip'] ) ) {
-					$ips[] = $record['ip'];
-				}
-				if ( ! empty( $record['ipv6'] ) ) {
-					$ips[] = $record['ipv6'];
-				}
-			}
-		}
-
-		if ( empty( $ips ) ) {
-			return false;
-		}
-		foreach ( $ips as $ip ) {
-			if ( ! filter_var( $ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE ) ) {
-				return false;
-			}
-		}
-
-		return true;
+		$target = AOUWAL_Network::resolve_target( $url, $local || $allow_private );
+		return is_wp_error( $target ) ? false : $target;
 	}
 }

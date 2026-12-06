@@ -508,66 +508,104 @@ class AOUWAL_Network {
 	}
 
 	/**
-	 * Pin a cURL request to an address validated at pin time.
+	 * Resolve and validate one address for an outbound request.
 	 *
-	 * The WordPress HTTP API does not expose a resolver, so this uses the
-	 * http_api_curl hook to set CURLOPT_RESOLVE. TLS still verifies the original
-	 * hostname and SNI, but the connection cannot be redirected to another
-	 * address by a second DNS answer. The streams transport has no equivalent;
-	 * callers must still revalidate before every request.
-	 *
-	 * The address is resolved again here, not reused from an earlier check, and
-	 * every candidate is validated. If the host now answers with a refused
-	 * address the request is aborted instead of being pinned to it.
+	 * The returned target is what the connection must use: callers pass it to
+	 * pin_curl() so the validated address is the one pinned, instead of
+	 * resolving the host a second time.
 	 *
 	 * @param string $url           URL.
 	 * @param bool   $allow_private Private ranges allowed.
-	 * @return callable|WP_Error|null Hook callback, an error when the address is
-	 *                                refused, or null when pinning is not possible.
+	 * @return array{ip:string,host:string,port:int}|WP_Error
 	 */
-	public static function pin_curl( $url, $allow_private = false ) {
-		if ( ! defined( 'CURLOPT_RESOLVE' ) || ! function_exists( 'curl_setopt' ) ) {
-			return null;
-		}
-
-		$host = strtolower( (string) wp_parse_url( $url, PHP_URL_HOST ) );
-		$host = trim( $host, '[]' );
+	public static function resolve_target( $url, $allow_private = false ) {
+		$host = strtolower( trim( (string) wp_parse_url( $url, PHP_URL_HOST ), '[]' ) );
 		if ( '' === $host ) {
-			return null;
+			return new WP_Error( 'aouwal_target_host', __( 'The URL has no host.', 'aouwal-static-site-export' ) );
 		}
 
-		$candidates = self::resolve_ips( $url );
-		if ( empty( $candidates ) ) {
-			return null;
-		}
-
-		$ip = '';
-		foreach ( $candidates as $candidate ) {
-			if ( self::is_allowed_ip( $candidate, $allow_private ) ) {
-				$ip = (string) $candidate;
-				break;
-			}
-		}
-
-		if ( '' === $ip ) {
-			return new WP_Error(
-				'aouwal_pin_blocked',
-				__( 'The endpoint resolved to an address that is not allowed. The request was not sent.', 'aouwal-static-site-export' )
-			);
+		$ips = self::resolve_ips( $url );
+		if ( empty( $ips ) ) {
+			return new WP_Error( 'aouwal_target_resolve', __( 'The host could not be resolved.', 'aouwal-static-site-export' ) );
 		}
 
 		$port = (int) wp_parse_url( $url, PHP_URL_PORT );
 		if ( $port <= 0 ) {
 			$port = 'https' === strtolower( (string) wp_parse_url( $url, PHP_URL_SCHEME ) ) ? 443 : 80;
 		}
-		$target = $host . ':' . $port . ':' . ( false !== strpos( $ip, ':' ) ? '[' . $ip . ']' : $ip );
 
-		return static function ( $handle, $args, $request_url ) use ( $host, $target ) {
+		foreach ( $ips as $ip ) {
+			if ( self::is_allowed_ip( $ip, $allow_private ) ) {
+				return array(
+					'ip'   => (string) $ip,
+					'host' => $host,
+					'port' => $port,
+				);
+			}
+		}
+
+		return new WP_Error(
+			'aouwal_pin_blocked',
+			__( 'The endpoint resolved to an address that is not allowed. The request was not sent.', 'aouwal-static-site-export' )
+		);
+	}
+
+	/**
+	 * Whether a resolved target is a loopback address.
+	 *
+	 * @param array $target Target from resolve_target().
+	 * @return bool
+	 */
+	public static function is_loopback_target( array $target ) {
+		return isset( $target['ip'] ) && self::is_loopback_ip( (string) $target['ip'] );
+	}
+
+	/**
+	 * Pin a cURL request to an address validated at pin time.
+	 *
+	 * The WordPress HTTP API does not expose a resolver, so this uses the
+	 * http_api_curl hook to set CURLOPT_RESOLVE. TLS still verifies the original
+	 * hostname and SNI, but the connection cannot be redirected to another
+	 * address by a second DNS answer. The streams transport has no equivalent;
+	 * callers must refuse a request that cannot be pinned.
+	 *
+	 * Pass a target from resolve_target() to pin the exact address that was
+	 * validated, so the check and the connection cannot see different DNS
+	 * answers.
+	 *
+	 * @param string     $url           URL.
+	 * @param bool       $allow_private Private ranges allowed.
+	 * @param array|null $target        Validated target, or null to resolve now.
+	 * @return callable|WP_Error|null Hook callback, an error when the address is
+	 *                                refused, or null when pinning is not possible.
+	 */
+	public static function pin_curl( $url, $allow_private = false, $target = null ) {
+		if ( ! defined( 'CURLOPT_RESOLVE' ) || ! function_exists( 'curl_setopt' ) ) {
+			return null;
+		}
+
+		if ( ! is_array( $target ) || empty( $target['ip'] ) ) {
+			$target = self::resolve_target( $url, $allow_private );
+			if ( is_wp_error( $target ) ) {
+				return $target;
+			}
+		}
+
+		$host = (string) $target['host'];
+		$ip   = (string) $target['ip'];
+		$port = (int) $target['port'];
+		if ( '' === $host || '' === $ip || $port <= 0 ) {
+			return null;
+		}
+
+		$resolve = $host . ':' . $port . ':' . ( false !== strpos( $ip, ':' ) ? '[' . $ip . ']' : $ip );
+
+		return static function ( $handle, $args, $request_url ) use ( $host, $resolve ) {
 			if ( strtolower( (string) wp_parse_url( $request_url, PHP_URL_HOST ) ) !== $host ) {
 				return;
 			}
 			// phpcs:ignore WordPress.WP.AlternativeFunctions.curl_curl_setopt -- Pin the validated IP on the handle WordPress created for its own HTTP API request; TLS still verifies the hostname.
-			curl_setopt( $handle, CURLOPT_RESOLVE, array( $target ) );
+			curl_setopt( $handle, CURLOPT_RESOLVE, array( $resolve ) );
 		};
 	}
 

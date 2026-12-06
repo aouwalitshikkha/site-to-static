@@ -1164,8 +1164,19 @@ class AOUWAL_Exporter {
 		}
 
 		if ( 'sitemap' === $stage ) {
-			if ( AOUWAL_Settings::get( 'generate_sitemap' ) && ! $this->writer->write( 'sitemap.xml', $this->build_sitemap( $job_id ) ) ) {
+			if ( ! AOUWAL_Settings::get( 'generate_sitemap' ) ) {
+				return $result;
+			}
+			$sitemap = $this->write_sitemap( $job_id );
+			if ( is_wp_error( $sitemap ) ) {
 				$result['failed'] = 'sitemap.xml';
+			} elseif ( ! empty( $sitemap['index'] ) ) {
+				$result['notice'] = sprintf(
+					/* translators: 1: number of child sitemaps, 2: number of URLs. */
+					__( 'sitemap.xml is an index for %1$s child sitemaps (%2$s URLs).', 'aouwal-static-site-export' ),
+					number_format_i18n( (int) $sitemap['files'] - 1 ),
+					number_format_i18n( (int) $sitemap['urls'] )
+				);
 			}
 			return $result;
 		}
@@ -4018,21 +4029,20 @@ class AOUWAL_Exporter {
 	}
 
 	/**
-	 * Build sitemap.xml.
+	 * Write sitemap.xml, splitting into child sitemaps at protocol limits.
+	 *
+	 * A single sitemap is kept while the export fits in 50,000 URLs and 50 MB
+	 * uncompressed. Larger exports get sitemap-1.xml, sitemap-2.xml and so on,
+	 * and sitemap.xml becomes a sitemapindex. Rows are read in bounded batches
+	 * and each child is written before the next one is built, so memory does
+	 * not grow with the site.
 	 *
 	 * @param string $job_id Job ID.
-	 * @return string
+	 * @return array{files:int,urls:int,index:bool}|WP_Error
 	 */
-	protected function build_sitemap( $job_id ) {
+	protected function write_sitemap( $job_id ) {
 		global $wpdb;
 		$table = $this->table();
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,PluginCheck.Security.DirectDB.UnescapedDBParameter -- Custom job-queue table ($wpdb->prefix + static name); one-shot export read. Values are prepared.
-		$rows = $wpdb->get_results(
-			$wpdb->prepare(
-				"SELECT source_url, fingerprint FROM {$table} WHERE job_id = %s AND item_type = 'page' AND status IN ('done','skipped')", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-				$job_id
-			)
-		);
 
 		$public = AOUWAL_Settings::get( 'public_url' );
 		$public = $public ? untrailingslashit( $public ) : untrailingslashit( home_url() );
@@ -4044,56 +4054,237 @@ class AOUWAL_Exporter {
 			? $wp_rewrite->pagination_base
 			: 'page';
 
-		$urls       = array();
 		$home_path  = (string) wp_parse_url( home_url( '/' ), PHP_URL_PATH );
 		$posts_page = (int) get_option( 'page_for_posts' );
 		$posts_path = $posts_page ? (string) wp_parse_url( get_permalink( $posts_page ), PHP_URL_PATH ) : '';
 		$newest     = $this->sitemap_newest();
 
-		foreach ( (array) $rows as $row ) {
-			if ( preg_match( '~[?&]feed=~i', $row->source_url ) ) {
-				continue;
+		$max_urls  = max( 1, (int) apply_filters( 'aouwal_sitemap_max_urls', 50000, $job_id ) );
+		$max_bytes = max( 1024, (int) apply_filters( 'aouwal_sitemap_max_bytes', 50 * MB_IN_BYTES, $job_id ) );
+
+		$this->delete_sitemap_children();
+
+		$children = array();
+		$buffer   = array();
+		$bytes    = 0;
+		$seen     = array();
+		$total    = 0;
+		$cursor   = 0;
+
+		$flush = function () use ( &$buffer, &$bytes, &$children ) {
+			if ( empty( $buffer ) ) {
+				return true;
 			}
-			$full = (string) wp_parse_url( $row->source_url, PHP_URL_PATH );
-			$path = $full;
-			if ( '' !== $base ) {
-				$path = AOUWAL_Writer::strip_path_base( $path, $base );
+			$index = count( $children ) + 1;
+			$file  = 'sitemap-' . $index . '.xml';
+			if ( ! $this->writer->write( $file, $this->sitemap_urlset( $buffer ) ) ) {
+				return false;
 			}
-			$path = '/' . ltrim( $path, '/' );
-			if ( preg_match( '~/feed/?$~', $path ) || preg_match( '~\.(?:xml|json|txt)$~i', $path ) ) {
-				continue;
-			}
-			// Discovered archive pagination (1.4.0) is crawlable but stays out
-			// of the sitemap, matching WordPress core sitemap behavior.
-			if ( preg_match( '~/' . preg_quote( $pagination_base, '~' ) . '/\d+/?$~', $path ) ) {
-				continue;
-			}
-			$lastmod = $this->fingerprint_date( isset( $row->fingerprint ) ? (string) $row->fingerprint : '' );
-			if ( '' === $lastmod && ( $full === $home_path || ( '' !== $posts_path && $full === $posts_path ) ) ) {
-				$lastmod = $newest;
+			$children[ $file ] = $this->sitemap_lastmod( $buffer );
+			$buffer            = array();
+			$bytes             = 0;
+			return true;
+		};
+
+		do {
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,PluginCheck.Security.DirectDB.UnescapedDBParameter -- Custom job-queue table; bounded chunk, values prepared.
+			$rows = $wpdb->get_results(
+				$wpdb->prepare(
+					"SELECT id, source_url, fingerprint FROM {$table} WHERE job_id = %s AND item_type = 'page' AND status IN ('done','skipped') AND id > %d ORDER BY id ASC LIMIT 2000", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+					$job_id,
+					$cursor
+				)
+			);
+
+			foreach ( (array) $rows as $row ) {
+				$cursor = (int) $row->id;
+				$entry  = $this->sitemap_entry( $row, $public, $base, $pagination_base, $home_path, $posts_path, $newest );
+				if ( null === $entry || isset( $seen[ $entry['loc'] ] ) ) {
+					continue;
+				}
+				$seen[ $entry['loc'] ] = true;
+
+				$line = $this->sitemap_url_xml( $entry );
+				$len  = strlen( $line );
+				if ( ! empty( $buffer ) && ( count( $buffer ) >= $max_urls || ( $bytes + $len ) > $max_bytes ) ) {
+					if ( ! $flush() ) {
+						return new WP_Error( 'aouwal_sitemap', __( 'Could not write a sitemap file.', 'aouwal-static-site-export' ) );
+					}
+				}
+
+				$buffer[] = $entry;
+				$bytes   += $len;
+				++$total;
 			}
 
-			$url = $public . $path;
-			if ( ! isset( $urls[ $url ] ) || strcmp( $lastmod, $urls[ $url ] ) > 0 ) {
-				$urls[ $url ] = $lastmod;
+			$got = count( (array) $rows );
+		} while ( 2000 === $got );
+
+		if ( ! $flush() ) {
+			return new WP_Error( 'aouwal_sitemap', __( 'Could not write a sitemap file.', 'aouwal-static-site-export' ) );
+		}
+
+		if ( empty( $children ) ) {
+			if ( ! $this->writer->write( 'sitemap.xml', $this->sitemap_urlset( array() ) ) ) {
+				return new WP_Error( 'aouwal_sitemap', __( 'Could not write sitemap.xml.', 'aouwal-static-site-export' ) );
 			}
+			return array(
+				'files' => 1,
+				'urls'  => 0,
+				'index' => false,
+			);
+		}
+
+		if ( 1 === count( $children ) ) {
+			$file = (string) array_key_first( $children );
+			$fs   = AOUWAL_Writer::filesystem_instance();
+			$body = $fs ? $fs->get_contents( $this->writer->abs_path( $file ) ) : false;
+			if ( ! is_string( $body ) || ! $this->writer->write( 'sitemap.xml', $body ) ) {
+				return new WP_Error( 'aouwal_sitemap', __( 'Could not write sitemap.xml.', 'aouwal-static-site-export' ) );
+			}
+			$this->writer->delete_local( $file );
+			return array(
+				'files' => 1,
+				'urls'  => $total,
+				'index' => false,
+			);
 		}
 
 		$xml = '<?xml version="1.0" encoding="UTF-8"?>' . "\n";
 		if ( AOUWAL_Brand::should_include() ) {
 			$xml .= AOUWAL_Brand::xml_comment() . "\n";
 		}
-		$xml .= '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' . "\n";
-		foreach ( $urls as $u => $lastmod ) {
-			$xml .= "\t<url><loc>" . esc_url( $u ) . '</loc>';
+		$xml .= '<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' . "\n";
+		foreach ( $children as $file => $lastmod ) {
+			$xml .= "\t<sitemap><loc>" . esc_url( $public . '/' . $file ) . '</loc>';
 			if ( '' !== $lastmod ) {
 				$xml .= '<lastmod>' . esc_html( $lastmod ) . '</lastmod>';
 			}
-			$xml .= "</url>\n";
+			$xml .= "</sitemap>\n";
 		}
-		$xml .= '</urlset>' . "\n";
+		$xml .= '</sitemapindex>' . "\n";
 
-		return $xml;
+		if ( ! $this->writer->write( 'sitemap.xml', $xml ) ) {
+			return new WP_Error( 'aouwal_sitemap', __( 'Could not write sitemap.xml.', 'aouwal-static-site-export' ) );
+		}
+
+		return array(
+			'files' => count( $children ) + 1,
+			'urls'  => $total,
+			'index' => true,
+		);
+	}
+
+	/**
+	 * One sitemap URL entry, or null when the row is excluded.
+	 *
+	 * @param object $row             Queue row.
+	 * @param string $public_base     Public base URL.
+	 * @param string $base            Site path prefix.
+	 * @param string $pagination_base Pagination slug.
+	 * @param string $home_path       Home path.
+	 * @param string $posts_path      Posts page path.
+	 * @param string $newest          Newest modification date.
+	 * @return array{loc:string,lastmod:string}|null
+	 */
+	protected function sitemap_entry( $row, $public_base, $base, $pagination_base, $home_path, $posts_path, $newest ) {
+		if ( preg_match( '~[?&]feed=~i', (string) $row->source_url ) ) {
+			return null;
+		}
+
+		$full = (string) wp_parse_url( $row->source_url, PHP_URL_PATH );
+		$path = $full;
+		if ( '' !== $base ) {
+			$path = AOUWAL_Writer::strip_path_base( $path, $base );
+		}
+		$path = '/' . ltrim( $path, '/' );
+		if ( preg_match( '~/feed/?$~', $path ) || preg_match( '~\.(?:xml|json|txt)$~i', $path ) ) {
+			return null;
+		}
+		if ( preg_match( '~/' . preg_quote( $pagination_base, '~' ) . '/\d+/?$~', $path ) ) {
+			return null;
+		}
+
+		$lastmod = $this->fingerprint_date( isset( $row->fingerprint ) ? (string) $row->fingerprint : '' );
+		if ( '' === $lastmod && ( $full === $home_path || ( '' !== $posts_path && $full === $posts_path ) ) ) {
+			$lastmod = $newest;
+		}
+
+		return array(
+			'loc'     => $public_base . $path,
+			'lastmod' => $lastmod,
+		);
+	}
+
+	/**
+	 * XML for one sitemap URL entry.
+	 *
+	 * @param array{loc:string,lastmod:string} $entry Entry.
+	 * @return string
+	 */
+	protected function sitemap_url_xml( array $entry ) {
+		$xml = "\t<url><loc>" . esc_url( $entry['loc'] ) . '</loc>';
+		if ( '' !== $entry['lastmod'] ) {
+			$xml .= '<lastmod>' . esc_html( $entry['lastmod'] ) . '</lastmod>';
+		}
+		return $xml . "</url>\n";
+	}
+
+	/**
+	 * Complete urlset document for a bounded list of entries.
+	 *
+	 * @param array[] $entries Entries.
+	 * @return string
+	 */
+	protected function sitemap_urlset( array $entries ) {
+		$xml = '<?xml version="1.0" encoding="UTF-8"?>' . "\n";
+		if ( AOUWAL_Brand::should_include() ) {
+			$xml .= AOUWAL_Brand::xml_comment() . "\n";
+		}
+		$xml .= '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' . "\n";
+		foreach ( $entries as $entry ) {
+			$xml .= $this->sitemap_url_xml( $entry );
+		}
+		return $xml . '</urlset>' . "\n";
+	}
+
+	/**
+	 * Newest lastmod in a chunk, for the sitemap index entry.
+	 *
+	 * @param array[] $entries Entries.
+	 * @return string
+	 */
+	protected function sitemap_lastmod( array $entries ) {
+		$newest = '';
+		foreach ( $entries as $entry ) {
+			if ( '' !== $entry['lastmod'] && strcmp( $entry['lastmod'], $newest ) > 0 ) {
+				$newest = $entry['lastmod'];
+			}
+		}
+		return $newest;
+	}
+
+	/**
+	 * Remove child sitemaps from a previous export in this folder.
+	 *
+	 * @return void
+	 */
+	protected function delete_sitemap_children() {
+		$fs = AOUWAL_Writer::filesystem_instance();
+		if ( ! $fs ) {
+			return;
+		}
+
+		$list = $fs->dirlist( $this->writer->abs_path( '' ) );
+		if ( ! is_array( $list ) ) {
+			return;
+		}
+
+		foreach ( array_keys( $list ) as $name ) {
+			if ( preg_match( '~^sitemap-\d+\.xml$~', (string) $name ) ) {
+				$this->writer->delete_local( (string) $name );
+			}
+		}
 	}
 
 	/**

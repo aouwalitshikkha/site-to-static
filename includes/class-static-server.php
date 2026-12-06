@@ -150,11 +150,14 @@ class AOUWAL_Static_Server {
 	 * @return bool
 	 */
 	protected static function is_generated_file( $relative ) {
-		return in_array(
-			strtolower( (string) $relative ),
-			array( 'llms.txt', 'robots.txt', 'sitemap.xml', '404.html' ),
-			true
-		);
+		$relative = strtolower( (string) $relative );
+
+		if ( in_array( $relative, array( 'llms.txt', 'robots.txt', 'sitemap.xml', '404.html' ), true ) ) {
+			return true;
+		}
+
+		// Child sitemaps written when sitemap.xml becomes an index.
+		return (bool) preg_match( '~^sitemap-\d+\.xml$~', $relative );
 	}
 
 	/**
@@ -202,16 +205,32 @@ class AOUWAL_Static_Server {
 	/**
 	 * ETag for one file and representation.
 	 *
+	 * The validator is derived from the bytes that will be sent, not from the
+	 * modification time and size. A same-size overwrite within the same second
+	 * used to keep the old validator and could answer 304 for changed content.
+	 * xxh128 is used when the PHP build provides it, otherwise sha1.
+	 *
 	 * @param string $file     Source file path.
 	 * @param string $compress Compressed variant path, or empty string.
 	 * @return string
 	 */
 	protected static function etag( $file, $compress ) {
 		$send = '' !== $compress ? $compress : $file;
-		$size = filesize( $send );
-		$size = false === $size ? 0 : (int) $size;
 
-		return '"' . dechex( (int) filemtime( $file ) ) . '-' . dechex( $size ) . ( '' !== $compress ? '-gz' : '' ) . '"';
+		$hash = false;
+		if ( function_exists( 'hash_file' ) && in_array( 'xxh128', hash_algos(), true ) ) {
+			$hash = hash_file( 'xxh128', $send );
+		}
+		if ( ! is_string( $hash ) || '' === $hash ) {
+			$hash = sha1_file( $send );
+		}
+		if ( ! is_string( $hash ) || '' === $hash ) {
+			$size = filesize( $send );
+			$size = false === $size ? 0 : (int) $size;
+			$hash = dechex( (int) filemtime( $send ) ) . '-' . dechex( $size );
+		}
+
+		return '"' . $hash . ( '' !== $compress ? '-gz' : '' ) . '"';
 	}
 
 	/**

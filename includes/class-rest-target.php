@@ -221,8 +221,10 @@ class AOUWAL_REST_Target {
 	 * @return array|WP_Error
 	 */
 	protected static function send( $body, $content_type ) {
-		$url = (string) self::setting( 'url', '' );
-		if ( ! self::url_allowed( $url ) ) {
+		$url     = (string) self::setting( 'url', '' );
+		$private = (bool) self::setting( 'private', 0 );
+		$target  = self::url_target( $url );
+		if ( false === $target ) {
 			return new WP_Error( 'aouwal_rest_safety', __( 'The endpoint failed the outbound URL safety check.', 'aouwal-static-site-export' ) );
 		}
 		$method  = 'PUT' === self::setting( 'method', 'POST' ) ? 'PUT' : 'POST';
@@ -244,9 +246,15 @@ class AOUWAL_REST_Target {
 
 		$response = null;
 		for ( $attempt = 0; $attempt <= $tries; $attempt++ ) {
-			$pin = AOUWAL_Network::pin_curl( $url, (bool) self::setting( 'private', 0 ) );
+			$pin = AOUWAL_Network::pin_curl( $url, $private, $target );
 			if ( is_wp_error( $pin ) ) {
 				return $pin;
+			}
+			if ( null === $pin && ! AOUWAL_Network::is_loopback_target( $target ) ) {
+				return new WP_Error(
+					'aouwal_rest_pin',
+					__( 'The endpoint cannot be pinned to its validated IP because the cURL extension is unavailable. The request was not sent.', 'aouwal-static-site-export' )
+				);
 			}
 			if ( $pin ) {
 				add_action( 'http_api_curl', $pin, 10, 3 );
@@ -499,6 +507,12 @@ class AOUWAL_REST_Target {
 			$available = self::memory_available();
 		}
 		if ( $available <= 0 ) {
+			// PHP reports -1 for an unlimited memory_limit, but the container or
+			// host still has a ceiling. Use a conservative budget so the
+			// estimate is enforced instead of skipped.
+			$available = (int) apply_filters( 'aouwal_manifest_unlimited_memory_budget', 256 * MB_IN_BYTES );
+		}
+		if ( $available <= 0 ) {
 			return true;
 		}
 
@@ -555,6 +569,16 @@ class AOUWAL_REST_Target {
 	 * @return bool
 	 */
 	public static function url_allowed( $url ) {
+		return false !== self::url_target( $url );
+	}
+
+	/**
+	 * Resolve the endpoint to the validated address that must be pinned.
+	 *
+	 * @param string $url URL.
+	 * @return array{ip:string,host:string,port:int}|false
+	 */
+	protected static function url_target( $url ) {
 		$parts = wp_parse_url( $url );
 		if ( ! is_array( $parts ) || empty( $parts['scheme'] ) || empty( $parts['host'] ) ) {
 			return false;
@@ -566,43 +590,14 @@ class AOUWAL_REST_Target {
 			return false;
 		}
 
-		$host = strtolower( trim( $parts['host'], '[]' ) );
-		if ( in_array( $host, array( 'localhost', '127.0.0.1', '::1' ), true ) ) {
-			return true;
-		}
-		if ( 'http' === strtolower( $parts['scheme'] ) ) {
-			return false;
-		}
-		if ( self::setting( 'private', 0 ) ) {
-			return true;
-		}
-
-		$ips = array();
-		if ( filter_var( $host, FILTER_VALIDATE_IP ) ) {
-			$ips[] = $host;
-		} else {
-			$records = function_exists( 'dns_get_record' ) ? @dns_get_record( $host, DNS_A | DNS_AAAA ) : array(); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- A failed lookup is handled below.
-			foreach ( (array) $records as $record ) {
-				if ( ! empty( $record['ip'] ) ) {
-					$ips[] = $record['ip'];
-				}
-				if ( ! empty( $record['ipv6'] ) ) {
-					$ips[] = $record['ipv6'];
-				}
-			}
-		}
-
-		if ( empty( $ips ) ) {
+		$host  = strtolower( trim( $parts['host'], '[]' ) );
+		$local = in_array( $host, array( 'localhost', '127.0.0.1', '::1' ), true );
+		if ( 'http' === strtolower( $parts['scheme'] ) && ! $local ) {
 			return false;
 		}
 
-		foreach ( $ips as $ip ) {
-			if ( ! filter_var( $ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE ) ) {
-				return false;
-			}
-		}
-
-		return true;
+		$target = AOUWAL_Network::resolve_target( $url, $local || (bool) self::setting( 'private', 0 ) );
+		return is_wp_error( $target ) ? false : $target;
 	}
 
 	/**
