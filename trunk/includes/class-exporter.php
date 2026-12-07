@@ -236,24 +236,143 @@ class AOUWAL_Exporter {
 	}
 
 	/**
+	 * Drop cached copies of the export lock.
+	 *
+	 * The lock option is not autoloaded, so a request that read it while it was
+	 * missing keeps a "notoptions" entry. Another request can create the lock
+	 * in between, and the stale entry would make the heartbeat believe the lock
+	 * is gone.
+	 *
+	 * @return void
+	 */
+	protected function forget_lock_cache() {
+		wp_cache_delete( self::LOCK_OPTION, 'options' );
+		wp_cache_delete( 'notoptions', 'options' );
+		wp_cache_delete( 'alloptions', 'options' );
+	}
+
+	/**
 	 * Current export lock, if it is not stale.
 	 *
 	 * @return array{job_id:string,time:int,pid:int}|null
 	 */
 	public function lock_info() {
+		$this->forget_lock_cache();
 		$lock = get_option( self::LOCK_OPTION, array() );
 		if ( ! is_array( $lock ) || empty( $lock['time'] ) ) {
 			return null;
 		}
 		if ( ( time() - (int) $lock['time'] ) > self::LOCK_STALE ) {
-			delete_option( self::LOCK_OPTION );
-			return null;
+			// Delete only the stale value that was just read. An unconditional
+			// delete could remove a fresh lock another request acquired in
+			// between, which would let two exports run at once.
+			if ( $this->delete_lock_if( $lock ) ) {
+				return null;
+			}
+
+			$lock = get_option( self::LOCK_OPTION, array() );
+			if ( ! is_array( $lock ) || empty( $lock['time'] ) || ( time() - (int) $lock['time'] ) > self::LOCK_STALE ) {
+				return null;
+			}
 		}
 		return array(
 			'job_id' => isset( $lock['job_id'] ) ? (string) $lock['job_id'] : '',
 			'time'   => (int) $lock['time'],
 			'pid'    => isset( $lock['pid'] ) ? (int) $lock['pid'] : 0,
 		);
+	}
+
+	/**
+	 * Replace the lock only while it still holds an expected value.
+	 *
+	 * @param array $expected Value that was read before this call.
+	 * @param array $data     New lock value.
+	 * @return bool True when this request won the compare-and-swap.
+	 */
+	protected function update_lock_if( array $expected, array $data ) {
+		global $wpdb;
+		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Core options table; values are prepared.
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.NotPrepared,PluginCheck.Security.DirectDB.UnescapedDBParameter -- Atomic lock compare-and-swap on the options table; values are prepared.
+		$updated = $wpdb->query(
+			$wpdb->prepare(
+				"UPDATE {$wpdb->options} SET option_value = %s WHERE option_name = %s AND option_value = %s",
+				maybe_serialize( $data ),
+				self::LOCK_OPTION,
+				maybe_serialize( $expected )
+			)
+		);
+		// phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		wp_cache_delete( self::LOCK_OPTION, 'options' );
+		wp_cache_delete( 'alloptions', 'options' );
+
+		if ( 1 === (int) $updated ) {
+			return true;
+		}
+
+		// An UPDATE that writes the same value reports 0 affected rows. Treat
+		// that as success when the stored value is already the intended one.
+		$current = get_option( self::LOCK_OPTION, array() );
+		return is_array( $current ) && maybe_serialize( $current ) === maybe_serialize( $data );
+	}
+
+	/**
+	 * Delete the lock only while it still holds an expected value.
+	 *
+	 * @param array $expected Value that was read before this call.
+	 * @return bool True when this request deleted it.
+	 */
+	protected function delete_lock_if( array $expected ) {
+		global $wpdb;
+		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Core options table; values are prepared.
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.NotPrepared,PluginCheck.Security.DirectDB.UnescapedDBParameter -- Atomic lock compare-and-delete on the options table; values are prepared.
+		$deleted = $wpdb->query(
+			$wpdb->prepare(
+				"DELETE FROM {$wpdb->options} WHERE option_name = %s AND option_value = %s",
+				self::LOCK_OPTION,
+				maybe_serialize( $expected )
+			)
+		);
+		// phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		wp_cache_delete( self::LOCK_OPTION, 'options' );
+		wp_cache_delete( 'alloptions', 'options' );
+
+		if ( 1 === (int) $deleted ) {
+			return true;
+		}
+
+		// The row may already be gone because another request released it.
+		// That is success; a different value means the lock moved on.
+		return false === get_option( self::LOCK_OPTION, false );
+	}
+
+	/**
+	 * Create the lock only when no row exists.
+	 *
+	 * Core add_option() uses INSERT ... ON DUPLICATE KEY UPDATE, so two
+	 * concurrent requests can both "add" the same option and the second one
+	 * overwrites the first lock. A plain INSERT fails on the unique
+	 * option_name key, which gives exactly one winner.
+	 *
+	 * @param array $data Lock value.
+	 * @return bool True when this request created the row.
+	 */
+	protected function create_lock( array $data ) {
+		global $wpdb;
+		$suppress = $wpdb->suppress_errors( true );
+		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Core options table; values are prepared.
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.NotPrepared,PluginCheck.Security.DirectDB.UnescapedDBParameter -- Atomic lock insert on the options table; values are prepared.
+		$inserted = $wpdb->query(
+			$wpdb->prepare(
+				"INSERT INTO {$wpdb->options} (option_name, option_value, autoload) VALUES (%s, %s, 'no')",
+				self::LOCK_OPTION,
+				maybe_serialize( $data )
+			)
+		);
+		// phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		$wpdb->suppress_errors( $suppress );
+		$this->forget_lock_cache();
+
+		return 1 === (int) $inserted;
 	}
 
 	/**
@@ -272,12 +391,14 @@ class AOUWAL_Exporter {
 			'pid'    => $this->process_id(),
 		);
 
-		// add_option() is atomic at the database level: exactly one concurrent
-		// request can create the option. It fails when a lock already exists.
-		if ( add_option( self::LOCK_OPTION, $data, '', 'no' ) ) {
+		// add_option() is not atomic on modern WordPress: it uses INSERT ...
+		// ON DUPLICATE KEY UPDATE and overwrites an existing lock. A plain
+		// INSERT fails on the unique option_name key instead.
+		if ( $this->create_lock( $data ) ) {
 			return true;
 		}
 
+		$this->forget_lock_cache();
 		$current = get_option( self::LOCK_OPTION, array() );
 		$stale   = ! is_array( $current ) || empty( $current['time'] ) || ( time() - (int) $current['time'] ) > self::LOCK_STALE;
 
@@ -288,22 +409,7 @@ class AOUWAL_Exporter {
 		// Take over a stale lock, or refresh this job's own lock, only when the
 		// stored value is still the one just read. A conditional UPDATE closes
 		// the read-then-write window between two starting requests.
-		global $wpdb;
-		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Core options table; values are prepared.
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.NotPrepared,PluginCheck.Security.DirectDB.UnescapedDBParameter -- Atomic lock compare-and-swap on the options table; values are prepared.
-		$updated = $wpdb->query(
-			$wpdb->prepare(
-				"UPDATE {$wpdb->options} SET option_value = %s WHERE option_name = %s AND option_value = %s",
-				maybe_serialize( $data ),
-				self::LOCK_OPTION,
-				maybe_serialize( $current )
-			)
-		);
-		// phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-		wp_cache_delete( self::LOCK_OPTION, 'options' );
-		wp_cache_delete( 'alloptions', 'options' );
-
-		if ( 1 === (int) $updated ) {
+		if ( $this->update_lock_if( is_array( $current ) ? $current : array(), $data ) ) {
 			return true;
 		}
 
@@ -311,6 +417,13 @@ class AOUWAL_Exporter {
 		if ( is_array( $again ) && isset( $again['job_id'] ) && (string) $again['job_id'] === (string) $job_id ) {
 			return true;
 		}
+
+		// The lock disappeared between the read and the swap (another request
+		// released a stale lock). Try to create it once more before failing.
+		if ( empty( $again ) && $this->create_lock( $data ) ) {
+			return true;
+		}
+
 		return $this->lock_error( is_array( $again ) ? $again : array() );
 	}
 
@@ -347,36 +460,84 @@ class AOUWAL_Exporter {
 	/**
 	 * Refresh the lock timestamp while a crawl is making progress.
 	 *
+	 * The write is conditional on the lock still holding the value that was
+	 * read. If another request took the lock over, this returns false and the
+	 * caller must stop instead of continuing a second crawl.
+	 *
 	 * @param string $job_id Job ID.
-	 * @return void
+	 * @return bool True when the lock still belongs to this job.
 	 */
 	protected function heartbeat_lock( $job_id ) {
 		$lock = $this->lock_info();
-		if ( $lock && $lock['job_id'] === (string) $job_id ) {
-			update_option(
-				self::LOCK_OPTION,
-				array(
-					'job_id' => (string) $job_id,
-					'time'   => time(),
-					'pid'    => $this->process_id(),
-				),
-				false
-			);
+		if ( ! $lock || $lock['job_id'] !== (string) $job_id ) {
+			return false;
 		}
+
+		return $this->update_lock_if(
+			$lock,
+			array(
+				'job_id' => (string) $job_id,
+				'time'   => time(),
+				'pid'    => $this->process_id(),
+			)
+		);
+	}
+
+	/**
+	 * Keep the lock for this job, or prove that it cannot be kept.
+	 *
+	 * A batch or finalize request must own the lock before it writes anything.
+	 * When the heartbeat fails because the row is missing or stale, trying to
+	 * acquire again restores ownership without stealing a fresh lock from
+	 * another job. A fresh lock owned by a different job still refuses.
+	 *
+	 * @param string $job_id Job ID.
+	 * @return bool True when this request owns the lock.
+	 */
+	protected function ensure_lock( $job_id ) {
+		if ( $this->heartbeat_lock( $job_id ) ) {
+			return true;
+		}
+
+		$lock = $this->acquire_lock( $job_id );
+		return ! is_wp_error( $lock );
 	}
 
 	/**
 	 * Release the lock, optionally only when it belongs to this job.
 	 *
+	 * The delete is conditional on the value that was read, so a lock acquired
+	 * by another request between the read and the delete is left alone.
+	 *
 	 * @param string $job_id Job ID, or an empty string to force release.
-	 * @return void
+	 * @return bool True when the lock is gone or belonged to another job.
 	 */
 	public function release_lock( $job_id = '' ) {
+		$this->forget_lock_cache();
 		$lock = get_option( self::LOCK_OPTION, array() );
-		if ( '' !== $job_id && is_array( $lock ) && isset( $lock['job_id'] ) && (string) $lock['job_id'] !== (string) $job_id ) {
-			return;
+
+		if ( '' !== $job_id ) {
+			if ( is_array( $lock ) && isset( $lock['job_id'] ) && (string) $lock['job_id'] !== (string) $job_id ) {
+				return false;
+			}
 		}
-		delete_option( self::LOCK_OPTION );
+
+		if ( ! is_array( $lock ) ) {
+			delete_option( self::LOCK_OPTION );
+			return true;
+		}
+
+		if ( $this->delete_lock_if( $lock ) ) {
+			return true;
+		}
+
+		// A concurrent request replaced the lock. Release only if the current
+		// value still belongs to this job, otherwise leave it alone.
+		$current = get_option( self::LOCK_OPTION, array() );
+		if ( ! is_array( $current ) || empty( $current['job_id'] ) ) {
+			return true;
+		}
+		return (string) $current['job_id'] !== (string) $job_id;
 	}
 
 	/*
@@ -524,7 +685,9 @@ class AOUWAL_Exporter {
 			$state['done']   = true;
 			$job['discover'] = $state;
 			$job['phase']    = self::PHASE_CRAWL;
-			$this->save_job( $job );
+			if ( ! $this->save_job_safe( $job_id, $job ) ) {
+				return $this->stopped_result( $job_id );
+			}
 			return array(
 				'done'   => false,
 				'counts' => $this->counts( $job_id ),
@@ -593,7 +756,9 @@ class AOUWAL_Exporter {
 			$job['phase']              = self::PHASE_CRAWL;
 		}
 
-		$this->save_job( $job );
+		if ( ! $this->save_job_safe( $job_id, $job ) ) {
+			return $this->stopped_result( $job_id );
+		}
 
 		return array(
 			'done'     => false,
@@ -693,7 +858,12 @@ class AOUWAL_Exporter {
 			return new WP_Error( 'aouwal_no_job', __( 'Export job not found.', 'aouwal-static-site-export' ) );
 		}
 
-		$this->heartbeat_lock( $job_id );
+		if ( ! $this->ensure_lock( $job_id ) ) {
+			return new WP_Error(
+				'aouwal_export_lock_lost',
+				__( 'This export lost its lock to another request. Reload the Export screen and check the job status before continuing.', 'aouwal-static-site-export' )
+			);
+		}
 
 		// A pause or cancel arrives in a different request. Honour it before
 		// touching the queue, then check again after the batch below.
@@ -752,13 +922,35 @@ class AOUWAL_Exporter {
 			);
 		}
 
-		$log = array();
+		$log       = array();
+		$processed = 0;
+		$last_lock = time();
 		foreach ( $items as $item ) {
+			// A batch can run for minutes when retries and long timeouts are
+			// configured. Refresh ownership while it works, not only at entry.
+			if ( 0 === $processed % 5 || ( time() - $last_lock ) >= 60 ) {
+				if ( ! $this->ensure_lock( $job_id ) ) {
+					return new WP_Error(
+						'aouwal_export_lock_lost',
+						__( 'This export lost its lock to another request. Reload the Export screen and check the job status before continuing.', 'aouwal-static-site-export' )
+					);
+				}
+				$last_lock = time();
+			}
+
 			if ( 'page' === $item->item_type ) {
 				$this->process_page_item( $job_id, $item, $log );
 			} else {
 				$this->process_asset_item( $job_id, $item, $log );
 			}
+			++$processed;
+		}
+
+		if ( ! $this->ensure_lock( $job_id ) ) {
+			return new WP_Error(
+				'aouwal_export_lock_lost',
+				__( 'This export lost its lock to another request. Reload the Export screen and check the job status before continuing.', 'aouwal-static-site-export' )
+			);
 		}
 
 		$this->merge_writer_stats( $job_id );
@@ -770,7 +962,7 @@ class AOUWAL_Exporter {
 		// The jobs option was read earlier in this request, so drop the cached
 		// copy to observe the other request's write. Without this an in-flight
 		// batch could recreate the output that cancel() just deleted.
-		wp_cache_delete( 'alloptions', 'options' );
+		$this->forget_jobs_cache();
 		$raw_jobs = get_option( self::JOBS_OPTION, array() );
 		$fresh    = ( is_array( $raw_jobs ) && isset( $raw_jobs[ $job_id ] ) ) ? (array) $raw_jobs[ $job_id ] : null;
 
@@ -881,9 +1073,23 @@ class AOUWAL_Exporter {
 			$this->writer->reset_stats();
 			$job['finalize']['started'] = true;
 		}
+
+		// ZIP packaging spans many requests. Refresh the lock before the first
+		// finalize write and again before every step, otherwise the lock can go
+		// stale after 20 minutes and a second export can start while this one is
+		// still packing.
+		if ( ! $this->ensure_lock( $job_id ) ) {
+			return new WP_Error(
+				'aouwal_export_lock_lost',
+				__( 'This export lost its lock to another request. Reload the Export screen and check the job status before continuing.', 'aouwal-static-site-export' )
+			);
+		}
+
 		$job['phase']     = self::PHASE_FINALIZE;
 		$job['heartbeat'] = time();
-		$this->save_job( $job );
+		if ( ! $this->save_job_safe( $job_id, $job ) ) {
+			return $this->stopped_result( $job_id );
+		}
 
 		$budget   = max( 1, (int) apply_filters( 'aouwal_finalize_budget', 15, $job_id ) );
 		$deadline = time() + $budget;
@@ -918,6 +1124,13 @@ class AOUWAL_Exporter {
 			$job['finalize'] = $this->finalize_state( $job );
 			if ( ! empty( $job['finalize']['post_done'] ) || self::PHASE_DONE === $job['phase'] ) {
 				break;
+			}
+
+			if ( ! $this->ensure_lock( $job_id ) ) {
+				return new WP_Error(
+					'aouwal_export_lock_lost',
+					__( 'This export lost its lock to another request. Reload the Export screen and check the job status before continuing.', 'aouwal-static-site-export' )
+				);
 			}
 
 			$step = $this->finalize_step( $job_id, $job );
@@ -1017,7 +1230,11 @@ class AOUWAL_Exporter {
 		}
 		$job['finalize']['stage'] = $this->next_finalize_stage( $stage );
 		$job['heartbeat']         = time();
-		$this->save_job( $job );
+		if ( ! $this->save_job_safe( $job_id, $job ) ) {
+			// A pause or cancel landed during this stage. Leave the row alone;
+			// the caller re-reads it and stops.
+			return array( 'continue' => true );
+		}
 
 		return array( 'continue' => true );
 	}
@@ -1029,7 +1246,7 @@ class AOUWAL_Exporter {
 	 * @return string
 	 */
 	protected function next_finalize_stage( $stage ) {
-		$stages = array( '404', 'sitemap', 'robots', 'llms', 'search', 'redirects', 'headers', 'zip', 'post' );
+		$stages = array( '404', 'sitemap', 'robots', 'llms', 'search', 'pagefind', 'redirects', 'headers', 'zip', 'post' );
 		$index  = array_search( $stage, $stages, true );
 		if ( false === $index || ! isset( $stages[ $index + 1 ] ) ) {
 			return 'post';
@@ -1059,8 +1276,19 @@ class AOUWAL_Exporter {
 		}
 
 		if ( 'sitemap' === $stage ) {
-			if ( AOUWAL_Settings::get( 'generate_sitemap' ) && ! $this->writer->write( 'sitemap.xml', $this->build_sitemap( $job_id ) ) ) {
+			if ( ! AOUWAL_Settings::get( 'generate_sitemap' ) ) {
+				return $result;
+			}
+			$sitemap = $this->write_sitemap( $job_id );
+			if ( is_wp_error( $sitemap ) ) {
 				$result['failed'] = 'sitemap.xml';
+			} elseif ( ! empty( $sitemap['index'] ) ) {
+				$result['notice'] = sprintf(
+					/* translators: 1: number of child sitemaps, 2: number of URLs. */
+					__( 'sitemap.xml is an index for %1$s child sitemaps (%2$s URLs).', 'aouwal-static-site-export' ),
+					number_format_i18n( (int) $sitemap['files'] - 1 ),
+					number_format_i18n( (int) $sitemap['urls'] )
+				);
 			}
 			return $result;
 		}
@@ -1123,6 +1351,28 @@ class AOUWAL_Exporter {
 			if ( ! empty( $search['failed'] ) ) {
 				$result['failed'] = implode( ', ', $search['failed'] );
 			}
+			return $result;
+		}
+
+		if ( 'pagefind' === $stage ) {
+			if ( ! AOUWAL_Pagefind::enabled() ) {
+				return $result;
+			}
+			$job              = $this->get_job( $job_id );
+			$output           = isset( $job['output_dir'] ) ? (string) $job['output_dir'] : '';
+			$build            = AOUWAL_Pagefind::build( $output );
+			$result['notice'] = $build['message'];
+			if ( ! empty( $build['ok'] ) ) {
+				// The pages normally carry the widget already. Inject again in
+				// case the binary only became available after the crawl.
+				AOUWAL_Pagefind::inject( $output );
+			} elseif ( ! is_file( untrailingslashit( $output ) . '/pagefind/pagefind-ui.js' ) ) {
+				// No working bundle exists, so dead asset tags must go. A failed
+				// rebuild keeps the previous bundle and its references.
+				AOUWAL_Pagefind::strip_references( $output );
+			}
+			// A missing binary or a failed build never fails the export: the
+			// static site is still complete and usable without search.
 			return $result;
 		}
 
@@ -1383,7 +1633,9 @@ class AOUWAL_Exporter {
 			if ( $failed_external['count'] > 0 ) {
 				$this->refresh_gzip_sidecars( (string) $job['output_dir'] );
 			}
-			$this->save_job( $job );
+			if ( ! $this->save_job_safe( $job_id, $job ) ) {
+				return array( 'continue' => true );
+			}
 			$fin = $this->finalize_state( $job );
 		}
 
@@ -1395,7 +1647,9 @@ class AOUWAL_Exporter {
 			if ( $rewritten > 0 ) {
 				$this->refresh_gzip_sidecars( (string) $job['output_dir'] );
 			}
-			$this->save_job( $job );
+			if ( ! $this->save_job_safe( $job_id, $job ) ) {
+				return array( 'continue' => true );
+			}
 			$fin = $this->finalize_state( $job );
 		}
 
@@ -1410,7 +1664,9 @@ class AOUWAL_Exporter {
 			$job['finalize']['zip_bytes']  = (int) $info['bytes'];
 			$job['finalize']['zip_offset'] = 0;
 			$job['heartbeat']              = time();
-			$this->save_job( $job );
+			if ( ! $this->save_job_safe( $job_id, $job ) ) {
+				return array( 'continue' => true );
+			}
 			return array( 'continue' => true );
 		}
 
@@ -1442,7 +1698,9 @@ class AOUWAL_Exporter {
 			$zip->delete_manifest( $manifest );
 		}
 
-		$this->save_job( $job );
+		if ( ! $this->save_job_safe( $job_id, $job ) ) {
+			return array( 'continue' => true );
+		}
 		return array( 'continue' => true );
 	}
 
@@ -1740,7 +1998,9 @@ class AOUWAL_Exporter {
 		$job['phase']                 = self::PHASE_DONE;
 		$job['notice']                = $notices;
 		$job['finished']              = current_time( 'mysql' );
-		$this->save_job( $job );
+		if ( ! $this->save_job_safe( $job_id, $job ) ) {
+			return $this->stopped_result( $job_id );
+		}
 		delete_option( self::ACTIVE_OPTION );
 
 		$deploy = array();
@@ -1754,7 +2014,7 @@ class AOUWAL_Exporter {
 				$stored = $this->get_job( $job_id );
 				if ( $stored ) {
 					$stored['notice'] = $notices;
-					$this->save_job( $stored );
+					$this->save_job_safe( $job_id, $stored );
 				}
 				// An automatic deployment is a publication like any other: it
 				// has to reach the history, which is also what tells the deploy
@@ -1813,7 +2073,7 @@ class AOUWAL_Exporter {
 			$stats[ $key ] = ( isset( $stats[ $key ] ) ? (int) $stats[ $key ] : 0 ) + ( isset( $delta[ $key ] ) ? (int) $delta[ $key ] : 0 );
 		}
 		$job['stats'] = $stats;
-		$this->save_job( $job );
+		$this->save_job_safe( $job_id, $job );
 		$this->writer->reset_stats();
 	}
 
@@ -1860,7 +2120,7 @@ class AOUWAL_Exporter {
 		}
 
 		$job['stats'] = $stats;
-		$this->save_job( $job );
+		$this->save_job_safe( $job_id, $job );
 		AOUWAL_Image_Optimizer::reset_stats();
 	}
 
@@ -2397,7 +2657,17 @@ class AOUWAL_Exporter {
 			$job['paused_phase'] = $job['phase'];
 			$job['phase']        = self::PHASE_PAUSED;
 			$job['paused_at']    = current_time( 'mysql' );
-			$this->save_job( $job );
+			if ( ! $this->save_job_safe( $job_id, $job ) ) {
+				// A cancel landed between the read above and this write.
+				// Never turn a cancelled job into a resumable one.
+				$this->release_lock( $job_id );
+				$this->forget_jobs_cache();
+				$fresh = $this->get_job( $job_id );
+				if ( $fresh && self::PHASE_CANCELLED === $fresh['phase'] ) {
+					return new WP_Error( 'aouwal_job_cancelled', __( 'This export was cancelled. Start a new export.', 'aouwal-static-site-export' ) );
+				}
+				return new WP_Error( 'aouwal_job_changed', __( 'The export changed while this request was running. Reload the Export screen and try again.', 'aouwal-static-site-export' ) );
+			}
 		}
 
 		$this->release_lock( $job_id );
@@ -2443,7 +2713,16 @@ class AOUWAL_Exporter {
 			}
 			$job['phase'] = $resume;
 			unset( $job['paused_at'], $job['paused_phase'] );
-			$this->save_job( $job );
+			if ( ! $this->save_job_safe( $job_id, $job, true ) ) {
+				// A cancel landed between the read above and this write.
+				$this->release_lock( $job_id );
+				$this->forget_jobs_cache();
+				$fresh = $this->get_job( $job_id );
+				if ( $fresh && self::PHASE_CANCELLED === $fresh['phase'] ) {
+					return new WP_Error( 'aouwal_job_cancelled', __( 'This export was cancelled. Start a new export.', 'aouwal-static-site-export' ) );
+				}
+				return new WP_Error( 'aouwal_job_changed', __( 'The export changed while this request was running. Reload the Export screen and try again.', 'aouwal-static-site-export' ) );
+			}
 		}
 
 		$counts = $this->counts( $job_id );
@@ -3243,11 +3522,105 @@ class AOUWAL_Exporter {
 			// phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 			wp_cache_delete( self::JOBS_OPTION, 'options' );
 			wp_cache_delete( 'alloptions', 'options' );
-			return 1 === (int) $updated;
+
+			if ( 1 === (int) $updated ) {
+				return true;
+			}
+
+			// MySQL reports 0 affected rows when the new value is identical to
+			// the stored one. That is still a successful write, so compare the
+			// values instead of reporting a lost race.
+			$current = get_option( self::JOBS_OPTION, array() );
+			return is_array( $current ) && maybe_serialize( $current ) === maybe_serialize( $jobs );
 		}
 
 		update_option( self::JOBS_OPTION, $jobs );
 		return true;
+	}
+
+	/**
+	 * Save a job unless a pause or cancel landed while the step was running.
+	 *
+	 * Finalize steps span several requests and read the job at the start. An
+	 * unconditional write at the end would put a stopped job back into crawl
+	 * or finalize and lose the stop. This re-reads the row, refuses to
+	 * overwrite a stopped phase, and writes with a compare-and-swap so a
+	 * concurrent stop is never replaced.
+	 *
+	 * Cancel is terminal: no later write may turn a cancelled job back into a
+	 * pause or an active phase. A pause is resumable, so callers that
+	 * intentionally resume pass $allow_resume.
+	 *
+	 * @param string $job_id       Job ID.
+	 * @param array  $job          Job data.
+	 * @param bool   $allow_resume Allow a paused job to become active again.
+	 * @return bool True when the row was written.
+	 */
+	protected function save_job_safe( $job_id, array $job, $allow_resume = false ) {
+		$this->forget_jobs_cache();
+		$raw = get_option( self::JOBS_OPTION, array() );
+		if ( ! is_array( $raw ) || ! isset( $raw[ $job_id ] ) ) {
+			return false;
+		}
+
+		$current = (array) $raw[ $job_id ];
+		$stopped = array( self::PHASE_PAUSED, self::PHASE_CANCELLED );
+		$now     = isset( $current['phase'] ) ? (string) $current['phase'] : '';
+		$next    = isset( $job['phase'] ) ? (string) $job['phase'] : '';
+
+		if ( self::PHASE_CANCELLED === $now && self::PHASE_CANCELLED !== $next ) {
+			return false;
+		}
+
+		if ( ! $allow_resume && in_array( $now, $stopped, true ) && ! in_array( $next, $stopped, true ) ) {
+			return false;
+		}
+
+		return $this->save_job( $job, maybe_serialize( $raw ) );
+	}
+
+	/**
+	 * Drop the cached jobs option before a cross-request re-read.
+	 *
+	 * The option is stored with autoload off, so get_option() also keeps a
+	 * per-option cache entry that deleting alloptions does not touch. A
+	 * long-running request that read the option before a pause or cancel
+	 * would otherwise compare against its own stale copy.
+	 *
+	 * @return void
+	 */
+	protected function forget_jobs_cache() {
+		wp_cache_delete( self::JOBS_OPTION, 'options' );
+		wp_cache_delete( 'alloptions', 'options' );
+	}
+
+	/**
+	 * Result for a finalize step that lost to a pause or cancel.
+	 *
+	 * @param string $job_id Job ID.
+	 * @return array
+	 */
+	protected function stopped_result( $job_id ) {
+		$this->forget_jobs_cache();
+		$fresh = $this->get_job( $job_id );
+		if ( $fresh && self::PHASE_CANCELLED === $fresh['phase'] ) {
+			$counts = $this->counts( $job_id );
+			$this->cleanup_output( $fresh );
+			$this->delete_queue( $job_id );
+			$this->release_lock( $job_id );
+			return array(
+				'done'      => true,
+				'cancelled' => true,
+				'counts'    => $counts,
+			);
+		}
+
+		$this->release_lock( $job_id );
+		return array(
+			'done'   => false,
+			'paused' => true,
+			'counts' => $this->counts( $job_id ),
+		);
 	}
 
 	/**
@@ -3697,8 +4070,13 @@ class AOUWAL_Exporter {
 			. '<h1>' . esc_html__( 'Page not found', 'aouwal-static-site-export' ) . '</h1>'
 			. '<p>' . esc_html__( 'The page you are looking for does not exist or has moved.', 'aouwal-static-site-export' ) . '</p>'
 			. '<a href="./">'
-			/* translators: %s: site name. */
-			. esc_html( sprintf( __( 'Back to %s', 'aouwal-static-site-export' ), $name ) )
+			. esc_html(
+				sprintf(
+					/* translators: %s: site name. */
+					__( 'Back to %s', 'aouwal-static-site-export' ),
+					$name
+				)
+			)
 			. '</a></main></body></html>';
 
 		if ( AOUWAL_Brand::should_include() ) {
@@ -3738,7 +4116,15 @@ class AOUWAL_Exporter {
 	 * @return string
 	 */
 	protected function add_404_base( $html ) {
-		if ( preg_match( '/<base\b/i', (string) $html ) ) {
+		$html = (string) $html;
+
+		// Keep the 404 page out of the Pagefind index without changing how the
+		// page renders.
+		if ( AOUWAL_Pagefind::enabled() && false === stripos( $html, 'data-pagefind-ignore' ) ) {
+			$html = (string) preg_replace( '/<body\b/i', '<body data-pagefind-ignore', $html, 1 );
+		}
+
+		if ( preg_match( '/<base\b/i', $html ) ) {
 			return $html;
 		}
 
@@ -3809,21 +4195,20 @@ class AOUWAL_Exporter {
 	}
 
 	/**
-	 * Build sitemap.xml.
+	 * Write sitemap.xml, splitting into child sitemaps at protocol limits.
+	 *
+	 * A single sitemap is kept while the export fits in 50,000 URLs and 50 MB
+	 * uncompressed. Larger exports get sitemap-1.xml, sitemap-2.xml and so on,
+	 * and sitemap.xml becomes a sitemapindex. Rows are read in bounded batches
+	 * and each child is written before the next one is built, so memory does
+	 * not grow with the site.
 	 *
 	 * @param string $job_id Job ID.
-	 * @return string
+	 * @return array{files:int,urls:int,index:bool}|WP_Error
 	 */
-	protected function build_sitemap( $job_id ) {
+	protected function write_sitemap( $job_id ) {
 		global $wpdb;
 		$table = $this->table();
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,PluginCheck.Security.DirectDB.UnescapedDBParameter -- Custom job-queue table ($wpdb->prefix + static name); one-shot export read. Values are prepared.
-		$rows = $wpdb->get_results(
-			$wpdb->prepare(
-				"SELECT source_url, fingerprint FROM {$table} WHERE job_id = %s AND item_type = 'page' AND status IN ('done','skipped')", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-				$job_id
-			)
-		);
 
 		$public = AOUWAL_Settings::get( 'public_url' );
 		$public = $public ? untrailingslashit( $public ) : untrailingslashit( home_url() );
@@ -3835,56 +4220,243 @@ class AOUWAL_Exporter {
 			? $wp_rewrite->pagination_base
 			: 'page';
 
-		$urls       = array();
 		$home_path  = (string) wp_parse_url( home_url( '/' ), PHP_URL_PATH );
 		$posts_page = (int) get_option( 'page_for_posts' );
 		$posts_path = $posts_page ? (string) wp_parse_url( get_permalink( $posts_page ), PHP_URL_PATH ) : '';
 		$newest     = $this->sitemap_newest();
 
-		foreach ( (array) $rows as $row ) {
-			if ( preg_match( '~[?&]feed=~i', $row->source_url ) ) {
-				continue;
+		$max_urls  = max( 1, (int) apply_filters( 'aouwal_sitemap_max_urls', 50000, $job_id ) );
+		$max_bytes = max( 1024, (int) apply_filters( 'aouwal_sitemap_max_bytes', 50 * MB_IN_BYTES, $job_id ) );
+
+		$this->delete_sitemap_children();
+
+		$children = array();
+		$buffer   = array();
+		$overhead = strlen( $this->sitemap_urlset( array() ) );
+		$bytes    = $overhead;
+		$seen     = array();
+		$total    = 0;
+		$cursor   = 0;
+
+		$flush = function () use ( &$buffer, &$bytes, &$children, &$seen, $overhead ) {
+			if ( empty( $buffer ) ) {
+				return true;
 			}
-			$full = (string) wp_parse_url( $row->source_url, PHP_URL_PATH );
-			$path = $full;
-			if ( '' !== $base ) {
-				$path = AOUWAL_Writer::strip_path_base( $path, $base );
+			$index = count( $children ) + 1;
+			$file  = 'sitemap-' . $index . '.xml';
+			if ( ! $this->writer->write( $file, $this->sitemap_urlset( $buffer ) ) ) {
+				return false;
 			}
-			$path = '/' . ltrim( $path, '/' );
-			if ( preg_match( '~/feed/?$~', $path ) || preg_match( '~\.(?:xml|json|txt)$~i', $path ) ) {
-				continue;
-			}
-			// Discovered archive pagination (1.4.0) is crawlable but stays out
-			// of the sitemap, matching WordPress core sitemap behavior.
-			if ( preg_match( '~/' . preg_quote( $pagination_base, '~' ) . '/\d+/?$~', $path ) ) {
-				continue;
-			}
-			$lastmod = $this->fingerprint_date( isset( $row->fingerprint ) ? (string) $row->fingerprint : '' );
-			if ( '' === $lastmod && ( $full === $home_path || ( '' !== $posts_path && $full === $posts_path ) ) ) {
-				$lastmod = $newest;
+			$children[ $file ] = $this->sitemap_lastmod( $buffer );
+			$buffer            = array();
+			$bytes             = $overhead;
+			// Deduplicate inside one child only, so the map is bounded by the
+			// child limit instead of the whole site. A URL that appears in two
+			// query variants across a file boundary stays in both files, which
+			// the protocol allows.
+			$seen = array();
+			return true;
+		};
+
+		do {
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,PluginCheck.Security.DirectDB.UnescapedDBParameter -- Custom job-queue table; bounded chunk, values prepared.
+			$rows = $wpdb->get_results(
+				$wpdb->prepare(
+					"SELECT id, source_url, fingerprint FROM {$table} WHERE job_id = %s AND item_type = 'page' AND status IN ('done','skipped') AND id > %d ORDER BY id ASC LIMIT 2000", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+					$job_id,
+					$cursor
+				)
+			);
+
+			foreach ( (array) $rows as $row ) {
+				$cursor = (int) $row->id;
+				$entry  = $this->sitemap_entry( $row, $public, $base, $pagination_base, $home_path, $posts_path, $newest );
+				if ( null === $entry || isset( $seen[ $entry['loc'] ] ) ) {
+					continue;
+				}
+				$seen[ $entry['loc'] ] = true;
+
+				$line = $this->sitemap_url_xml( $entry );
+				$len  = strlen( $line );
+				if ( ! empty( $buffer ) && ( count( $buffer ) >= $max_urls || ( $bytes + $len ) > $max_bytes ) ) {
+					if ( ! $flush() ) {
+						return new WP_Error( 'aouwal_sitemap', __( 'Could not write a sitemap file.', 'aouwal-static-site-export' ) );
+					}
+				}
+
+				$buffer[] = $entry;
+				$bytes   += $len;
+				++$total;
 			}
 
-			$url = $public . $path;
-			if ( ! isset( $urls[ $url ] ) || strcmp( $lastmod, $urls[ $url ] ) > 0 ) {
-				$urls[ $url ] = $lastmod;
+			$got = count( (array) $rows );
+		} while ( 2000 === $got );
+
+		if ( ! $flush() ) {
+			return new WP_Error( 'aouwal_sitemap', __( 'Could not write a sitemap file.', 'aouwal-static-site-export' ) );
+		}
+
+		if ( empty( $children ) ) {
+			if ( ! $this->writer->write( 'sitemap.xml', $this->sitemap_urlset( array() ) ) ) {
+				return new WP_Error( 'aouwal_sitemap', __( 'Could not write sitemap.xml.', 'aouwal-static-site-export' ) );
 			}
+			return array(
+				'files' => 1,
+				'urls'  => 0,
+				'index' => false,
+			);
+		}
+
+		if ( 1 === count( $children ) ) {
+			$file = (string) array_key_first( $children );
+			$fs   = AOUWAL_Writer::filesystem_instance();
+			$body = $fs ? $fs->get_contents( $this->writer->abs_path( $file ) ) : false;
+			if ( ! is_string( $body ) || ! $this->writer->write( 'sitemap.xml', $body ) ) {
+				return new WP_Error( 'aouwal_sitemap', __( 'Could not write sitemap.xml.', 'aouwal-static-site-export' ) );
+			}
+			$this->writer->delete_local( $file );
+			return array(
+				'files' => 1,
+				'urls'  => $total,
+				'index' => false,
+			);
 		}
 
 		$xml = '<?xml version="1.0" encoding="UTF-8"?>' . "\n";
 		if ( AOUWAL_Brand::should_include() ) {
 			$xml .= AOUWAL_Brand::xml_comment() . "\n";
 		}
-		$xml .= '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' . "\n";
-		foreach ( $urls as $u => $lastmod ) {
-			$xml .= "\t<url><loc>" . esc_url( $u ) . '</loc>';
+		$xml .= '<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' . "\n";
+		foreach ( $children as $file => $lastmod ) {
+			$xml .= "\t<sitemap><loc>" . esc_url( $public . '/' . $file ) . '</loc>';
 			if ( '' !== $lastmod ) {
 				$xml .= '<lastmod>' . esc_html( $lastmod ) . '</lastmod>';
 			}
-			$xml .= "</url>\n";
+			$xml .= "</sitemap>\n";
 		}
-		$xml .= '</urlset>' . "\n";
+		$xml .= '</sitemapindex>' . "\n";
 
-		return $xml;
+		if ( ! $this->writer->write( 'sitemap.xml', $xml ) ) {
+			return new WP_Error( 'aouwal_sitemap', __( 'Could not write sitemap.xml.', 'aouwal-static-site-export' ) );
+		}
+
+		return array(
+			'files' => count( $children ) + 1,
+			'urls'  => $total,
+			'index' => true,
+		);
+	}
+
+	/**
+	 * One sitemap URL entry, or null when the row is excluded.
+	 *
+	 * @param object $row             Queue row.
+	 * @param string $public_base     Public base URL.
+	 * @param string $base            Site path prefix.
+	 * @param string $pagination_base Pagination slug.
+	 * @param string $home_path       Home path.
+	 * @param string $posts_path      Posts page path.
+	 * @param string $newest          Newest modification date.
+	 * @return array{loc:string,lastmod:string}|null
+	 */
+	protected function sitemap_entry( $row, $public_base, $base, $pagination_base, $home_path, $posts_path, $newest ) {
+		if ( preg_match( '~[?&]feed=~i', (string) $row->source_url ) ) {
+			return null;
+		}
+
+		$full = (string) wp_parse_url( $row->source_url, PHP_URL_PATH );
+		$path = $full;
+		if ( '' !== $base ) {
+			$path = AOUWAL_Writer::strip_path_base( $path, $base );
+		}
+		$path = '/' . ltrim( $path, '/' );
+		if ( preg_match( '~/feed/?$~', $path ) || preg_match( '~\.(?:xml|json|txt)$~i', $path ) ) {
+			return null;
+		}
+		if ( preg_match( '~/' . preg_quote( $pagination_base, '~' ) . '/\d+/?$~', $path ) ) {
+			return null;
+		}
+
+		$lastmod = $this->fingerprint_date( isset( $row->fingerprint ) ? (string) $row->fingerprint : '' );
+		if ( '' === $lastmod && ( $full === $home_path || ( '' !== $posts_path && $full === $posts_path ) ) ) {
+			$lastmod = $newest;
+		}
+
+		return array(
+			'loc'     => $public_base . $path,
+			'lastmod' => $lastmod,
+		);
+	}
+
+	/**
+	 * XML for one sitemap URL entry.
+	 *
+	 * @param array{loc:string,lastmod:string} $entry Entry.
+	 * @return string
+	 */
+	protected function sitemap_url_xml( array $entry ) {
+		$xml = "\t<url><loc>" . esc_url( $entry['loc'] ) . '</loc>';
+		if ( '' !== $entry['lastmod'] ) {
+			$xml .= '<lastmod>' . esc_html( $entry['lastmod'] ) . '</lastmod>';
+		}
+		return $xml . "</url>\n";
+	}
+
+	/**
+	 * Complete urlset document for a bounded list of entries.
+	 *
+	 * @param array[] $entries Entries.
+	 * @return string
+	 */
+	protected function sitemap_urlset( array $entries ) {
+		$xml = '<?xml version="1.0" encoding="UTF-8"?>' . "\n";
+		if ( AOUWAL_Brand::should_include() ) {
+			$xml .= AOUWAL_Brand::xml_comment() . "\n";
+		}
+		$xml .= '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' . "\n";
+		foreach ( $entries as $entry ) {
+			$xml .= $this->sitemap_url_xml( $entry );
+		}
+		return $xml . '</urlset>' . "\n";
+	}
+
+	/**
+	 * Newest lastmod in a chunk, for the sitemap index entry.
+	 *
+	 * @param array[] $entries Entries.
+	 * @return string
+	 */
+	protected function sitemap_lastmod( array $entries ) {
+		$newest = '';
+		foreach ( $entries as $entry ) {
+			if ( '' !== $entry['lastmod'] && strcmp( $entry['lastmod'], $newest ) > 0 ) {
+				$newest = $entry['lastmod'];
+			}
+		}
+		return $newest;
+	}
+
+	/**
+	 * Remove child sitemaps from a previous export in this folder.
+	 *
+	 * @return void
+	 */
+	protected function delete_sitemap_children() {
+		$fs = AOUWAL_Writer::filesystem_instance();
+		if ( ! $fs ) {
+			return;
+		}
+
+		$list = $fs->dirlist( $this->writer->abs_path( '' ) );
+		if ( ! is_array( $list ) ) {
+			return;
+		}
+
+		foreach ( array_keys( $list ) as $name ) {
+			if ( preg_match( '~^sitemap-\d+\.xml$~', (string) $name ) ) {
+				$this->writer->delete_local( (string) $name );
+			}
+		}
 	}
 
 	/**

@@ -4,7 +4,7 @@ Tags: static site generator, static html, cloudflare pages, jamstack, netlify
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 2.2.0
+Stable tag: 2.3.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -62,6 +62,7 @@ You keep WordPress as the editing tool and publish the result as a static site.
 * **Scheduled exports**: Publish-triggered, hourly, twice daily, daily or every 1-168 hours.
 * **Static mode**: Serves the last export from WordPress, with a maximum age.
 * **Static search**: Optional offline search index with a local dependency-free script and a search box injected into exported pages.
+* **Pagefind search**: Optional Pagefind integration for a smaller, compressed index. The plugin runs the binary against the finished export and injects the Pagefind UI; the binary is not bundled.
 * **Staging and production**: Two profiles for the public URL, crawl origin, network, auth, Static mode and deployment targets, with a single active-environment switch and a promote step that copies a staging build to production without crawling.
 * **Pause, resume, cancel**: Stops and continues a crawl without losing finished pages.
 * **WP-CLI**: Full automation of export, history and deployment.
@@ -214,7 +215,7 @@ Yes. Deploy > Webhooks sends signed JSON for export and deployment events with a
 
 = What happens to search, comments and failed pages? =
 
-Search forms and native comments are removed by default. Static search is opt-in: it builds search-index.json from exported pages and injects a local script and search box, so search works offline. The index respects URL rules and post types and stops at a size cap. Comments can be replaced with Disqus, Giscus, utterances, Isso or custom code. A failed page or asset is reported in the crawl health report with its URL and reason; Retry failed re-queues only those items.
+Search forms and native comments are removed by default. Static search is opt-in: it builds search-index.json from exported pages and injects a local script and search box, so search works offline. The index respects URL rules and post types and stops at a size cap. Pagefind is the alternative: install the binary, select Pagefind in Settings, and the export runs it to build a smaller compressed index with its own UI. The two engines are mutually exclusive, and a missing Pagefind binary never fails the export. Comments can be replaced with Disqus, Giscus, utterances, Isso or custom code. A failed page or asset is reported in the crawl health report with its URL and reason; Retry failed re-queues only those items.
 
 
 = Can I pause, resume or retry an export? =
@@ -237,67 +238,26 @@ Yes. Pause keeps the queue and finished files, Resume continues from the same jo
 
 == Changelog ==
 
+= 2.3.0 =
+
+* New: optional Pagefind search. Install the Pagefind binary, select Pagefind in Settings > Cleanup & output > Search, and the export runs it against the finished pages to build a compressed local index with its own UI. The built-in JSON index and Pagefind are mutually exclusive. A missing binary, disabled PHP process functions or a failed build is logged and never fails the export: partial output is deleted, and when no index exists the injected tags are removed. A rebuild runs in a temporary folder and only replaces `pagefind/` on success, so a failed rebuild keeps the previous working index and its references. The 404 page is excluded, and `wp aouwal-static-export pagefind` builds it later and adds the UI to pages exported without it. No binary or Node package is bundled.
+* New: sitemap.xml splits into child sitemaps when an export exceeds 50,000 URLs or 50 MB uncompressed, and becomes a sitemapindex. Children keep lastmod, rows are read in batches, Static mode serves the child files, the byte budget includes the XML wrapper, and deduplication is per child so memory is bounded by one sitemap.
+* Fix: Static mode ETags are derived from the response bytes (xxh128, sha1 fallback), so a same-size overwrite within the same second changes the validator instead of returning a stale 304. A file that cannot be read gets no validator and is never answered with 304.
+* Fix: webhook and REST requests pin the exact validated address, verify that WordPress selected the cURL transport before sending, and refuse a non-loopback request when pinning cannot be guaranteed. IPv4-mapped IPv6 is normalised, so `::ffff:a9fe:a9fe` cannot reach 169.254.169.254, and the Alibaba and AWS IPv6 metadata endpoints are blocked even when private hosts are allowed.
+* Fix: the ZIP manifest is written while the tree is walked instead of holding every path in an array and a second joined string.
+* Fix: heartbeat, stale-lock removal and release use a compare-and-swap, a batch or finalize request stops when it cannot prove lock ownership, the batch loop refreshes the lock while it works and before saving progress, and finalize refreshes the lock before every packaging step.
+* Fix: finalize and discovery steps write the job with a compare-and-swap and cannot overwrite a pause or cancel that landed while the step ran. Pause and resume use the same write, so a cancelled job never returns to paused or running.
+* Fix: the Generic REST manifest is encoded while the tree is walked, so the complete file array is never held in memory. The size limit and memory budget count the real encoded body, and when PHP reports unlimited memory the budget subtracts the memory the request already holds.
+
 = 2.2.0 =
 
-* Fix: Retry-After is honored in both the delta-seconds and HTTP-date forms, for the crawler and for GitHub, Cloudflare Pages and Netlify deployment retries.
-* New: `wp aouwal-static-export deploy --target=github,cloudflare` deploys only the selected targets. An unknown or disabled target exits 2 before any request.
-* Fix: Static mode sends an ETag and Last-Modified and answers If-None-Match and If-Modified-Since with 304. The ETag is per representation, so gzip and identity responses do not collide, and an expired file still falls through to WordPress.
-* New: sitemap.xml includes lastmod for posts, pages, archives and the home page, from post_modified_gmt, so search engines can prioritize updated content.
-* Fix: changed-only exports and Static mode now react to menu, widget, Customizer, theme and plugin changes. The export signature includes menus, widget options, theme mods and site identity, and Static mode purges the served copy and schedules a rebuild on those changes.
-* New: custom redirect rules in Settings, a toggle to disable the built-in redirects, and an import of old post slugs as 301s. Rules validate per line with the line number, apply to _redirects, .htaccess and the nginx snippet, and duplicate sources are skipped.
-* New: a documented REST API under `aouwal-static-export/v1` for starting and advancing exports, status, history, deploy, rollback and verify, authenticated with application passwords or a REST nonce.
-* New: developer documentation for every hook and filter, a custom deployment target example, and new filters for deployment targets, discovered items, static serving and a finished-export action.
-* New: an optional comments embed for exported posts: Disqus, Giscus, utterances, Isso or custom code, lazily loaded, with native comments still removed.
-* New: Elementor compatibility documentation and a tested fixture covering global styles, responsive layout and localized Elementor assets. No behavior changes for sites without Elementor.
-* New: WooCommerce compatibility guidance and a one-click preset that enables the product post type and excludes cart, checkout, account, order and search pages.
-* New: a Generic REST deployment target that sends a JSON manifest, the finished ZIP or a custom JSON body to your own endpoint, with encrypted credentials, custom headers, success codes, retries and a test request.
-* New: signed webhooks for export and deployment events, with one screen per endpoint, HMAC-SHA256 signatures, custom headers, timeouts, retries, a test event and the last delivery status. Delivery runs on WP-Cron so a slow receiver never blocks an export.
-* New: ordered URL rules with include and exclude actions for exact URLs, prefixes, globs, regular expressions, query strings, hosts and file extensions. The first match wins, a test box explains the match, the last export shows included, excluded, duplicate and per-rule counts, and the old Additional URLs and Exclude URLs lists migrate into rules.
-* New: staging and production environments with separate public URL, crawl origin, network, auth, Static mode and deployment credentials. The active environment controls exports, Static mode and the Deploy tab; builds record their environment; a staging build can be promoted to production without crawling, with the staging noindex tag removed and the public URL rewritten, optionally deploying in the same step.
-* New: optional external asset mirroring for an allowlist of hosts (Google Fonts, jsDelivr, cdnjs and Gravatar by default), with query-safe local filenames, CSS @import and url() recursion, browser user-agent for Google Fonts woff2, per-file extension inference, failed-download URL restoration and host-level failure reporting.
-* New: optional image optimization with WordPress-native GD/Imagick handling. Compress JPEG/PNG in place at a configurable quality, or write WebP siblings and rewrite img, srcset and picture sources while keeping the originals. SVG, GIF, oversized, already-WebP and non-smaller results are skipped, conversions respect a per-request time and memory budget, and the report shows converted files, bytes saved and skip reasons.
-* New: optional static search. The export writes search-index.json from exported pages only, copies a dependency-free local script and stylesheet, and injects a search box into every page. URL rules and post types are respected, no external request is made, and the index stops at a configurable size without failing the export.
-* Fix: hosts that disable `getmypid()` no longer fatal when an export starts; the lock PID falls back to 0.
-* Fix: export AJAX failures now show the server message, HTTP status and failed action instead of a generic error, and never print a raw HTML error page.
-* Fix: WordPress home paths are stripped only on a path boundary, so `/wp2/` and `/wp-admin/` are no longer treated as `/wp` in the crawler, pagination, sitemap, llms.txt and URL rules.
-* Fix: promotion checks every ZIP entry and the archive close, then verifies the finished archive before reporting success.
-* Fix: the ZIP manifest is streamed, the search index and llms.txt are built in chunks, and Generic REST manifests have a size limit, so large exports do not hold whole-site arrays in memory.
-* Fix: Generic REST ZIP uploads check free PHP memory before reading the archive and fail with a clear message instead of exhausting memory.
-* Fix: the export lock is acquired atomically, pause and cancel win over an in-flight batch, and webhook/REST destinations are revalidated and pinned to the validated IP.
-* Fix: the Deploy tab shows the last deployment result per target, with the commit link and time. A timed-out deployment releases its lock and retries when the branch moved under it.
-* Fix: the Comments embed settings render once, with only the fields for the selected provider. Generic REST API no longer appears twice on the Deploy tab.
-* New: staging and production environments. The public URL, crawl origin, network, auth and Static mode are stored per environment, deployment credentials use a separate option, a header switch changes the active environment, builds record it in history and compare, staging pages carry noindex, and Promote to production copies a finished build without crawling, rewrites the public URL, removes the noindex tag and can deploy it.
-
-= 2.1.1 =
-
-* Fix: the Redirection import writes only plain URL redirects. Rules with the pass, error, random or nothing action type are skipped instead of being turned into 301s, and the Settings row shows how many enabled rules are ready and how many will be skipped.
-* Fix: Static mode strips the WordPress home path only on a path boundary. A request to /wp2/ is no longer treated as /wp, and /wp-admin/ no longer becomes p-admin/.
-* Fix: a first deployment no longer creates an orphan branch when the repository default branch cannot be read. A missing default branch is treated as an empty repository, while permission, rate-limit and network errors stop the deployment with the original error.
-* Fix: a GitHub rate-limited 403 is reported as a rate limit with the reset time, not as a missing permission. A short secondary limit is retried inside the request; a reset further out stops the request without replacing the saved connection check.
-
-= 2.1.0 =
-
-* New: the Deploy screen lists Amazon S3, Amazon CloudFront, Cloudflare R2, Bunny Storage, Vercel, SFTP and a generic REST API as Coming soon, disabled until each is implemented.
-* New: compatible with the Redirection plugin. An optional import writes its enabled rules into `_redirects`, `.htaccess` and the nginx rules. The plugin's data is read-only; regex and wildcard rules are skipped.
-* New: Diagnostics runs read-only pre-flight checks before an export: loopback request with timing, permalink structure, uploads folder and export folder protection, PHP zip, DOM and mbstring extensions, memory and execution limits, a batch size suggestion, and plugin categories. Each failed check carries a fix hint, and Site Health shows the same result.
-* New: "Test saved settings" on a verified host checks the stored configuration, not values typed into the form but not saved.
-
-* Fix: GitHub pruning is limited to a repository folder. Saving with removal on and no folder set turns removal off with a notice, the deployment repeats the check for older settings and WP-CLI, and the repository root is never pruned.
-* Fix: rolling a GitHub target back with a repository folder set restores that folder only, and the folder is stored on the publication so changing the setting later cannot move the rollback.
-* Fix: the GitHub connection check proves write access with a single throwaway blob, so a read-only token is reported as a configuration error that names the missing permission.
-* Fix: a very large repository keeps change detection. When GitHub truncates the file listing, the configured folder subtree is compared instead, so changed files upload as usual. At the repository root the full upload still happens, says so, and removes nothing.
-* Fix: with "Rewrite uploads path" on, old /wp-content/uploads/ URLs redirect to the new folder in _redirects, .htaccess and the nginx rules, including subdirectory installs. The nginx snippet points its 404 page and internal location at the configured base path.
-* Fix: WordPress speculation-rules script tags are removed from exported pages, because they prerender dynamic paths that do not exist on a static host.
-* Fix: deployment requests retry transient failures. Network errors, 408, 425, 429 and 5xx responses are retried twice with a short backoff that honours Retry-After, for GitHub, Cloudflare Pages and Netlify. Other 4xx responses stay final. The deployment lock is refreshed while a deployment runs.
-* Fix: a URL refused by the safety checks is not retried when the admin language is not English.
-* Fix: the GitHub "Delete repository files that are no longer in the export" checkbox is disabled until a repository folder is set.
-* Fix: the Export screen no longer reports a long packaging or deployment step as interrupted. Netlify connection results appear in the Netlify card, and a Netlify deployment is recorded as live only when Netlify reports it ready.
-* Fix: publication history shows the repository folder a GitHub deployment used. Publications created before 2.0.1 show "Folder not recorded", and the deploy card shows how long ago the connection was verified.
-* Fix: Overview shows publish mode as "On publish" instead of "Not scheduled" and no longer warns about a missing WP-Cron run in that mode. Uninstalling the plugin deletes the export lock option.
-
-* Older releases: see the full changelog at https://github.com/aouwalitshikkha/site-to-static/blob/main/changelog.md
+Static search, staging and production environments, comments embeds, image optimization, external asset mirroring, ordered URL rules, Generic REST deployment, signed webhooks, a public REST API, a Diagnostics tab, custom headers and server rules, and memory-safe large exports. See changelog.md for the full list.
 
 == Upgrade Notice ==
+
+= 2.3.0 =
+
+Adds optional Pagefind search and hardens outbound request pinning, the export lock, finalize writes and large manifest memory. Existing settings carry over; Pagefind is opt-in and the built-in search is unchanged.
 
 = 2.2.0 =
 

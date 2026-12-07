@@ -3688,8 +3688,11 @@ class AOUWAL_Deploy {
 		if ( $code < 200 || $code >= 300 ) {
 			$message = ( is_array( $data ) && ! empty( $data['message'] ) )
 				? (string) $data['message']
-				/* translators: %d: HTTP status code. */
-				: sprintf( __( 'GitHub returned HTTP %d.', 'aouwal-static-site-export' ), $code );
+				: sprintf(
+					/* translators: %d: HTTP status code. */
+					__( 'GitHub returned HTTP %d.', 'aouwal-static-site-export' ),
+					$code
+				);
 
 			if ( is_array( $data ) && ! empty( $data['errors'] ) && is_array( $data['errors'] ) ) {
 				$details = array();

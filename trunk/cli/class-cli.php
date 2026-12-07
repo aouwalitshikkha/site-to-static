@@ -1134,6 +1134,63 @@ class AOUWAL_CLI {
 	}
 
 	/**
+	 * Build the Pagefind index for a finished export.
+	 *
+	 * The binary must be installed on the server. This command is useful in CI
+	 * after `wp aouwal-static-export run`, where Pagefind can run even when the
+	 * export itself did not wait for it.
+	 *
+	 * ## OPTIONS
+	 *
+	 * [<job-id>]
+	 * : Export ID. Defaults to the active or newest finished export.
+	 *
+	 * ## EXAMPLES
+	 *
+	 *     wp aouwal-static-export pagefind
+	 *     wp aouwal-static-export pagefind 0123456789abcdef0123
+	 *
+	 * @param array $args       Positional args.
+	 * @param array $assoc_args Associative args.
+	 * @return void
+	 */
+	public function pagefind( $args, $assoc_args ) {
+		unset( $assoc_args );
+		$job_id = isset( $args[0] ) ? sanitize_text_field( (string) $args[0] ) : $this->default_job_id();
+		if ( '' === $job_id ) {
+			WP_CLI::error( 'No finished export to index.' );
+		}
+
+		$job = ( new AOUWAL_Exporter() )->get_job( $job_id );
+		if ( ! $job || empty( $job['output_dir'] ) ) {
+			WP_CLI::error( 'Export job not found.' );
+		}
+
+		$result = AOUWAL_Pagefind::build( (string) $job['output_dir'] );
+		if ( empty( $result['ok'] ) ) {
+			// A failed rebuild keeps the previous bundle. Only when no bundle
+			// exists is the dead markup removed from the exported pages.
+			if ( ! is_file( untrailingslashit( (string) $job['output_dir'] ) . '/pagefind/pagefind-ui.js' ) ) {
+				$stripped = AOUWAL_Pagefind::strip_references( (string) $job['output_dir'] );
+				if ( $stripped > 0 ) {
+					WP_CLI::log( sprintf( 'Removed the Pagefind UI from %d HTML file(s) because no working index exists.', $stripped ) );
+				}
+			}
+			WP_CLI::warning( $result['message'] );
+			WP_CLI::halt( 1 );
+		}
+
+		// Pages exported while the binary was missing have no widget. Add it
+		// now that the bundle exists, otherwise the index would be unreachable.
+		$injected = AOUWAL_Pagefind::inject( (string) $job['output_dir'] );
+
+		WP_CLI::success( $result['message'] );
+		if ( $injected > 0 ) {
+			WP_CLI::log( sprintf( 'Added the Pagefind UI to %d HTML file(s).', $injected ) );
+		}
+	}
+
+	/**
 	 * Audit a finished export for broken links, SEO and sitemap problems.
 	 *
 	 * ## OPTIONS
