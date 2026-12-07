@@ -515,12 +515,15 @@ class AOUWAL_REST_Target {
 		}
 		if ( $available <= 0 ) {
 			// PHP reports -1 for an unlimited memory_limit, but the container or
-			// host still has a ceiling. Use a conservative budget so the
-			// estimate is enforced instead of skipped.
-			$available = (int) apply_filters( 'aouwal_manifest_unlimited_memory_budget', 256 * MB_IN_BYTES );
-		}
-		if ( $available <= 0 ) {
-			return true;
+			// host still has a ceiling. Treat the fallback as a limit and
+			// subtract what the request already holds, otherwise a site that
+			// already used hundreds of megabytes would receive a fresh 256 MB
+			// allowance on top of that usage.
+			$budget = (int) apply_filters( 'aouwal_manifest_unlimited_memory_budget', 256 * MB_IN_BYTES );
+			if ( $budget <= 0 ) {
+				return true;
+			}
+			$available = max( 0, $budget - memory_get_usage( true ) );
 		}
 
 		$projected = (int) $array_bytes + ( (int) $json_bytes * 2 );
@@ -529,7 +532,7 @@ class AOUWAL_REST_Target {
 			$projected = max( $projected, max( 0, memory_get_usage( true ) - (int) $start ) + (int) $json_bytes );
 		}
 
-		if ( $projected <= ( $available * 0.8 ) ) {
+		if ( $available > 0 && $projected <= ( $available * 0.8 ) ) {
 			return true;
 		}
 

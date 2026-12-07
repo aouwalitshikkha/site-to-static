@@ -247,7 +247,7 @@ Yes. Pause keeps the queue and finished files, Resume continues from the same jo
 * Fix: the ZIP manifest is written while the tree is walked instead of holding every path in an array and a second joined string.
 * Fix: heartbeat, stale-lock removal and release use a compare-and-swap, and a lost lock stops the batch instead of continuing a second crawl.
 * Fix: finalize and discovery steps write the job with a compare-and-swap and cannot overwrite a pause or cancel that landed while the step ran.
-* Fix: the Generic REST manifest cap counts PHP array overhead and both JSON copies, uses the request's real memory growth, and applies a 256 MB budget when PHP reports unlimited memory.
+* Fix: the Generic REST manifest cap counts PHP array overhead and both JSON copies, uses the request's real memory growth, and, when PHP reports unlimited memory, applies a 256 MB budget minus the memory the request already holds.
 
 = 2.2.0 =
 
