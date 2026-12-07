@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-07T09:40:01+01:00\n"
+"POT-Creation-Date: 2026-12-07T09:57:13+01:00\n"
 "Project-Id-Version: Aouwal Static Site Export 2.3.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/aouwal-static-site-export\n"
 "X-Domain: aouwal-static-site-export\n"
@@ -4761,53 +4761,57 @@ msgid "The export ZIP could not be read."
 msgstr ""
 
 #. translators: 1: HTTP status code, 2: number of files.
-#: includes/class-rest-target.php:203
+#: includes/class-rest-target.php:199
 #, php-format
 msgid "Endpoint accepted the deployment with HTTP %1$d (%2$d files)."
 msgstr ""
 
-#: includes/class-rest-target.php:228
+#: includes/class-rest-target.php:224
 #: includes/class-webhooks.php:288
 #: includes/class-webhooks.php:432
 #: includes/class-webhooks.php:435
 msgid "The endpoint failed the outbound URL safety check."
 msgstr ""
 
-#: includes/class-rest-target.php:250
+#: includes/class-rest-target.php:246
 #: includes/class-webhooks.php:330
 #: includes/class-webhooks.php:472
 msgid "The request was not sent because WordPress selected an HTTP transport that cannot pin the validated IP. Enable the cURL transport or use a loopback endpoint."
 msgstr ""
 
-#: includes/class-rest-target.php:263
+#: includes/class-rest-target.php:259
 #: includes/class-webhooks.php:342
 #: includes/class-webhooks.php:457
 msgid "The endpoint cannot be pinned to its validated IP because the cURL extension is unavailable. The request was not sent."
 msgstr ""
 
 #. translators: %d: HTTP status code.
-#: includes/class-rest-target.php:378
+#: includes/class-rest-target.php:374
 #, php-format
 msgid "The endpoint returned HTTP %d."
 msgstr ""
 
+#: includes/class-rest-target.php:460
+msgid "The JSON manifest could not be encoded."
+msgstr ""
+
 #. translators: %s: manifest size limit in megabytes.
-#: includes/class-rest-target.php:469
+#: includes/class-rest-target.php:475
 #, php-format
 msgid "The JSON manifest would exceed the %s MB manifest limit. Raise the manifest limit or use the ZIP payload."
 msgstr ""
 
 #. translators: 1: estimated memory, 2: available PHP memory.
-#: includes/class-rest-target.php:543
+#: includes/class-rest-target.php:548
 #, php-format
 msgid "The JSON manifest would need about %1$s of PHP memory, but only %2$s is free. Raise the memory limit, lower the manifest limit or use the ZIP payload."
 msgstr ""
 
-#: includes/class-rest-target.php:630
+#: includes/class-rest-target.php:638
 msgid "The Generic REST endpoint was not saved. Use HTTPS, or a localhost URL, and do not put credentials in the URL."
 msgstr ""
 
-#: includes/class-rest-target.php:685
+#: includes/class-rest-target.php:693
 msgid "The custom JSON body contains an unknown placeholder and was not saved."
 msgstr ""
 

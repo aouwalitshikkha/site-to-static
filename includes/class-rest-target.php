@@ -166,23 +166,19 @@ class AOUWAL_REST_Target {
 			$body     = "--{$boundary}\r\nContent-Disposition: form-data; name=\"file\"; filename=\"export.zip\"\r\nContent-Type: application/zip\r\n\r\n{$content}\r\n--{$boundary}--\r\n";
 			$type     = 'multipart/form-data; boundary=' . $boundary;
 		} else {
-			$manifest = self::manifest( (string) $job['output_dir'] );
+			$manifest = self::manifest_json( (string) $job['output_dir'] );
 			if ( is_wp_error( $manifest ) ) {
 				return self::result( false, $manifest->get_error_message() );
 			}
-			$files = count( $manifest );
+			$files = (int) $manifest['count'];
 
 			if ( 'custom' === $mode ) {
-				$body = self::custom_body( $job_id, $manifest, $exporter );
+				$body = self::custom_body( $job_id, $manifest['json'], $exporter );
 			} else {
-				$body = wp_json_encode(
-					array(
-						'job_id'    => $job_id,
-						'site_url'  => home_url( '/' ),
-						'generated' => gmdate( 'c' ),
-						'files'     => $manifest,
-					)
-				);
+				$body = '{"job_id":' . wp_json_encode( $job_id )
+					. ',"site_url":' . wp_json_encode( home_url( '/' ) )
+					. ',"generated":' . wp_json_encode( gmdate( 'c' ) )
+					. ',"files":' . $manifest['json'] . '}';
 			}
 		}
 
@@ -415,23 +411,28 @@ class AOUWAL_REST_Target {
 	}
 
 	/**
-	 * JSON manifest for the export directory.
+	 * JSON array of files for the REST manifest.
+	 *
+	 * Entries are encoded while the tree is walked and appended to one string,
+	 * so the complete file array is never held in memory.
 	 *
 	 * @param string $root Directory.
-	 * @return array|WP_Error
+	 * @return array{json:string,count:int}|WP_Error
 	 */
-	protected static function manifest( $root ) {
-		$files       = array();
-		$root        = untrailingslashit( $root );
-		$limit       = max( 1, min( 200, (int) self::setting( 'manifest_max_mb', 50 ) ) ) * MB_IN_BYTES;
-		$json_bytes  = 0;
-		$array_bytes = 0;
-		$count       = 0;
-		$available   = self::memory_available();
-		$start       = memory_get_usage( true );
+	protected static function manifest_json( $root ) {
+		$root       = untrailingslashit( $root );
+		$limit      = max( 1, min( 200, (int) self::setting( 'manifest_max_mb', 50 ) ) ) * MB_IN_BYTES;
+		$json       = '[';
+		$json_bytes = 2;
+		$count      = 0;
+		$available  = self::memory_available();
+		$start      = memory_get_usage( true );
 
 		if ( ! is_dir( $root ) ) {
-			return $files;
+			return array(
+				'json'  => '[]',
+				'count' => 0,
+			);
 		}
 
 		$iterator = new RecursiveIteratorIterator(
@@ -442,24 +443,29 @@ class AOUWAL_REST_Target {
 			if ( ! $file->isFile() ) {
 				continue;
 			}
-			$path    = wp_normalize_path( $file->getPathname() );
-			$rel     = ltrim( substr( $path, strlen( $root ) ), '/' );
-			$type    = wp_check_filetype( $rel );
-			$type    = isset( $type['type'] ) && $type['type'] ? (string) $type['type'] : 'application/octet-stream';
-			$files[] = array(
-				'path'   => $rel,
-				'size'   => (int) $file->getSize(),
-				'sha256' => (string) hash_file( 'sha256', $path ),
-				'type'   => $type,
+			$path  = wp_normalize_path( $file->getPathname() );
+			$rel   = ltrim( substr( $path, strlen( $root ) ), '/' );
+			$type  = wp_check_filetype( $rel );
+			$type  = isset( $type['type'] ) && $type['type'] ? (string) $type['type'] : 'application/octet-stream';
+			$entry = wp_json_encode(
+				array(
+					'path'   => $rel,
+					'size'   => (int) $file->getSize(),
+					'sha256' => (string) hash_file( 'sha256', $path ),
+					'type'   => $type,
+				)
 			);
+
+			if ( false === $entry ) {
+				return new WP_Error( 'aouwal_rest_manifest_encode', __( 'The JSON manifest could not be encoded.', 'aouwal-static-site-export' ) );
+			}
+
+			$json .= ( $count > 0 ? ',' : '' ) . $entry;
 			++$count;
 
-			// Track the encoded JSON and the PHP array separately. The array
-			// holds one zval, a hash bucket and four strings per entry, and
-			// wp_json_encode() then makes another copy, so the old
-			// "path + 180 bytes" estimate was far below real consumption.
-			$json_bytes  += strlen( $rel ) + strlen( $type ) + 110;
-			$array_bytes += 360 + strlen( $rel );
+			// Track the encoded body only. There is no parallel PHP array; the
+			// previous version held one array plus two encoded copies.
+			$json_bytes = strlen( $json ) + 2;
 
 			if ( $json_bytes > $limit ) {
 				return new WP_Error(
@@ -473,43 +479,42 @@ class AOUWAL_REST_Target {
 			}
 
 			// Check the projected peak every 500 entries instead of waiting for
-			// the array and the encoded body to exhaust the request.
+			// the body and the request copy to exhaust the request.
 			if ( 0 === $count % 500 ) {
-				$memory_error = self::manifest_memory_error( $array_bytes, $json_bytes, $available, $start );
+				$memory_error = self::manifest_memory_error( $json_bytes, $available, $start );
 				if ( is_wp_error( $memory_error ) ) {
 					return $memory_error;
 				}
 			}
 		}
 
-		$memory_error = self::manifest_memory_error( $array_bytes, $json_bytes, $available, $start );
+		$json      .= ']';
+		$json_bytes = strlen( $json );
+
+		$memory_error = self::manifest_memory_error( $json_bytes, $available, $start );
 		if ( is_wp_error( $memory_error ) ) {
 			return $memory_error;
 		}
 
-		usort(
-			$files,
-			static function ( $a, $b ) {
-				return strcmp( $a['path'], $b['path'] );
-			}
+		return array(
+			'json'  => $json,
+			'count' => $count,
 		);
-
-		return $files;
 	}
 
 	/**
 	 * Error when the manifest would not fit in the request memory.
 	 *
-	 * The array and the encoded JSON exist at the same time, so the projection
-	 * counts the PHP array overhead plus two copies of the JSON body.
+	 * The body string is the manifest; WordPress and cURL then hold a copy of
+	 * it for the request. The projection counts both copies. There is no
+	 * parallel PHP array unless the custom body template forces one.
 	 *
-	 * @param int $array_bytes Estimated PHP array size.
-	 * @param int $json_bytes  Estimated encoded JSON size.
+	 * @param int $json_bytes  Encoded JSON size.
 	 * @param int $available   Free PHP memory, or 0 when unlimited.
 	 * @param int $start       Memory usage when the scan started.
 	 * @return true|WP_Error
 	 */
-	protected static function manifest_memory_error( $array_bytes, $json_bytes, $available = 0, $start = 0 ) {
+	protected static function manifest_memory_error( $json_bytes, $available = 0, $start = 0 ) {
 		if ( $available <= 0 ) {
 			$available = self::memory_available();
 		}
@@ -526,7 +531,7 @@ class AOUWAL_REST_Target {
 			$available = max( 0, $budget - memory_get_usage( true ) );
 		}
 
-		$projected = (int) $array_bytes + ( (int) $json_bytes * 2 );
+		$projected = (int) $json_bytes * 2;
 		if ( $start > 0 ) {
 			// Real growth catches allocator overhead the estimate cannot see.
 			$projected = max( $projected, max( 0, memory_get_usage( true ) - (int) $start ) + (int) $json_bytes );
@@ -551,19 +556,22 @@ class AOUWAL_REST_Target {
 	 * Custom JSON body with placeholders.
 	 *
 	 * @param string          $job_id   Job ID.
-	 * @param array           $manifest File list.
+	 * @param string          $files    JSON array of files.
 	 * @param AOUWAL_Exporter $exporter Exporter.
 	 * @return string
 	 */
-	protected static function custom_body( $job_id, array $manifest, $exporter ) {
+	protected static function custom_body( $job_id, $files, $exporter ) {
 		$job      = $exporter->get_job( $job_id );
 		$template = (string) self::setting( 'body', '{"job_id":"{job_id}","site_url":"{site_url}","files":{files}}' );
+		if ( '' === trim( $template ) ) {
+			$template = '{"job_id":"{job_id}","site_url":"{site_url}","files":{files}}';
+		}
 
 		return str_replace(
 			array( '{job_id}', '{files}', '{zip_url}', '{site_url}', '{zip_path}' ),
 			array(
 				$job_id,
-				wp_json_encode( $manifest ),
+				(string) $files,
 				$exporter->get_download_url( $job_id ),
 				home_url( '/' ),
 				isset( $job['zip_path'] ) ? (string) $job['zip_path'] : '',

@@ -11,7 +11,7 @@ Every release of Aouwal Static Site Export, newest first. The `readme.txt` chang
 * Fix: the ZIP manifest is written while the tree is walked instead of building a full path array and a second joined string in memory.
 * Fix: the export lock uses compare-and-swap for heartbeat, stale-lock removal and release, so a lock cannot be refreshed or deleted after another request took it over.
 * Fix: finalize and discovery steps write the job with a compare-and-swap and refuse to overwrite a pause or cancel that landed while the step was running. Pause and resume do the same, and a cancelled job can never be turned back into a paused or running one.
-* Fix: the Generic REST manifest cap counts the PHP array overhead and both JSON copies, compares the projection with the request's real memory growth, and, when PHP reports unlimited memory, applies a 256 MB budget minus the memory the request already holds.
+* Fix: the Generic REST manifest is encoded while the tree is walked, so the complete file array is never held in memory. The size limit and the memory budget count the real encoded body, and when PHP reports unlimited memory the budget subtracts the memory the request already holds.
 
 ## 2.2.0
 
