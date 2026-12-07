@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-07T13:08:26+01:00\n"
+"POT-Creation-Date: 2026-12-07T13:56:56+01:00\n"
 "Project-Id-Version: Aouwal Static Site Export 2.3.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/aouwal-static-site-export\n"
 "X-Domain: aouwal-static-site-export\n"
@@ -230,17 +230,17 @@ msgstr ""
 #: includes/class-deploy.php:2428
 #: includes/class-deploy.php:2699
 #: includes/class-exporter.php:858
-#: includes/class-exporter.php:997
-#: includes/class-exporter.php:1078
-#: includes/class-exporter.php:1199
-#: includes/class-exporter.php:1664
-#: includes/class-exporter.php:2169
-#: includes/class-exporter.php:2238
-#: includes/class-exporter.php:2509
-#: includes/class-exporter.php:2622
-#: includes/class-exporter.php:2670
-#: includes/class-exporter.php:2728
-#: includes/class-exporter.php:3733
+#: includes/class-exporter.php:1019
+#: includes/class-exporter.php:1100
+#: includes/class-exporter.php:1221
+#: includes/class-exporter.php:1687
+#: includes/class-exporter.php:2192
+#: includes/class-exporter.php:2261
+#: includes/class-exporter.php:2532
+#: includes/class-exporter.php:2645
+#: includes/class-exporter.php:2693
+#: includes/class-exporter.php:2751
+#: includes/class-exporter.php:3756
 #: includes/class-rest-api.php:262
 #: includes/class-rest-api.php:305
 #: includes/class-rest-api.php:369
@@ -1657,7 +1657,7 @@ msgstr ""
 
 #. translators: 1: number of failed items, 2: failure reason such as "HTTP 503" or "timeout".
 #: admin/views/export.php:214
-#: includes/class-exporter.php:1857
+#: includes/class-exporter.php:1880
 #, php-format
 msgid "%1$d× %2$s"
 msgstr ""
@@ -3390,7 +3390,7 @@ msgstr ""
 
 #. translators: %s: local file path.
 #: includes/class-asset-processor.php:102
-#: includes/class-exporter.php:3299
+#: includes/class-exporter.php:3322
 #, php-format
 msgid "Could not write %s"
 msgstr ""
@@ -3412,7 +3412,7 @@ msgid "[retry %1$d/%2$d] %3$s %4$s (%5$d ms)"
 msgstr ""
 
 #: includes/class-crawler.php:321
-#: includes/class-exporter.php:2845
+#: includes/class-exporter.php:2868
 msgid "network error"
 msgstr ""
 
@@ -4393,7 +4393,7 @@ msgid "The PHP zip extension is not available."
 msgstr ""
 
 #: includes/class-exporter.php:563
-#: includes/class-exporter.php:2250
+#: includes/class-exporter.php:2273
 msgid "Could not determine the export directory."
 msgstr ""
 
@@ -4402,19 +4402,21 @@ msgid "Could not create the export directory."
 msgstr ""
 
 #: includes/class-exporter.php:864
-#: includes/class-exporter.php:1062
-#: includes/class-exporter.php:1110
+#: includes/class-exporter.php:935
+#: includes/class-exporter.php:952
+#: includes/class-exporter.php:1084
+#: includes/class-exporter.php:1132
 msgid "This export lost its lock to another request. Reload the Export screen and check the job status before continuing."
 msgstr ""
 
 #. translators: 1: number of child sitemaps, 2: number of URLs.
-#: includes/class-exporter.php:1266
+#: includes/class-exporter.php:1288
 #, php-format
 msgid "sitemap.xml is an index for %1$s child sitemaps (%2$s URLs)."
 msgstr ""
 
 #. translators: %s: number of links in llms.txt.
-#: includes/class-exporter.php:1291
+#: includes/class-exporter.php:1313
 #, php-format
 msgid "llms.txt lists %s page for AI crawlers."
 msgid_plural "llms.txt lists %s pages for AI crawlers."
@@ -4422,7 +4424,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: number of pages in the search index.
-#: includes/class-exporter.php:1311
+#: includes/class-exporter.php:1333
 #, php-format
 msgid "Static search index contains %s page."
 msgid_plural "Static search index contains %s pages."
@@ -4430,21 +4432,21 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %s: index size limit in megabytes.
-#: includes/class-exporter.php:1324
+#: includes/class-exporter.php:1346
 #, php-format
 msgid "The index reached the %s MB limit, so later pages were not indexed."
 msgstr ""
 
-#: includes/class-exporter.php:1672
+#: includes/class-exporter.php:1695
 msgid "The ZIP archive did not contain every exported file."
 msgstr ""
 
-#: includes/class-exporter.php:1850
+#: includes/class-exporter.php:1873
 msgid "No pages were exported. Check your post type settings."
 msgstr ""
 
 #. translators: 1: number of failed pages or assets, 2: comma-separated list of failure reasons.
-#: includes/class-exporter.php:1861
+#: includes/class-exporter.php:1884
 #, php-format
 msgid "%1$s item could not be exported (%2$s). See the health report on the Export screen for each URL."
 msgid_plural "%1$s items could not be exported (%2$s). See the health report on the Export screen for each URL."
@@ -4452,7 +4454,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: 1: number of failed external assets, 2: comma-separated hosts.
-#: includes/class-exporter.php:1875
+#: includes/class-exporter.php:1898
 #, php-format
 msgid "%1$s external asset could not be mirrored (%2$s). Its original URL was kept."
 msgid_plural "%1$s external assets could not be mirrored (%2$s). Their original URLs were kept."
@@ -4460,29 +4462,29 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: 1: number of images, 2: original size, 3: new size, 4: percentage saved.
-#: includes/class-exporter.php:1893
+#: includes/class-exporter.php:1916
 #, php-format
 msgid "Images: %1$d optimized, %2$s to %3$s (%4$d%% smaller)."
 msgstr ""
 
 #. translators: 1: number of skipped images, 2: comma-separated reasons.
-#: includes/class-exporter.php:1903
+#: includes/class-exporter.php:1926
 #, php-format
 msgid "Images: %1$d skipped (%2$s); the originals were kept."
 msgstr ""
 
-#: includes/class-exporter.php:1909
+#: includes/class-exporter.php:1932
 msgid "Image optimization stopped early to stay within the request time or memory budget. Remaining images kept their originals."
 msgstr ""
 
 #. translators: %s: comma-separated list of file names.
-#: includes/class-exporter.php:1915
+#: includes/class-exporter.php:1938
 #, php-format
 msgid "These files could not be written: %s"
 msgstr ""
 
 #. translators: %s: number of removed files.
-#: includes/class-exporter.php:1924
+#: includes/class-exporter.php:1947
 #, php-format
 msgid "%s file from the previous export is no longer part of the site and was removed."
 msgid_plural "%s files from the previous export are no longer part of the site and were removed."
@@ -4490,152 +4492,152 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: 1: original HTML size, 2: minified size, 3: percentage saved.
-#: includes/class-exporter.php:1952
+#: includes/class-exporter.php:1975
 #, php-format
 msgid "HTML minified: %1$s → %2$s (%3$d%% smaller)."
 msgstr ""
 
 #. translators: 1: number of .gz files, 2: total compressed size.
-#: includes/class-exporter.php:1961
+#: includes/class-exporter.php:1984
 #, php-format
 msgid "Pre-compressed: %1$d .gz file(s) (%2$s)."
 msgstr ""
 
-#: includes/class-exporter.php:2186
+#: includes/class-exporter.php:2209
 msgid "This export already finished, so there is nothing to cancel."
 msgstr ""
 
 #. translators: 1: last processed URL, 2: number of processed items, 3: total number of items.
-#: includes/class-exporter.php:2193
+#: includes/class-exporter.php:2216
 #, php-format
 msgid "Export cancelled after %1$s (%2$s of %3$s items processed)."
 msgstr ""
 
-#: includes/class-exporter.php:2198
+#: includes/class-exporter.php:2221
 msgid "Export cancelled before any item was processed."
 msgstr ""
 
-#: includes/class-exporter.php:2233
+#: includes/class-exporter.php:2256
 msgid "Enable staging and production environments before promoting a build."
 msgstr ""
 
-#: includes/class-exporter.php:2241
+#: includes/class-exporter.php:2264
 msgid "Only a finished export can be promoted."
 msgstr ""
 
-#: includes/class-exporter.php:2244
+#: includes/class-exporter.php:2267
 msgid "Only a staging build can be promoted to production."
 msgstr ""
 
-#: includes/class-exporter.php:2259
+#: includes/class-exporter.php:2282
 msgid "The staging pages could not be copied. Check the export folder permissions."
 msgstr ""
 
-#: includes/class-exporter.php:2283
+#: includes/class-exporter.php:2306
 msgid "The promoted ZIP could not be built."
 msgstr ""
 
 #. translators: %s: source job ID.
-#: includes/class-exporter.php:2302
+#: includes/class-exporter.php:2325
 #, php-format
 msgid "Promoted from staging build %s without a new crawl."
 msgstr ""
 
 #. translators: 1: new job ID, 2: number of pages.
-#: includes/class-exporter.php:2327
+#: includes/class-exporter.php:2350
 #, php-format
 msgid "Promoted to production build %1$s with %2$d pages."
 msgstr ""
 
-#: includes/class-exporter.php:2513
+#: includes/class-exporter.php:2536
 msgid "Cancel the running or paused export before deleting it."
 msgstr ""
 
-#: includes/class-exporter.php:2525
+#: includes/class-exporter.php:2548
 msgid "This export is a rollback candidate. Confirm the force delete to remove it and its publication history."
 msgstr ""
 
-#: includes/class-exporter.php:2535
+#: includes/class-exporter.php:2558
 msgid "Some export files could not be deleted. Check the folder permissions and try again."
 msgstr ""
 
-#: includes/class-exporter.php:2626
-#: includes/class-exporter.php:2644
-#: includes/class-exporter.php:2674
-#: includes/class-exporter.php:2699
+#: includes/class-exporter.php:2649
+#: includes/class-exporter.php:2667
+#: includes/class-exporter.php:2697
+#: includes/class-exporter.php:2722
 msgid "This export was cancelled. Start a new export."
 msgstr ""
 
-#: includes/class-exporter.php:2630
-#: includes/class-exporter.php:2678
+#: includes/class-exporter.php:2653
+#: includes/class-exporter.php:2701
 msgid "This export already finished."
 msgstr ""
 
-#: includes/class-exporter.php:2646
-#: includes/class-exporter.php:2701
+#: includes/class-exporter.php:2669
+#: includes/class-exporter.php:2724
 msgid "The export changed while this request was running. Reload the Export screen and try again."
 msgstr ""
 
-#: includes/class-exporter.php:2732
+#: includes/class-exporter.php:2755
 msgid "Only a finished export can retry its failed items."
 msgstr ""
 
-#: includes/class-exporter.php:2737
+#: includes/class-exporter.php:2760
 msgid "There are no failed items to retry."
 msgstr ""
 
-#: includes/class-exporter.php:2839
+#: includes/class-exporter.php:2862
 msgid "timeout"
 msgstr ""
 
-#: includes/class-exporter.php:2847
+#: includes/class-exporter.php:2870
 msgid "failed"
 msgstr ""
 
-#: includes/class-exporter.php:3738
+#: includes/class-exporter.php:3761
 msgid "Only a finished export can be restored."
 msgstr ""
 
-#: includes/class-exporter.php:3741
+#: includes/class-exporter.php:3764
 msgid "The export folder for this job no longer exists."
 msgstr ""
 
-#: includes/class-exporter.php:3992
+#: includes/class-exporter.php:4015
 msgid "The site did not return a 404 for unknown URLs, so a generic 404 page was generated instead of the theme template."
 msgstr ""
 
 #. translators: %s: site name.
-#: includes/class-exporter.php:4027
+#: includes/class-exporter.php:4050
 #, php-format
 msgid "Page not found – %s"
 msgstr ""
 
-#: includes/class-exporter.php:4047
+#: includes/class-exporter.php:4070
 msgid "Page not found"
 msgstr ""
 
-#: includes/class-exporter.php:4048
+#: includes/class-exporter.php:4071
 msgid "The page you are looking for does not exist or has moved."
 msgstr ""
 
 #. translators: %s: site name.
-#: includes/class-exporter.php:4053
+#: includes/class-exporter.php:4076
 #, php-format
 msgid "Back to %s"
 msgstr ""
 
-#: includes/class-exporter.php:4260
-#: includes/class-exporter.php:4273
+#: includes/class-exporter.php:4283
+#: includes/class-exporter.php:4296
 msgid "Could not write a sitemap file."
 msgstr ""
 
-#: includes/class-exporter.php:4278
-#: includes/class-exporter.php:4292
-#: includes/class-exporter.php:4317
+#: includes/class-exporter.php:4301
+#: includes/class-exporter.php:4315
+#: includes/class-exporter.php:4340
 msgid "Could not write sitemap.xml."
 msgstr ""
 
-#: includes/class-exporter.php:4650
+#: includes/class-exporter.php:4673
 msgid "(no title)"
 msgstr ""
 
@@ -4656,38 +4658,50 @@ msgstr ""
 msgid "The endpoint resolved to an address that is not allowed. The request was not sent."
 msgstr ""
 
-#: includes/class-pagefind.php:150
+#: includes/class-pagefind.php:144
 msgid "Pagefind is enabled, but PHP process functions are disabled on this server. The export finished without a search index."
 msgstr ""
 
 #. translators: %s: Pagefind binary name or path.
-#: includes/class-pagefind.php:157
+#: includes/class-pagefind.php:151
 #, php-format
 msgid "Pagefind is enabled, but the binary \"%s\" was not found. Install it on the server or set an absolute path in Settings > Cleanup & output. The export finished without a search index."
 msgstr ""
 
-#: includes/class-pagefind.php:164
+#: includes/class-pagefind.php:158
 msgid "Pagefind could not read the export folder. The export finished without a search index."
 msgstr ""
 
-#: includes/class-pagefind.php:183
+#: includes/class-pagefind.php:165
+msgid "Pagefind could not create a temporary build folder. The export finished without a new search index."
+msgstr ""
+
+#: includes/class-pagefind.php:171
+msgid "Pagefind found no HTML pages to index. The export finished without a new search index."
+msgstr ""
+
+#: includes/class-pagefind.php:190
 msgid "Pagefind could not be started. Check that the binary is executable by the web server user."
 msgstr ""
 
 #. translators: %d: number of seconds.
-#: includes/class-pagefind.php:229
+#: includes/class-pagefind.php:237
 #, php-format
-msgid "Pagefind did not finish within %d seconds and was stopped. The export finished without a complete search index; raise the time limit or index fewer pages."
+msgid "Pagefind did not finish within %d seconds and was stopped. The previous search index, if any, was kept; raise the time limit or index fewer pages."
 msgstr ""
 
 #. translators: 1: exit code, 2: Pagefind output.
-#: includes/class-pagefind.php:247
+#: includes/class-pagefind.php:255
 #, php-format
-msgid "Pagefind exited with code %1$d and wrote no usable index. %2$s"
+msgid "Pagefind exited with code %1$d and wrote no usable index. The previous search index, if any, was kept. %2$s"
+msgstr ""
+
+#: includes/class-pagefind.php:266
+msgid "Pagefind built an index but it could not replace the previous pagefind folder. The previous search index, if any, was kept."
 msgstr ""
 
 #. translators: %d: number of files in the Pagefind bundle.
-#: includes/class-pagefind.php:260
+#: includes/class-pagefind.php:275
 #, php-format
 msgid "Pagefind indexed the export and wrote %d files to pagefind/."
 msgstr ""

@@ -922,13 +922,35 @@ class AOUWAL_Exporter {
 			);
 		}
 
-		$log = array();
+		$log       = array();
+		$processed = 0;
+		$last_lock = time();
 		foreach ( $items as $item ) {
+			// A batch can run for minutes when retries and long timeouts are
+			// configured. Refresh ownership while it works, not only at entry.
+			if ( 0 === $processed % 5 || ( time() - $last_lock ) >= 60 ) {
+				if ( ! $this->ensure_lock( $job_id ) ) {
+					return new WP_Error(
+						'aouwal_export_lock_lost',
+						__( 'This export lost its lock to another request. Reload the Export screen and check the job status before continuing.', 'aouwal-static-site-export' )
+					);
+				}
+				$last_lock = time();
+			}
+
 			if ( 'page' === $item->item_type ) {
 				$this->process_page_item( $job_id, $item, $log );
 			} else {
 				$this->process_asset_item( $job_id, $item, $log );
 			}
+			++$processed;
+		}
+
+		if ( ! $this->ensure_lock( $job_id ) ) {
+			return new WP_Error(
+				'aouwal_export_lock_lost',
+				__( 'This export lost its lock to another request. Reload the Export screen and check the job status before continuing.', 'aouwal-static-site-export' )
+			);
 		}
 
 		$this->merge_writer_stats( $job_id );
@@ -1337,16 +1359,17 @@ class AOUWAL_Exporter {
 				return $result;
 			}
 			$job              = $this->get_job( $job_id );
-			$build            = AOUWAL_Pagefind::build( isset( $job['output_dir'] ) ? (string) $job['output_dir'] : '' );
+			$output           = isset( $job['output_dir'] ) ? (string) $job['output_dir'] : '';
+			$build            = AOUWAL_Pagefind::build( $output );
 			$result['notice'] = $build['message'];
 			if ( ! empty( $build['ok'] ) ) {
 				// The pages normally carry the widget already. Inject again in
 				// case the binary only became available after the crawl.
-				AOUWAL_Pagefind::inject( isset( $job['output_dir'] ) ? (string) $job['output_dir'] : '' );
-			} else {
-				// A missing or partial bundle must not leave dead asset tags in
-				// the exported HTML.
-				AOUWAL_Pagefind::strip_references( isset( $job['output_dir'] ) ? (string) $job['output_dir'] : '' );
+				AOUWAL_Pagefind::inject( $output );
+			} elseif ( ! is_file( untrailingslashit( $output ) . '/pagefind/pagefind-ui.js' ) ) {
+				// No working bundle exists, so dead asset tags must go. A failed
+				// rebuild keeps the previous bundle and its references.
+				AOUWAL_Pagefind::strip_references( $output );
 			}
 			// A missing binary or a failed build never fails the export: the
 			// static site is still complete and usable without search.

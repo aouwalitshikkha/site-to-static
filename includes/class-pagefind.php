@@ -140,12 +140,6 @@ class AOUWAL_Pagefind {
 			);
 		};
 
-		// Never leave a previous or partial bundle behind, even when the
-		// binary or the process functions are missing.
-		if ( is_dir( $bundle ) ) {
-			self::delete_dir( $bundle );
-		}
-
 		if ( ! self::process_available() ) {
 			return $fail( __( 'Pagefind is enabled, but PHP process functions are disabled on this server. The export finished without a search index.', 'aouwal-static-site-export' ) );
 		}
@@ -164,7 +158,20 @@ class AOUWAL_Pagefind {
 			return $fail( __( 'Pagefind could not read the export folder. The export finished without a search index.', 'aouwal-static-site-export' ) );
 		}
 
-		$command = self::command( $site );
+		// Build in a temporary site so a failed rebuild keeps the previous
+		// working pagefind/ bundle and the HTML that references it.
+		$temp = untrailingslashit( dirname( $site ) ) . '/.aouwal-pf-' . strtolower( wp_generate_password( 12, false, false ) );
+		if ( ! wp_mkdir_p( $temp ) ) {
+			return $fail( __( 'Pagefind could not create a temporary build folder. The export finished without a new search index.', 'aouwal-static-site-export' ) );
+		}
+
+		$copied = self::copy_html( $site, $temp );
+		if ( $copied < 1 ) {
+			self::delete_dir( $temp );
+			return $fail( __( 'Pagefind found no HTML pages to index. The export finished without a new search index.', 'aouwal-static-site-export' ) );
+		}
+
+		$command = self::command( $temp );
 
 		$descriptors = array(
 			0 => array( 'pipe', 'r' ),
@@ -172,15 +179,14 @@ class AOUWAL_Pagefind {
 			2 => array( 'pipe', 'w' ),
 		);
 
-		// phpcs:ignore Generic.PHP.ForbiddenFunctions.Found,WordPress.PHP.DiscouragedPHPFunctions.system_calls_proc_open -- Pagefind is a separate binary and the only way to build its index. The command is escaped, the binary path is an administrator setting, the option is opt-in and nothing else can run here.
 		try {
 			// phpcs:ignore Generic.PHP.ForbiddenFunctions.Found,WordPress.PHP.DiscouragedPHPFunctions.system_calls_proc_open -- Pagefind is a separate opt-in binary and there is no other way to run it. The command is escaped and the binary path is an administrator setting.
-			$process = proc_open( $command, $descriptors, $pipes, $site );
+			$process = proc_open( $command, $descriptors, $pipes, $temp );
 		} catch ( \Throwable $e ) {
 			$process = false;
 		}
 		if ( ! is_resource( $process ) ) {
-			self::delete_dir( $bundle );
+			self::delete_dir( $temp );
 			return $fail( __( 'Pagefind could not be started. Check that the binary is executable by the web server user.', 'aouwal-static-site-export' ) );
 		}
 
@@ -219,15 +225,16 @@ class AOUWAL_Pagefind {
 		fclose( $pipes[2] );
 		proc_close( $process );
 
-		$files = self::count_files( $bundle );
+		$new_bundle = $temp . '/pagefind';
+		$files      = self::count_files( $new_bundle );
 
 		if ( $timed_out ) {
-			self::delete_dir( $bundle );
+			self::delete_dir( $temp );
 			return array(
 				'ok'        => false,
 				'message'   => sprintf(
 					/* translators: %d: number of seconds. */
-					__( 'Pagefind did not finish within %d seconds and was stopped. The export finished without a complete search index; raise the time limit or index fewer pages.', 'aouwal-static-site-export' ),
+					__( 'Pagefind did not finish within %d seconds and was stopped. The previous search index, if any, was kept; raise the time limit or index fewer pages.', 'aouwal-static-site-export' ),
 					self::time_limit()
 				),
 				'files'     => 0,
@@ -240,12 +247,12 @@ class AOUWAL_Pagefind {
 			if ( strlen( $detail ) > 300 ) {
 				$detail = substr( $detail, -300 );
 			}
-			self::delete_dir( $bundle );
+			self::delete_dir( $temp );
 			return array(
 				'ok'        => false,
 				'message'   => sprintf(
 					/* translators: 1: exit code, 2: Pagefind output. */
-					__( 'Pagefind exited with code %1$d and wrote no usable index. %2$s', 'aouwal-static-site-export' ),
+					__( 'Pagefind exited with code %1$d and wrote no usable index. The previous search index, if any, was kept. %2$s', 'aouwal-static-site-export' ),
 					(int) $exit,
 					$detail
 				),
@@ -253,6 +260,13 @@ class AOUWAL_Pagefind {
 				'timed_out' => false,
 			);
 		}
+
+		if ( ! self::replace_bundle( $new_bundle, $bundle ) ) {
+			self::delete_dir( $temp );
+			return $fail( __( 'Pagefind built an index but it could not replace the previous pagefind folder. The previous search index, if any, was kept.', 'aouwal-static-site-export' ) );
+		}
+
+		self::delete_dir( $temp );
 
 		return array(
 			'ok'        => true,
@@ -264,6 +278,74 @@ class AOUWAL_Pagefind {
 			'files'     => $files,
 			'timed_out' => false,
 		);
+	}
+
+	/**
+	 * Copy the exported HTML files into a temporary site.
+	 *
+	 * Pagefind only reads HTML through its html glob, so the temporary site
+	 * does not need the assets. This keeps the previous bundle in place until
+	 * the new one is complete.
+	 *
+	 * @param string $source Export folder.
+	 * @param string $dest   Temporary folder.
+	 * @return int Number of copied files, or 0 on failure.
+	 */
+	protected static function copy_html( $source, $dest ) {
+		$fs = AOUWAL_Writer::filesystem_instance();
+		if ( ! $fs ) {
+			return 0;
+		}
+
+		$copied = 0;
+		foreach ( self::html_files( $source ) as $relative ) {
+			$target = $dest . '/' . $relative;
+			wp_mkdir_p( dirname( $target ) );
+			if ( ! $fs->copy( $source . '/' . $relative, $target, true ) ) {
+				return 0;
+			}
+			++$copied;
+		}
+
+		return $copied;
+	}
+
+	/**
+	 * Swap a finished bundle into place, keeping the old one on failure.
+	 *
+	 * @param string $new_bundle Built bundle.
+	 * @param string $bundle     Live bundle path.
+	 * @return bool True when the new bundle is live.
+	 */
+	protected static function replace_bundle( $new_bundle, $bundle ) {
+		if ( ! is_dir( $new_bundle ) ) {
+			return false;
+		}
+
+		$fs = AOUWAL_Writer::filesystem_instance();
+		if ( ! $fs ) {
+			return false;
+		}
+
+		$backup = $bundle . '.old-' . strtolower( wp_generate_password( 8, false, false ) );
+		$had    = is_dir( $bundle );
+
+		if ( $had && ! $fs->move( $bundle, $backup, true ) ) {
+			return false;
+		}
+
+		if ( ! $fs->move( $new_bundle, $bundle, true ) ) {
+			if ( $had ) {
+				$fs->move( $backup, $bundle, true );
+			}
+			return false;
+		}
+
+		if ( $had ) {
+			self::delete_dir( $backup );
+		}
+
+		return true;
 	}
 
 	/**

@@ -1168,6 +1168,14 @@ class AOUWAL_CLI {
 
 		$result = AOUWAL_Pagefind::build( (string) $job['output_dir'] );
 		if ( empty( $result['ok'] ) ) {
+			// A failed rebuild keeps the previous bundle. Only when no bundle
+			// exists is the dead markup removed from the exported pages.
+			if ( ! is_file( untrailingslashit( (string) $job['output_dir'] ) . '/pagefind/pagefind-ui.js' ) ) {
+				$stripped = AOUWAL_Pagefind::strip_references( (string) $job['output_dir'] );
+				if ( $stripped > 0 ) {
+					WP_CLI::log( sprintf( 'Removed the Pagefind UI from %d HTML file(s) because no working index exists.', $stripped ) );
+				}
+			}
 			WP_CLI::warning( $result['message'] );
 			WP_CLI::halt( 1 );
 		}
