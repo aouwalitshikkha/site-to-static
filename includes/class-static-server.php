@@ -140,7 +140,7 @@ class AOUWAL_Static_Server {
 			self::serve_not_modified( $etag, (int) filemtime( $real ), $remaining );
 		}
 
-		self::serve( $real, $remaining, $method );
+		self::serve( $real, $remaining, $method, $etag );
 	}
 
 	/**
@@ -210,12 +210,20 @@ class AOUWAL_Static_Server {
 	 * used to keep the old validator and could answer 304 for changed content.
 	 * xxh128 is used when the PHP build provides it, otherwise sha1.
 	 *
+	 * A file that cannot be hashed gets no validator at all. Falling back to
+	 * mtime plus size would reintroduce the collision: two different bodies
+	 * written in the same second with the same length would share an ETag.
+	 *
 	 * @param string $file     Source file path.
 	 * @param string $compress Compressed variant path, or empty string.
-	 * @return string
+	 * @return string ETag, or an empty string when the bytes cannot be read.
 	 */
 	protected static function etag( $file, $compress ) {
 		$send = '' !== $compress ? $compress : $file;
+
+		if ( ! is_file( $send ) || ! is_readable( $send ) ) {
+			return '';
+		}
 
 		$hash = false;
 		if ( function_exists( 'hash_file' ) && in_array( 'xxh128', hash_algos(), true ) ) {
@@ -225,9 +233,7 @@ class AOUWAL_Static_Server {
 			$hash = sha1_file( $send );
 		}
 		if ( ! is_string( $hash ) || '' === $hash ) {
-			$size = filesize( $send );
-			$size = false === $size ? 0 : (int) $size;
-			$hash = dechex( (int) filemtime( $send ) ) . '-' . dechex( $size );
+			return '';
 		}
 
 		return '"' . $hash . ( '' !== $compress ? '-gz' : '' ) . '"';
@@ -244,6 +250,13 @@ class AOUWAL_Static_Server {
 	 * @return bool
 	 */
 	protected static function request_not_modified( $etag, $modified ) {
+		// Without a byte-derived validator there is no safe 304 answer. A
+		// client that only sends If-Modified-Since would otherwise keep a
+		// stale copy of a file written again within the same second.
+		if ( '' === $etag ) {
+			return false;
+		}
+
 		$none_match = isset( $_SERVER['HTTP_IF_NONE_MATCH'] ) ? sanitize_text_field( wp_unslash( $_SERVER['HTTP_IF_NONE_MATCH'] ) ) : '';
 		if ( '' !== $none_match ) {
 			foreach ( explode( ',', $none_match ) as $token ) {
@@ -291,7 +304,9 @@ class AOUWAL_Static_Server {
 		}
 
 		status_header( 304 );
-		header( 'ETag: ' . $etag );
+		if ( '' !== $etag ) {
+			header( 'ETag: ' . $etag );
+		}
 		header( 'Last-Modified: ' . gmdate( 'D, d M Y H:i:s', $modified ) . ' GMT' );
 		header( 'Cache-Control: public, max-age=' . (int) $remaining );
 		header( 'Vary: Cookie, Accept-Encoding' );
@@ -305,9 +320,10 @@ class AOUWAL_Static_Server {
 	 * @param string $file      Absolute file path.
 	 * @param int    $remaining Remaining TTL seconds.
 	 * @param string $method    HTTP method.
+	 * @param string $etag      Byte-derived validator, or empty string.
 	 * @return void
 	 */
-	protected static function serve( $file, $remaining, $method ) {
+	protected static function serve( $file, $remaining, $method, $etag = '' ) {
 		if ( headers_sent() ) {
 			return;
 		}
@@ -329,7 +345,9 @@ class AOUWAL_Static_Server {
 		status_header( 200 );
 		header( 'Content-Type: ' . $mime );
 		header( 'Content-Length: ' . (string) filesize( $send ) );
-		header( 'ETag: ' . self::etag( $file, $compress ) );
+		if ( '' !== $etag ) {
+			header( 'ETag: ' . $etag );
+		}
 		header( 'Last-Modified: ' . gmdate( 'D, d M Y H:i:s', (int) filemtime( $file ) ) . ' GMT' );
 		header( 'Cache-Control: public, max-age=' . (int) $remaining );
 		header( 'Vary: Cookie, Accept-Encoding' );
