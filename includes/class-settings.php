@@ -73,7 +73,10 @@ class AOUWAL_Settings {
 			'image_max_mb'              => 10,
 			'image_budget'              => 20,
 			'static_search'             => 0,
+			'search_engine'             => '',
 			'search_index_max_mb'       => 5,
+			'pagefind_binary'           => 'pagefind',
+			'pagefind_max_seconds'      => 120,
 			'request_timeout'           => 60,
 			'request_delay'             => 0,
 			'retry_count'               => 2,
@@ -149,6 +152,23 @@ class AOUWAL_Settings {
 		}
 		$all = self::all();
 		return array_key_exists( $key, $all ) ? $all[ $key ] : $fallback;
+	}
+
+	/**
+	 * Selected search engine: none, builtin or pagefind.
+	 *
+	 * Sites saved before the search engine setting existed have only the
+	 * static_search flag, so it is treated as the built-in engine.
+	 *
+	 * @return string
+	 */
+	public static function search_engine() {
+		$engine = (string) self::get( 'search_engine', '' );
+		if ( in_array( $engine, array( 'none', 'builtin', 'pagefind' ), true ) ) {
+			return $engine;
+		}
+
+		return self::get( 'static_search', 0 ) ? 'builtin' : 'none';
 	}
 
 	/**
@@ -359,6 +379,21 @@ class AOUWAL_Settings {
 
 		$out['static_search']       = ! empty( $input['static_search'] ) ? 1 : 0;
 		$out['search_index_max_mb'] = min( 50, max( 1, isset( $input['search_index_max_mb'] ) ? absint( $input['search_index_max_mb'] ) : 5 ) );
+
+		$engine = isset( $input['search_engine'] ) ? sanitize_key( (string) $input['search_engine'] ) : '';
+		if ( ! in_array( $engine, array( 'none', 'builtin', 'pagefind' ), true ) ) {
+			$engine = $out['static_search'] ? 'builtin' : 'none';
+		}
+		$out['search_engine'] = $engine;
+		// The two engines are mutually exclusive; the built-in flag stays for
+		// code paths and saved settings that predate the engine choice.
+		$out['static_search'] = 'builtin' === $engine ? 1 : 0;
+
+		$out['pagefind_binary']      = isset( $input['pagefind_binary'] )
+			? substr( sanitize_text_field( (string) $input['pagefind_binary'] ), 0, 500 )
+			: (string) $d['pagefind_binary'];
+		$out['pagefind_binary']      = '' === trim( $out['pagefind_binary'] ) ? 'pagefind' : $out['pagefind_binary'];
+		$out['pagefind_max_seconds'] = min( 600, max( 10, isset( $input['pagefind_max_seconds'] ) ? absint( $input['pagefind_max_seconds'] ) : 120 ) );
 
 		$out['request_timeout'] = min( 120, max( 1, isset( $input['request_timeout'] ) ? (int) $input['request_timeout'] : $d['request_timeout'] ) );
 		$out['request_delay']   = min( 3000, max( 0, isset( $input['request_delay'] ) ? (int) $input['request_delay'] : $d['request_delay'] ) );

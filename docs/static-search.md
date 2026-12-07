@@ -60,3 +60,10 @@ A large site therefore gets a partial index instead of a failed export.
 - Search is client-side and matches whole words as substrings; there is no stemming or fuzzy matching.
 - Very large sites should raise the index limit or accept a partial index.
 - Algolia or Fuse.js can be added later as an optional backend; this version has no external dependency.
+
+## Pagefind instead
+
+Pagefind is an alternative engine with a smaller compressed index. Install
+the binary, then select Pagefind in Settings > Cleanup & output > Search. The
+two engines are mutually exclusive: enabling one turns the other off. See
+[pagefind.md](pagefind.md) for requirements, the CLI command and CI examples.

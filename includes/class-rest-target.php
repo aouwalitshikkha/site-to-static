@@ -166,23 +166,19 @@ class AOUWAL_REST_Target {
 			$body     = "--{$boundary}\r\nContent-Disposition: form-data; name=\"file\"; filename=\"export.zip\"\r\nContent-Type: application/zip\r\n\r\n{$content}\r\n--{$boundary}--\r\n";
 			$type     = 'multipart/form-data; boundary=' . $boundary;
 		} else {
-			$manifest = self::manifest( (string) $job['output_dir'] );
+			$manifest = self::manifest_json( (string) $job['output_dir'] );
 			if ( is_wp_error( $manifest ) ) {
 				return self::result( false, $manifest->get_error_message() );
 			}
-			$files = count( $manifest );
+			$files = (int) $manifest['count'];
 
 			if ( 'custom' === $mode ) {
-				$body = self::custom_body( $job_id, $manifest, $exporter );
+				$body = self::custom_body( $job_id, $manifest['json'], $exporter );
 			} else {
-				$body = wp_json_encode(
-					array(
-						'job_id'    => $job_id,
-						'site_url'  => home_url( '/' ),
-						'generated' => gmdate( 'c' ),
-						'files'     => $manifest,
-					)
-				);
+				$body = '{"job_id":' . wp_json_encode( $job_id )
+					. ',"site_url":' . wp_json_encode( home_url( '/' ) )
+					. ',"generated":' . wp_json_encode( gmdate( 'c' ) )
+					. ',"files":' . $manifest['json'] . '}';
 			}
 		}
 
@@ -221,8 +217,10 @@ class AOUWAL_REST_Target {
 	 * @return array|WP_Error
 	 */
 	protected static function send( $body, $content_type ) {
-		$url = (string) self::setting( 'url', '' );
-		if ( ! self::url_allowed( $url ) ) {
+		$url     = (string) self::setting( 'url', '' );
+		$private = (bool) self::setting( 'private', 0 );
+		$target  = self::url_target( $url );
+		if ( false === $target ) {
 			return new WP_Error( 'aouwal_rest_safety', __( 'The endpoint failed the outbound URL safety check.', 'aouwal-static-site-export' ) );
 		}
 		$method  = 'PUT' === self::setting( 'method', 'POST' ) ? 'PUT' : 'POST';
@@ -242,9 +240,25 @@ class AOUWAL_REST_Target {
 			'body'        => $body,
 		);
 
+		if ( ! AOUWAL_Network::is_loopback_target( $target ) && ! AOUWAL_Network::transport_can_pin( $args, $url ) ) {
+			return new WP_Error(
+				'aouwal_rest_pin_transport',
+				__( 'The request was not sent because WordPress selected an HTTP transport that cannot pin the validated IP. Enable the cURL transport or use a loopback endpoint.', 'aouwal-static-site-export' )
+			);
+		}
+
 		$response = null;
 		for ( $attempt = 0; $attempt <= $tries; $attempt++ ) {
-			$pin = AOUWAL_Network::pin_curl( $url );
+			$pin = AOUWAL_Network::pin_curl( $url, $private, $target );
+			if ( is_wp_error( $pin ) ) {
+				return $pin;
+			}
+			if ( null === $pin && ! AOUWAL_Network::is_loopback_target( $target ) ) {
+				return new WP_Error(
+					'aouwal_rest_pin',
+					__( 'The endpoint cannot be pinned to its validated IP because the cURL extension is unavailable. The request was not sent.', 'aouwal-static-site-export' )
+				);
+			}
 			if ( $pin ) {
 				add_action( 'http_api_curl', $pin, 10, 3 );
 			}
@@ -397,19 +411,28 @@ class AOUWAL_REST_Target {
 	}
 
 	/**
-	 * JSON manifest for the export directory.
+	 * JSON array of files for the REST manifest.
+	 *
+	 * Entries are encoded while the tree is walked and appended to one string,
+	 * so the complete file array is never held in memory.
 	 *
 	 * @param string $root Directory.
-	 * @return array|WP_Error
+	 * @return array{json:string,count:int}|WP_Error
 	 */
-	protected static function manifest( $root ) {
-		$files = array();
-		$root  = untrailingslashit( $root );
-		$limit = max( 1, min( 200, (int) self::setting( 'manifest_max_mb', 50 ) ) ) * MB_IN_BYTES;
-		$bytes = 0;
+	protected static function manifest_json( $root ) {
+		$root       = untrailingslashit( $root );
+		$limit      = max( 1, min( 200, (int) self::setting( 'manifest_max_mb', 50 ) ) ) * MB_IN_BYTES;
+		$json       = '[';
+		$json_bytes = 2;
+		$count      = 0;
+		$available  = self::memory_available();
+		$start      = memory_get_usage( true );
 
 		if ( ! is_dir( $root ) ) {
-			return $files;
+			return array(
+				'json'  => '[]',
+				'count' => 0,
+			);
 		}
 
 		$iterator = new RecursiveIteratorIterator(
@@ -420,20 +443,31 @@ class AOUWAL_REST_Target {
 			if ( ! $file->isFile() ) {
 				continue;
 			}
-			$path    = wp_normalize_path( $file->getPathname() );
-			$rel     = ltrim( substr( $path, strlen( $root ) ), '/' );
-			$type    = wp_check_filetype( $rel );
-			$files[] = array(
-				'path'   => $rel,
-				'size'   => (int) $file->getSize(),
-				'sha256' => (string) hash_file( 'sha256', $path ),
-				'type'   => isset( $type['type'] ) && $type['type'] ? (string) $type['type'] : 'application/octet-stream',
+			$path  = wp_normalize_path( $file->getPathname() );
+			$rel   = ltrim( substr( $path, strlen( $root ) ), '/' );
+			$type  = wp_check_filetype( $rel );
+			$type  = isset( $type['type'] ) && $type['type'] ? (string) $type['type'] : 'application/octet-stream';
+			$entry = wp_json_encode(
+				array(
+					'path'   => $rel,
+					'size'   => (int) $file->getSize(),
+					'sha256' => (string) hash_file( 'sha256', $path ),
+					'type'   => $type,
+				)
 			);
 
-			// Approximate the encoded manifest size as entries are added, so a
-			// huge export fails before the array and JSON string double up.
-			$bytes += strlen( $rel ) + 180;
-			if ( $bytes > $limit ) {
+			if ( false === $entry ) {
+				return new WP_Error( 'aouwal_rest_manifest_encode', __( 'The JSON manifest could not be encoded.', 'aouwal-static-site-export' ) );
+			}
+
+			$json .= ( $count > 0 ? ',' : '' ) . $entry;
+			++$count;
+
+			// Track the encoded body only. There is no parallel PHP array; the
+			// previous version held one array plus two encoded copies.
+			$json_bytes = strlen( $json ) + 2;
+
+			if ( $json_bytes > $limit ) {
 				return new WP_Error(
 					'aouwal_rest_manifest_size',
 					sprintf(
@@ -443,35 +477,101 @@ class AOUWAL_REST_Target {
 					)
 				);
 			}
+
+			// Check the projected peak every 500 entries instead of waiting for
+			// the body and the request copy to exhaust the request.
+			if ( 0 === $count % 500 ) {
+				$memory_error = self::manifest_memory_error( $json_bytes, $available, $start );
+				if ( is_wp_error( $memory_error ) ) {
+					return $memory_error;
+				}
+			}
 		}
 
-		usort(
-			$files,
-			static function ( $a, $b ) {
-				return strcmp( $a['path'], $b['path'] );
-			}
-		);
+		$json      .= ']';
+		$json_bytes = strlen( $json );
 
-		return $files;
+		$memory_error = self::manifest_memory_error( $json_bytes, $available, $start );
+		if ( is_wp_error( $memory_error ) ) {
+			return $memory_error;
+		}
+
+		return array(
+			'json'  => $json,
+			'count' => $count,
+		);
+	}
+
+	/**
+	 * Error when the manifest would not fit in the request memory.
+	 *
+	 * The body string is the manifest; WordPress and cURL then hold a copy of
+	 * it for the request. The projection counts both copies. There is no
+	 * parallel PHP array unless the custom body template forces one.
+	 *
+	 * @param int $json_bytes  Encoded JSON size.
+	 * @param int $available   Free PHP memory, or 0 when unlimited.
+	 * @param int $start       Memory usage when the scan started.
+	 * @return true|WP_Error
+	 */
+	protected static function manifest_memory_error( $json_bytes, $available = 0, $start = 0 ) {
+		if ( $available <= 0 ) {
+			$available = self::memory_available();
+		}
+		if ( $available <= 0 ) {
+			// PHP reports -1 for an unlimited memory_limit, but the container or
+			// host still has a ceiling. Treat the fallback as a limit and
+			// subtract what the request already holds, otherwise a site that
+			// already used hundreds of megabytes would receive a fresh 256 MB
+			// allowance on top of that usage.
+			$budget = (int) apply_filters( 'aouwal_manifest_unlimited_memory_budget', 256 * MB_IN_BYTES );
+			if ( $budget <= 0 ) {
+				return true;
+			}
+			$available = max( 0, $budget - memory_get_usage( true ) );
+		}
+
+		$projected = (int) $json_bytes * 2;
+		if ( $start > 0 ) {
+			// Real growth catches allocator overhead the estimate cannot see.
+			$projected = max( $projected, max( 0, memory_get_usage( true ) - (int) $start ) + (int) $json_bytes );
+		}
+
+		if ( $available > 0 && $projected <= ( $available * 0.8 ) ) {
+			return true;
+		}
+
+		return new WP_Error(
+			'aouwal_rest_manifest_memory',
+			sprintf(
+				/* translators: 1: estimated memory, 2: available PHP memory. */
+				__( 'The JSON manifest would need about %1$s of PHP memory, but only %2$s is free. Raise the memory limit, lower the manifest limit or use the ZIP payload.', 'aouwal-static-site-export' ),
+				size_format( $projected ),
+				size_format( $available )
+			)
+		);
 	}
 
 	/**
 	 * Custom JSON body with placeholders.
 	 *
 	 * @param string          $job_id   Job ID.
-	 * @param array           $manifest File list.
+	 * @param string          $files    JSON array of files.
 	 * @param AOUWAL_Exporter $exporter Exporter.
 	 * @return string
 	 */
-	protected static function custom_body( $job_id, array $manifest, $exporter ) {
+	protected static function custom_body( $job_id, $files, $exporter ) {
 		$job      = $exporter->get_job( $job_id );
 		$template = (string) self::setting( 'body', '{"job_id":"{job_id}","site_url":"{site_url}","files":{files}}' );
+		if ( '' === trim( $template ) ) {
+			$template = '{"job_id":"{job_id}","site_url":"{site_url}","files":{files}}';
+		}
 
 		return str_replace(
 			array( '{job_id}', '{files}', '{zip_url}', '{site_url}', '{zip_path}' ),
 			array(
 				$job_id,
-				wp_json_encode( $manifest ),
+				(string) $files,
 				$exporter->get_download_url( $job_id ),
 				home_url( '/' ),
 				isset( $job['zip_path'] ) ? (string) $job['zip_path'] : '',
@@ -487,6 +587,16 @@ class AOUWAL_REST_Target {
 	 * @return bool
 	 */
 	public static function url_allowed( $url ) {
+		return false !== self::url_target( $url );
+	}
+
+	/**
+	 * Resolve the endpoint to the validated address that must be pinned.
+	 *
+	 * @param string $url URL.
+	 * @return array{ip:string,host:string,port:int}|false
+	 */
+	protected static function url_target( $url ) {
 		$parts = wp_parse_url( $url );
 		if ( ! is_array( $parts ) || empty( $parts['scheme'] ) || empty( $parts['host'] ) ) {
 			return false;
@@ -498,43 +608,14 @@ class AOUWAL_REST_Target {
 			return false;
 		}
 
-		$host = strtolower( trim( $parts['host'], '[]' ) );
-		if ( in_array( $host, array( 'localhost', '127.0.0.1', '::1' ), true ) ) {
-			return true;
-		}
-		if ( 'http' === strtolower( $parts['scheme'] ) ) {
-			return false;
-		}
-		if ( self::setting( 'private', 0 ) ) {
-			return true;
-		}
-
-		$ips = array();
-		if ( filter_var( $host, FILTER_VALIDATE_IP ) ) {
-			$ips[] = $host;
-		} else {
-			$records = function_exists( 'dns_get_record' ) ? @dns_get_record( $host, DNS_A | DNS_AAAA ) : array(); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- A failed lookup is handled below.
-			foreach ( (array) $records as $record ) {
-				if ( ! empty( $record['ip'] ) ) {
-					$ips[] = $record['ip'];
-				}
-				if ( ! empty( $record['ipv6'] ) ) {
-					$ips[] = $record['ipv6'];
-				}
-			}
-		}
-
-		if ( empty( $ips ) ) {
+		$host  = strtolower( trim( $parts['host'], '[]' ) );
+		$local = in_array( $host, array( 'localhost', '127.0.0.1', '::1' ), true );
+		if ( 'http' === strtolower( $parts['scheme'] ) && ! $local ) {
 			return false;
 		}
 
-		foreach ( $ips as $ip ) {
-			if ( ! filter_var( $ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE ) ) {
-				return false;
-			}
-		}
-
-		return true;
+		$target = AOUWAL_Network::resolve_target( $url, $local || (bool) self::setting( 'private', 0 ) );
+		return is_wp_error( $target ) ? false : $target;
 	}
 
 	/**

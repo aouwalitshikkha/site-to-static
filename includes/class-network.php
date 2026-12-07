@@ -397,16 +397,27 @@ class AOUWAL_Network {
 	 * @return string IP address, or empty when it cannot be resolved.
 	 */
 	public static function resolve_ip( $url ) {
+		$ips = self::resolve_ips( $url );
+		return empty( $ips ) ? '' : (string) reset( $ips );
+	}
+
+	/**
+	 * Resolve a URL host to every address it currently answers with.
+	 *
+	 * @param string $url URL.
+	 * @return string[]
+	 */
+	public static function resolve_ips( $url ) {
 		$host = (string) wp_parse_url( $url, PHP_URL_HOST );
 		$host = strtolower( trim( $host, '[]' ) );
 		if ( '' === $host ) {
-			return '';
+			return array();
 		}
 		if ( in_array( $host, array( 'localhost', '127.0.0.1', '::1' ), true ) ) {
-			return '127.0.0.1';
+			return array( '127.0.0.1' );
 		}
 		if ( filter_var( $host, FILTER_VALIDATE_IP ) ) {
-			return $host;
+			return array( $host );
 		}
 
 		$ips = array();
@@ -426,44 +437,269 @@ class AOUWAL_Network {
 			$ips = (array) gethostbynamel( $host );
 		}
 
-		return empty( $ips ) ? '' : (string) reset( $ips );
+		return array_values( array_unique( array_filter( $ips ) ) );
 	}
 
 	/**
-	 * Pin a cURL request to the address resolved before the request.
+	 * Whether an address may be used for an outbound request.
 	 *
-	 * The WordPress HTTP API does not expose a resolver, so this uses the
-	 * http_api_curl hook to set CURLOPT_RESOLVE. TLS still verifies the original
-	 * hostname and SNI, but the connection cannot be redirected to another
-	 * address by a second DNS answer. The streams transport has no equivalent;
-	 * callers must still revalidate before every request.
+	 * Loopback is allowed because the callers already accept localhost URLs.
+	 * Link-local and metadata addresses are never allowed. Private ranges are
+	 * allowed only when the caller explicitly opted in.
 	 *
-	 * @param string $url URL.
-	 * @return callable|null Hook callback, or null when pinning is not possible.
+	 * @param string $ip            Address.
+	 * @param bool   $allow_private Private ranges allowed.
+	 * @return bool
 	 */
-	public static function pin_curl( $url ) {
-		if ( ! defined( 'CURLOPT_RESOLVE' ) || ! function_exists( 'curl_setopt' ) ) {
-			return null;
+	public static function is_allowed_ip( $ip, $allow_private = false ) {
+		$ip = self::normalize_ip( $ip );
+		if ( '' === $ip ) {
+			return false;
 		}
 
-		$ip   = self::resolve_ip( $url );
-		$host = strtolower( (string) wp_parse_url( $url, PHP_URL_HOST ) );
-		if ( '' === $ip || '' === $host || filter_var( trim( $host, '[]' ), FILTER_VALIDATE_IP ) ) {
-			return null;
+		if ( ! filter_var( $ip, FILTER_VALIDATE_IP ) ) {
+			return false;
+		}
+
+		if ( self::is_metadata_ip( $ip ) ) {
+			return false;
+		}
+
+		if ( self::is_loopback_ip( $ip ) ) {
+			return true;
+		}
+
+		if ( $allow_private ) {
+			return true;
+		}
+
+		return false !== filter_var( $ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE );
+	}
+
+	/**
+	 * Rewrite an IPv4-mapped IPv6 address to dotted decimal.
+	 *
+	 * ::ffff:169.254.169.254 and ::ffff:a9fe:a9fe are the same address. Only
+	 * the dotted form used to be recognised, so the compressed hexadecimal
+	 * form slipped past the metadata check when private hosts were allowed.
+	 *
+	 * @param string $ip Address.
+	 * @return string Normalised address, or an empty string when invalid.
+	 */
+	protected static function normalize_ip( $ip ) {
+		$ip = trim( (string) $ip, '[]' );
+		if ( '' === $ip || ! filter_var( $ip, FILTER_VALIDATE_IP ) ) {
+			return '';
+		}
+
+		$packed = inet_pton( $ip );
+		if ( false === $packed ) {
+			return '';
+		}
+
+		if ( 16 === strlen( $packed ) && "\0\0\0\0\0\0\0\0\0\0\xff\xff" === substr( $packed, 0, 12 ) ) {
+			$ipv4 = inet_ntop( substr( $packed, 12, 4 ) );
+			if ( false !== $ipv4 ) {
+				return $ipv4;
+			}
+		}
+
+		return $ip;
+	}
+
+	/**
+	 * Whether an address is a loopback address.
+	 *
+	 * @param string $ip Address.
+	 * @return bool
+	 */
+	protected static function is_loopback_ip( $ip ) {
+		if ( '::1' === $ip ) {
+			return true;
+		}
+		return 0 === strpos( $ip, '127.' );
+	}
+
+	/**
+	 * Whether an address belongs to a link-local or instance metadata range.
+	 *
+	 * The AWS, Google, Azure, Oracle and OpenStack endpoints use
+	 * 169.254.169.254, the ECS task endpoint uses 169.254.170.2, Alibaba Cloud
+	 * documents 100.100.100.200, and AWS IPv6 uses fd00:ec2::254. None of
+	 * these may be reached even when private ranges are allowed.
+	 *
+	 * @param string $ip Normalised address.
+	 * @return bool
+	 */
+	protected static function is_metadata_ip( $ip ) {
+		if ( false !== strpos( $ip, ':' ) ) {
+			if ( preg_match( '/^fe[89ab][0-9a-f]:/i', $ip ) ) {
+				return true;
+			}
+
+			$packed = inet_pton( $ip );
+			$aws    = inet_pton( 'fd00:ec2::254' );
+			return false !== $packed && false !== $aws && $packed === $aws;
+		}
+
+		if ( '100.100.100.200' === $ip ) {
+			return true;
+		}
+
+		return 0 === strpos( $ip, '169.254.' );
+	}
+
+	/**
+	 * The HTTP transport WordPress will use for a request.
+	 *
+	 * The IP pin is applied through the http_api_curl hook, which only runs on
+	 * the cURL transport. Another plugin can reorder or disable transports, so
+	 * the request must check the actual selection before sending.
+	 *
+	 * @param array  $args Request arguments.
+	 * @param string $url  URL.
+	 * @return string Transport class name, or an empty string.
+	 */
+	public static function selected_transport( array $args, $url ) {
+		if ( class_exists( 'WP_Http' ) && method_exists( 'WP_Http', '_get_first_available_transport' ) ) {
+			try {
+				$method = new ReflectionMethod( 'WP_Http', '_get_first_available_transport' );
+				$method->setAccessible( true );
+				$transport = $method->invoke( new WP_Http(), $args, $url );
+				if ( is_string( $transport ) ) {
+					return $transport;
+				}
+			} catch ( ReflectionException $e ) {
+				$transport = null;
+			}
+		}
+
+		// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Core filter, used only to read the transport order.
+		$transports = apply_filters( 'http_api_transports', array( 'curl', 'streams' ), $args, $url );
+		foreach ( (array) $transports as $transport ) {
+			$class = 'WP_Http_' . ucfirst( (string) $transport );
+			if ( ! class_exists( $class ) ) {
+				continue;
+			}
+			$object = new $class();
+			if ( method_exists( $object, 'test' ) && $object->test( $args ) ) {
+				return $class;
+			}
+		}
+
+		return '';
+	}
+
+	/**
+	 * Whether the selected transport can pin the validated address.
+	 *
+	 * @param array  $args Request arguments.
+	 * @param string $url  URL.
+	 * @return bool
+	 */
+	public static function transport_can_pin( array $args, $url ) {
+		return 'WP_Http_Curl' === self::selected_transport( $args, $url );
+	}
+
+	/**
+	 * Resolve and validate one address for an outbound request.
+	 *
+	 * The returned target is what the connection must use: callers pass it to
+	 * pin_curl() so the validated address is the one pinned, instead of
+	 * resolving the host a second time.
+	 *
+	 * @param string $url           URL.
+	 * @param bool   $allow_private Private ranges allowed.
+	 * @return array{ip:string,host:string,port:int}|WP_Error
+	 */
+	public static function resolve_target( $url, $allow_private = false ) {
+		$host = strtolower( trim( (string) wp_parse_url( $url, PHP_URL_HOST ), '[]' ) );
+		if ( '' === $host ) {
+			return new WP_Error( 'aouwal_target_host', __( 'The URL has no host.', 'aouwal-static-site-export' ) );
+		}
+
+		$ips = self::resolve_ips( $url );
+		if ( empty( $ips ) ) {
+			return new WP_Error( 'aouwal_target_resolve', __( 'The host could not be resolved.', 'aouwal-static-site-export' ) );
 		}
 
 		$port = (int) wp_parse_url( $url, PHP_URL_PORT );
 		if ( $port <= 0 ) {
 			$port = 'https' === strtolower( (string) wp_parse_url( $url, PHP_URL_SCHEME ) ) ? 443 : 80;
 		}
-		$target = $host . ':' . $port . ':' . ( false !== strpos( $ip, ':' ) ? '[' . $ip . ']' : $ip );
 
-		return static function ( $handle, $args, $request_url ) use ( $host, $target ) {
+		foreach ( $ips as $ip ) {
+			if ( self::is_allowed_ip( $ip, $allow_private ) ) {
+				return array(
+					'ip'   => (string) $ip,
+					'host' => $host,
+					'port' => $port,
+				);
+			}
+		}
+
+		return new WP_Error(
+			'aouwal_pin_blocked',
+			__( 'The endpoint resolved to an address that is not allowed. The request was not sent.', 'aouwal-static-site-export' )
+		);
+	}
+
+	/**
+	 * Whether a resolved target is a loopback address.
+	 *
+	 * @param array $target Target from resolve_target().
+	 * @return bool
+	 */
+	public static function is_loopback_target( array $target ) {
+		return isset( $target['ip'] ) && self::is_loopback_ip( (string) $target['ip'] );
+	}
+
+	/**
+	 * Pin a cURL request to an address validated at pin time.
+	 *
+	 * The WordPress HTTP API does not expose a resolver, so this uses the
+	 * http_api_curl hook to set CURLOPT_RESOLVE. TLS still verifies the original
+	 * hostname and SNI, but the connection cannot be redirected to another
+	 * address by a second DNS answer. The streams transport has no equivalent;
+	 * callers must refuse a request that cannot be pinned.
+	 *
+	 * Pass a target from resolve_target() to pin the exact address that was
+	 * validated, so the check and the connection cannot see different DNS
+	 * answers.
+	 *
+	 * @param string     $url           URL.
+	 * @param bool       $allow_private Private ranges allowed.
+	 * @param array|null $target        Validated target, or null to resolve now.
+	 * @return callable|WP_Error|null Hook callback, an error when the address is
+	 *                                refused, or null when pinning is not possible.
+	 */
+	public static function pin_curl( $url, $allow_private = false, $target = null ) {
+		if ( ! defined( 'CURLOPT_RESOLVE' ) || ! function_exists( 'curl_setopt' ) ) {
+			return null;
+		}
+
+		if ( ! is_array( $target ) || empty( $target['ip'] ) ) {
+			$target = self::resolve_target( $url, $allow_private );
+			if ( is_wp_error( $target ) ) {
+				return $target;
+			}
+		}
+
+		$host = (string) $target['host'];
+		$ip   = (string) $target['ip'];
+		$port = (int) $target['port'];
+		if ( '' === $host || '' === $ip || $port <= 0 ) {
+			return null;
+		}
+
+		$resolve = $host . ':' . $port . ':' . ( false !== strpos( $ip, ':' ) ? '[' . $ip . ']' : $ip );
+
+		return static function ( $handle, $args, $request_url ) use ( $host, $resolve ) {
 			if ( strtolower( (string) wp_parse_url( $request_url, PHP_URL_HOST ) ) !== $host ) {
 				return;
 			}
 			// phpcs:ignore WordPress.WP.AlternativeFunctions.curl_curl_setopt -- Pin the validated IP on the handle WordPress created for its own HTTP API request; TLS still verifies the hostname.
-			curl_setopt( $handle, CURLOPT_RESOLVE, array( $target ) );
+			curl_setopt( $handle, CURLOPT_RESOLVE, array( $resolve ) );
 		};
 	}
 
