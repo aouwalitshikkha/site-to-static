@@ -873,7 +873,7 @@ class AOUWAL_Exporter {
 		// The jobs option was read earlier in this request, so drop the cached
 		// copy to observe the other request's write. Without this an in-flight
 		// batch could recreate the output that cancel() just deleted.
-		wp_cache_delete( 'alloptions', 'options' );
+		$this->forget_jobs_cache();
 		$raw_jobs = get_option( self::JOBS_OPTION, array() );
 		$fresh    = ( is_array( $raw_jobs ) && isset( $raw_jobs[ $job_id ] ) ) ? (array) $raw_jobs[ $job_id ] : null;
 
@@ -2539,7 +2539,17 @@ class AOUWAL_Exporter {
 			$job['paused_phase'] = $job['phase'];
 			$job['phase']        = self::PHASE_PAUSED;
 			$job['paused_at']    = current_time( 'mysql' );
-			$this->save_job( $job );
+			if ( ! $this->save_job_safe( $job_id, $job ) ) {
+				// A cancel landed between the read above and this write.
+				// Never turn a cancelled job into a resumable one.
+				$this->release_lock( $job_id );
+				$this->forget_jobs_cache();
+				$fresh = $this->get_job( $job_id );
+				if ( $fresh && self::PHASE_CANCELLED === $fresh['phase'] ) {
+					return new WP_Error( 'aouwal_job_cancelled', __( 'This export was cancelled. Start a new export.', 'aouwal-static-site-export' ) );
+				}
+				return new WP_Error( 'aouwal_job_changed', __( 'The export changed while this request was running. Reload the Export screen and try again.', 'aouwal-static-site-export' ) );
+			}
 		}
 
 		$this->release_lock( $job_id );
@@ -2585,7 +2595,16 @@ class AOUWAL_Exporter {
 			}
 			$job['phase'] = $resume;
 			unset( $job['paused_at'], $job['paused_phase'] );
-			$this->save_job( $job );
+			if ( ! $this->save_job_safe( $job_id, $job, true ) ) {
+				// A cancel landed between the read above and this write.
+				$this->release_lock( $job_id );
+				$this->forget_jobs_cache();
+				$fresh = $this->get_job( $job_id );
+				if ( $fresh && self::PHASE_CANCELLED === $fresh['phase'] ) {
+					return new WP_Error( 'aouwal_job_cancelled', __( 'This export was cancelled. Start a new export.', 'aouwal-static-site-export' ) );
+				}
+				return new WP_Error( 'aouwal_job_changed', __( 'The export changed while this request was running. Reload the Export screen and try again.', 'aouwal-static-site-export' ) );
+			}
 		}
 
 		$counts = $this->counts( $job_id );
@@ -3410,12 +3429,17 @@ class AOUWAL_Exporter {
 	 * overwrite a stopped phase, and writes with a compare-and-swap so a
 	 * concurrent stop is never replaced.
 	 *
-	 * @param string $job_id Job ID.
-	 * @param array  $job    Job data.
+	 * Cancel is terminal: no later write may turn a cancelled job back into a
+	 * pause or an active phase. A pause is resumable, so callers that
+	 * intentionally resume pass $allow_resume.
+	 *
+	 * @param string $job_id       Job ID.
+	 * @param array  $job          Job data.
+	 * @param bool   $allow_resume Allow a paused job to become active again.
 	 * @return bool True when the row was written.
 	 */
-	protected function save_job_safe( $job_id, array $job ) {
-		wp_cache_delete( 'alloptions', 'options' );
+	protected function save_job_safe( $job_id, array $job, $allow_resume = false ) {
+		$this->forget_jobs_cache();
 		$raw = get_option( self::JOBS_OPTION, array() );
 		if ( ! is_array( $raw ) || ! isset( $raw[ $job_id ] ) ) {
 			return false;
@@ -3426,11 +3450,30 @@ class AOUWAL_Exporter {
 		$now     = isset( $current['phase'] ) ? (string) $current['phase'] : '';
 		$next    = isset( $job['phase'] ) ? (string) $job['phase'] : '';
 
-		if ( in_array( $now, $stopped, true ) && ! in_array( $next, $stopped, true ) ) {
+		if ( self::PHASE_CANCELLED === $now && self::PHASE_CANCELLED !== $next ) {
+			return false;
+		}
+
+		if ( ! $allow_resume && in_array( $now, $stopped, true ) && ! in_array( $next, $stopped, true ) ) {
 			return false;
 		}
 
 		return $this->save_job( $job, maybe_serialize( $raw ) );
+	}
+
+	/**
+	 * Drop the cached jobs option before a cross-request re-read.
+	 *
+	 * The option is stored with autoload off, so get_option() also keeps a
+	 * per-option cache entry that deleting alloptions does not touch. A
+	 * long-running request that read the option before a pause or cancel
+	 * would otherwise compare against its own stale copy.
+	 *
+	 * @return void
+	 */
+	protected function forget_jobs_cache() {
+		wp_cache_delete( self::JOBS_OPTION, 'options' );
+		wp_cache_delete( 'alloptions', 'options' );
 	}
 
 	/**
@@ -3440,6 +3483,7 @@ class AOUWAL_Exporter {
 	 * @return array
 	 */
 	protected function stopped_result( $job_id ) {
+		$this->forget_jobs_cache();
 		$fresh = $this->get_job( $job_id );
 		if ( $fresh && self::PHASE_CANCELLED === $fresh['phase'] ) {
 			$counts = $this->counts( $job_id );
