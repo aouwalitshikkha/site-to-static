@@ -1172,7 +1172,14 @@ class AOUWAL_CLI {
 			WP_CLI::halt( 1 );
 		}
 
+		// Pages exported while the binary was missing have no widget. Add it
+		// now that the bundle exists, otherwise the index would be unreachable.
+		$injected = AOUWAL_Pagefind::inject( (string) $job['output_dir'] );
+
 		WP_CLI::success( $result['message'] );
+		if ( $injected > 0 ) {
+			WP_CLI::log( sprintf( 'Added the Pagefind UI to %d HTML file(s).', $injected ) );
+		}
 	}
 
 	/**

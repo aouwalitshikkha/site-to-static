@@ -452,14 +452,9 @@ class AOUWAL_Network {
 	 * @return bool
 	 */
 	public static function is_allowed_ip( $ip, $allow_private = false ) {
-		$ip = trim( (string) $ip, '[]' );
+		$ip = self::normalize_ip( $ip );
 		if ( '' === $ip ) {
 			return false;
-		}
-
-		// Unwrap IPv4-mapped IPv6 addresses before judging the range.
-		if ( preg_match( '/^::ffff:(\d{1,3}(?:\.\d{1,3}){3})$/i', $ip, $match ) ) {
-			$ip = $match[1];
 		}
 
 		if ( ! filter_var( $ip, FILTER_VALIDATE_IP ) ) {
@@ -482,6 +477,37 @@ class AOUWAL_Network {
 	}
 
 	/**
+	 * Rewrite an IPv4-mapped IPv6 address to dotted decimal.
+	 *
+	 * ::ffff:169.254.169.254 and ::ffff:a9fe:a9fe are the same address. Only
+	 * the dotted form used to be recognised, so the compressed hexadecimal
+	 * form slipped past the metadata check when private hosts were allowed.
+	 *
+	 * @param string $ip Address.
+	 * @return string Normalised address, or an empty string when invalid.
+	 */
+	protected static function normalize_ip( $ip ) {
+		$ip = trim( (string) $ip, '[]' );
+		if ( '' === $ip || ! filter_var( $ip, FILTER_VALIDATE_IP ) ) {
+			return '';
+		}
+
+		$packed = inet_pton( $ip );
+		if ( false === $packed ) {
+			return '';
+		}
+
+		if ( 16 === strlen( $packed ) && "\0\0\0\0\0\0\0\0\0\0\xff\xff" === substr( $packed, 0, 12 ) ) {
+			$ipv4 = inet_ntop( substr( $packed, 12, 4 ) );
+			if ( false !== $ipv4 ) {
+				return $ipv4;
+			}
+		}
+
+		return $ip;
+	}
+
+	/**
 	 * Whether an address is a loopback address.
 	 *
 	 * @param string $ip Address.
@@ -495,15 +521,31 @@ class AOUWAL_Network {
 	}
 
 	/**
-	 * Whether an address belongs to the link-local or metadata range.
+	 * Whether an address belongs to a link-local or instance metadata range.
 	 *
-	 * @param string $ip Address.
+	 * The AWS, Google, Azure, Oracle and OpenStack endpoints use
+	 * 169.254.169.254, the ECS task endpoint uses 169.254.170.2, Alibaba Cloud
+	 * documents 100.100.100.200, and AWS IPv6 uses fd00:ec2::254. None of
+	 * these may be reached even when private ranges are allowed.
+	 *
+	 * @param string $ip Normalised address.
 	 * @return bool
 	 */
 	protected static function is_metadata_ip( $ip ) {
 		if ( false !== strpos( $ip, ':' ) ) {
-			return (bool) preg_match( '/^fe[89ab][0-9a-f]:/i', $ip );
+			if ( preg_match( '/^fe[89ab][0-9a-f]:/i', $ip ) ) {
+				return true;
+			}
+
+			$packed = inet_pton( $ip );
+			$aws    = inet_pton( 'fd00:ec2::254' );
+			return false !== $packed && false !== $aws && $packed === $aws;
 		}
+
+		if ( '100.100.100.200' === $ip ) {
+			return true;
+		}
+
 		return 0 === strpos( $ip, '169.254.' );
 	}
 

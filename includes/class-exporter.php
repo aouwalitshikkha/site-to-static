@@ -236,11 +236,28 @@ class AOUWAL_Exporter {
 	}
 
 	/**
+	 * Drop cached copies of the export lock.
+	 *
+	 * The lock option is not autoloaded, so a request that read it while it was
+	 * missing keeps a "notoptions" entry. Another request can create the lock
+	 * in between, and the stale entry would make the heartbeat believe the lock
+	 * is gone.
+	 *
+	 * @return void
+	 */
+	protected function forget_lock_cache() {
+		wp_cache_delete( self::LOCK_OPTION, 'options' );
+		wp_cache_delete( 'notoptions', 'options' );
+		wp_cache_delete( 'alloptions', 'options' );
+	}
+
+	/**
 	 * Current export lock, if it is not stale.
 	 *
 	 * @return array{job_id:string,time:int,pid:int}|null
 	 */
 	public function lock_info() {
+		$this->forget_lock_cache();
 		$lock = get_option( self::LOCK_OPTION, array() );
 		if ( ! is_array( $lock ) || empty( $lock['time'] ) ) {
 			return null;
@@ -329,6 +346,36 @@ class AOUWAL_Exporter {
 	}
 
 	/**
+	 * Create the lock only when no row exists.
+	 *
+	 * Core add_option() uses INSERT ... ON DUPLICATE KEY UPDATE, so two
+	 * concurrent requests can both "add" the same option and the second one
+	 * overwrites the first lock. A plain INSERT fails on the unique
+	 * option_name key, which gives exactly one winner.
+	 *
+	 * @param array $data Lock value.
+	 * @return bool True when this request created the row.
+	 */
+	protected function create_lock( array $data ) {
+		global $wpdb;
+		$suppress = $wpdb->suppress_errors( true );
+		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Core options table; values are prepared.
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.NotPrepared,PluginCheck.Security.DirectDB.UnescapedDBParameter -- Atomic lock insert on the options table; values are prepared.
+		$inserted = $wpdb->query(
+			$wpdb->prepare(
+				"INSERT INTO {$wpdb->options} (option_name, option_value, autoload) VALUES (%s, %s, 'no')",
+				self::LOCK_OPTION,
+				maybe_serialize( $data )
+			)
+		);
+		// phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		$wpdb->suppress_errors( $suppress );
+		$this->forget_lock_cache();
+
+		return 1 === (int) $inserted;
+	}
+
+	/**
 	 * Take the export lock for a job.
 	 *
 	 * A second process gets a WP_Error instead of a second crawl. The same job
@@ -344,12 +391,14 @@ class AOUWAL_Exporter {
 			'pid'    => $this->process_id(),
 		);
 
-		// add_option() is atomic at the database level: exactly one concurrent
-		// request can create the option. It fails when a lock already exists.
-		if ( add_option( self::LOCK_OPTION, $data, '', 'no' ) ) {
+		// add_option() is not atomic on modern WordPress: it uses INSERT ...
+		// ON DUPLICATE KEY UPDATE and overwrites an existing lock. A plain
+		// INSERT fails on the unique option_name key instead.
+		if ( $this->create_lock( $data ) ) {
 			return true;
 		}
 
+		$this->forget_lock_cache();
 		$current = get_option( self::LOCK_OPTION, array() );
 		$stale   = ! is_array( $current ) || empty( $current['time'] ) || ( time() - (int) $current['time'] ) > self::LOCK_STALE;
 
@@ -371,7 +420,7 @@ class AOUWAL_Exporter {
 
 		// The lock disappeared between the read and the swap (another request
 		// released a stale lock). Try to create it once more before failing.
-		if ( empty( $again ) && add_option( self::LOCK_OPTION, $data, '', 'no' ) ) {
+		if ( empty( $again ) && $this->create_lock( $data ) ) {
 			return true;
 		}
 
@@ -435,6 +484,26 @@ class AOUWAL_Exporter {
 	}
 
 	/**
+	 * Keep the lock for this job, or prove that it cannot be kept.
+	 *
+	 * A batch or finalize request must own the lock before it writes anything.
+	 * When the heartbeat fails because the row is missing or stale, trying to
+	 * acquire again restores ownership without stealing a fresh lock from
+	 * another job. A fresh lock owned by a different job still refuses.
+	 *
+	 * @param string $job_id Job ID.
+	 * @return bool True when this request owns the lock.
+	 */
+	protected function ensure_lock( $job_id ) {
+		if ( $this->heartbeat_lock( $job_id ) ) {
+			return true;
+		}
+
+		$lock = $this->acquire_lock( $job_id );
+		return ! is_wp_error( $lock );
+	}
+
+	/**
 	 * Release the lock, optionally only when it belongs to this job.
 	 *
 	 * The delete is conditional on the value that was read, so a lock acquired
@@ -444,6 +513,7 @@ class AOUWAL_Exporter {
 	 * @return bool True when the lock is gone or belonged to another job.
 	 */
 	public function release_lock( $job_id = '' ) {
+		$this->forget_lock_cache();
 		$lock = get_option( self::LOCK_OPTION, array() );
 
 		if ( '' !== $job_id ) {
@@ -788,14 +858,11 @@ class AOUWAL_Exporter {
 			return new WP_Error( 'aouwal_no_job', __( 'Export job not found.', 'aouwal-static-site-export' ) );
 		}
 
-		if ( ! $this->heartbeat_lock( $job_id ) ) {
-			$lock = $this->lock_info();
-			if ( $lock && $lock['job_id'] !== (string) $job_id ) {
-				return new WP_Error(
-					'aouwal_export_lock_lost',
-					__( 'This export lost its lock to another request. Reload the Export screen and check the job status before continuing.', 'aouwal-static-site-export' )
-				);
-			}
+		if ( ! $this->ensure_lock( $job_id ) ) {
+			return new WP_Error(
+				'aouwal_export_lock_lost',
+				__( 'This export lost its lock to another request. Reload the Export screen and check the job status before continuing.', 'aouwal-static-site-export' )
+			);
 		}
 
 		// A pause or cancel arrives in a different request. Honour it before
@@ -984,6 +1051,18 @@ class AOUWAL_Exporter {
 			$this->writer->reset_stats();
 			$job['finalize']['started'] = true;
 		}
+
+		// ZIP packaging spans many requests. Refresh the lock before the first
+		// finalize write and again before every step, otherwise the lock can go
+		// stale after 20 minutes and a second export can start while this one is
+		// still packing.
+		if ( ! $this->ensure_lock( $job_id ) ) {
+			return new WP_Error(
+				'aouwal_export_lock_lost',
+				__( 'This export lost its lock to another request. Reload the Export screen and check the job status before continuing.', 'aouwal-static-site-export' )
+			);
+		}
+
 		$job['phase']     = self::PHASE_FINALIZE;
 		$job['heartbeat'] = time();
 		if ( ! $this->save_job_safe( $job_id, $job ) ) {
@@ -1023,6 +1102,13 @@ class AOUWAL_Exporter {
 			$job['finalize'] = $this->finalize_state( $job );
 			if ( ! empty( $job['finalize']['post_done'] ) || self::PHASE_DONE === $job['phase'] ) {
 				break;
+			}
+
+			if ( ! $this->ensure_lock( $job_id ) ) {
+				return new WP_Error(
+					'aouwal_export_lock_lost',
+					__( 'This export lost its lock to another request. Reload the Export screen and check the job status before continuing.', 'aouwal-static-site-export' )
+				);
 			}
 
 			$step = $this->finalize_step( $job_id, $job );
@@ -1253,6 +1339,15 @@ class AOUWAL_Exporter {
 			$job              = $this->get_job( $job_id );
 			$build            = AOUWAL_Pagefind::build( isset( $job['output_dir'] ) ? (string) $job['output_dir'] : '' );
 			$result['notice'] = $build['message'];
+			if ( ! empty( $build['ok'] ) ) {
+				// The pages normally carry the widget already. Inject again in
+				// case the binary only became available after the crawl.
+				AOUWAL_Pagefind::inject( isset( $job['output_dir'] ) ? (string) $job['output_dir'] : '' );
+			} else {
+				// A missing or partial bundle must not leave dead asset tags in
+				// the exported HTML.
+				AOUWAL_Pagefind::strip_references( isset( $job['output_dir'] ) ? (string) $job['output_dir'] : '' );
+			}
 			// A missing binary or a failed build never fails the export: the
 			// static site is still complete and usable without search.
 			return $result;
@@ -4120,7 +4215,7 @@ class AOUWAL_Exporter {
 		$total    = 0;
 		$cursor   = 0;
 
-		$flush = function () use ( &$buffer, &$bytes, &$children, $overhead ) {
+		$flush = function () use ( &$buffer, &$bytes, &$children, &$seen, $overhead ) {
 			if ( empty( $buffer ) ) {
 				return true;
 			}
@@ -4132,6 +4227,11 @@ class AOUWAL_Exporter {
 			$children[ $file ] = $this->sitemap_lastmod( $buffer );
 			$buffer            = array();
 			$bytes             = $overhead;
+			// Deduplicate inside one child only, so the map is bounded by the
+			// child limit instead of the whole site. A URL that appears in two
+			// query variants across a file boundary stays in both files, which
+			// the protocol allows.
+			$seen = array();
 			return true;
 		};
 

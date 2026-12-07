@@ -256,9 +256,7 @@ class AOUWAL_HTML_Processor {
 		$init = $doc->createElement( 'script' );
 		$init->setAttribute( 'data-aouwal-pagefind-assets', '' );
 		$init->appendChild(
-			$doc->createTextNode(
-				"(function(){function start(){if(!window.PagefindUI){return;}var boxes=document.querySelectorAll('[data-aouwal-pagefind]');for(var i=0;i<boxes.length;i++){new window.PagefindUI({element:boxes[i],showSubResults:true,showImages:false});}}if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',start);}else{start();}})();"
-			)
+			$doc->createTextNode( AOUWAL_Pagefind::init_script() )
 		);
 		$head->appendChild( $init );
 	}

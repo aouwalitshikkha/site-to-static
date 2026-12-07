@@ -66,16 +66,57 @@ class AOUWAL_Pagefind {
 	/**
 	 * Whether the configured binary can be executed.
 	 *
+	 * A binary on disk is not enough: the host may disable proc_open() and the
+	 * other process functions. Without this check the build would call a
+	 * removed function and fatal instead of skipping Pagefind.
+	 *
 	 * @return bool
 	 */
 	public static function available() {
+		if ( ! self::process_available() ) {
+			return false;
+		}
+
 		$binary = self::binary();
 
 		if ( self::is_absolute( $binary ) ) {
-			return is_file( $binary ) && is_executable( $binary );
+			return is_file( $binary ) && self::is_executable( $binary );
 		}
 
 		return '' !== self::locate( $binary );
+	}
+
+	/**
+	 * Whether a file can be run as a program on this platform.
+	 *
+	 * PHP's is_executable() returns false for .bat and .cmd on Windows, so a
+	 * wrapper script would be reported as missing. Match the extension list
+	 * used by locate() instead.
+	 *
+	 * @param string $file File path.
+	 * @return bool
+	 */
+	protected static function is_executable( $file ) {
+		if ( '\\' !== DIRECTORY_SEPARATOR ) {
+			return is_executable( $file );
+		}
+
+		$ext = strtolower( (string) pathinfo( $file, PATHINFO_EXTENSION ) );
+		return is_file( $file ) && in_array( $ext, array( 'exe', 'com', 'bat', 'cmd' ), true );
+	}
+
+	/**
+	 * Whether PHP exposes the process functions Pagefind needs.
+	 *
+	 * @return bool
+	 */
+	protected static function process_available() {
+		foreach ( array( 'proc_open', 'proc_get_status', 'proc_terminate', 'proc_close' ) as $function ) {
+			if ( ! function_exists( $function ) ) {
+				return false;
+			}
+		}
+		return true;
 	}
 
 	/**
@@ -88,8 +129,9 @@ class AOUWAL_Pagefind {
 	 * @return array{ok:bool,message:string,files:int,timed_out:bool}
 	 */
 	public static function build( $output_dir ) {
-		$site = untrailingslashit( (string) $output_dir );
-		$fail = static function ( $message ) {
+		$site   = untrailingslashit( (string) $output_dir );
+		$bundle = $site . '/pagefind';
+		$fail   = static function ( $message ) {
 			return array(
 				'ok'        => false,
 				'message'   => $message,
@@ -97,6 +139,16 @@ class AOUWAL_Pagefind {
 				'timed_out' => false,
 			);
 		};
+
+		// Never leave a previous or partial bundle behind, even when the
+		// binary or the process functions are missing.
+		if ( is_dir( $bundle ) ) {
+			self::delete_dir( $bundle );
+		}
+
+		if ( ! self::process_available() ) {
+			return $fail( __( 'Pagefind is enabled, but PHP process functions are disabled on this server. The export finished without a search index.', 'aouwal-static-site-export' ) );
+		}
 
 		if ( ! self::available() ) {
 			return $fail(
@@ -112,11 +164,6 @@ class AOUWAL_Pagefind {
 			return $fail( __( 'Pagefind could not read the export folder. The export finished without a search index.', 'aouwal-static-site-export' ) );
 		}
 
-		$bundle = $site . '/pagefind';
-		if ( is_dir( $bundle ) ) {
-			self::delete_dir( $bundle );
-		}
-
 		$command = self::command( $site );
 
 		$descriptors = array(
@@ -126,8 +173,14 @@ class AOUWAL_Pagefind {
 		);
 
 		// phpcs:ignore Generic.PHP.ForbiddenFunctions.Found,WordPress.PHP.DiscouragedPHPFunctions.system_calls_proc_open -- Pagefind is a separate binary and the only way to build its index. The command is escaped, the binary path is an administrator setting, the option is opt-in and nothing else can run here.
-		$process = proc_open( $command, $descriptors, $pipes, $site );
+		try {
+			// phpcs:ignore Generic.PHP.ForbiddenFunctions.Found,WordPress.PHP.DiscouragedPHPFunctions.system_calls_proc_open -- Pagefind is a separate opt-in binary and there is no other way to run it. The command is escaped and the binary path is an administrator setting.
+			$process = proc_open( $command, $descriptors, $pipes, $site );
+		} catch ( \Throwable $e ) {
+			$process = false;
+		}
 		if ( ! is_resource( $process ) ) {
+			self::delete_dir( $bundle );
 			return $fail( __( 'Pagefind could not be started. Check that the binary is executable by the web server user.', 'aouwal-static-site-export' ) );
 		}
 
@@ -169,6 +222,7 @@ class AOUWAL_Pagefind {
 		$files = self::count_files( $bundle );
 
 		if ( $timed_out ) {
+			self::delete_dir( $bundle );
 			return array(
 				'ok'        => false,
 				'message'   => sprintf(
@@ -176,7 +230,7 @@ class AOUWAL_Pagefind {
 					__( 'Pagefind did not finish within %d seconds and was stopped. The export finished without a complete search index; raise the time limit or index fewer pages.', 'aouwal-static-site-export' ),
 					self::time_limit()
 				),
-				'files'     => $files,
+				'files'     => 0,
 				'timed_out' => true,
 			);
 		}
@@ -186,6 +240,7 @@ class AOUWAL_Pagefind {
 			if ( strlen( $detail ) > 300 ) {
 				$detail = substr( $detail, -300 );
 			}
+			self::delete_dir( $bundle );
 			return array(
 				'ok'        => false,
 				'message'   => sprintf(
@@ -194,7 +249,7 @@ class AOUWAL_Pagefind {
 					(int) $exit,
 					$detail
 				),
-				'files'     => $files,
+				'files'     => 0,
 				'timed_out' => false,
 			);
 		}
@@ -268,13 +323,159 @@ class AOUWAL_Pagefind {
 			}
 			foreach ( $extensions as $extension ) {
 				$file = $dir . DIRECTORY_SEPARATOR . $name . $extension;
-				if ( is_file( $file ) && is_executable( $file ) ) {
+				if ( is_file( $file ) && self::is_executable( $file ) ) {
 					return $file;
 				}
 			}
 		}
 
 		return '';
+	}
+
+	/**
+	 * JavaScript that starts the Pagefind UI on every widget.
+	 *
+	 * Kept in one place so the HTML processor and the out-of-band CLI build
+	 * inject the same bootstrap code.
+	 *
+	 * @return string
+	 */
+	public static function init_script() {
+		return "(function(){function start(){if(!window.PagefindUI){return;}var boxes=document.querySelectorAll('[data-aouwal-pagefind]');for(var i=0;i<boxes.length;i++){new window.PagefindUI({element:boxes[i],showSubResults:true,showImages:false});}}if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',start);}else{start();}})();";
+	}
+
+	/**
+	 * Remove the injected Pagefind markup from an export.
+	 *
+	 * Called when the index build fails after the pages were already written
+	 * with the widget and asset tags. Without this the export would reference
+	 * a pagefind/ bundle that does not exist.
+	 *
+	 * @param string $output_dir Export folder.
+	 * @return int Number of rewritten files.
+	 */
+	public static function strip_references( $output_dir ) {
+		$root = untrailingslashit( (string) $output_dir );
+		if ( '' === $root || ! is_dir( $root ) ) {
+			return 0;
+		}
+
+		$fs = AOUWAL_Writer::filesystem_instance();
+		if ( ! $fs ) {
+			return 0;
+		}
+
+		$writer   = new AOUWAL_Writer( $root );
+		$patterns = array(
+			'~<div[^>]*data-aouwal-pagefind[^>]*>\s*</div>~i',
+			'~<link[^>]*data-aouwal-pagefind-assets[^>]*>~i',
+			'~<script[^>]*data-aouwal-pagefind-assets[^>]*>.*?</script>~is',
+		);
+		$count    = 0;
+
+		foreach ( self::html_files( $root ) as $relative ) {
+			$path = $root . '/' . $relative;
+			$html = $fs->get_contents( $path );
+			if ( ! is_string( $html ) || '' === $html ) {
+				continue;
+			}
+			$clean = preg_replace( $patterns, '', $html );
+			if ( ! is_string( $clean ) || $clean === $html ) {
+				continue;
+			}
+			if ( $writer->write( $relative, $clean ) ) {
+				++$count;
+			}
+		}
+
+		return $count;
+	}
+
+	/**
+	 * Add the Pagefind UI to an export that was written without it.
+	 *
+	 * Used by `wp aouwal-static-export pagefind` when the export ran on a host
+	 * where the binary was missing. Pages that already carry the widget are
+	 * left alone, so the command is idempotent.
+	 *
+	 * @param string $output_dir Export folder.
+	 * @return int Number of rewritten files.
+	 */
+	public static function inject( $output_dir ) {
+		$root = untrailingslashit( (string) $output_dir );
+		if ( '' === $root || ! is_file( $root . '/pagefind/pagefind-ui.js' ) ) {
+			return 0;
+		}
+
+		$fs = AOUWAL_Writer::filesystem_instance();
+		if ( ! $fs ) {
+			return 0;
+		}
+
+		$writer = new AOUWAL_Writer( $root );
+		$count  = 0;
+
+		foreach ( self::html_files( $root ) as $relative ) {
+			$path = $root . '/' . $relative;
+			$html = $fs->get_contents( $path );
+			if ( ! is_string( $html ) || '' === $html || false !== strpos( $html, 'data-aouwal-pagefind' ) ) {
+				continue;
+			}
+
+			$depth  = substr_count( $relative, '/' );
+			$prefix = $depth > 0 ? str_repeat( '../', $depth ) : '';
+			$css    = esc_url( $prefix . 'pagefind/pagefind-ui.css' );
+			$js     = esc_url( $prefix . 'pagefind/pagefind-ui.js' );
+
+			$head_pos = stripos( $html, '</head>' );
+			if ( false !== $head_pos ) {
+				// phpcs:disable WordPress.WP.EnqueuedResources.NonEnqueuedStylesheet,WordPress.WP.EnqueuedResources.NonEnqueuedScript -- Static export markup for the exported site, not an admin page.
+				$assets = '<link rel="stylesheet" href="' . $css . '" data-aouwal-pagefind-assets="">'
+					. '<script src="' . $js . '" defer data-aouwal-pagefind-assets=""></script>'
+					. '<script data-aouwal-pagefind-assets="">' . self::init_script() . '</script>';
+				// phpcs:enable WordPress.WP.EnqueuedResources.NonEnqueuedStylesheet,WordPress.WP.EnqueuedResources.NonEnqueuedScript
+				$html = substr( $html, 0, $head_pos ) . $assets . substr( $html, $head_pos );
+			}
+
+			$body_pos = strripos( $html, '</body>' );
+			if ( false !== $body_pos ) {
+				$widget = '<div class="aouwal-search aouwal-pagefind" data-aouwal-pagefind=""></div>';
+				$html   = substr( $html, 0, $body_pos ) . $widget . substr( $html, $body_pos );
+			}
+
+			if ( $writer->write( $relative, $html ) ) {
+				++$count;
+			}
+		}
+
+		return $count;
+	}
+
+	/**
+	 * Exported HTML files, relative to the export root.
+	 *
+	 * @param string $root Export folder.
+	 * @return string[]
+	 */
+	protected static function html_files( $root ) {
+		$files    = array();
+		$iterator = new RecursiveIteratorIterator(
+			new RecursiveDirectoryIterator( $root, FilesystemIterator::SKIP_DOTS )
+		);
+
+		foreach ( $iterator as $file ) {
+			if ( ! $file->isFile() || 'html' !== strtolower( (string) $file->getExtension() ) ) {
+				continue;
+			}
+			$path = wp_normalize_path( $file->getPathname() );
+			$rel  = ltrim( substr( $path, strlen( untrailingslashit( $root ) ) ), '/' );
+			if ( 0 === strpos( $rel, 'pagefind/' ) ) {
+				continue;
+			}
+			$files[] = $rel;
+		}
+
+		return $files;
 	}
 
 	/**
