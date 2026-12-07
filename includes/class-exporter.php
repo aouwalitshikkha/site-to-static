@@ -4114,12 +4114,13 @@ class AOUWAL_Exporter {
 
 		$children = array();
 		$buffer   = array();
-		$bytes    = 0;
+		$overhead = strlen( $this->sitemap_urlset( array() ) );
+		$bytes    = $overhead;
 		$seen     = array();
 		$total    = 0;
 		$cursor   = 0;
 
-		$flush = function () use ( &$buffer, &$bytes, &$children ) {
+		$flush = function () use ( &$buffer, &$bytes, &$children, $overhead ) {
 			if ( empty( $buffer ) ) {
 				return true;
 			}
@@ -4130,7 +4131,7 @@ class AOUWAL_Exporter {
 			}
 			$children[ $file ] = $this->sitemap_lastmod( $buffer );
 			$buffer            = array();
-			$bytes             = 0;
+			$bytes             = $overhead;
 			return true;
 		};
 
