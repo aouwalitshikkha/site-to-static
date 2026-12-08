@@ -14,7 +14,7 @@ The order follows the issue's risk order. Each task is complete only when its te
 ## Phase 1: security boundaries
 
 - [x] **1.1 Address policy.** Tests for IPv4, IPv6, mapped IPv6, metadata, Alibaba, AWS IPv6, loopback, private opt-in, reserved and malformed input.
-- [ ] **1.2 Outbound targets.** Tests for webhook/REST URL validation, redirect chains to private hosts, transport pinning refusal and non-loopback pin requirements. (URL validation unit tests are in place; redirect chains and pinning need the WordPress integration harness.)
+- [ ] **1.2 Outbound targets.** Tests for webhook/REST URL validation, redirect chains to private hosts, transport pinning refusal and non-loopback pin requirements. (URL validation and the crawler redirect-to-metadata refusal are covered; transport pinning and webhook redirects still need the mocked HTTP harness.)
 - [ ] **1.3 Filesystem boundaries.** Tests for `..`, encoded traversal, symlinks, NUL, backslashes and realpath containment in the writer, static server and ZIP.
 - [ ] **1.4 AJAX and REST auth.** Integration tests for nonce, capability and permission callbacks on every AJAX action and REST route.
 
@@ -35,7 +35,7 @@ The order follows the issue's risk order. Each task is complete only when its te
 
 ## Phase 4: crawler, discovery and assets
 
-- [ ] **4.1 Crawler.** Loopback fetch, per-hop validation, timeouts, size cap and conditional GET.
+- [ ] **4.1 Crawler.** Loopback fetch, per-hop validation, timeouts, size cap and conditional GET. (Retry decisions, transport errors and a redirect to a metadata address are covered; size cap and conditional GET still need tests.)
 - [ ] **4.2 Assets.** Download, CSS recursion, failed asset status, external mirroring and image optimizer budgets.
 - [ ] **4.3 Discovery and rules.** Chunk parity, pagination, archives, authors, dates, feeds and ordered URL rules.
 
@@ -76,4 +76,5 @@ The order follows the issue's risk order. Each task is complete only when its te
 
 - 2026-12-08: Phase 0 complete. Inventory generated (709 entries, 59 KB), PHPUnit 9 + Brain Monkey harness added, unit CI workflow added, QA strategy written. Phase 1.1, 1.2 unit URL validation and 2.3 tests added.
 - 2026-12-08: Phase 8.1 complete. WordPress integration harness with `bin/install-wp-tests.sh`, `tests/integration`, a 2x2 CI matrix (PHP 7.4/8.2, WP 6.0/latest, MySQL 8) and 20 tests: activation/schema, cron cleanup, lock ownership and stale takeover, pause/resume/cancel, writer paths and gzip sidecars, export state rows and baseline. Local run: 20 tests, 75 assertions.
-- Current totals: 62 unit tests and 20 integration tests; inventory 22 covered, 687 not tested.
+- 2026-12-08: Crawler integration slice. Mocked the HTTP API to test 503 and transport-error retries, 404 no-retry, a redirect to 169.254.169.254 refused before a second request, and the direct metadata URL refusal. 25 integration tests, 90 assertions.
+- Current totals: 62 unit tests and 25 integration tests; inventory 26 covered, 683 not tested.

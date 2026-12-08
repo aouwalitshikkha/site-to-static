@@ -158,5 +158,21 @@
 	"includes/class-export-state.php:AOUWAL_Export_State::clear_baseline": {
 		"status": "covered",
 		"tests": "ExportStateTest::test_baseline_round_trip"
+	},
+	"includes/class-crawler.php:AOUWAL_Crawler::fetch_with_retry": {
+		"status": "covered",
+		"tests": "CrawlerTest"
+	},
+	"includes/class-crawler.php:AOUWAL_Crawler::fetch": {
+		"status": "covered (indirect)",
+		"tests": "CrawlerTest redirect case"
+	},
+	"includes/class-crawler.php:AOUWAL_Crawler::is_url_allowed_for_fetch": {
+		"status": "covered",
+		"tests": "CrawlerTest::test_metadata_url_is_never_allowed"
+	},
+	"includes/class-crawler.php:AOUWAL_Crawler::is_transient_failure": {
+		"status": "covered (indirect)",
+		"tests": "CrawlerTest retry cases"
 	}
 }
