@@ -706,5 +706,33 @@
 	"includes/class-deploy.php:AOUWAL_Deploy::forget_job": {
 		"status": "covered",
 		"tests": "DeployPublicationTest::test_publication_history"
+	},
+	"includes/class-export-inspector.php:AOUWAL_Export_Inspector::preview_file": {
+		"status": "covered",
+		"tests": "ExportInspectorTest"
+	},
+	"includes/class-export-inspector.php:AOUWAL_Export_Inspector::preview_url": {
+		"status": "covered",
+		"tests": "ExportInspectorTest::test_preview_url"
+	},
+	"includes/class-export-inspector.php:AOUWAL_Export_Inspector::content_type": {
+		"status": "covered",
+		"tests": "ExportInspectorTest::test_content_type"
+	},
+	"cli/class-cli.php:AOUWAL_CLI::run": {
+		"status": "covered",
+		"tests": "CliExitCodesTest (pre-flight exit codes)"
+	},
+	"includes/class-redirects.php:AOUWAL_Redirects::sanitize_text": {
+		"status": "covered",
+		"tests": "RedirectsTest::test_sanitize_text"
+	},
+	"includes/class-redirects.php:AOUWAL_Redirects::normalize_manual": {
+		"status": "covered (indirect)",
+		"tests": "RedirectsTest::test_normalize_manual"
+	},
+	"includes/class-redirects.php:AOUWAL_Redirects::apache_rule": {
+		"status": "covered (indirect)",
+		"tests": "RedirectsTest::test_apache_rule"
 	}
 }

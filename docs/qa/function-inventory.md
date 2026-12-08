@@ -9,10 +9,10 @@ Status values: `covered` (automated test asserts the behavior), `partial` (some 
 | Metric | Count |
 |---|---|
 | Functions and methods | 710 |
-| Covered | 161 |
+| Covered | 168 |
 | Partial | 0 |
 | Manual only | 0 |
-| Not tested | 549 |
+| Not tested | 542 |
 | Critical | 387 |
 | High | 195 |
 | Medium | 103 |
@@ -92,7 +92,7 @@ Status values: `covered` (automated test asserts the behavior), `partial` (some 
 
 | Function | Line | Visibility | Risk | Status | Tests |
 |---|---:|---|---|---|---|
-| `AOUWAL_CLI::run` | 92 | public | high | not tested |  |
+| `AOUWAL_CLI::run` | 92 | public | high | covered | CliExitCodesTest (pre-flight exit codes) |
 | `AOUWAL_CLI::retry` | 253 | public | high | not tested |  |
 | `AOUWAL_CLI::run_batches` | 280 | protected | high | not tested |  |
 | `AOUWAL_CLI::finish_human` | 394 | protected | high | not tested |  |
@@ -353,12 +353,12 @@ Status values: `covered` (automated test asserts the behavior), `partial` (some 
 | `AOUWAL_Export_Inspector::report_json` | 662 | public static | medium | not tested |  |
 | `AOUWAL_Export_Inspector::page_list` | 682 | public static | medium | not tested |  |
 | `AOUWAL_Export_Inspector::page_paths` | 719 | public static | medium | not tested |  |
-| `AOUWAL_Export_Inspector::content_type` | 729 | public static | medium | not tested |  |
-| `AOUWAL_Export_Inspector::preview_url` | 773 | public static | medium | not tested |  |
+| `AOUWAL_Export_Inspector::content_type` | 729 | public static | medium | covered | ExportInspectorTest::test_content_type |
+| `AOUWAL_Export_Inspector::preview_url` | 773 | public static | medium | covered | ExportInspectorTest::test_preview_url |
 | `AOUWAL_Export_Inspector::rewrite_html` | 797 | public static | medium | not tested |  |
 | `AOUWAL_Export_Inspector::preview_attribute` | 861 | protected static | medium | not tested |  |
 | `AOUWAL_Export_Inspector::rewrite_css` | 885 | public static | medium | not tested |  |
-| `AOUWAL_Export_Inspector::preview_file` | 919 | public static | medium | not tested |  |
+| `AOUWAL_Export_Inspector::preview_file` | 919 | public static | medium | covered | ExportInspectorTest |
 | `AOUWAL_Export_Inspector::read_file` | 950 | protected static | medium | not tested |  |
 | `AOUWAL_Export_Inspector::resolve` | 966 | protected static | medium | not tested |  |
 
@@ -635,9 +635,9 @@ Status values: `covered` (automated test asserts the behavior), `partial` (some 
 | `AOUWAL_Redirects::cloudflare_extra_lines` | 366 | public static | high | not tested |  |
 | `AOUWAL_Redirects::apache_extra_lines` | 396 | public static | high | not tested |  |
 | `AOUWAL_Redirects::nginx_extra_lines` | 424 | public static | high | not tested |  |
-| `AOUWAL_Redirects::apache_rule` | 448 | protected static | high | not tested |  |
-| `AOUWAL_Redirects::sanitize_text` | 466 | public static | high | not tested |  |
-| `AOUWAL_Redirects::normalize_manual` | 525 | protected static | high | not tested |  |
+| `AOUWAL_Redirects::apache_rule` | 448 | protected static | high | covered (indirect) | RedirectsTest::test_apache_rule |
+| `AOUWAL_Redirects::sanitize_text` | 466 | public static | high | covered | RedirectsTest::test_sanitize_text |
+| `AOUWAL_Redirects::normalize_manual` | 525 | protected static | high | covered (indirect) | RedirectsTest::test_normalize_manual |
 | `AOUWAL_Redirects::normalize` | 575 | protected static | high | not tested |  |
 | `AOUWAL_Redirects::strip_base` | 652 | protected static | high | not tested |  |
 | `AOUWAL_Redirects::site_host` | 674 | protected static | high | not tested |  |
