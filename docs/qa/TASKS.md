@@ -43,8 +43,8 @@ The order follows the issue's risk order. Each task is complete only when its te
 
 - [x] **5.1 Sitemap.** 49,999/50,000/50,001 boundaries, byte cap, lastmod, index and child serving. (CI uses lowered filters for the same split and byte logic; the exact 50k boundaries were exercised by the manual harness and Static mode child serving is covered under 5.2.)
 - [ ] **5.2 Static mode.** ETag/304, gzip negotiation, TTL refresh, purge, generated files and bypass list. (Byte-derived ETags, conditional headers, gzip variants, generated root files and TTL are covered; refresh scheduling, purge and the bypass list are still pending.)
-- [ ] **5.3 Memory.** Streamed ZIP and REST manifests, bounded sitemap dedupe and memory refusal paths.
-- [ ] **5.4 Finalize.** 404, robots, llms, search, Pagefind, redirects, headers and deploy stages. (A one-page finalize reaches done with 404, sitemap, robots, llms and the ZIP; search, Pagefind, redirect/header and deploy stages still need separate cases.)
+- [ ] **5.3 Memory.** Streamed ZIP and REST manifests, bounded sitemap dedupe and memory refusal paths. (The REST manifest, its size/memory guards and the streamed ZIP are covered; sitemap dedupe memory is bounded by design and asserted per child.)
+- [ ] **5.4 Finalize.** 404, robots, llms, search, Pagefind, redirects, headers and deploy stages. (A one-page finalize reaches done with 404, sitemap, robots, llms and the ZIP; headers/htaccess, redirects, the built-in search index and the Pagefind failure strip are covered; the deploy stage is covered under 6.x.)
 
 ## Phase 6: deployment and webhooks
 
@@ -89,7 +89,8 @@ The order follows the issue's risk order. Each task is complete only when its te
 - 2026-12-08: Sitemap. A lowered URL limit produces children plus an index, feeds/pagination/non-HTML are excluded, the byte cap keeps every child at or below 1,024 bytes including the wrapper, and a fingerprint becomes lastmod. 72 integration tests, 234 assertions.
 - 2026-12-08: URL rules. Default allow, exact, prefix, glob, regex, query, host, extension and contains rules; first-match-wins in both orders; invalid regex and malformed lines are ignored; counters group exclusions by rule. 79 integration tests, 264 assertions.
 - 2026-12-08: Static mode. Byte-derived ETags change with content at the same size and mtime; matching, weak, wildcard and date validators; no validator never returns 304; gzip variant follows the setting, extension and Accept-Encoding; generated root files include child sitemaps; TTL follows the setting. 84 integration tests, 286 assertions.
-- Current totals: 62 unit tests and 84 integration tests; inventory 81 covered, 628 not tested.
+- 2026-12-08: REST manifest and finalize extras. The manifest encodes path, size, sha256 and type with memory refusals; headers/htaccess and redirects are written only when enabled; the built-in search index lists an exported page; a missing Pagefind binary strips the markup. 92 integration tests, 308 assertions.
+- Current totals: 62 unit tests and 92 integration tests; inventory 84 covered, 625 not tested.
 
 
 

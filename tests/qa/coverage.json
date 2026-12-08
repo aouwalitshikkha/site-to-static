@@ -326,5 +326,17 @@
 	"includes/class-static-server.php:AOUWAL_Static_Server::ttl": {
 		"status": "covered",
 		"tests": "StaticServerTest::test_ttl"
+	},
+	"includes/class-exporter.php:AOUWAL_Exporter::finalize_extras_stage": {
+		"status": "covered",
+		"tests": "FinalizeExtrasTest"
+	},
+	"includes/class-exporter.php:AOUWAL_Exporter::build_headers": {
+		"status": "covered (indirect)",
+		"tests": "FinalizeExtrasTest::test_headers_and_htaccess"
+	},
+	"includes/class-exporter.php:AOUWAL_Exporter::build_search_index": {
+		"status": "covered",
+		"tests": "FinalizeExtrasTest::test_builtin_search_index"
 	}
 }

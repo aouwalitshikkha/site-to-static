@@ -9,10 +9,10 @@ Status values: `covered` (automated test asserts the behavior), `partial` (some 
 | Metric | Count |
 |---|---|
 | Functions and methods | 709 |
-| Covered | 81 |
+| Covered | 84 |
 | Partial | 0 |
 | Manual only | 0 |
-| Not tested | 628 |
+| Not tested | 625 |
 | Critical | 386 |
 | High | 195 |
 | Medium | 103 |
@@ -414,8 +414,8 @@ Status values: `covered` (automated test asserts the behavior), `partial` (some 
 | `AOUWAL_Exporter::finalize_state` | 1179 | protected | critical | not tested |  |
 | `AOUWAL_Exporter::finalize_step` | 1202 | protected | critical | not tested |  |
 | `AOUWAL_Exporter::next_finalize_stage` | 1248 | protected | critical | not tested |  |
-| `AOUWAL_Exporter::finalize_extras_stage` | 1264 | protected | critical | not tested |  |
-| `AOUWAL_Exporter::build_search_index` | 1408 | protected | critical | not tested |  |
+| `AOUWAL_Exporter::finalize_extras_stage` | 1264 | protected | critical | covered | FinalizeExtrasTest |
+| `AOUWAL_Exporter::build_search_index` | 1408 | protected | critical | covered | FinalizeExtrasTest::test_builtin_search_index |
 | `AOUWAL_Exporter::search_page_data` | 1548 | protected | critical | not tested |  |
 | `AOUWAL_Exporter::finalize_zip` | 1622 | protected | critical | not tested |  |
 | `AOUWAL_Exporter::apply_image_rewrites` | 1718 | protected | critical | not tested |  |
@@ -489,7 +489,7 @@ Status values: `covered` (automated test asserts the behavior), `partial` (some 
 | `AOUWAL_Exporter::build_llms` | 4557 | protected | critical | not tested |  |
 | `AOUWAL_Exporter::llms_url_key` | 4736 | protected | critical | not tested |  |
 | `AOUWAL_Exporter::build_redirects` | 4759 | protected | critical | not tested |  |
-| `AOUWAL_Exporter::build_headers` | 4797 | protected | critical | not tested |  |
+| `AOUWAL_Exporter::build_headers` | 4797 | protected | critical | covered (indirect) | FinalizeExtrasTest::test_headers_and_htaccess |
 
 ### includes/class-external-assets.php
 
