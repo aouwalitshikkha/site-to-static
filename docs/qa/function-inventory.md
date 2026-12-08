@@ -9,10 +9,10 @@ Status values: `covered` (automated test asserts the behavior), `partial` (some 
 | Metric | Count |
 |---|---|
 | Functions and methods | 709 |
-| Covered | 62 |
+| Covered | 64 |
 | Partial | 0 |
 | Manual only | 0 |
-| Not tested | 647 |
+| Not tested | 645 |
 | Critical | 386 |
 | High | 195 |
 | Medium | 103 |
@@ -179,9 +179,9 @@ Status values: `covered` (automated test asserts the behavior), `partial` (some 
 | `AOUWAL_Crawler::block` | 469 | protected | critical | not tested |  |
 | `AOUWAL_Crawler::is_redirect` | 481 | protected | critical | not tested |  |
 | `AOUWAL_Crawler::last_error` | 490 | public | critical | not tested |  |
-| `AOUWAL_Crawler::asset_size_limit` | 499 | protected | critical | not tested |  |
+| `AOUWAL_Crawler::asset_size_limit` | 499 | protected | critical | covered (indirect) | CrawlerTest::test_asset_size_cap |
 | `AOUWAL_Crawler::is_size_abort` | 510 | protected | critical | not tested |  |
-| `AOUWAL_Crawler::too_large_message` | 520 | protected | critical | not tested |  |
+| `AOUWAL_Crawler::too_large_message` | 520 | protected | critical | covered (indirect) | CrawlerTest::test_asset_size_cap |
 | `AOUWAL_Crawler::is_url_allowed_for_fetch` | 556 | public | critical | covered | CrawlerTest::test_metadata_url_is_never_allowed |
 | `AOUWAL_Crawler::is_public_ip` | 618 | protected | critical | not tested |  |
 | `AOUWAL_Crawler::is_link_local` | 639 | protected | critical | not tested |  |

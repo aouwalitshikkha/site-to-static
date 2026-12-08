@@ -35,7 +35,7 @@ The order follows the issue's risk order. Each task is complete only when its te
 
 ## Phase 4: crawler, discovery and assets
 
-- [ ] **4.1 Crawler.** Loopback fetch, per-hop validation, timeouts, size cap and conditional GET. (Retry decisions, transport errors and a redirect to a metadata address are covered; size cap and conditional GET still need tests.)
+- [x] **4.1 Crawler.** Loopback fetch, per-hop validation, timeouts, size cap and conditional GET.
 - [ ] **4.2 Assets.** Download, CSS recursion, failed asset status, external mirroring and image optimizer budgets.
 - [ ] **4.3 Discovery and rules.** Chunk parity, pagination, archives, authors, dates, feeds and ordered URL rules.
 
@@ -84,7 +84,8 @@ The order follows the issue's risk order. Each task is complete only when its te
 - 2026-12-08: HTML processor. Relative and nested links, external links, script bodies with tag-like strings, void elements, comment-area stripping, feed links when disabled and API link removal. 52 integration tests, 159 assertions.
 - 2026-12-08: Export state and schema. Signature stability, invalidation by `page_404` and permalinks, no invalidation by `schedule_mode`; upgrade from an older DB version, idempotent upgrade, and legacy option cleanup. 59 integration tests, 171 assertions.
 - 2026-12-08: Lock and finalize. First-writer-wins on the guarded lock insert; a one-page finalize reaches done with 404, sitemap, robots, llms and the ZIP and releases the lock; a cancelled job is never packaged. 62 integration tests, 187 assertions.
-- Current totals: 62 unit tests and 62 integration tests; inventory 62 covered, 647 not tested.
+- 2026-12-08: Crawler cap and conditional GET. Assets over 1 MB are refused with a MB message while pages are not capped, the asset request sets limit_response_size to cap+1, and conditional validators are sent and a 304 reported. 64 integration tests, 196 assertions.
+- Current totals: 62 unit tests and 64 integration tests; inventory 64 covered, 645 not tested.
 
 
 

@@ -23,6 +23,20 @@ class CrawlerTest extends IntegrationTestCase {
 	protected $requests = array();
 
 	/**
+	 * Last request args.
+	 *
+	 * @var array
+	 */
+	protected $last_args = array();
+
+	/**
+	 * Headers seen by the mock, in request order.
+	 *
+	 * @var array[]
+	 */
+	protected $seen_headers = array();
+
+	/**
 	 * Queued mock responses.
 	 *
 	 * @var array
@@ -60,7 +74,9 @@ class CrawlerTest extends IntegrationTestCase {
 	 * @return array|WP_Error
 	 */
 	public function mock_http( $preempt, $args, $url ) {
-		$this->requests[] = $url;
+		$this->requests[]     = $url;
+		$this->last_args      = $args;
+		$this->seen_headers[] = isset( $args['headers'] ) ? (array) $args['headers'] : array();
 
 		if ( empty( $this->queue ) ) {
 			return new WP_Error( 'aouwal_test_no_response', 'No mock response queued for ' . $url );
@@ -156,6 +172,52 @@ class CrawlerTest extends IntegrationTestCase {
 		$this->assertStringContainsString( 'blocked', strtolower( (string) $result['error'] ) );
 		$this->assertSame( 1, $result['attempts'] );
 		$this->assertCount( 1, $this->requests );
+	}
+
+	/**
+	 * Assets above max_asset_mb are refused; pages are not capped.
+	 *
+	 * @return void
+	 */
+	public function test_asset_size_cap() {
+		update_option( 'aouwal_settings', array( 'max_asset_mb' => 1, 'retry_count' => 0 ) );
+		$big = str_repeat( 'x', MB_IN_BYTES + 10 );
+
+		$this->queue = array( array( 'status' => 200, 'body' => $big ) );
+		$asset       = ( new AOUWAL_Crawler() )->fetch_with_retry( home_url( '/big.png' ), true );
+
+		$this->assertSame( '', $asset['body'] );
+		$this->assertStringContainsString( 'MB', $asset['error'] );
+		$this->assertSame( MB_IN_BYTES + 1, (int) $this->last_args['limit_response_size'] );
+
+		$this->queue = array( array( 'status' => 200, 'body' => $big ) );
+		$page        = ( new AOUWAL_Crawler() )->fetch_with_retry( home_url( '/big-page/' ), false );
+
+		$this->assertSame( strlen( $big ), strlen( $page['body'] ) );
+		$this->assertNull( $this->last_args['limit_response_size'] );
+	}
+
+	/**
+	 * Conditional validators are sent and a 304 is reported.
+	 *
+	 * @return void
+	 */
+	public function test_conditional_get() {
+		$this->queue = array( array( 'status' => 304 ) );
+
+		$result = ( new AOUWAL_Crawler() )->fetch_with_retry(
+			home_url( '/asset.css' ),
+			true,
+			array(
+				'etag'          => '"abc"',
+				'last_modified' => 'Mon, 07 Dec 2026 10:00:00 GMT',
+			)
+		);
+
+		$this->assertTrue( $result['not_modified'] );
+		$this->assertSame( 304, $result['status'] );
+		$this->assertSame( '"abc"', $this->seen_headers[0]['If-None-Match'] );
+		$this->assertSame( 'Mon, 07 Dec 2026 10:00:00 GMT', $this->seen_headers[0]['If-Modified-Since'] );
 	}
 
 	/**

@@ -250,5 +250,13 @@
 	"includes/class-crawler.php:AOUWAL_Crawler::is_transient_failure": {
 		"status": "covered (indirect)",
 		"tests": "CrawlerTest retry cases"
+	},
+	"includes/class-crawler.php:AOUWAL_Crawler::asset_size_limit": {
+		"status": "covered (indirect)",
+		"tests": "CrawlerTest::test_asset_size_cap"
+	},
+	"includes/class-crawler.php:AOUWAL_Crawler::too_large_message": {
+		"status": "covered (indirect)",
+		"tests": "CrawlerTest::test_asset_size_cap"
 	}
 }
