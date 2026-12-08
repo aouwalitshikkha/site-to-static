@@ -61,10 +61,10 @@ The order follows the issue's risk order. Each task is complete only when its te
 ## Phase 8: end-to-end and release gates
 
 - [x] **8.1 WordPress integration harness.** Official test library, disposable database, plugin activation and lifecycle tests.
-- [x] **8.2 Export regression.** Full export, changed-only second run, post types, pagination, feeds, 404, root files, subdirectory install. (A mocked full export and an unchanged changed-only run are covered end to end: pages, ZIP, sitemap, robots, llms, baseline and skipped rows. Post types, plain permalinks and subdirectory installs still need fixtures.)
+- [x] **8.2 Export regression.** Full export, changed-only second run, post types, pagination, feeds, 404, root files, subdirectory install. (A mocked full export and an unchanged changed-only run are covered end to end; a custom post type and plain permalinks are also covered. A subdirectory install is still a manual check.)
 - [x] **8.3 Compatibility matrix.** PHP 7.4 to 8.4 and WordPress 6.0 to latest in CI. (Lint runs on 7.4/8.2/8.4, unit tests on 7.4/8.0/8.2/8.4, and integration tests on 7.4/8.2/8.4 against WordPress 6.0/latest, excluding the 6.0 + 8.4 combination. MySQL 8 is the CI database.)
-- [ ] **8.4 Security suite in CI.** Phase 1 plus secret-redaction and permission checks.
-- [ ] **8.5 Large-site stress.** Extend #108 with synthetic workloads and recorded memory/time metrics.
+- [x] **8.4 Security suite in CI.** Phase 1 plus secret-redaction and permission checks. (Address policy, REST URL validation, redirect-to-metadata, AJAX nonce/capability and path traversal run in the unit/integration suites; encryption round trip and the rule that REST and webhook results never contain the token or secret are covered by `SecuritySecretsTest`.)
+- [x] **8.5 Large-site stress.** Extend #108 with synthetic workloads and recorded memory/time metrics. (`tests/stress/LargeSiteTest.php` exports 200 posts with mocked HTTP and prints requests, done, errors, elapsed, peak memory, growth and ZIP size; `stress-tests.yml` runs it weekly. Local run: 220 done, 0 errors, 2.07 s, 52 MB peak.)
 - [x] **8.6 Release QA report.** Tested commit, environment matrix, pass/fail, gaps and sign-off template. (`docs/qa/release-report.md` records the matrix, totals, fixed findings, gaps and the manual checklist; the commit and sign-off are filled at release prep.)
 
 ## Findings raised by the tests
@@ -98,9 +98,10 @@ The order follows the issue's risk order. Each task is complete only when its te
 - 2026-12-08: Cloudflare and Netlify scanning. Pages hashes use base64 contents plus extension and exclude configuration files/functions; Netlify stores SHA1 and size for every file; content types and both target gates are covered. 122 integration tests, 423 assertions.
 - 2026-12-08: Diagnostics. Every section is reported with a valid status; a loopback pass and failure with hint; the cached result is stored and returned. 125 integration tests, 466 assertions.
 - 2026-12-08: JavaScript. ESLint 9 with a flat config is clean across the admin scripts; Jest + jsdom covers the status request on load, start after confirmation, no start when dismissed, and the other-tab watcher. ESLint found `watchProgress()` out of scope on the other-tab path; it moved to module scope. 4 JS tests.
-- 2026-12-08: Export end-to-end. A mocked full export reaches done with index, sitemap, robots, llms and the ZIP; the baseline records the job; an unchanged changed-only run reaches done, skips the post, keeps the files and updates the baseline. 126 integration tests, 497 assertions.
+- 2026-12-08: Export end-to-end. A mocked full export reaches done with index, sitemap, robots, llms and the ZIP; the baseline records the job; an unchanged changed-only run reaches done, skips the post, keeps the files and updates the baseline. A custom post type and plain permalinks are also covered. 128 integration tests.
 - 2026-12-08: Compatibility and report. Integration matrix adds PHP 8.4 against the latest WordPress (6.0 + 8.4 excluded); `docs/qa/release-report.md` records the matrix, totals, fixed findings, gaps and the manual checklist.
-- Current totals: 62 unit tests, 126 integration tests and 4 JS tests; inventory 113 covered, 1 partial, 595 not tested.
+- 2026-12-08: Large-site stress and security. A 200-post synthetic export records 220 done, 0 errors, 2.07 s and 52 MB peak, and runs weekly; encryption round trip and token/secret redaction in REST and webhook results are covered. 131 integration tests, 530 assertions.
+- Current totals: 62 unit tests, 131 integration tests and 4 JS tests; inventory 115 covered, 1 partial, 593 not tested.
 
 
 

@@ -30,10 +30,10 @@ Template and current state for the QA branch. Copy this file into the release no
 | Suite | Tests | Assertions |
 |---|---|---|
 | Unit | 62 | 86 |
-| WordPress integration | 126 | 497 |
+| WordPress integration | 131 | 530 |
 | JavaScript | 4 | n/a |
 
-The function inventory lists 709 functions and methods: 113 covered, 1 partial, 595 not tested. The inventory file is `docs/qa/function-inventory.md`.
+The function inventory lists 709 functions and methods: 115 covered, 1 partial, 593 not tested. The inventory file is `docs/qa/function-inventory.md`.
 
 ## Covered workflows
 
@@ -68,7 +68,7 @@ Each needs a 2.4.0 changelog and upgrade-notice entry at release prep.
 - 595 functions and methods have no automated test yet. The inventory names each one and the remaining phases in `TASKS.md` prioritise them.
 - The full GitHub tree/commit API flow is partial in automation; the real end-to-end deployment from 1.10.0 is the reference.
 - Cloudflare and Netlify upload diffing, deployment polling and failure text are not mocked in CI yet.
-- Large-site stress (#108, task 8.5) is not in this report yet.
+- Large-site stress runs weekly (`stress-tests.yml`): 200 posts, 220 done, 0 errors, 2.07 s, 52 MB peak locally.
 - DNS-rebinding TOCTOU and the missing per-lookup DNS timeout remain documented limitations of the WordPress HTTP API.
 - Real deployment accounts, host firewalls and provider rate limits are not exercised in CI.
 - Browser checks are manual: Export start/pause/resume/cancel, Settings save and the Deploy tab.

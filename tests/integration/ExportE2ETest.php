@@ -163,4 +163,56 @@ class ExportE2ETest extends IntegrationTestCase {
 		$this->assertSame( 0, (int) $counts['error'] );
 		$this->assertGreaterThan( 0, (int) $counts['skipped'] );
 	}
+
+	/**
+	 * A custom post type is discovered and written at its permalink.
+	 *
+	 * @return void
+	 */
+	public function test_custom_post_type() {
+		register_post_type(
+			'book',
+			array(
+				'public'   => true,
+				'label'    => 'Books',
+				'rewrite'  => array( 'slug' => 'books' ),
+				'supports' => array( 'title', 'editor' ),
+			)
+		);
+		flush_rewrite_rules();
+
+		self::factory()->post->create(
+			array(
+				'post_type'   => 'book',
+				'post_title'  => 'A Book',
+				'post_name'   => 'a-book',
+				'post_status' => 'publish',
+			)
+		);
+
+		$settings               = (array) get_option( 'aouwal_settings', array() );
+		$settings['post_types'] = array( 'book' );
+		update_option( 'aouwal_settings', $settings );
+
+		$job = $this->export( 'full' );
+
+		$this->assertSame( AOUWAL_Exporter::PHASE_DONE, $job['phase'] );
+		$this->assertFileExists( $job['output_dir'] . '/books/a-book/index.html' );
+	}
+
+	/**
+	 * Plain permalinks still export the home page and a ZIP.
+	 *
+	 * @return void
+	 */
+	public function test_plain_permalinks() {
+		$this->set_permalink_structure( '' );
+		self::factory()->post->create( array( 'post_title' => 'Plain post', 'post_status' => 'publish' ) );
+
+		$job = $this->export( 'full' );
+
+		$this->assertSame( AOUWAL_Exporter::PHASE_DONE, $job['phase'] );
+		$this->assertFileExists( $job['zip_path'] );
+		$this->assertFileExists( $job['output_dir'] . '/index.html' );
+	}
 }

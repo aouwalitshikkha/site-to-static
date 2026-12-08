@@ -458,5 +458,13 @@
 	"includes/class-exporter.php:AOUWAL_Exporter::build_llms": {
 		"status": "covered (indirect)",
 		"tests": "ExportE2ETest"
+	},
+	"includes/class-network.php:AOUWAL_Network::encrypt": {
+		"status": "covered",
+		"tests": "SecuritySecretsTest::test_encryption"
+	},
+	"includes/class-network.php:AOUWAL_Network::decrypt": {
+		"status": "covered",
+		"tests": "SecuritySecretsTest::test_encryption"
 	}
 }

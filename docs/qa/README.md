@@ -73,7 +73,7 @@ The first integration slice covers:
 - HTML relative links, script protection, void elements, comment stripping and feed/API link removal;
 - export state signature invalidation and the schema upgrade path.
 
-Totals: 62 unit tests, 126 integration tests and 4 JS tests. The inventory reports 113 covered, 1 partial, and 595 not tested.
+Totals: 62 unit tests, 131 integration tests and 4 JS tests. The inventory reports 115 covered, 1 partial, and 593 not tested.
 
 ## Rules
 
