@@ -470,7 +470,9 @@ class AOUWAL_Network {
 		}
 
 		if ( $allow_private ) {
-			return true;
+			// Private ranges are allowed, but the reserved ranges (0.0.0.0/8,
+			// 240.0.0.0/4 and the documentation blocks) still are not.
+			return false !== filter_var( $ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_RES_RANGE );
 		}
 
 		return false !== filter_var( $ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE );
