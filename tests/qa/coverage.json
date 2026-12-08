@@ -286,5 +286,25 @@
 	"includes/class-exporter.php:AOUWAL_Exporter::sitemap_lastmod": {
 		"status": "covered (indirect)",
 		"tests": "SitemapTest::test_lastmod_is_kept"
+	},
+	"includes/class-url-rules.php:AOUWAL_URL_Rules::parse": {
+		"status": "covered",
+		"tests": "UrlRulesTest::test_parse_skips_invalid_lines"
+	},
+	"includes/class-url-rules.php:AOUWAL_URL_Rules::evaluate": {
+		"status": "covered",
+		"tests": "UrlRulesTest"
+	},
+	"includes/class-url-rules.php:AOUWAL_URL_Rules::is_allowed": {
+		"status": "covered",
+		"tests": "UrlRulesTest"
+	},
+	"includes/class-url-rules.php:AOUWAL_URL_Rules::stats": {
+		"status": "covered",
+		"tests": "UrlRulesTest::test_counters"
+	},
+	"includes/class-url-rules.php:AOUWAL_URL_Rules::relative_path": {
+		"status": "covered (indirect)",
+		"tests": "UrlRulesTest"
 	}
 }

@@ -9,10 +9,10 @@ Status values: `covered` (automated test asserts the behavior), `partial` (some 
 | Metric | Count |
 |---|---|
 | Functions and methods | 709 |
-| Covered | 71 |
+| Covered | 76 |
 | Partial | 0 |
 | Manual only | 0 |
-| Not tested | 638 |
+| Not tested | 633 |
 | Critical | 386 |
 | High | 195 |
 | Medium | 103 |
@@ -795,14 +795,14 @@ Status values: `covered` (automated test asserts the behavior), `partial` (some 
 | `AOUWAL_URL_Rules::effective_text` | 77 | public static | high | not tested |  |
 | `AOUWAL_URL_Rules::legacy_text` | 89 | public static | high | not tested |  |
 | `AOUWAL_URL_Rules::sanitize_text` | 133 | public static | high | not tested |  |
-| `AOUWAL_URL_Rules::parse` | 187 | public static | high | not tested |  |
+| `AOUWAL_URL_Rules::parse` | 187 | public static | high | covered | UrlRulesTest::test_parse_skips_invalid_lines |
 | `AOUWAL_URL_Rules::parse_line` | 208 | protected static | high | not tested |  |
 | `AOUWAL_URL_Rules::regex_valid` | 239 | protected static | high | not tested |  |
 | `AOUWAL_URL_Rules::reset_stats` | 256 | public | high | not tested |  |
-| `AOUWAL_URL_Rules::stats` | 270 | public | high | not tested |  |
-| `AOUWAL_URL_Rules::is_allowed` | 280 | public | high | not tested |  |
-| `AOUWAL_URL_Rules::evaluate` | 301 | public | high | not tested |  |
-| `AOUWAL_URL_Rules::relative_path` | 334 | public static | high | not tested |  |
+| `AOUWAL_URL_Rules::stats` | 270 | public | high | covered | UrlRulesTest::test_counters |
+| `AOUWAL_URL_Rules::is_allowed` | 280 | public | high | covered | UrlRulesTest |
+| `AOUWAL_URL_Rules::evaluate` | 301 | public | high | covered | UrlRulesTest |
+| `AOUWAL_URL_Rules::relative_path` | 334 | public static | high | covered (indirect) | UrlRulesTest |
 | `AOUWAL_URL_Rules::matches` | 369 | protected static | high | not tested |  |
 | `AOUWAL_URL_Rules::normalize_exact` | 419 | protected static | high | not tested |  |
 | `AOUWAL_URL_Rules::normalize_prefix` | 436 | protected static | high | not tested |  |

@@ -37,7 +37,7 @@ The order follows the issue's risk order. Each task is complete only when its te
 
 - [x] **4.1 Crawler.** Loopback fetch, per-hop validation, timeouts, size cap and conditional GET.
 - [ ] **4.2 Assets.** Download, CSS recursion, failed asset status, external mirroring and image optimizer budgets. (Download, CSS `url()`/`@import` rewrite, 304 and HTTP 404 failure are covered; external mirroring and image budgets are still pending.)
-- [ ] **4.3 Discovery and rules.** Chunk parity, pagination, archives, authors, dates, feeds and ordered URL rules.
+- [ ] **4.3 Discovery and rules.** Chunk parity, pagination, archives, authors, dates, feeds and ordered URL rules. (Ordered URL rule parsing, first-match-wins, all rule types and counters are covered; chunk parity and archive discovery are still pending.)
 
 ## Phase 5: finalize, static mode and memory
 
@@ -87,7 +87,8 @@ The order follows the issue's risk order. Each task is complete only when its te
 - 2026-12-08: Crawler cap and conditional GET. Assets over 1 MB are refused with a MB message while pages are not capped, the asset request sets limit_response_size to cap+1, and conditional validators are sent and a 304 reported. 64 integration tests, 196 assertions.
 - 2026-12-08: Asset processor. CSS url() and @import are rewritten to relative local paths and their targets discovered; a 4xx is an error and writes nothing; a 304 keeps the existing file; JavaScript is stored unchanged. 68 integration tests, 212 assertions.
 - 2026-12-08: Sitemap. A lowered URL limit produces children plus an index, feeds/pagination/non-HTML are excluded, the byte cap keeps every child at or below 1,024 bytes including the wrapper, and a fingerprint becomes lastmod. 72 integration tests, 234 assertions.
-- Current totals: 62 unit tests and 72 integration tests; inventory 71 covered, 638 not tested.
+- 2026-12-08: URL rules. Default allow, exact, prefix, glob, regex, query, host, extension and contains rules; first-match-wins in both orders; invalid regex and malformed lines are ignored; counters group exclusions by rule. 79 integration tests, 264 assertions.
+- Current totals: 62 unit tests and 79 integration tests; inventory 76 covered, 633 not tested.
 
 
 
