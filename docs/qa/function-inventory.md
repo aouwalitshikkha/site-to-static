@@ -9,10 +9,10 @@ Status values: `covered` (automated test asserts the behavior), `partial` (some 
 | Metric | Count |
 |---|---|
 | Functions and methods | 709 |
-| Covered | 88 |
+| Covered | 92 |
 | Partial | 0 |
 | Manual only | 0 |
-| Not tested | 621 |
+| Not tested | 617 |
 | Critical | 386 |
 | High | 195 |
 | Medium | 103 |
@@ -669,7 +669,7 @@ Status values: `covered` (automated test asserts the behavior), `partial` (some 
 | `AOUWAL_REST_Target::configured` | 34 | public static | critical | not tested |  |
 | `AOUWAL_REST_Target::summary` | 60 | public static | critical | not tested |  |
 | `AOUWAL_REST_Target::test` | 70 | public static | critical | not tested |  |
-| `AOUWAL_REST_Target::deploy` | 109 | public static | critical | not tested |  |
+| `AOUWAL_REST_Target::deploy` | 109 | public static | critical | covered | RestDeployTest |
 | `AOUWAL_REST_Target::send` | 219 | protected static | critical | not tested |  |
 | `AOUWAL_REST_Target::pause` | 297 | protected static | critical | not tested |  |
 | `AOUWAL_REST_Target::headers` | 309 | protected static | critical | not tested |  |
@@ -680,7 +680,7 @@ Status values: `covered` (automated test asserts the behavior), `partial` (some 
 | `AOUWAL_REST_Target::memory_available` | 401 | protected static | critical | not tested |  |
 | `AOUWAL_REST_Target::manifest_json` | 422 | protected static | critical | not tested |  |
 | `AOUWAL_REST_Target::manifest_memory_error` | 517 | protected static | critical | not tested |  |
-| `AOUWAL_REST_Target::custom_body` | 563 | protected static | critical | not tested |  |
+| `AOUWAL_REST_Target::custom_body` | 563 | protected static | critical | covered | RestDeployTest::test_custom_payload |
 | `AOUWAL_REST_Target::url_allowed` | 589 | public static | critical | covered | RestUrlTest |
 | `AOUWAL_REST_Target::url_target` | 599 | protected static | critical | covered (indirect) | RestUrlTest |
 | `AOUWAL_REST_Target::sanitize` | 630 | public static | critical | not tested |  |
@@ -818,7 +818,7 @@ Status values: `covered` (automated test asserts the behavior), `partial` (some 
 | `AOUWAL_Webhooks::events` | 33 | public static | critical | not tested |  |
 | `AOUWAL_Webhooks::hints` | 52 | public static | critical | not tested |  |
 | `AOUWAL_Webhooks::init` | 71 | public static | critical | not tested |  |
-| `AOUWAL_Webhooks::all` | 87 | public static | critical | not tested |  |
+| `AOUWAL_Webhooks::all` | 87 | public static | critical | covered (indirect) | WebhookTest |
 | `AOUWAL_Webhooks::endpoints_for` | 98 | protected static | critical | not tested |  |
 | `AOUWAL_Webhooks::queue` | 120 | public static | critical | not tested |  |
 | `AOUWAL_Webhooks::payload` | 134 | protected static | critical | not tested |  |
@@ -829,7 +829,7 @@ Status values: `covered` (automated test asserts the behavior), `partial` (some 
 | `AOUWAL_Webhooks::on_cancelled` | 217 | public static | critical | not tested |  |
 | `AOUWAL_Webhooks::on_deploy` | 228 | public static | critical | not tested |  |
 | `AOUWAL_Webhooks::on_rollback` | 253 | public static | critical | not tested |  |
-| `AOUWAL_Webhooks::deliver` | 274 | public static | critical | not tested |  |
+| `AOUWAL_Webhooks::deliver` | 274 | public static | critical | covered | WebhookTest |
 | `AOUWAL_Webhooks::backoff` | 380 | protected static | critical | not tested |  |
 | `AOUWAL_Webhooks::record` | 397 | protected static | critical | not tested |  |
 | `AOUWAL_Webhooks::test` | 418 | public static | critical | not tested |  |

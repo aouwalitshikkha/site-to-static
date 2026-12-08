@@ -354,5 +354,21 @@
 	"includes/class-url-discovery.php:AOUWAL_URL_Discovery::estimate_total": {
 		"status": "covered",
 		"tests": "DiscoveryTest::test_estimate"
+	},
+	"includes/class-rest-target.php:AOUWAL_REST_Target::deploy": {
+		"status": "covered",
+		"tests": "RestDeployTest"
+	},
+	"includes/class-rest-target.php:AOUWAL_REST_Target::custom_body": {
+		"status": "covered",
+		"tests": "RestDeployTest::test_custom_payload"
+	},
+	"includes/class-webhooks.php:AOUWAL_Webhooks::deliver": {
+		"status": "covered",
+		"tests": "WebhookTest"
+	},
+	"includes/class-webhooks.php:AOUWAL_Webhooks::all": {
+		"status": "covered (indirect)",
+		"tests": "WebhookTest"
 	}
 }

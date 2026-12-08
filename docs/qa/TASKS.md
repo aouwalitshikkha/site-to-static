@@ -50,7 +50,7 @@ The order follows the issue's risk order. Each task is complete only when its te
 
 - [ ] **6.1 GitHub.** Blob compare, tree chunks, commit, ref update, new branch, prune and rate limit.
 - [ ] **6.2 Cloudflare and Netlify.** Asset hashing, required-upload diff, deployment poll and failure text.
-- [ ] **6.3 REST and webhooks.** Local mock endpoints, signatures, retries, timeouts and secret redaction.
+- [ ] **6.3 REST and webhooks.** Local mock endpoints, signatures, retries, timeouts and secret redaction. (REST manifest/custom deploy, bearer auth and 500 reporting, plus webhook body/header/signature/retry/disabled cases, are covered; GitHub, Cloudflare and Netlify mocks remain under 6.1/6.2.)
 
 ## Phase 7: admin, JavaScript and diagnostics
 
@@ -91,7 +91,8 @@ The order follows the issue's risk order. Each task is complete only when its te
 - 2026-12-08: Static mode. Byte-derived ETags change with content at the same size and mtime; matching, weak, wildcard and date validators; no validator never returns 304; gzip variant follows the setting, extension and Accept-Encoding; generated root files include child sitemaps; TTL follows the setting. 84 integration tests, 286 assertions.
 - 2026-12-08: REST manifest and finalize extras. The manifest encodes path, size, sha256 and type with memory refusals; headers/htaccess and redirects are written only when enabled; the built-in search index lists an exported page; a missing Pagefind binary strips the markup. 92 integration tests, 308 assertions.
 - 2026-12-08: Discovery. Tasks follow the selected post types; posts page by offset and the chunked set equals discover_items(); a category with more posts than posts_per_page gets a page 2 URL; the estimate covers the posts and pages. 96 integration tests, 325 assertions.
-- Current totals: 62 unit tests and 96 integration tests; inventory 88 covered, 621 not tested.
+- 2026-12-08: REST and webhooks. REST manifest and custom payloads, bearer auth and a reported 500; webhook payload, custom header, HMAC signature over the body, retry-on-500 and disabled endpoint. 104 integration tests, 348 assertions.
+- Current totals: 62 unit tests and 104 integration tests; inventory 92 covered, 617 not tested.
 
 
 
