@@ -14,8 +14,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        php: ['7.4', '8.2']
+        php: ['7.4', '8.2', '8.4']
         wp: ['6.0', 'latest']
+        exclude:
+          - php: '8.4'
+            wp: '6.0'
 
     services:
       mysql:

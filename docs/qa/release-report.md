@@ -1,0 +1,91 @@
+# Release QA report
+
+Template and current state for the QA branch. Copy this file into the release notes and fill the commit and date at release prep.
+
+## Scope
+
+| Item | Value |
+|---|---|
+| Branch | `feature/qa-harness` |
+| Plugin version | 2.3.0 plus the QA fixes listed below |
+| Report date | 2026-12-08 |
+| Tested commit | Fill from `git rev-parse --short HEAD` on the QA branch |
+| Merge status | Not merged; `main` stays at 2.3.0 until approval |
+
+## Environment matrix
+
+| Environment | Versions | Status |
+|---|---|---|
+| PHP lint | 7.4, 8.2, 8.4 (CI), 8.0 local | Run in CI and locally |
+| PHPCS | WordPress + WordPress-Extra | 0 errors / 0 warnings |
+| Plugin Check | Current wp.org checks | 0 errors / 0 warnings |
+| Unit tests | PHP 7.4, 8.0, 8.2, 8.4 | Run in CI |
+| Integration tests | PHP 7.4, 8.2, 8.4; WordPress 6.0 and latest; MySQL 8 | Run in CI (6.0 + 8.4 excluded) |
+| JavaScript | Node 20; ESLint 9; Jest + jsdom | Run in CI |
+| Browser | Chrome on `localhost/w` | Manual checks recorded below |
+| Deployments | Mocked HTTP for REST and webhooks; GitHub, Cloudflare and Netlify hashing and gates | No real accounts in CI |
+
+## Automated tests
+
+| Suite | Tests | Assertions |
+|---|---|---|
+| Unit | 62 | 86 |
+| WordPress integration | 126 | 497 |
+| JavaScript | 4 | n/a |
+
+The function inventory lists 709 functions and methods: 113 covered, 1 partial, 595 not tested. The inventory file is `docs/qa/function-inventory.md`.
+
+## Covered workflows
+
+- Activation, both custom tables, schema upgrade, legacy option cleanup and cron cleanup.
+- Export lock, pause/resume/cancel, finalize to done, cancelled refusal and changed-only baseline reuse.
+- Discovery tasks, chunk parity, category pagination and ordered URL rules.
+- Crawler retries, asset size cap, conditional GET and a redirect to a metadata address refused.
+- Asset download, CSS rewrite, 404 failure and 304 keep.
+- Writer paths, traversal refusal, gzip sidecars, ZIP manifest and verification.
+- HTML rewriting: relative links, script protection, void elements, comment/feed/API stripping.
+- Sitemap split, exclusions, byte cap and lastmod.
+- Static mode ETag, 304, gzip variants, generated files and TTL.
+- REST deploy manifest/custom payloads, bearer auth and failure reporting; signed webhooks, retries and disabled endpoints.
+- Cloudflare and Netlify hashing, exclusions, content types and target gates.
+- GitHub configuration gating, blob hashing, path prefix and commit template.
+- Settings sanitization and diagnostics.
+- Full export and an unchanged changed-only run end to end.
+
+## Findings fixed during QA
+
+| Finding | Fix |
+|---|---|
+| Reserved ranges allowed with the private-host option | `is_allowed_ip()` refuses them with `FILTER_FLAG_NO_RES_RANGE` |
+| `Retry-After: -5` and `1.5` parsed as hours by `strtotime()` | HTTP-date shape required before parsing |
+| `AOUWAL_Writer::is_within_output_dir()` accepted `base/../outside` | Traversal and control characters refused below the output root |
+| `watchProgress()` out of scope on the other-tab path | Moved to module scope with `stopWatching()`; dead helper removed |
+
+Each needs a 2.4.0 changelog and upgrade-notice entry at release prep.
+
+## Gaps and known limitations
+
+- 595 functions and methods have no automated test yet. The inventory names each one and the remaining phases in `TASKS.md` prioritise them.
+- The full GitHub tree/commit API flow is partial in automation; the real end-to-end deployment from 1.10.0 is the reference.
+- Cloudflare and Netlify upload diffing, deployment polling and failure text are not mocked in CI yet.
+- Large-site stress (#108, task 8.5) is not in this report yet.
+- DNS-rebinding TOCTOU and the missing per-lookup DNS timeout remain documented limitations of the WordPress HTTP API.
+- Real deployment accounts, host firewalls and provider rate limits are not exercised in CI.
+- Browser checks are manual: Export start/pause/resume/cancel, Settings save and the Deploy tab.
+
+## Manual checks before release
+
+- [ ] Browser: full export, pause from a second tab, resume, cancel with the last-URL notice.
+- [ ] Browser: Settings save keeps valid values and rejects an invalid custom header block.
+- [ ] Browser: Deploy tab shows masked tokens and a live test result.
+- [ ] Real deployment to the test GitHub, Cloudflare Pages and Netlify projects.
+- [ ] Export a site with more than 1,000 URLs and record memory, batch time and ZIP time.
+- [ ] Confirm Plugin Check and PHPCS on the exact SVN trunk tree.
+
+## Sign-off
+
+| Role | Name | Date |
+|---|---|---|
+| Implementation | | |
+| Review | | |
+| Release | | |
