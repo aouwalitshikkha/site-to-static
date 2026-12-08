@@ -12,7 +12,7 @@ This directory tracks the test strategy, the function inventory and the coverage
 | `phpcs` | WordPress and WordPress-Extra coding standards |
 | `plugin-check` | WordPress.org Plugin Check |
 | `unit` | PHPUnit unit suite on PHP 7.4, 8.0, 8.2 and 8.4 |
-| `integration` | WordPress integration suite on WordPress 6.0/latest and PHP 7.4/8.2/8.4 (6.0 + 8.4 excluded) with MySQL 8 |
+| `integration` | WordPress integration suite on WordPress 6.0/latest and PHP 7.4/8.2/8.4 with MySQL 8 (6.0 with 8.2/8.4 excluded, because WordPress 6.0 predates PHP 8.2 support) |
 | `javascript` | ESLint and Jest on Node 20 |
 | `qa-gate` | Aggregates the jobs above; this is the only required status check |
 
@@ -58,7 +58,7 @@ Prefer the ruleset UI when the repository already uses rulesets; do not duplicat
 | Level | Location | Needs WordPress | Runs in CI |
 |---|---|---|---|
 | Unit | `tests/unit` | No, WordPress functions are stubbed with Brain Monkey | Yes, PHP 7.4, 8.0, 8.2 and 8.4 |
-| WordPress integration | `tests/integration` | Yes, official test library and MySQL | Yes, PHP 7.4/8.2/8.4 with WordPress 6.0/latest |
+| WordPress integration | `tests/integration` | Yes, official test library and MySQL | Yes, PHP 7.4/8.2/8.4 with WordPress 6.0/latest (6.0 with 8.2/8.4 excluded) |
 | JavaScript | `tests/js` | No, jsdom and a mocked jQuery | Yes, Node 20 |
 | Large-site stress | `tests/stress` | Yes | Weekly and on demand (`stress-tests.yml`), not on pull requests |
 | End-to-end browser and real deploy | Manual | Yes | No, listed in the release report checklist |

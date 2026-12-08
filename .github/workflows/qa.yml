@@ -141,6 +141,10 @@ jobs:
         php: ['7.4', '8.2', '8.4']
         wp: ['6.0', 'latest']
         exclude:
+          # WordPress 6.0 predates PHP 8.2 support and its core emits
+          # deprecations on that combination.
+          - php: '8.2'
+            wp: '6.0'
           - php: '8.4'
             wp: '6.0'
 

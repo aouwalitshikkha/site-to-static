@@ -20,7 +20,7 @@ Template and current state for the QA branch. Copy this file into the release no
 | PHPCS | WordPress + WordPress-Extra | 0 errors / 0 warnings |
 | Plugin Check | Current wp.org checks | 0 errors / 0 warnings |
 | Unit tests | PHP 7.4, 8.0, 8.2, 8.4 | Run in CI |
-| Integration tests | PHP 7.4, 8.2, 8.4; WordPress 6.0 and latest; MySQL 8 | Run in CI (6.0 + 8.4 excluded) |
+| Integration tests | PHP 7.4, 8.2, 8.4; WordPress 6.0 and latest; MySQL 8 | Run in CI (6.0 with 8.2/8.4 excluded, because WordPress 6.0 predates PHP 8.2) |
 | JavaScript | Node 20; ESLint 9; Jest + jsdom | Run in CI |
 | Browser | Chrome on `localhost/w` | Manual checks recorded below |
 | Deployments | Mocked HTTP for REST, webhooks, GitHub, Cloudflare Pages and Netlify | Provider flows run against mock endpoints, not live accounts |
