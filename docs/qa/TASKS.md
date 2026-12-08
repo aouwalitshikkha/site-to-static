@@ -23,7 +23,7 @@ The order follows the issue's risk order. Each task is complete only when its te
 - [ ] **2.1 Writer paths.** Permalink to `path/index.html`, relative links, uploads rewrite, query stripping and path boundary cases. (Permalink mapping, relative links, query paths and gzip sidecars are covered; uploads rewrite and boundary cases need more fixtures.)
 - [ ] **2.2 HTML processor.** Link/asset rewrite, script protection, void elements, comment stripping, API/feed/date link removal.
 - [x] **2.3 Minifier.** Protected blocks, comment policy, text spacing and whitespace collapse.
-- [ ] **2.4 ZIP.** Manifest paths, chunked add, duplicate skip, verify and archive failure handling.
+- [x] **2.4 ZIP.** Manifest paths, chunked add, duplicate skip, verify and archive failure handling.
 
 ## Phase 3: state, locks, retries and database
 
@@ -80,4 +80,5 @@ The order follows the issue's risk order. Each task is complete only when its te
 - 2026-12-08: Crawler integration slice. Mocked the HTTP API to test 503 and transport-error retries, 404 no-retry, a redirect to 169.254.169.254 refused before a second request, and the direct metadata URL refusal. 25 integration tests, 90 assertions.
 - 2026-12-08: Filesystem boundaries. Writer write/delete refuse `..` and control characters; static request paths reject parent segments, encoded traversal, backslashes and NUL. Found and fixed the writer prefix check. 35 integration tests, 105 assertions.
 - 2026-12-08: AJAX guards. Dispatched the real wp_ajax hooks with and without a nonce as administrator and subscriber: missing nonce, missing capability, and the admin success payload for status, start and delete-export. 40 integration tests, 123 assertions.
-- Current totals: 62 unit tests and 40 integration tests; inventory 32 covered, 677 not tested.
+- 2026-12-08: ZIP packaging. Manifest includes files and empty directories, chunked adds skip nothing and finish, verify matches the manifest count, entries are readable, a missing source or manifest is a WP_Error, and the one-shot packer works. 44 integration tests, 147 assertions.
+- Current totals: 62 unit tests and 44 integration tests; inventory 37 covered, 672 not tested.

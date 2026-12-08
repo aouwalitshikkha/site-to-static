@@ -65,9 +65,13 @@ The first integration slice covers:
 - lock acquire, heartbeat, stale takeover and cross-job refusal;
 - pause, resume, cancel and active-job deletion refusal;
 - writer permalink mapping, relative links and gzip sidecars;
-- export state rows, `get_many`, deletion and the baseline option.
+- export state rows, `get_many`, deletion and the baseline option;
+- crawler retries, a redirect to a metadata address and the direct guard;
+- writer and static request traversal boundaries;
+- AJAX nonce and capability guards for status, start and delete-export;
+- ZIP manifest, chunked packaging, verification and one-shot packing.
 
-Totals: 62 unit tests and 20 integration tests. The inventory reports 22 covered and 687 not tested.
+Totals: 62 unit tests and 44 integration tests. The inventory reports 37 covered and 672 not tested.
 
 ## Rules
 

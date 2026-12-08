@@ -151,6 +151,26 @@
 		"status": "covered",
 		"tests": "AjaxGuardTest::test_delete_export_requires_capability"
 	},
+	"includes/class-zip.php:AOUWAL_Zip::manifest": {
+		"status": "covered",
+		"tests": "ZipTest::test_manifest_chunks_and_verify"
+	},
+	"includes/class-zip.php:AOUWAL_Zip::zip_chunk": {
+		"status": "covered",
+		"tests": "ZipTest::test_manifest_chunks_and_verify"
+	},
+	"includes/class-zip.php:AOUWAL_Zip::verify": {
+		"status": "covered",
+		"tests": "ZipTest::test_manifest_chunks_and_verify"
+	},
+	"includes/class-zip.php:AOUWAL_Zip::delete_manifest": {
+		"status": "covered",
+		"tests": "ZipTest::test_manifest_chunks_and_verify"
+	},
+	"includes/class-zip.php:AOUWAL_Zip::zip_dir": {
+		"status": "covered",
+		"tests": "ZipTest::test_zip_dir"
+	},
 	"includes/class-export-state.php:AOUWAL_Export_State::save": {
 		"status": "covered",
 		"tests": "ExportStateTest::test_save_get_list_delete"

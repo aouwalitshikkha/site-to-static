@@ -9,10 +9,10 @@ Status values: `covered` (automated test asserts the behavior), `partial` (some 
 | Metric | Count |
 |---|---|
 | Functions and methods | 709 |
-| Covered | 32 |
+| Covered | 37 |
 | Partial | 0 |
 | Manual only | 0 |
-| Not tested | 677 |
+| Not tested | 672 |
 | Critical | 266 |
 | High | 157 |
 | Medium | 91 |
@@ -887,9 +887,9 @@ Status values: `covered` (automated test asserts the behavior), `partial` (some 
 | Function | Line | Visibility | Risk | Status | Tests |
 |---|---:|---|---|---|---|
 | `AOUWAL_Zip::available` | 20 | public static | critical | not tested |  |
-| `AOUWAL_Zip::manifest` | 34 | public | critical | not tested |  |
-| `AOUWAL_Zip::zip_chunk` | 98 | public | critical | not tested |  |
-| `AOUWAL_Zip::verify` | 195 | public | critical | not tested |  |
-| `AOUWAL_Zip::delete_manifest` | 214 | public | critical | not tested |  |
-| `AOUWAL_Zip::zip_dir` | 238 | public | critical | not tested |  |
+| `AOUWAL_Zip::manifest` | 34 | public | critical | covered | ZipTest::test_manifest_chunks_and_verify |
+| `AOUWAL_Zip::zip_chunk` | 98 | public | critical | covered | ZipTest::test_manifest_chunks_and_verify |
+| `AOUWAL_Zip::verify` | 195 | public | critical | covered | ZipTest::test_manifest_chunks_and_verify |
+| `AOUWAL_Zip::delete_manifest` | 214 | public | critical | covered | ZipTest::test_manifest_chunks_and_verify |
+| `AOUWAL_Zip::zip_dir` | 238 | public | critical | covered | ZipTest::test_zip_dir |
 | `AOUWAL_Zip::delete_partial_zip` | 316 | protected | critical | not tested |  |
