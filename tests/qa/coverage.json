@@ -370,5 +370,17 @@
 	"includes/class-webhooks.php:AOUWAL_Webhooks::all": {
 		"status": "covered (indirect)",
 		"tests": "WebhookTest"
+	},
+	"includes/class-settings.php:AOUWAL_Settings::sanitize": {
+		"status": "covered",
+		"tests": "SettingsSanitizeTest"
+	},
+	"includes/class-settings.php:AOUWAL_Settings::defaults": {
+		"status": "covered (indirect)",
+		"tests": "SettingsSanitizeTest"
+	},
+	"includes/class-settings.php:AOUWAL_Settings::sanitize_custom_headers": {
+		"status": "covered (indirect)",
+		"tests": "SettingsSanitizeTest::test_custom_headers"
 	}
 }

@@ -9,10 +9,10 @@ Status values: `covered` (automated test asserts the behavior), `partial` (some 
 | Metric | Count |
 |---|---|
 | Functions and methods | 709 |
-| Covered | 92 |
+| Covered | 95 |
 | Partial | 0 |
 | Manual only | 0 |
-| Not tested | 617 |
+| Not tested | 614 |
 | Critical | 386 |
 | High | 195 |
 | Medium | 103 |
@@ -718,14 +718,14 @@ Status values: `covered` (automated test asserts the behavior), `partial` (some 
 | Function | Line | Visibility | Risk | Status | Tests |
 |---|---:|---|---|---|---|
 | `AOUWAL_Settings::set_runtime` | 38 | public static | high | not tested |  |
-| `AOUWAL_Settings::defaults` | 47 | public static | high | not tested |  |
+| `AOUWAL_Settings::defaults` | 47 | public static | high | covered (indirect) | SettingsSanitizeTest |
 | `AOUWAL_Settings::all` | 132 | public static | high | not tested |  |
 | `AOUWAL_Settings::get` | 149 | public static | high | covered (indirect) | ActivationTest, WriterPathsTest |
 | `AOUWAL_Settings::search_engine` | 165 | public static | high | not tested |  |
 | `AOUWAL_Settings::uploads_target` | 183 | public static | high | not tested |  |
 | `AOUWAL_Settings::notice` | 208 | protected static | high | not tested |  |
-| `AOUWAL_Settings::sanitize` | 220 | public static | high | not tested |  |
-| `AOUWAL_Settings::sanitize_custom_headers` | 471 | protected static | high | not tested |  |
+| `AOUWAL_Settings::sanitize` | 220 | public static | high | covered | SettingsSanitizeTest |
+| `AOUWAL_Settings::sanitize_custom_headers` | 471 | protected static | high | covered (indirect) | SettingsSanitizeTest::test_custom_headers |
 | `AOUWAL_Settings::additional_urls` | 524 | public static | high | not tested |  |
 | `AOUWAL_Settings::exclude_urls` | 533 | public static | high | not tested |  |
 | `AOUWAL_Settings::parse_lines` | 543 | private static | high | not tested |  |
