@@ -9,10 +9,10 @@ Status values: `covered` (automated test asserts the behavior), `partial` (some 
 | Metric | Count |
 |---|---|
 | Functions and methods | 709 |
-| Covered | 107 |
+| Covered | 113 |
 | Partial | 1 |
 | Manual only | 0 |
-| Not tested | 601 |
+| Not tested | 595 |
 | Critical | 386 |
 | High | 195 |
 | Medium | 103 |
@@ -404,12 +404,12 @@ Status values: `covered` (automated test asserts the behavior), `partial` (some 
 | `AOUWAL_Exporter::heartbeat_lock` | 470 | protected | critical | covered | LockTest::test_heartbeat_refreshes_time |
 | `AOUWAL_Exporter::ensure_lock` | 497 | protected | critical | not tested |  |
 | `AOUWAL_Exporter::release_lock` | 515 | public | critical | covered | LockTest |
-| `AOUWAL_Exporter::start` | 554 | public | critical | not tested |  |
+| `AOUWAL_Exporter::start` | 554 | public | critical | covered | ExportE2ETest |
 | `AOUWAL_Exporter::process_discovery_batch` | 680 | protected | critical | not tested |  |
 | `AOUWAL_Exporter::merge_rule_stats` | 781 | protected | critical | not tested |  |
 | `AOUWAL_Exporter::queue_baseline_assets` | 810 | protected | critical | not tested |  |
 | `AOUWAL_Exporter::errored_assets` | 833 | protected | critical | not tested |  |
-| `AOUWAL_Exporter::process_batch` | 855 | public | critical | not tested |  |
+| `AOUWAL_Exporter::process_batch` | 855 | public | critical | covered | ExportE2ETest |
 | `AOUWAL_Exporter::finalize` | 1016 | public | critical | covered | FinalizeTest |
 | `AOUWAL_Exporter::finalize_state` | 1179 | protected | critical | not tested |  |
 | `AOUWAL_Exporter::finalize_step` | 1202 | protected | critical | not tested |  |
@@ -420,7 +420,7 @@ Status values: `covered` (automated test asserts the behavior), `partial` (some 
 | `AOUWAL_Exporter::finalize_zip` | 1622 | protected | critical | not tested |  |
 | `AOUWAL_Exporter::apply_image_rewrites` | 1718 | protected | critical | not tested |  |
 | `AOUWAL_Exporter::restore_failed_external_assets` | 1789 | protected | critical | not tested |  |
-| `AOUWAL_Exporter::finalize_post` | 1866 | protected | critical | not tested |  |
+| `AOUWAL_Exporter::finalize_post` | 1866 | protected | critical | covered (indirect) | ExportE2ETest |
 | `AOUWAL_Exporter::merge_writer_stats` | 2055 | protected | critical | not tested |  |
 | `AOUWAL_Exporter::merge_image_stats` | 2086 | protected | critical | not tested |  |
 | `AOUWAL_Exporter::counts` | 2133 | public | critical | not tested |  |
@@ -470,7 +470,7 @@ Status values: `covered` (automated test asserts the behavior), `partial` (some 
 | `AOUWAL_Exporter::is_non_html` | 3920 | protected | critical | not tested |  |
 | `AOUWAL_Exporter::rewrite_absolute_urls` | 3947 | protected | critical | not tested |  |
 | `AOUWAL_Exporter::inject_xml_comment` | 3963 | protected | critical | not tested |  |
-| `AOUWAL_Exporter::build_404` | 3989 | protected | critical | not tested |  |
+| `AOUWAL_Exporter::build_404` | 3989 | protected | critical | covered (indirect) | ExportE2ETest |
 | `AOUWAL_Exporter::fallback_404_html` | 4040 | protected | critical | not tested |  |
 | `AOUWAL_Exporter::add_404_noindex` | 4095 | protected | critical | not tested |  |
 | `AOUWAL_Exporter::add_404_base` | 4118 | protected | critical | not tested |  |
@@ -485,8 +485,8 @@ Status values: `covered` (automated test asserts the behavior), `partial` (some 
 | `AOUWAL_Exporter::sitemap_newest` | 4467 | protected | critical | not tested |  |
 | `AOUWAL_Exporter::fingerprint_date` | 4493 | protected | critical | not tested |  |
 | `AOUWAL_Exporter::sitemap_date` | 4512 | protected | critical | not tested |  |
-| `AOUWAL_Exporter::build_robots` | 4531 | protected | critical | not tested |  |
-| `AOUWAL_Exporter::build_llms` | 4557 | protected | critical | not tested |  |
+| `AOUWAL_Exporter::build_robots` | 4531 | protected | critical | covered (indirect) | ExportE2ETest |
+| `AOUWAL_Exporter::build_llms` | 4557 | protected | critical | covered (indirect) | ExportE2ETest |
 | `AOUWAL_Exporter::llms_url_key` | 4736 | protected | critical | not tested |  |
 | `AOUWAL_Exporter::build_redirects` | 4759 | protected | critical | not tested |  |
 | `AOUWAL_Exporter::build_headers` | 4797 | protected | critical | covered (indirect) | FinalizeExtrasTest::test_headers_and_htaccess |

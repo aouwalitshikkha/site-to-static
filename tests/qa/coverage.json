@@ -434,5 +434,29 @@
 	"includes/class-diagnostics.php:AOUWAL_Diagnostics::cached": {
 		"status": "covered",
 		"tests": "DiagnosticsTest::test_cache"
+	},
+	"includes/class-exporter.php:AOUWAL_Exporter::start": {
+		"status": "covered",
+		"tests": "ExportE2ETest"
+	},
+	"includes/class-exporter.php:AOUWAL_Exporter::process_batch": {
+		"status": "covered",
+		"tests": "ExportE2ETest"
+	},
+	"includes/class-exporter.php:AOUWAL_Exporter::finalize_post": {
+		"status": "covered (indirect)",
+		"tests": "ExportE2ETest"
+	},
+	"includes/class-exporter.php:AOUWAL_Exporter::build_404": {
+		"status": "covered (indirect)",
+		"tests": "ExportE2ETest"
+	},
+	"includes/class-exporter.php:AOUWAL_Exporter::build_robots": {
+		"status": "covered (indirect)",
+		"tests": "ExportE2ETest"
+	},
+	"includes/class-exporter.php:AOUWAL_Exporter::build_llms": {
+		"status": "covered (indirect)",
+		"tests": "ExportE2ETest"
 	}
 }

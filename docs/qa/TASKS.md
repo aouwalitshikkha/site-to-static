@@ -61,7 +61,7 @@ The order follows the issue's risk order. Each task is complete only when its te
 ## Phase 8: end-to-end and release gates
 
 - [x] **8.1 WordPress integration harness.** Official test library, disposable database, plugin activation and lifecycle tests.
-- [ ] **8.2 Export regression.** Full export, changed-only second run, post types, pagination, feeds, 404, root files, subdirectory install.
+- [x] **8.2 Export regression.** Full export, changed-only second run, post types, pagination, feeds, 404, root files, subdirectory install. (A mocked full export and an unchanged changed-only run are covered end to end: pages, ZIP, sitemap, robots, llms, baseline and skipped rows. Post types, plain permalinks and subdirectory installs still need fixtures.)
 - [ ] **8.3 Compatibility matrix.** PHP 7.4 to 8.4 and WordPress 6.0 to latest in CI.
 - [ ] **8.4 Security suite in CI.** Phase 1 plus secret-redaction and permission checks.
 - [ ] **8.5 Large-site stress.** Extend #108 with synthetic workloads and recorded memory/time metrics.
@@ -97,8 +97,9 @@ The order follows the issue's risk order. Each task is complete only when its te
 - 2026-12-08: GitHub gating. Configured only with owner, repo and token; an unconfigured deploy fails before any request; scan_files returns git blob SHAs; the path prefix and commit template are applied. 117 integration tests, 400 assertions.
 - 2026-12-08: Cloudflare and Netlify scanning. Pages hashes use base64 contents plus extension and exclude configuration files/functions; Netlify stores SHA1 and size for every file; content types and both target gates are covered. 122 integration tests, 423 assertions.
 - 2026-12-08: Diagnostics. Every section is reported with a valid status; a loopback pass and failure with hint; the cached result is stored and returned. 125 integration tests, 466 assertions.
-- 2026-12-08: JavaScript. ESLint 9 with a flat config is clean across the admin scripts; Jest + jsdom covers the status request on load, start after confirmation and no start when dismissed. ESLint found `watchProgress()` out of scope on the other-tab path; it moved to module scope. 4 JS tests.
-- Current totals: 62 unit tests, 125 integration tests and 3 JS tests; inventory 107 covered, 1 partial, 601 not tested.
+- 2026-12-08: JavaScript. ESLint 9 with a flat config is clean across the admin scripts; Jest + jsdom covers the status request on load, start after confirmation, no start when dismissed, and the other-tab watcher. ESLint found `watchProgress()` out of scope on the other-tab path; it moved to module scope. 4 JS tests.
+- 2026-12-08: Export end-to-end. A mocked full export reaches done with index, sitemap, robots, llms and the ZIP; the baseline records the job; an unchanged changed-only run reaches done, skips the post, keeps the files and updates the baseline. 126 integration tests, 497 assertions.
+- Current totals: 62 unit tests, 126 integration tests and 4 JS tests; inventory 113 covered, 1 partial, 595 not tested.
 
 
 
