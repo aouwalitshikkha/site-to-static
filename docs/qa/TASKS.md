@@ -21,7 +21,7 @@ The order follows the issue's risk order. Each task is complete only when its te
 ## Phase 2: URL, path and file writing
 
 - [ ] **2.1 Writer paths.** Permalink to `path/index.html`, relative links, uploads rewrite, query stripping and path boundary cases. (Permalink mapping, relative links, query paths and gzip sidecars are covered; uploads rewrite and boundary cases need more fixtures.)
-- [ ] **2.2 HTML processor.** Link/asset rewrite, script protection, void elements, comment stripping, API/feed/date link removal.
+- [x] **2.2 HTML processor.** Link/asset rewrite, script protection, void elements, comment stripping, API/feed/date link removal.
 - [x] **2.3 Minifier.** Protected blocks, comment policy, text spacing and whitespace collapse.
 - [x] **2.4 ZIP.** Manifest paths, chunked add, duplicate skip, verify and archive failure handling.
 
@@ -81,4 +81,5 @@ The order follows the issue's risk order. Each task is complete only when its te
 - 2026-12-08: Filesystem boundaries. Writer write/delete refuse `..` and control characters; static request paths reject parent segments, encoded traversal, backslashes and NUL. Found and fixed the writer prefix check. 35 integration tests, 105 assertions.
 - 2026-12-08: AJAX guards. Dispatched the real wp_ajax hooks with and without a nonce as administrator and subscriber: missing nonce, missing capability, and the admin success payload for status, start and delete-export. 40 integration tests, 123 assertions.
 - 2026-12-08: ZIP packaging. Manifest includes files and empty directories, chunked adds skip nothing and finish, verify matches the manifest count, entries are readable, a missing source or manifest is a WP_Error, and the one-shot packer works. 44 integration tests, 147 assertions.
-- Current totals: 62 unit tests and 44 integration tests; inventory 37 covered, 672 not tested.
+- 2026-12-08: HTML processor. Relative and nested links, external links, script bodies with tag-like strings, void elements, comment-area stripping, feed links when disabled and API link removal. 52 integration tests, 159 assertions.
+- Current totals: 62 unit tests and 52 integration tests; inventory 40 covered, 669 not tested.

@@ -69,9 +69,10 @@ The first integration slice covers:
 - crawler retries, a redirect to a metadata address and the direct guard;
 - writer and static request traversal boundaries;
 - AJAX nonce and capability guards for status, start and delete-export;
-- ZIP manifest, chunked packaging, verification and one-shot packing.
+- ZIP manifest, chunked packaging, verification and one-shot packing;
+- HTML relative links, script protection, void elements, comment stripping and feed/API link removal.
 
-Totals: 62 unit tests and 44 integration tests. The inventory reports 37 covered and 672 not tested.
+Totals: 62 unit tests and 52 integration tests. The inventory reports 40 covered and 669 not tested.
 
 ## Rules
 

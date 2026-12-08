@@ -9,10 +9,10 @@ Status values: `covered` (automated test asserts the behavior), `partial` (some 
 | Metric | Count |
 |---|---|
 | Functions and methods | 709 |
-| Covered | 37 |
+| Covered | 40 |
 | Partial | 0 |
 | Manual only | 0 |
-| Not tested | 672 |
+| Not tested | 669 |
 | Critical | 266 |
 | High | 157 |
 | Medium | 91 |
@@ -508,12 +508,12 @@ Status values: `covered` (automated test asserts the behavior), `partial` (some 
 | Function | Line | Visibility | Risk | Status | Tests |
 |---|---:|---|---|---|---|
 | `AOUWAL_HTML_Processor::__construct` | 82 | public | high | not tested |  |
-| `AOUWAL_HTML_Processor::process` | 95 | public | high | not tested |  |
+| `AOUWAL_HTML_Processor::process` | 95 | public | high | covered | HtmlProcessorTest |
 | `AOUWAL_HTML_Processor::add_static_search` | 158 | protected | high | not tested |  |
 | `AOUWAL_HTML_Processor::add_pagefind_search` | 217 | protected | high | not tested |  |
 | `AOUWAL_HTML_Processor::add_brand_comment` | 270 | protected | high | not tested |  |
 | `AOUWAL_HTML_Processor::add_footer_comment` | 305 | protected | high | not tested |  |
-| `AOUWAL_HTML_Processor::load` | 342 | protected | high | not tested |  |
+| `AOUWAL_HTML_Processor::load` | 342 | protected | high | covered (indirect) | HtmlProcessorTest script and void cases |
 | `AOUWAL_HTML_Processor::protect_scripts` | 381 | protected | high | not tested |  |
 | `AOUWAL_HTML_Processor::restore_scripts` | 406 | protected | high | not tested |  |
 | `AOUWAL_HTML_Processor::normalise_void_elements` | 426 | protected | high | not tested |  |
@@ -521,7 +521,7 @@ Status values: `covered` (automated test asserts the behavior), `partial` (some 
 | `AOUWAL_HTML_Processor::remove_dynamic` | 486 | protected | high | not tested |  |
 | `AOUWAL_HTML_Processor::unwrap_wp_json_anchors` | 613 | protected | high | not tested |  |
 | `AOUWAL_HTML_Processor::strip_disabled_archive_links` | 648 | protected | high | not tested |  |
-| `AOUWAL_HTML_Processor::strip_disabled_feed_links` | 727 | protected | high | not tested |  |
+| `AOUWAL_HTML_Processor::strip_disabled_feed_links` | 727 | protected | high | covered | HtmlProcessorTest::test_feed_links_are_stripped_when_disabled |
 | `AOUWAL_HTML_Processor::is_feed_url` | 781 | protected | high | not tested |  |
 | `AOUWAL_HTML_Processor::rewrite_urls` | 824 | protected | high | not tested |  |
 | `AOUWAL_HTML_Processor::process_url` | 904 | protected | high | not tested |  |

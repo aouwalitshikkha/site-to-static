@@ -171,6 +171,18 @@
 		"status": "covered",
 		"tests": "ZipTest::test_zip_dir"
 	},
+	"includes/class-html-processor.php:AOUWAL_HTML_Processor::process": {
+		"status": "covered",
+		"tests": "HtmlProcessorTest"
+	},
+	"includes/class-html-processor.php:AOUWAL_HTML_Processor::load": {
+		"status": "covered (indirect)",
+		"tests": "HtmlProcessorTest script and void cases"
+	},
+	"includes/class-html-processor.php:AOUWAL_HTML_Processor::strip_disabled_feed_links": {
+		"status": "covered",
+		"tests": "HtmlProcessorTest::test_feed_links_are_stripped_when_disabled"
+	},
 	"includes/class-export-state.php:AOUWAL_Export_State::save": {
 		"status": "covered",
 		"tests": "ExportStateTest::test_save_get_list_delete"
