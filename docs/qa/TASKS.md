@@ -1,0 +1,76 @@
+# QA and regression testing task list (#143)
+
+Working branch: `feature/qa-harness`. Delete this file once every task is complete and the work has shipped.
+
+The order follows the issue's risk order. Each task is complete only when its tests run in CI and the inventory status is updated.
+
+## Phase 0: foundation
+
+- [x] **0.1 Function inventory.** Tokenizer script generates `docs/qa/function-inventory.md` for every PHP function and method, with file, line, class, visibility, risk and test status. Regeneration is documented.
+- [x] **0.2 Unit harness.** PHPUnit 9 with Brain Monkey, `composer.json`, `phpunit.xml.dist`, `tests/bootstrap.php`, WordPress functions stubbed, `vendor/` ignored. `composer test` works.
+- [x] **0.3 Unit CI.** `.github/workflows/unit-tests.yml` runs the unit suite on PHP 7.4, 8.0, 8.2 and 8.4 and blocks on failure.
+- [x] **0.4 QA strategy.** `docs/qa/README.md` describes the levels (unit, WordPress integration, end-to-end, security, performance), fixtures, environment variables and the coverage status legend.
+
+## Phase 1: security boundaries
+
+- [x] **1.1 Address policy.** Tests for IPv4, IPv6, mapped IPv6, metadata, Alibaba, AWS IPv6, loopback, private opt-in, reserved and malformed input.
+- [ ] **1.2 Outbound targets.** Tests for webhook/REST URL validation, redirect chains to private hosts, transport pinning refusal and non-loopback pin requirements.
+- [ ] **1.3 Filesystem boundaries.** Tests for `..`, encoded traversal, symlinks, NUL, backslashes and realpath containment in the writer, static server and ZIP.
+- [ ] **1.4 AJAX and REST auth.** Integration tests for nonce, capability and permission callbacks on every AJAX action and REST route.
+
+## Phase 2: URL, path and file writing
+
+- [ ] **2.1 Writer paths.** Permalink to `path/index.html`, relative links, uploads rewrite, query stripping and path boundary cases.
+- [ ] **2.2 HTML processor.** Link/asset rewrite, script protection, void elements, comment stripping, API/feed/date link removal.
+- [x] **2.3 Minifier.** Protected blocks, comment policy, text spacing and whitespace collapse.
+- [ ] **2.4 ZIP.** Manifest paths, chunked add, duplicate skip, verify and archive failure handling.
+
+## Phase 3: state, locks, retries and database
+
+- [ ] **3.1 Lock.** Acquire, heartbeat, stale takeover, conditional release, lost-lock refusal and parallel start.
+- [ ] **3.2 Job state.** Pause, resume, cancel, finalize resumption and terminal cancel.
+- [ ] **3.3 Retries.** Retryable statuses, backoff, Retry-After, attempt cap and blocked-refusal no-retry.
+- [ ] **3.4 Export state.** Fingerprints, baseline reuse, orphan cleanup, adoption and signature invalidation.
+- [ ] **3.5 Schema.** Fresh install, upgrade from older `aouwal_db_version`, repeated upgrade, uninstall cleanup.
+
+## Phase 4: crawler, discovery and assets
+
+- [ ] **4.1 Crawler.** Loopback fetch, per-hop validation, timeouts, size cap and conditional GET.
+- [ ] **4.2 Assets.** Download, CSS recursion, failed asset status, external mirroring and image optimizer budgets.
+- [ ] **4.3 Discovery and rules.** Chunk parity, pagination, archives, authors, dates, feeds and ordered URL rules.
+
+## Phase 5: finalize, static mode and memory
+
+- [ ] **5.1 Sitemap.** 49,999/50,000/50,001 boundaries, byte cap, lastmod, index and child serving.
+- [ ] **5.2 Static mode.** ETag/304, gzip negotiation, TTL refresh, purge, generated files and bypass list.
+- [ ] **5.3 Memory.** Streamed ZIP and REST manifests, bounded sitemap dedupe and memory refusal paths.
+- [ ] **5.4 Finalize.** 404, robots, llms, search, Pagefind, redirects, headers and deploy stages.
+
+## Phase 6: deployment and webhooks
+
+- [ ] **6.1 GitHub.** Blob compare, tree chunks, commit, ref update, new branch, prune and rate limit.
+- [ ] **6.2 Cloudflare and Netlify.** Asset hashing, required-upload diff, deployment poll and failure text.
+- [ ] **6.3 REST and webhooks.** Local mock endpoints, signatures, retries, timeouts and secret redaction.
+
+## Phase 7: admin, JavaScript and diagnostics
+
+- [ ] **7.1 Admin UI.** Settings sanitization, export AJAX loop, pause/resume/cancel controls and error rendering.
+- [ ] **7.2 JavaScript.** Lint and tests for `export.js` state transitions, polling and failure paths.
+- [ ] **7.3 Diagnostics and Site Health.** Loopback, permalinks, uploads, PHP limits and conflict checks.
+
+## Phase 8: end-to-end and release gates
+
+- [ ] **8.1 WordPress integration harness.** Official test library, disposable database, plugin activation and lifecycle tests.
+- [ ] **8.2 Export regression.** Full export, changed-only second run, post types, pagination, feeds, 404, root files, subdirectory install.
+- [ ] **8.3 Compatibility matrix.** PHP 7.4 to 8.4 and WordPress 6.0 to latest in CI.
+- [ ] **8.4 Security suite in CI.** Phase 1 plus secret-redaction and permission checks.
+- [ ] **8.5 Large-site stress.** Extend #108 with synthetic workloads and recorded memory/time metrics.
+- [ ] **8.6 Release QA report.** Tested commit, environment matrix, pass/fail, gaps and signs-off template.
+
+## Findings raised by the tests
+
+- [x] Reserved ranges (`0.0.0.0/8`, `240.0.0.0/4`, documentation blocks) were allowed when the private-host option was on. `is_allowed_ip()` now refuses them; add the changelog entry during 2.4.0 release prep.
+
+## Progress log
+
+- 2026-12-08: Phase 0 complete. Inventory generated (708 entries, 59 KB), PHPUnit 9 + Brain Monkey harness added, unit CI workflow added, QA strategy written. Phase 1.1 and 2.3 tests added (28 tests, 37 assertions). The inventory reports 6 covered and 702 not tested; critical functions are next.

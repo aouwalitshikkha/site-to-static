@@ -4,3 +4,10 @@
 phpcs.xml.dist export-ignore
 changelog.md export-ignore
 docs export-ignore
+tests export-ignore
+composer.json export-ignore
+composer.lock export-ignore
+phpunit.xml.dist export-ignore
+phpunit.xml export-ignore
+.phpunit.cache export-ignore
+bin export-ignore

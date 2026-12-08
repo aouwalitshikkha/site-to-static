@@ -1,0 +1,26 @@
+{
+	"includes/class-network.php:AOUWAL_Network::is_allowed_ip": {
+		"status": "covered",
+		"tests": "NetworkIpTest::test_is_allowed_ip"
+	},
+	"includes/class-network.php:AOUWAL_Network::normalize_ip": {
+		"status": "covered (indirect)",
+		"tests": "NetworkIpTest mapped-address cases"
+	},
+	"includes/class-network.php:AOUWAL_Network::is_metadata_ip": {
+		"status": "covered (indirect)",
+		"tests": "NetworkIpTest metadata cases"
+	},
+	"includes/class-network.php:AOUWAL_Network::is_loopback_ip": {
+		"status": "covered (indirect)",
+		"tests": "NetworkIpTest loopback cases"
+	},
+	"includes/class-minifier.php:AOUWAL_Minifier::html": {
+		"status": "covered",
+		"tests": "MinifierTest"
+	},
+	"includes/class-pagefind.php:AOUWAL_Pagefind::init_script": {
+		"status": "covered",
+		"tests": "PagefindScriptTest"
+	}
+}

@@ -1,0 +1,894 @@
+# Function and method inventory
+
+Generated from the plugin source by `php tests/qa/generate-inventory.php`. Do not edit by hand. Regenerate after adding, removing or materially changing a function, then update `tests/qa/coverage.json`.
+
+Status values: `covered` (automated test asserts the behavior), `partial` (some branches or failure paths are untested), `manual` (documented manual check only), `not tested`.
+
+## Summary
+
+| Metric | Count |
+|---|---|
+| Functions and methods | 708 |
+| Covered | 6 |
+| Partial | 0 |
+| Manual only | 0 |
+| Not tested | 702 |
+| Critical | 265 |
+| High | 157 |
+| Medium | 91 |
+| Low | 195 |
+
+## Entries
+
+### admin/class-admin-operations.php
+
+| Function | Line | Visibility | Risk | Status | Tests |
+|---|---:|---|---|---|---|
+| `AOUWAL_Admin_Operations::init` | 20 | public static | high | not tested |  |
+| `AOUWAL_Admin_Operations::assets` | 43 | public static | high | not tested |  |
+| `AOUWAL_Admin_Operations::ajax_restore` | 104 | public static | critical | not tested |  |
+| `AOUWAL_Admin_Operations::ajax_verify` | 145 | public static | critical | not tested |  |
+| `AOUWAL_Admin_Operations::ajax_audit` | 170 | public static | critical | not tested |  |
+| `AOUWAL_Admin_Operations::ajax_compare` | 195 | public static | critical | not tested |  |
+| `AOUWAL_Admin_Operations::ajax_pages` | 221 | public static | critical | not tested |  |
+| `AOUWAL_Admin_Operations::ajax_deploy_rollback` | 239 | public static | critical | not tested |  |
+| `AOUWAL_Admin_Operations::ajax_delete_export` | 265 | public static | critical | not tested |  |
+| `AOUWAL_Admin_Operations::ajax_delete_old` | 300 | public static | critical | not tested |  |
+| `AOUWAL_Admin_Operations::preview_export` | 322 | public static | high | not tested |  |
+| `AOUWAL_Admin_Operations::run_diagnostics` | 370 | public static | high | not tested |  |
+| `AOUWAL_Admin_Operations::download_report` | 396 | public static | high | not tested |  |
+| `AOUWAL_Admin_Operations::download_compare_report` | 418 | public static | high | not tested |  |
+| `AOUWAL_Admin_Operations::download_audit_report` | 446 | public static | high | not tested |  |
+| `AOUWAL_Admin_Operations::send_download` | 476 | protected static | high | not tested |  |
+
+### admin/class-admin.php
+
+| Function | Line | Visibility | Risk | Status | Tests |
+|---|---:|---|---|---|---|
+| `AOUWAL_Admin::__construct` | 25 | public | high | not tested |  |
+| `AOUWAL_Admin::menu` | 64 | public | high | not tested |  |
+| `AOUWAL_Admin::register_settings` | 81 | public | high | not tested |  |
+| `AOUWAL_Admin::assets` | 119 | public | high | not tested |  |
+| `AOUWAL_Admin::render` | 258 | public | high | not tested |  |
+| `AOUWAL_Admin::status_pill` | 438 | protected | high | not tested |  |
+| `AOUWAL_Admin::ajax_start` | 492 | public | critical | not tested |  |
+| `AOUWAL_Admin::ajax_batch` | 510 | public | critical | not tested |  |
+| `AOUWAL_Admin::ajax_finalize` | 531 | public | critical | not tested |  |
+| `AOUWAL_Admin::ajax_pause` | 551 | public | critical | not tested |  |
+| `AOUWAL_Admin::ajax_resume` | 574 | public | critical | not tested |  |
+| `AOUWAL_Admin::ajax_cancel` | 597 | public | critical | not tested |  |
+| `AOUWAL_Admin::ajax_status` | 620 | public | critical | not tested |  |
+| `AOUWAL_Admin::ajax_retry` | 635 | public | critical | not tested |  |
+| `AOUWAL_Admin::posted_deploy_values` | 661 | protected | high | not tested |  |
+| `AOUWAL_Admin::ajax_deploy_github_account` | 682 | public | critical | not tested |  |
+| `AOUWAL_Admin::ajax_deploy_cloudflare_account` | 712 | public | critical | not tested |  |
+| `AOUWAL_Admin::ajax_deploy_netlify_account` | 739 | public | critical | not tested |  |
+| `AOUWAL_Admin::ajax_deploy_test` | 769 | public | critical | not tested |  |
+| `AOUWAL_Admin::ajax_deploy_run` | 812 | public | critical | not tested |  |
+| `AOUWAL_Admin::purge_static_cache` | 863 | public | high | not tested |  |
+| `AOUWAL_Admin::ajax_test_url_rules` | 887 | public | critical | not tested |  |
+| `AOUWAL_Admin::switch_environment` | 930 | public | high | not tested |  |
+| `AOUWAL_Admin::promote_export` | 967 | public | high | not tested |  |
+| `AOUWAL_Admin::save_webhooks` | 1012 | public | high | not tested |  |
+| `AOUWAL_Admin::delete_webhook` | 1073 | public | high | not tested |  |
+| `AOUWAL_Admin::test_webhook` | 1107 | public | high | not tested |  |
+| `AOUWAL_Admin::download_zip` | 1151 | public | high | not tested |  |
+
+### aouwal-static-site-export.php
+
+| Function | Line | Visibility | Risk | Status | Tests |
+|---|---:|---|---|---|---|
+| `aouwal_asset_version` | 37 | public | low | not tested |  |
+| `aouwal_job_items_schema` | 98 | public | low | not tested |  |
+| `aouwal_export_state_schema` | 132 | public | low | not tested |  |
+| `aouwal_install_schema` | 160 | public | low | not tested |  |
+| `aouwal_activate` | 172 | public | low | not tested |  |
+| `aouwal_maybe_upgrade` | 207 | public | low | not tested |  |
+| `aouwal_migrate_job_table` | 221 | public | low | not tested |  |
+| `aouwal_remove_legacy_data` | 247 | public | low | not tested |  |
+| `aouwal_deactivate` | 271 | public | low | not tested |  |
+
+### cli/class-cli.php
+
+| Function | Line | Visibility | Risk | Status | Tests |
+|---|---:|---|---|---|---|
+| `AOUWAL_CLI::run` | 92 | public | high | not tested |  |
+| `AOUWAL_CLI::retry` | 253 | public | high | not tested |  |
+| `AOUWAL_CLI::run_batches` | 280 | protected | high | not tested |  |
+| `AOUWAL_CLI::finish_human` | 394 | protected | high | not tested |  |
+| `AOUWAL_CLI::line` | 440 | protected | high | not tested |  |
+| `AOUWAL_CLI::warning` | 454 | protected | high | not tested |  |
+| `AOUWAL_CLI::emit_error` | 470 | protected | high | not tested |  |
+| `AOUWAL_CLI::fail` | 489 | protected | high | not tested |  |
+| `AOUWAL_CLI::summary` | 508 | protected | high | not tested |  |
+| `AOUWAL_CLI::publish` | 546 | protected | high | not tested |  |
+| `AOUWAL_CLI::copy_tree_cli` | 614 | protected | high | not tested |  |
+| `AOUWAL_CLI::validate_target` | 651 | protected | high | not tested |  |
+| `AOUWAL_CLI::report_cancelled` | 722 | protected | high | not tested |  |
+| `AOUWAL_CLI::status` | 742 | public | high | not tested |  |
+| `AOUWAL_CLI::deploy` | 814 | public | high | not tested |  |
+| `AOUWAL_CLI::delete` | 905 | public | high | not tested |  |
+| `AOUWAL_CLI::cancel` | 947 | public | high | not tested |  |
+| `AOUWAL_CLI::resume` | 985 | public | high | not tested |  |
+| `AOUWAL_CLI::history` | 1023 | public | high | not tested |  |
+| `AOUWAL_CLI::restore` | 1073 | public | high | not tested |  |
+| `AOUWAL_CLI::verify` | 1110 | public | high | not tested |  |
+| `AOUWAL_CLI::pagefind` | 1157 | public | high | not tested |  |
+| `AOUWAL_CLI::audit` | 1209 | public | high | not tested |  |
+| `AOUWAL_CLI::compare` | 1261 | public | high | not tested |  |
+| `AOUWAL_CLI::publications` | 1327 | public | high | not tested |  |
+| `AOUWAL_CLI::rollback` | 1378 | public | high | not tested |  |
+| `AOUWAL_CLI::default_job_id` | 1411 | protected | high | not tested |  |
+
+### includes/class-asset-processor.php
+
+| Function | Line | Visibility | Risk | Status | Tests |
+|---|---:|---|---|---|---|
+| `AOUWAL_Asset_Processor::__construct` | 35 | public | high | not tested |  |
+| `AOUWAL_Asset_Processor::process` | 48 | public | high | not tested |  |
+| `AOUWAL_Asset_Processor::is_manifest` | 138 | protected | high | not tested |  |
+| `AOUWAL_Asset_Processor::process_manifest` | 154 | protected | high | not tested |  |
+| `AOUWAL_Asset_Processor::process_css` | 222 | protected | high | not tested |  |
+| `AOUWAL_Asset_Processor::prepend_css_credit` | 273 | protected | high | not tested |  |
+| `AOUWAL_Asset_Processor::strip_query` | 295 | protected | high | not tested |  |
+| `AOUWAL_Asset_Processor::resolve_url` | 314 | protected | high | not tested |  |
+| `AOUWAL_Asset_Processor::normalize_path` | 352 | protected | high | not tested |  |
+
+### includes/class-brand.php
+
+| Function | Line | Visibility | Risk | Status | Tests |
+|---|---:|---|---|---|---|
+| `AOUWAL_Brand::should_include` | 49 | public static | low | not tested |  |
+| `AOUWAL_Brand::lines` | 58 | public static | low | not tested |  |
+| `AOUWAL_Brand::html_comment` | 70 | public static | low | not tested |  |
+| `AOUWAL_Brand::xml_comment` | 79 | public static | low | not tested |  |
+| `AOUWAL_Brand::text_comment` | 88 | public static | low | not tested |  |
+| `AOUWAL_Brand::footer_lines` | 98 | public static | low | not tested |  |
+| `AOUWAL_Brand::html_footer_comment` | 110 | public static | low | not tested |  |
+| `AOUWAL_Brand::css_comment` | 119 | public static | low | not tested |  |
+| `AOUWAL_Brand::js_comment` | 128 | public static | low | not tested |  |
+
+### includes/class-comments.php
+
+| Function | Line | Visibility | Risk | Status | Tests |
+|---|---:|---|---|---|---|
+| `AOUWAL_Comments::providers` | 29 | public static | medium | not tested |  |
+| `AOUWAL_Comments::provider` | 38 | public static | medium | not tested |  |
+| `AOUWAL_Comments::configured` | 49 | public static | medium | not tested |  |
+| `AOUWAL_Comments::applies` | 75 | protected static | medium | not tested |  |
+| `AOUWAL_Comments::mark` | 110 | public static | medium | not tested |  |
+| `AOUWAL_Comments::render` | 159 | public static | medium | not tested |  |
+| `AOUWAL_Comments::markup` | 173 | protected static | medium | not tested |  |
+| `AOUWAL_Comments::loader` | 248 | protected static | medium | not tested |  |
+| `AOUWAL_Comments::mapping` | 268 | protected static | medium | not tested |  |
+
+### includes/class-crawler.php
+
+| Function | Line | Visibility | Risk | Status | Tests |
+|---|---:|---|---|---|---|
+| `AOUWAL_Crawler::fetch` | 46 | public | critical | not tested |  |
+| `AOUWAL_Crawler::fetch_with_retry` | 216 | public | critical | not tested |  |
+| `AOUWAL_Crawler::retry_limit` | 256 | public static | critical | not tested |  |
+| `AOUWAL_Crawler::is_transient_failure` | 266 | public static | critical | not tested |  |
+| `AOUWAL_Crawler::retry_delay_ms` | 291 | public static | critical | not tested |  |
+| `AOUWAL_Crawler::failure_label` | 316 | public static | critical | not tested |  |
+| `AOUWAL_Crawler::request_headers` | 331 | protected | critical | not tested |  |
+| `AOUWAL_Crawler::auth_header` | 359 | protected | critical | not tested |  |
+| `AOUWAL_Crawler::throttle` | 393 | protected | critical | not tested |  |
+| `AOUWAL_Crawler::apply_origin` | 417 | protected | critical | not tested |  |
+| `AOUWAL_Crawler::block` | 469 | protected | critical | not tested |  |
+| `AOUWAL_Crawler::is_redirect` | 481 | protected | critical | not tested |  |
+| `AOUWAL_Crawler::last_error` | 490 | public | critical | not tested |  |
+| `AOUWAL_Crawler::asset_size_limit` | 499 | protected | critical | not tested |  |
+| `AOUWAL_Crawler::is_size_abort` | 510 | protected | critical | not tested |  |
+| `AOUWAL_Crawler::too_large_message` | 520 | protected | critical | not tested |  |
+| `AOUWAL_Crawler::is_url_allowed_for_fetch` | 556 | public | critical | not tested |  |
+| `AOUWAL_Crawler::is_public_ip` | 618 | protected | critical | not tested |  |
+| `AOUWAL_Crawler::is_link_local` | 639 | protected | critical | not tested |  |
+| `AOUWAL_Crawler::resolve_host` | 684 | protected | critical | not tested |  |
+| `AOUWAL_Crawler::site_hosts` | 726 | protected | critical | not tested |  |
+| `AOUWAL_Crawler::is_local_host` | 748 | protected | critical | not tested |  |
+
+### includes/class-deploy.php
+
+| Function | Line | Visibility | Risk | Status | Tests |
+|---|---:|---|---|---|---|
+| `AOUWAL_Deploy::option_name` | 124 | public static | critical | not tested |  |
+| `AOUWAL_Deploy::defaults` | 133 | public static | critical | not tested |  |
+| `AOUWAL_Deploy::all` | 184 | public static | critical | not tested |  |
+| `AOUWAL_Deploy::get` | 203 | public static | critical | not tested |  |
+| `AOUWAL_Deploy::notice` | 215 | protected static | critical | not tested |  |
+| `AOUWAL_Deploy::sanitize` | 232 | public static | critical | not tested |  |
+| `AOUWAL_Deploy::sanitize_github` | 267 | protected static | critical | not tested |  |
+| `AOUWAL_Deploy::sanitize_cloudflare` | 320 | protected static | critical | not tested |  |
+| `AOUWAL_Deploy::sanitize_netlify` | 371 | protected static | critical | not tested |  |
+| `AOUWAL_Deploy::sanitize_secret` | 398 | protected static | critical | not tested |  |
+| `AOUWAL_Deploy::sanitize_slug` | 444 | protected static | critical | not tested |  |
+| `AOUWAL_Deploy::sanitize_path` | 455 | protected static | critical | not tested |  |
+| `AOUWAL_Deploy::has_token` | 476 | public static | critical | not tested |  |
+| `AOUWAL_Deploy::token` | 488 | public static | critical | not tested |  |
+| `AOUWAL_Deploy::github_configured` | 501 | public static | critical | not tested |  |
+| `AOUWAL_Deploy::has_cloudflare_token` | 512 | public static | critical | not tested |  |
+| `AOUWAL_Deploy::cloudflare_token` | 521 | public static | critical | not tested |  |
+| `AOUWAL_Deploy::cloudflare_configured` | 534 | public static | critical | not tested |  |
+| `AOUWAL_Deploy::has_netlify_token` | 545 | public static | critical | not tested |  |
+| `AOUWAL_Deploy::netlify_token` | 554 | public static | critical | not tested |  |
+| `AOUWAL_Deploy::netlify_configured` | 567 | public static | critical | not tested |  |
+| `AOUWAL_Deploy::publications` | 577 | public static | critical | not tested |  |
+| `AOUWAL_Deploy::publication` | 610 | public static | critical | not tested |  |
+| `AOUWAL_Deploy::publication_job_ids` | 625 | public static | critical | not tested |  |
+| `AOUWAL_Deploy::record_publications` | 646 | public static | critical | not tested |  |
+| `AOUWAL_Deploy::trim_publications` | 728 | protected static | critical | not tested |  |
+| `AOUWAL_Deploy::rollback` | 761 | public static | critical | not tested |  |
+| `AOUWAL_Deploy::rollback_github` | 810 | protected static | critical | not tested |  |
+| `AOUWAL_Deploy::rollback_tree` | 923 | protected static | critical | not tested |  |
+| `AOUWAL_Deploy::repush_export` | 990 | protected static | critical | not tested |  |
+| `AOUWAL_Deploy::rollback_cloudflare` | 1007 | protected static | critical | not tested |  |
+| `AOUWAL_Deploy::rollback_netlify` | 1044 | protected static | critical | not tested |  |
+| `AOUWAL_Deploy::forget_job` | 1079 | public static | critical | not tested |  |
+| `AOUWAL_Deploy::targets` | 1108 | public static | critical | not tested |  |
+| `AOUWAL_Deploy::callable_for` | 1161 | protected static | critical | not tested |  |
+| `AOUWAL_Deploy::planned_targets` | 1178 | public static | critical | not tested |  |
+| `AOUWAL_Deploy::summary` | 1213 | public static | critical | not tested |  |
+| `AOUWAL_Deploy::status` | 1228 | public static | critical | not tested |  |
+| `AOUWAL_Deploy::checks` | 1280 | public static | critical | not tested |  |
+| `AOUWAL_Deploy::check` | 1291 | public static | critical | not tested |  |
+| `AOUWAL_Deploy::record_check` | 1320 | public static | critical | not tested |  |
+| `AOUWAL_Deploy::clear_check` | 1339 | public static | critical | not tested |  |
+| `AOUWAL_Deploy::fingerprint` | 1360 | public static | critical | not tested |  |
+| `AOUWAL_Deploy::connection_unchanged` | 1389 | protected static | critical | not tested |  |
+| `AOUWAL_Deploy::guard_save` | 1429 | public static | critical | not tested |  |
+| `AOUWAL_Deploy::github_summary` | 1496 | public static | critical | not tested |  |
+| `AOUWAL_Deploy::cloudflare_summary` | 1510 | public static | critical | not tested |  |
+| `AOUWAL_Deploy::netlify_summary` | 1519 | public static | critical | not tested |  |
+| `AOUWAL_Deploy::target_label` | 1529 | public static | critical | not tested |  |
+| `AOUWAL_Deploy::enabled_targets` | 1542 | public static | critical | not tested |  |
+| `AOUWAL_Deploy::auto_targets` | 1557 | public static | critical | not tested |  |
+| `AOUWAL_Deploy::auto_enabled` | 1572 | public static | critical | not tested |  |
+| `AOUWAL_Deploy::test_target` | 1588 | public static | critical | not tested |  |
+| `AOUWAL_Deploy::lock_key` | 1637 | protected static | critical | not tested |  |
+| `AOUWAL_Deploy::is_deploying` | 1647 | public static | critical | not tested |  |
+| `AOUWAL_Deploy::touch_lock` | 1661 | protected static | critical | not tested |  |
+| `AOUWAL_Deploy::deploy_job` | 1682 | public static | critical | not tested |  |
+| `AOUWAL_Deploy::last_results` | 1777 | public static | critical | not tested |  |
+| `AOUWAL_Deploy::test_targets` | 1786 | public static | critical | not tested |  |
+| `AOUWAL_Deploy::github_account` | 1827 | public static | critical | not tested |  |
+| `AOUWAL_Deploy::github_repositories` | 1842 | protected static | critical | not tested |  |
+| `AOUWAL_Deploy::test_github` | 1912 | public static | critical | not tested |  |
+| `AOUWAL_Deploy::test_cloudflare` | 1988 | public static | critical | not tested |  |
+| `AOUWAL_Deploy::cloudflare_account` | 2038 | public static | critical | not tested |  |
+| `AOUWAL_Deploy::cloudflare_projects` | 2053 | protected static | critical | not tested |  |
+| `AOUWAL_Deploy::test_netlify` | 2131 | public static | critical | not tested |  |
+| `AOUWAL_Deploy::netlify_account` | 2166 | public static | critical | not tested |  |
+| `AOUWAL_Deploy::netlify_sites` | 2181 | protected static | critical | not tested |  |
+| `AOUWAL_Deploy::deploy_netlify` | 2238 | public static | critical | not tested |  |
+| `AOUWAL_Deploy::deploy_cloudflare` | 2420 | public static | critical | not tested |  |
+| `AOUWAL_Deploy::deploy_github` | 2689 | public static | critical | not tested |  |
+| `AOUWAL_Deploy::repo_path` | 3089 | protected static | critical | not tested |  |
+| `AOUWAL_Deploy::repo_slug` | 3098 | protected static | critical | not tested |  |
+| `AOUWAL_Deploy::folder_tree` | 3114 | protected static | critical | not tested |  |
+| `AOUWAL_Deploy::cloudflare_project_path` | 3153 | protected static | critical | not tested |  |
+| `AOUWAL_Deploy::cloudflare_request` | 3170 | protected static | critical | not tested |  |
+| `AOUWAL_Deploy::cloudflare_error` | 3250 | protected static | critical | not tested |  |
+| `AOUWAL_Deploy::netlify_request` | 3265 | protected static | critical | not tested |  |
+| `AOUWAL_Deploy::netlify_error` | 3337 | protected static | critical | not tested |  |
+| `AOUWAL_Deploy::scan_netlify_files` | 3350 | protected static | critical | not tested |  |
+| `AOUWAL_Deploy::scan_cloudflare_files` | 3391 | protected static | critical | not tested |  |
+| `AOUWAL_Deploy::content_type` | 3433 | protected static | critical | not tested |  |
+| `AOUWAL_Deploy::multipart_body` | 3475 | protected static | critical | not tested |  |
+| `AOUWAL_Deploy::encode_ref` | 3501 | protected static | critical | not tested |  |
+| `AOUWAL_Deploy::retry_request` | 3517 | protected static | critical | not tested |  |
+| `AOUWAL_Deploy::is_rate_limited` | 3584 | protected static | critical | not tested |  |
+| `AOUWAL_Deploy::rate_limit_wait_ms` | 3610 | protected static | critical | not tested |  |
+| `AOUWAL_Deploy::rate_limit_until` | 3635 | protected static | critical | not tested |  |
+| `AOUWAL_Deploy::request` | 3657 | protected static | critical | not tested |  |
+| `AOUWAL_Deploy::error_status` | 3774 | protected static | critical | not tested |  |
+| `AOUWAL_Deploy::error_message` | 3788 | protected static | critical | not tested |  |
+| `AOUWAL_Deploy::scan_files` | 3804 | protected static | critical | not tested |  |
+| `AOUWAL_Deploy::remote_path` | 3836 | protected static | critical | not tested |  |
+| `AOUWAL_Deploy::commit_message` | 3847 | protected static | critical | not tested |  |
+| `AOUWAL_Deploy::result` | 3863 | protected static | critical | not tested |  |
+| `AOUWAL_Deploy::fail_result` | 3884 | protected static | critical | not tested |  |
+
+### includes/class-diagnostics.php
+
+| Function | Line | Visibility | Risk | Status | Tests |
+|---|---:|---|---|---|---|
+| `AOUWAL_Diagnostics::init` | 33 | public static | medium | not tested |  |
+| `AOUWAL_Diagnostics::site_status_tests` | 43 | public static | medium | not tested |  |
+| `AOUWAL_Diagnostics::run` | 59 | public static | medium | not tested |  |
+| `AOUWAL_Diagnostics::cached` | 78 | public static | medium | not tested |  |
+| `AOUWAL_Diagnostics::run_and_cache` | 88 | public static | medium | not tested |  |
+| `AOUWAL_Diagnostics::row` | 109 | protected static | medium | not tested |  |
+| `AOUWAL_Diagnostics::is_local_host` | 125 | protected static | medium | not tested |  |
+| `AOUWAL_Diagnostics::check_loopback` | 141 | protected static | medium | not tested |  |
+| `AOUWAL_Diagnostics::check_permalinks` | 215 | protected static | medium | not tested |  |
+| `AOUWAL_Diagnostics::check_uploads` | 241 | protected static | medium | not tested |  |
+| `AOUWAL_Diagnostics::check_extensions` | 309 | protected static | medium | not tested |  |
+| `AOUWAL_Diagnostics::check_memory` | 332 | protected static | medium | not tested |  |
+| `AOUWAL_Diagnostics::check_execution` | 378 | protected static | medium | not tested |  |
+| `AOUWAL_Diagnostics::check_batch` | 410 | protected static | medium | not tested |  |
+| `AOUWAL_Diagnostics::check_plugins` | 446 | protected static | medium | not tested |  |
+| `AOUWAL_Diagnostics::to_bytes` | 522 | protected static | medium | not tested |  |
+| `AOUWAL_Diagnostics::site_health_test` | 554 | public static | medium | not tested |  |
+
+### includes/class-environment.php
+
+| Function | Line | Visibility | Risk | Status | Tests |
+|---|---:|---|---|---|---|
+| `AOUWAL_Environment::defaults` | 46 | public static | high | not tested |  |
+| `AOUWAL_Environment::all` | 60 | public static | high | not tested |  |
+| `AOUWAL_Environment::get` | 87 | public static | high | not tested |  |
+| `AOUWAL_Environment::is_enabled` | 97 | public static | high | not tested |  |
+| `AOUWAL_Environment::active` | 106 | public static | high | not tested |  |
+| `AOUWAL_Environment::is_staging` | 115 | public static | high | not tested |  |
+| `AOUWAL_Environment::scoped_keys` | 124 | public static | high | not tested |  |
+| `AOUWAL_Environment::apply` | 150 | public static | high | not tested |  |
+| `AOUWAL_Environment::base_settings` | 173 | public static | high | not tested |  |
+| `AOUWAL_Environment::deploy_option_name` | 190 | public static | high | not tested |  |
+| `AOUWAL_Environment::deploy_environment` | 202 | public static | high | not tested |  |
+| `AOUWAL_Environment::with_deploy_environment` | 216 | public static | high | not tested |  |
+| `AOUWAL_Environment::job_environment` | 233 | public static | high | not tested |  |
+| `AOUWAL_Environment::label` | 244 | public static | high | not tested |  |
+| `AOUWAL_Environment::should_noindex` | 255 | public static | high | not tested |  |
+| `AOUWAL_Environment::store_staging` | 266 | public static | high | not tested |  |
+| `AOUWAL_Environment::sanitize` | 287 | public static | high | not tested |  |
+
+### includes/class-export-inspector.php
+
+| Function | Line | Visibility | Risk | Status | Tests |
+|---|---:|---|---|---|---|
+| `AOUWAL_Export_Inspector::jobs` | 37 | public static | medium | not tested |  |
+| `AOUWAL_Export_Inspector::dir_bytes` | 82 | protected static | medium | not tested |  |
+| `AOUWAL_Export_Inspector::scan` | 106 | public static | medium | not tested |  |
+| `AOUWAL_Export_Inspector::compare` | 162 | public static | medium | not tested |  |
+| `AOUWAL_Export_Inspector::integrity` | 225 | public static | medium | not tested |  |
+| `AOUWAL_Export_Inspector::health` | 305 | public static | medium | not tested |  |
+| `AOUWAL_Export_Inspector::compare_csv` | 550 | public static | medium | not tested |  |
+| `AOUWAL_Export_Inspector::compare_json` | 577 | public static | medium | not tested |  |
+| `AOUWAL_Export_Inspector::audit_json` | 587 | public static | medium | not tested |  |
+| `AOUWAL_Export_Inspector::audit_csv` | 597 | public static | medium | not tested |  |
+| `AOUWAL_Export_Inspector::report_rows` | 618 | public static | medium | not tested |  |
+| `report_csv` | 640 | public static | low | not tested |  |
+| `report_json` | 662 | public static | low | not tested |  |
+| `page_list` | 682 | public static | low | not tested |  |
+| `page_paths` | 719 | public static | low | not tested |  |
+| `content_type` | 729 | public static | low | not tested |  |
+| `preview_url` | 773 | public static | low | not tested |  |
+| `rewrite_html` | 797 | public static | low | not tested |  |
+| `preview_attribute` | 861 | protected static | low | not tested |  |
+| `rewrite_css` | 885 | public static | low | not tested |  |
+| `preview_file` | 919 | public static | low | not tested |  |
+| `read_file` | 950 | protected static | low | not tested |  |
+| `resolve` | 966 | protected static | low | not tested |  |
+
+### includes/class-export-state.php
+
+| Function | Line | Visibility | Risk | Status | Tests |
+|---|---:|---|---|---|---|
+| `AOUWAL_Export_State::table` | 32 | public static | critical | not tested |  |
+| `AOUWAL_Export_State::hash` | 47 | public static | critical | not tested |  |
+| `AOUWAL_Export_State::get` | 58 | public static | critical | not tested |  |
+| `get_many` | 78 | public static | low | not tested |  |
+| `save` | 120 | public static | low | not tested |  |
+| `rows_for_job` | 150 | public static | low | not tested |  |
+| `delete` | 169 | public static | low | not tested |  |
+| `adopt` | 195 | public static | low | not tested |  |
+| `signature` | 220 | public static | low | not tested |  |
+| `template_hash` | 329 | protected static | low | not tested |  |
+| `menu_snapshot` | 341 | protected static | low | not tested |  |
+| `widget_snapshot` | 369 | protected static | low | not tested |  |
+| `baseline` | 391 | public static | low | not tested |  |
+| `set_baseline` | 413 | public static | low | not tested |  |
+| `clear_baseline` | 431 | public static | low | not tested |  |
+
+### includes/class-exporter.php
+
+| Function | Line | Visibility | Risk | Status | Tests |
+|---|---:|---|---|---|---|
+| `AOUWAL_Exporter::__construct` | 95 | public | critical | not tested |  |
+| `AOUWAL_Exporter::table` | 104 | public | critical | not tested |  |
+| `AOUWAL_Exporter::mode` | 114 | public | critical | not tested |  |
+| `AOUWAL_Exporter::base_dir` | 128 | public static | critical | not tested |  |
+| `AOUWAL_Exporter::storage_dirs` | 160 | public static | critical | not tested |  |
+| `AOUWAL_Exporter::get_download_url` | 186 | public | critical | not tested |  |
+| `AOUWAL_Exporter::protect_base_dir` | 210 | protected | critical | not tested |  |
+| `AOUWAL_Exporter::forget_lock_cache` | 248 | protected | critical | not tested |  |
+| `AOUWAL_Exporter::lock_info` | 259 | public | critical | not tested |  |
+| `AOUWAL_Exporter::update_lock_if` | 292 | protected | critical | not tested |  |
+| `delete_lock_if` | 324 | protected | low | not tested |  |
+| `create_lock` | 359 | protected | low | not tested |  |
+| `acquire_lock` | 387 | protected | low | not tested |  |
+| `lock_error` | 436 | protected | low | not tested |  |
+| `process_id` | 456 | protected | low | not tested |  |
+| `heartbeat_lock` | 470 | protected | low | not tested |  |
+| `ensure_lock` | 497 | protected | low | not tested |  |
+| `release_lock` | 515 | public | low | not tested |  |
+| `start` | 554 | public | low | not tested |  |
+| `process_discovery_batch` | 680 | protected | low | not tested |  |
+| `merge_rule_stats` | 781 | protected | low | not tested |  |
+| `queue_baseline_assets` | 810 | protected | low | not tested |  |
+| `errored_assets` | 833 | protected | low | not tested |  |
+| `process_batch` | 855 | public | low | not tested |  |
+| `finalize` | 1016 | public | low | not tested |  |
+| `finalize_state` | 1179 | protected | low | not tested |  |
+| `finalize_step` | 1202 | protected | low | not tested |  |
+| `next_finalize_stage` | 1248 | protected | low | not tested |  |
+| `finalize_extras_stage` | 1264 | protected | low | not tested |  |
+| `build_search_index` | 1408 | protected | low | not tested |  |
+| `search_page_data` | 1548 | protected | low | not tested |  |
+| `finalize_zip` | 1622 | protected | low | not tested |  |
+| `apply_image_rewrites` | 1718 | protected | low | not tested |  |
+| `restore_failed_external_assets` | 1789 | protected | low | not tested |  |
+| `finalize_post` | 1866 | protected | low | not tested |  |
+| `merge_writer_stats` | 2055 | protected | low | not tested |  |
+| `merge_image_stats` | 2086 | protected | low | not tested |  |
+| `counts` | 2133 | public | low | not tested |  |
+| `empty_counts` | 2158 | protected | low | not tested |  |
+| `cancel` | 2189 | public | low | not tested |  |
+| `promote` | 2254 | public | low | not tested |  |
+| `copy_queue_rows` | 2373 | protected | low | not tested |  |
+| `staging_noindex_html` | 2397 | protected | low | not tested |  |
+| `rewrite_public_url` | 2420 | protected | low | not tested |  |
+| `refresh_gzip_sidecars` | 2460 | protected | low | not tested |  |
+| `strip_staging_noindex` | 2497 | protected | low | not tested |  |
+| `delete_job` | 2529 | public | low | not tested |  |
+| `delete_all_except_active` | 2599 | public | low | not tested |  |
+| `pause` | 2642 | public | low | not tested |  |
+| `resume` | 2690 | public | low | not tested |  |
+| `retry_failed` | 2748 | public | low | not tested |  |
+| `health` | 2803 | public | low | not tested |  |
+| `failure_reason` | 2859 | protected | low | not tested |  |
+| `status` | 2881 | public | low | not tested |  |
+| `is_stale` | 2999 | protected | low | not tested |  |
+| `cleanup_output` | 3033 | protected | low | not tested |  |
+| `is_inside_storage` | 3074 | protected | low | not tested |  |
+| `cleanup_orphans` | 3099 | protected | low | not tested |  |
+| `delete_queue` | 3143 | protected | low | not tested |  |
+| `last_processed_url` | 3157 | protected | low | not tested |  |
+| `process_page_item` | 3199 | protected | low | not tested |  |
+| `save_state` | 3274 | protected | low | not tested |  |
+| `header_value` | 3298 | protected | low | not tested |  |
+| `write_failure` | 3320 | protected | low | not tested |  |
+| `process_asset_item` | 3335 | protected | low | not tested |  |
+| `insert_items` | 3392 | protected | low | not tested |  |
+| `flush_insert` | 3434 | protected | low | not tested |  |
+| `mark` | 3452 | protected | low | not tested |  |
+| `save_job` | 3483 | protected | low | not tested |  |
+| `save_job_safe` | 3559 | protected | low | not tested |  |
+| `forget_jobs_cache` | 3592 | protected | low | not tested |  |
+| `stopped_result` | 3603 | protected | low | not tested |  |
+| `record_deploy` | 3636 | public | low | not tested |  |
+| `record_verify` | 3672 | public | low | not tested |  |
+| `record_audit` | 3690 | public | low | not tested |  |
+| `get_job` | 3707 | public | low | not tested |  |
+| `active_job` | 3717 | public static | low | not tested |  |
+| `restore` | 3752 | public static | low | not tested |  |
+| `clear_active` | 3783 | public static | low | not tested |  |
+| `latest_done_job` | 3797 | public static | low | not tested |  |
+| `prune_old_jobs` | 3831 | protected | low | not tested |  |
+| `is_non_html` | 3920 | protected | low | not tested |  |
+| `rewrite_absolute_urls` | 3947 | protected | low | not tested |  |
+| `inject_xml_comment` | 3963 | protected | low | not tested |  |
+| `build_404` | 3989 | protected | low | not tested |  |
+| `fallback_404_html` | 4040 | protected | low | not tested |  |
+| `add_404_noindex` | 4095 | protected | low | not tested |  |
+| `add_404_base` | 4118 | protected | low | not tested |  |
+| `page_fingerprint` | 4157 | protected | low | not tested |  |
+| `download_recursive` | 4170 | protected | low | not tested |  |
+| `write_sitemap` | 4209 | protected | low | not tested |  |
+| `sitemap_entry` | 4362 | protected | low | not tested |  |
+| `sitemap_url_xml` | 4397 | protected | low | not tested |  |
+| `sitemap_urlset` | 4411 | protected | low | not tested |  |
+| `sitemap_lastmod` | 4429 | protected | low | not tested |  |
+| `delete_sitemap_children` | 4444 | protected | low | not tested |  |
+| `sitemap_newest` | 4467 | protected | low | not tested |  |
+| `fingerprint_date` | 4493 | protected | low | not tested |  |
+| `sitemap_date` | 4512 | protected | low | not tested |  |
+| `build_robots` | 4531 | protected | low | not tested |  |
+| `build_llms` | 4557 | protected | low | not tested |  |
+| `llms_url_key` | 4736 | protected | low | not tested |  |
+| `build_redirects` | 4759 | protected | low | not tested |  |
+| `build_headers` | 4797 | protected | low | not tested |  |
+
+### includes/class-external-assets.php
+
+| Function | Line | Visibility | Risk | Status | Tests |
+|---|---:|---|---|---|---|
+| `AOUWAL_External_Assets::default_hosts` | 25 | public static | medium | not tested |  |
+| `AOUWAL_External_Assets::enabled` | 42 | public static | medium | not tested |  |
+| `AOUWAL_External_Assets::hosts` | 51 | public static | medium | not tested |  |
+| `AOUWAL_External_Assets::normalize_host` | 80 | public static | medium | not tested |  |
+| `AOUWAL_External_Assets::is_allowed` | 108 | public static | medium | not tested |  |
+| `AOUWAL_External_Assets::filename` | 145 | public static | medium | not tested |  |
+| `AOUWAL_External_Assets::defaults_text` | 182 | public static | medium | not tested |  |
+
+### includes/class-html-processor.php
+
+| Function | Line | Visibility | Risk | Status | Tests |
+|---|---:|---|---|---|---|
+| `AOUWAL_HTML_Processor::__construct` | 82 | public | high | not tested |  |
+| `AOUWAL_HTML_Processor::process` | 95 | public | high | not tested |  |
+| `AOUWAL_HTML_Processor::add_static_search` | 158 | protected | high | not tested |  |
+| `AOUWAL_HTML_Processor::add_pagefind_search` | 217 | protected | high | not tested |  |
+| `AOUWAL_HTML_Processor::add_brand_comment` | 270 | protected | high | not tested |  |
+| `AOUWAL_HTML_Processor::add_footer_comment` | 305 | protected | high | not tested |  |
+| `AOUWAL_HTML_Processor::load` | 342 | protected | high | not tested |  |
+| `AOUWAL_HTML_Processor::protect_scripts` | 381 | protected | high | not tested |  |
+| `AOUWAL_HTML_Processor::restore_scripts` | 406 | protected | high | not tested |  |
+| `AOUWAL_HTML_Processor::normalise_void_elements` | 426 | protected | high | not tested |  |
+| `AOUWAL_HTML_Processor::strip_void_end_tags` | 462 | protected | high | not tested |  |
+| `AOUWAL_HTML_Processor::remove_dynamic` | 486 | protected | high | not tested |  |
+| `AOUWAL_HTML_Processor::unwrap_wp_json_anchors` | 613 | protected | high | not tested |  |
+| `AOUWAL_HTML_Processor::strip_disabled_archive_links` | 648 | protected | high | not tested |  |
+| `AOUWAL_HTML_Processor::strip_disabled_feed_links` | 727 | protected | high | not tested |  |
+| `AOUWAL_HTML_Processor::is_feed_url` | 781 | protected | high | not tested |  |
+| `AOUWAL_HTML_Processor::rewrite_urls` | 824 | protected | high | not tested |  |
+| `AOUWAL_HTML_Processor::process_url` | 904 | protected | high | not tested |  |
+| `AOUWAL_HTML_Processor::classify` | 981 | protected | high | not tested |  |
+| `AOUWAL_HTML_Processor::rewrite_srcset` | 1032 | protected | high | not tested |  |
+| `AOUWAL_HTML_Processor::rewrite_css_urls` | 1083 | protected | high | not tested |  |
+| `AOUWAL_HTML_Processor::strip_query` | 1121 | protected | high | not tested |  |
+| `AOUWAL_HTML_Processor::resolve_url` | 1142 | protected | high | not tested |  |
+| `AOUWAL_HTML_Processor::normalize_path` | 1186 | protected | high | not tested |  |
+
+### includes/class-image-optimizer.php
+
+| Function | Line | Visibility | Risk | Status | Tests |
+|---|---:|---|---|---|---|
+| `AOUWAL_Image_Optimizer::reset_stats` | 52 | public static | medium | not tested |  |
+| `AOUWAL_Image_Optimizer::stats` | 69 | public static | medium | not tested |  |
+| `AOUWAL_Image_Optimizer::mode` | 78 | public static | medium | not tested |  |
+| `AOUWAL_Image_Optimizer::quality` | 88 | public static | medium | not tested |  |
+| `AOUWAL_Image_Optimizer::max_bytes` | 97 | public static | medium | not tested |  |
+| `AOUWAL_Image_Optimizer::budget` | 106 | public static | medium | not tested |  |
+| `AOUWAL_Image_Optimizer::webp_supported` | 115 | public static | medium | not tested |  |
+| `AOUWAL_Image_Optimizer::optimize` | 125 | public static | medium | not tested |  |
+| `AOUWAL_Image_Optimizer::compress` | 181 | protected static | medium | not tested |  |
+| `AOUWAL_Image_Optimizer::to_webp` | 222 | protected static | medium | not tested |  |
+| `AOUWAL_Image_Optimizer::converted` | 258 | protected static | medium | not tested |  |
+| `AOUWAL_Image_Optimizer::skip` | 275 | protected static | medium | not tested |  |
+| `AOUWAL_Image_Optimizer::over_budget` | 287 | protected static | medium | not tested |  |
+| `AOUWAL_Image_Optimizer::delete_file` | 314 | protected static | medium | not tested |  |
+
+### includes/class-minifier.php
+
+| Function | Line | Visibility | Risk | Status | Tests |
+|---|---:|---|---|---|---|
+| `AOUWAL_Minifier::html` | 25 | public static | medium | covered | MinifierTest |
+
+### includes/class-network.php
+
+| Function | Line | Visibility | Risk | Status | Tests |
+|---|---:|---|---|---|---|
+| `AOUWAL_Network::set_overrides` | 46 | public static | critical | not tested |  |
+| `AOUWAL_Network::value` | 57 | protected static | critical | not tested |  |
+| `AOUWAL_Network::timeout` | 72 | public static | critical | not tested |  |
+| `AOUWAL_Network::delay_ms` | 81 | public static | critical | not tested |  |
+| `AOUWAL_Network::retry_after_seconds` | 94 | public static | critical | not tested |  |
+| `AOUWAL_Network::is_retry_after` | 119 | public static | critical | not tested |  |
+| `AOUWAL_Network::origin` | 135 | public static | critical | not tested |  |
+| `AOUWAL_Network::sanitize_origin` | 145 | public static | critical | not tested |  |
+| `AOUWAL_Network::origin_host` | 186 | public static | critical | not tested |  |
+| `AOUWAL_Network::tls_mode` | 202 | public static | critical | not tested |  |
+| `AOUWAL_Network::ca_file` | 212 | public static | critical | not tested |  |
+| `AOUWAL_Network::verify_tls` | 232 | public static | critical | not tested |  |
+| `AOUWAL_Network::username` | 245 | public static | critical | not tested |  |
+| `AOUWAL_Network::has_password` | 258 | public static | critical | not tested |  |
+| `AOUWAL_Network::has_credentials` | 270 | public static | critical | not tested |  |
+| `AOUWAL_Network::credentials` | 279 | public static | critical | not tested |  |
+| `AOUWAL_Network::encrypt` | 309 | public static | critical | not tested |  |
+| `AOUWAL_Network::decrypt` | 353 | public static | critical | not tested |  |
+| `AOUWAL_Network::resolve_ip` | 399 | public static | critical | not tested |  |
+| `AOUWAL_Network::resolve_ips` | 410 | public static | critical | not tested |  |
+| `AOUWAL_Network::is_allowed_ip` | 454 | public static | critical | covered | NetworkIpTest::test_is_allowed_ip |
+| `AOUWAL_Network::normalize_ip` | 491 | protected static | critical | covered (indirect) | NetworkIpTest mapped-address cases |
+| `AOUWAL_Network::is_loopback_ip` | 518 | protected static | critical | covered (indirect) | NetworkIpTest loopback cases |
+| `AOUWAL_Network::is_metadata_ip` | 536 | protected static | critical | covered (indirect) | NetworkIpTest metadata cases |
+| `AOUWAL_Network::selected_transport` | 565 | public static | critical | not tested |  |
+| `AOUWAL_Network::transport_can_pin` | 602 | public static | critical | not tested |  |
+| `AOUWAL_Network::resolve_target` | 617 | public static | critical | not tested |  |
+| `AOUWAL_Network::is_loopback_target` | 655 | public static | critical | not tested |  |
+| `AOUWAL_Network::pin_curl` | 678 | public static | critical | not tested |  |
+| `AOUWAL_Network::key` | 713 | protected static | critical | not tested |  |
+
+### includes/class-pagefind.php
+
+| Function | Line | Visibility | Risk | Status | Tests |
+|---|---:|---|---|---|---|
+| `AOUWAL_Pagefind::enabled` | 42 | public static | medium | not tested |  |
+| `AOUWAL_Pagefind::binary` | 51 | public static | medium | not tested |  |
+| `AOUWAL_Pagefind::time_limit` | 61 | public static | medium | not tested |  |
+| `AOUWAL_Pagefind::available` | 75 | public static | medium | not tested |  |
+| `AOUWAL_Pagefind::is_executable` | 99 | protected static | medium | not tested |  |
+| `AOUWAL_Pagefind::process_available` | 113 | protected static | medium | not tested |  |
+| `AOUWAL_Pagefind::build` | 131 | public static | medium | not tested |  |
+| `AOUWAL_Pagefind::copy_html` | 294 | protected static | medium | not tested |  |
+| `AOUWAL_Pagefind::replace_bundle` | 320 | protected static | medium | not tested |  |
+| `AOUWAL_Pagefind::command` | 357 | protected static | medium | not tested |  |
+| `AOUWAL_Pagefind::is_absolute` | 378 | protected static | medium | not tested |  |
+| `AOUWAL_Pagefind::locate` | 394 | protected static | medium | not tested |  |
+| `AOUWAL_Pagefind::init_script` | 425 | public static | medium | covered | PagefindScriptTest |
+| `AOUWAL_Pagefind::strip_references` | 439 | public static | medium | not tested |  |
+| `AOUWAL_Pagefind::inject` | 486 | public static | medium | not tested |  |
+| `AOUWAL_Pagefind::html_files` | 542 | protected static | medium | not tested |  |
+| `AOUWAL_Pagefind::count_files` | 569 | protected static | medium | not tested |  |
+| `AOUWAL_Pagefind::delete_dir` | 593 | protected static | medium | not tested |  |
+
+### includes/class-redirects.php
+
+| Function | Line | Visibility | Risk | Status | Tests |
+|---|---:|---|---|---|---|
+| `AOUWAL_Redirects::available` | 35 | public static | high | not tested |  |
+| `AOUWAL_Redirects::items` | 54 | public static | high | not tested |  |
+| `skip` | 113 | protected static | low | not tested |  |
+| `skipped` | 128 | public static | low | not tested |  |
+| `summary` | 139 | public static | low | not tested |  |
+| `count` | 155 | public static | low | not tested |  |
+| `cloudflare_lines` | 164 | public static | low | not tested |  |
+| `apache_lines` | 193 | public static | low | not tested |  |
+| `nginx_lines` | 219 | public static | low | not tested |  |
+| `custom_rules` | 240 | public static | low | not tested |  |
+| `old_slug_rules` | 274 | public static | low | not tested |  |
+| `groups` | 334 | public static | low | not tested |  |
+| `cloudflare_extra_lines` | 366 | public static | low | not tested |  |
+| `apache_extra_lines` | 396 | public static | low | not tested |  |
+| `nginx_extra_lines` | 424 | public static | low | not tested |  |
+| `apache_rule` | 448 | protected static | low | not tested |  |
+| `sanitize_text` | 466 | public static | low | not tested |  |
+| `normalize_manual` | 525 | protected static | low | not tested |  |
+| `normalize` | 575 | protected static | low | not tested |  |
+| `strip_base` | 652 | protected static | low | not tested |  |
+| `site_host` | 674 | protected static | low | not tested |  |
+
+### includes/class-rest-api.php
+
+| Function | Line | Visibility | Risk | Status | Tests |
+|---|---:|---|---|---|---|
+| `AOUWAL_REST_API::init` | 28 | public static | high | not tested |  |
+| `AOUWAL_REST_API::register` | 37 | public static | high | not tested |  |
+| `AOUWAL_REST_API::can_manage` | 192 | public static | high | not tested |  |
+| `AOUWAL_REST_API::validate_job_id` | 202 | public static | high | not tested |  |
+| `AOUWAL_REST_API::start_export` | 212 | public static | high | not tested |  |
+| `AOUWAL_REST_API::status` | 243 | public static | high | not tested |  |
+| `AOUWAL_REST_API::batch` | 255 | public static | high | not tested |  |
+| `AOUWAL_REST_API::export_action` | 298 | public static | high | not tested |  |
+| `AOUWAL_REST_API::exports` | 336 | public static | high | not tested |  |
+| `AOUWAL_REST_API::deploy` | 362 | public static | high | not tested |  |
+| `AOUWAL_REST_API::rollback` | 408 | public static | high | not tested |  |
+| `AOUWAL_REST_API::verify` | 427 | public static | high | not tested |  |
+| `AOUWAL_REST_API::summary` | 453 | protected static | high | not tested |  |
+| `AOUWAL_REST_API::error` | 482 | protected static | high | not tested |  |
+
+### includes/class-rest-target.php
+
+| Function | Line | Visibility | Risk | Status | Tests |
+|---|---:|---|---|---|---|
+| `AOUWAL_REST_Target::setting` | 25 | protected static | critical | not tested |  |
+| `AOUWAL_REST_Target::configured` | 34 | public static | critical | not tested |  |
+| `AOUWAL_REST_Target::summary` | 60 | public static | critical | not tested |  |
+| `AOUWAL_REST_Target::test` | 70 | public static | critical | not tested |  |
+| `AOUWAL_REST_Target::deploy` | 109 | public static | critical | not tested |  |
+| `send` | 219 | protected static | low | not tested |  |
+| `pause` | 297 | protected static | low | not tested |  |
+| `headers` | 309 | protected static | low | not tested |  |
+| `secret` | 344 | protected static | low | not tested |  |
+| `is_success` | 355 | protected static | low | not tested |  |
+| `failure_message` | 367 | protected static | low | not tested |  |
+| `result` | 387 | protected static | low | not tested |  |
+| `memory_available` | 401 | protected static | low | not tested |  |
+| `manifest_json` | 422 | protected static | low | not tested |  |
+| `manifest_memory_error` | 517 | protected static | low | not tested |  |
+| `custom_body` | 563 | protected static | low | not tested |  |
+| `url_allowed` | 589 | public static | low | not tested |  |
+| `url_target` | 599 | protected static | low | not tested |  |
+| `sanitize` | 630 | public static | low | not tested |  |
+
+### includes/class-scheduler.php
+
+| Function | Line | Visibility | Risk | Status | Tests |
+|---|---:|---|---|---|---|
+| `AOUWAL_Scheduler::init` | 52 | public static | medium | not tested |  |
+| `AOUWAL_Scheduler::mode` | 66 | public static | medium | not tested |  |
+| `AOUWAL_Scheduler::interval_seconds` | 76 | public static | medium | not tested |  |
+| `AOUWAL_Scheduler::custom_schedule_key` | 90 | public static | medium | not tested |  |
+| `AOUWAL_Scheduler::cron_schedules` | 101 | public static | medium | not tested |  |
+| `AOUWAL_Scheduler::sync` | 121 | public static | medium | not tested |  |
+| `AOUWAL_Scheduler::on_post_change` | 158 | public static | medium | not tested |  |
+| `AOUWAL_Scheduler::on_delete` | 185 | public static | medium | not tested |  |
+| `AOUWAL_Scheduler::queue_debounced` | 209 | protected static | medium | not tested |  |
+| `AOUWAL_Scheduler::run_recurring` | 221 | public static | medium | not tested |  |
+| `AOUWAL_Scheduler::run_debounced` | 233 | public static | medium | not tested |  |
+| `AOUWAL_Scheduler::run_export` | 250 | public static | medium | not tested |  |
+| `AOUWAL_Scheduler::clear_events` | 313 | public static | medium | not tested |  |
+| `AOUWAL_Scheduler::log` | 325 | protected static | medium | not tested |  |
+
+### includes/class-server-rules.php
+
+| Function | Line | Visibility | Risk | Status | Tests |
+|---|---:|---|---|---|---|
+| `AOUWAL_Server_Rules::base_path` | 25 | public static | high | not tested |  |
+| `AOUWAL_Server_Rules::error_document` | 38 | public static | high | not tested |  |
+| `AOUWAL_Server_Rules::apache` | 48 | public static | high | not tested |  |
+| `AOUWAL_Server_Rules::nginx` | 113 | public static | high | not tested |  |
+
+### includes/class-settings.php
+
+| Function | Line | Visibility | Risk | Status | Tests |
+|---|---:|---|---|---|---|
+| `AOUWAL_Settings::set_runtime` | 38 | public static | high | not tested |  |
+| `AOUWAL_Settings::defaults` | 47 | public static | high | not tested |  |
+| `AOUWAL_Settings::all` | 132 | public static | high | not tested |  |
+| `AOUWAL_Settings::get` | 149 | public static | high | not tested |  |
+| `AOUWAL_Settings::search_engine` | 165 | public static | high | not tested |  |
+| `AOUWAL_Settings::uploads_target` | 183 | public static | high | not tested |  |
+| `AOUWAL_Settings::notice` | 208 | protected static | high | not tested |  |
+| `AOUWAL_Settings::sanitize` | 220 | public static | high | not tested |  |
+| `AOUWAL_Settings::sanitize_custom_headers` | 471 | protected static | high | not tested |  |
+| `AOUWAL_Settings::additional_urls` | 524 | public static | high | not tested |  |
+| `AOUWAL_Settings::exclude_urls` | 533 | public static | high | not tested |  |
+| `AOUWAL_Settings::parse_lines` | 543 | private static | high | not tested |  |
+
+### includes/class-static-server.php
+
+| Function | Line | Visibility | Risk | Status | Tests |
+|---|---:|---|---|---|---|
+| `AOUWAL_Static_Server::init` | 30 | public static | critical | not tested |  |
+| `AOUWAL_Static_Server::enabled` | 47 | public static | critical | not tested |  |
+| `AOUWAL_Static_Server::ttl` | 56 | public static | critical | not tested |  |
+| `AOUWAL_Static_Server::maybe_serve` | 66 | public static | critical | not tested |  |
+| `AOUWAL_Static_Server::is_generated_file` | 152 | protected static | critical | not tested |  |
+| `AOUWAL_Static_Server::request_relative_path` | 171 | protected static | critical | not tested |  |
+| `AOUWAL_Static_Server::etag` | 221 | protected static | critical | not tested |  |
+| `AOUWAL_Static_Server::request_not_modified` | 252 | protected static | critical | not tested |  |
+| `AOUWAL_Static_Server::serve_not_modified` | 295 | protected static | critical | not tested |  |
+| `AOUWAL_Static_Server::serve` | 326 | protected static | critical | not tested |  |
+| `AOUWAL_Static_Server::filter_api_headers` | 377 | protected static | critical | not tested |  |
+| `AOUWAL_Static_Server::split_link_header` | 412 | protected static | critical | not tested |  |
+| `AOUWAL_Static_Server::is_api_link` | 423 | protected static | critical | not tested |  |
+| `AOUWAL_Static_Server::mime_types` | 453 | protected static | critical | not tested |  |
+| `AOUWAL_Static_Server::compressed_variant` | 490 | protected static | critical | not tested |  |
+| `AOUWAL_Static_Server::stats` | 519 | public static | critical | not tested |  |
+| `AOUWAL_Static_Server::schedule_refresh` | 565 | public static | critical | not tested |  |
+| `AOUWAL_Static_Server::refresh` | 580 | public static | critical | not tested |  |
+| `AOUWAL_Static_Server::purge_cache` | 594 | public static | critical | not tested |  |
+| `AOUWAL_Static_Server::on_template_change` | 632 | public static | critical | not tested |  |
+| `AOUWAL_Static_Server::on_post_change` | 653 | public static | critical | not tested |  |
+
+### includes/class-url-discovery.php
+
+| Function | Line | Visibility | Risk | Status | Tests |
+|---|---:|---|---|---|---|
+| `AOUWAL_URL_Discovery::__construct` | 25 | public | high | not tested |  |
+| `AOUWAL_URL_Discovery::discover` | 34 | public | high | not tested |  |
+| `AOUWAL_URL_Discovery::discover_items` | 99 | public | high | not tested |  |
+| `AOUWAL_URL_Discovery::discovery_tasks` | 129 | public | high | not tested |  |
+| `AOUWAL_URL_Discovery::discover_chunk` | 158 | public | high | not tested |  |
+| `AOUWAL_URL_Discovery::estimate_total` | 269 | public | high | not tested |  |
+| `AOUWAL_URL_Discovery::modified_times` | 309 | protected | high | not tested |  |
+| `make_item` | 339 | protected | low | not tested |  |
+| `always_urls` | 369 | protected | low | not tested |  |
+| `post_fingerprints` | 398 | protected | low | not tested |  |
+| `archive_fingerprints` | 451 | protected | low | not tested |  |
+| `term_sums` | 548 | protected | low | not tested |  |
+| `author_sums` | 579 | protected | low | not tested |  |
+| `archive_parent` | 613 | protected | low | not tested |  |
+| `get_post_ids` | 627 | protected | low | not tested |  |
+| `discover_home_pagination` | 647 | protected | low | not tested |  |
+| `paginate` | 680 | protected | low | not tested |  |
+| `pagination_base` | 742 | protected | low | not tested |  |
+| `date_counts` | 759 | protected | low | not tested |  |
+| `discover_taxonomies` | 810 | protected | low | not tested |  |
+| `discover_authors` | 841 | protected | low | not tested |  |
+| `discover_dates` | 864 | protected | low | not tested |  |
+| `discover_feeds` | 912 | protected | low | not tested |  |
+| `normalize` | 964 | protected | low | not tested |  |
+| `stats` | 983 | public | low | not tested |  |
+| `is_allowed` | 993 | public | low | not tested |  |
+
+### includes/class-url-rules.php
+
+| Function | Line | Visibility | Risk | Status | Tests |
+|---|---:|---|---|---|---|
+| `AOUWAL_URL_Rules::__construct` | 64 | public | high | not tested |  |
+| `AOUWAL_URL_Rules::effective_text` | 77 | public static | high | not tested |  |
+| `AOUWAL_URL_Rules::legacy_text` | 89 | public static | high | not tested |  |
+| `AOUWAL_URL_Rules::sanitize_text` | 133 | public static | high | not tested |  |
+| `AOUWAL_URL_Rules::parse` | 187 | public static | high | not tested |  |
+| `AOUWAL_URL_Rules::parse_line` | 208 | protected static | high | not tested |  |
+| `AOUWAL_URL_Rules::regex_valid` | 239 | protected static | high | not tested |  |
+| `AOUWAL_URL_Rules::reset_stats` | 256 | public | high | not tested |  |
+| `AOUWAL_URL_Rules::stats` | 270 | public | high | not tested |  |
+| `AOUWAL_URL_Rules::is_allowed` | 280 | public | high | not tested |  |
+| `AOUWAL_URL_Rules::evaluate` | 301 | public | high | not tested |  |
+| `AOUWAL_URL_Rules::relative_path` | 334 | public static | high | not tested |  |
+| `AOUWAL_URL_Rules::matches` | 369 | protected static | high | not tested |  |
+| `AOUWAL_URL_Rules::normalize_exact` | 419 | protected static | high | not tested |  |
+| `AOUWAL_URL_Rules::normalize_prefix` | 436 | protected static | high | not tested |  |
+| `AOUWAL_URL_Rules::glob_to_regex` | 453 | protected static | high | not tested |  |
+| `AOUWAL_URL_Rules::query_matches` | 469 | protected static | high | not tested |  |
+| `AOUWAL_URL_Rules::host_matches` | 506 | protected static | high | not tested |  |
+| `AOUWAL_URL_Rules::summary_text` | 527 | public static | high | not tested |  |
+
+### includes/class-webhooks.php
+
+| Function | Line | Visibility | Risk | Status | Tests |
+|---|---:|---|---|---|---|
+| `AOUWAL_Webhooks::events` | 33 | public static | critical | not tested |  |
+| `AOUWAL_Webhooks::hints` | 52 | public static | critical | not tested |  |
+| `AOUWAL_Webhooks::init` | 71 | public static | critical | not tested |  |
+| `AOUWAL_Webhooks::all` | 87 | public static | critical | not tested |  |
+| `AOUWAL_Webhooks::endpoints_for` | 98 | protected static | critical | not tested |  |
+| `AOUWAL_Webhooks::queue` | 120 | public static | critical | not tested |  |
+| `AOUWAL_Webhooks::payload` | 134 | protected static | critical | not tested |  |
+| `AOUWAL_Webhooks::on_started` | 157 | public static | critical | not tested |  |
+| `AOUWAL_Webhooks::on_finished` | 175 | public static | critical | not tested |  |
+| `AOUWAL_Webhooks::on_skipped` | 197 | public static | critical | not tested |  |
+| `AOUWAL_Webhooks::on_paused` | 207 | public static | critical | not tested |  |
+| `AOUWAL_Webhooks::on_cancelled` | 217 | public static | critical | not tested |  |
+| `AOUWAL_Webhooks::on_deploy` | 228 | public static | critical | not tested |  |
+| `AOUWAL_Webhooks::on_rollback` | 253 | public static | critical | not tested |  |
+| `AOUWAL_Webhooks::deliver` | 274 | public static | critical | not tested |  |
+| `AOUWAL_Webhooks::backoff` | 380 | protected static | critical | not tested |  |
+| `AOUWAL_Webhooks::record` | 397 | protected static | critical | not tested |  |
+| `AOUWAL_Webhooks::test` | 418 | public static | critical | not tested |  |
+| `AOUWAL_Webhooks::sanitize` | 521 | public static | critical | not tested |  |
+| `AOUWAL_Webhooks::url_allowed` | 598 | protected static | critical | not tested |  |
+| `AOUWAL_Webhooks::url_target` | 609 | protected static | critical | not tested |  |
+
+### includes/class-woocommerce.php
+
+| Function | Line | Visibility | Risk | Status | Tests |
+|---|---:|---|---|---|---|
+| `AOUWAL_WooCommerce::init` | 23 | public static | low | not tested |  |
+| `AOUWAL_WooCommerce::active` | 33 | public static | low | not tested |  |
+| `AOUWAL_WooCommerce::recommended` | 42 | public static | low | not tested |  |
+| `AOUWAL_WooCommerce::applied` | 61 | public static | low | not tested |  |
+| `AOUWAL_WooCommerce::apply` | 83 | public static | low | not tested |  |
+| `AOUWAL_WooCommerce::admin_notice` | 111 | public static | low | not tested |  |
+| `AOUWAL_WooCommerce::handle_preset` | 156 | public static | low | not tested |  |
+
+### includes/class-writer.php
+
+| Function | Line | Visibility | Risk | Status | Tests |
+|---|---:|---|---|---|---|
+| `AOUWAL_Writer::__construct` | 74 | public | critical | not tested |  |
+| `AOUWAL_Writer::set_output_dir` | 99 | public | critical | not tested |  |
+| `AOUWAL_Writer::abs_path` | 109 | public | critical | not tested |  |
+| `AOUWAL_Writer::is_internal_host` | 119 | public | critical | not tested |  |
+| `AOUWAL_Writer::is_internal_url` | 133 | public | critical | not tested |  |
+| `AOUWAL_Writer::strip_path_base` | 164 | public static | critical | not tested |  |
+| `AOUWAL_Writer::strip_base` | 192 | protected | critical | not tested |  |
+| `AOUWAL_Writer::rewrite_uploads_path` | 219 | protected | critical | not tested |  |
+| `AOUWAL_Writer::url_to_local_path` | 246 | public | critical | not tested |  |
+| `AOUWAL_Writer::file_extensions` | 330 | protected | critical | not tested |  |
+| `AOUWAL_Writer::looks_like_feed` | 395 | protected | critical | not tested |  |
+| `AOUWAL_Writer::clean_path` | 414 | protected | critical | not tested |  |
+| `AOUWAL_Writer::relative_href` | 441 | public | critical | not tested |  |
+| `AOUWAL_Writer::href` | 479 | public | critical | not tested |  |
+| `AOUWAL_Writer::ensure_dir_for` | 500 | public | critical | not tested |  |
+| `AOUWAL_Writer::gzip_available` | 513 | public static | critical | not tested |  |
+| `AOUWAL_Writer::reset_stats` | 529 | public | critical | not tested |  |
+| `AOUWAL_Writer::get_stats` | 543 | public | critical | not tested |  |
+| `AOUWAL_Writer::is_html_path` | 553 | protected | critical | not tested |  |
+| `AOUWAL_Writer::is_gzip_extension` | 563 | protected | critical | not tested |  |
+| `AOUWAL_Writer::write` | 582 | public | critical | not tested |  |
+| `AOUWAL_Writer::is_within_output_dir` | 628 | protected | critical | not tested |  |
+| `AOUWAL_Writer::filesystem` | 642 | protected | critical | not tested |  |
+| `AOUWAL_Writer::filesystem_instance` | 654 | public static | critical | not tested |  |
+| `AOUWAL_Writer::exists` | 677 | public | critical | not tested |  |
+| `AOUWAL_Writer::copy_dir` | 692 | public | critical | not tested |  |
+| `AOUWAL_Writer::copy_tree` | 726 | protected | critical | not tested |  |
+| `AOUWAL_Writer::delete_local` | 770 | public | critical | not tested |  |
+
+### includes/class-zip.php
+
+| Function | Line | Visibility | Risk | Status | Tests |
+|---|---:|---|---|---|---|
+| `AOUWAL_Zip::available` | 20 | public static | critical | not tested |  |
+| `AOUWAL_Zip::manifest` | 34 | public | critical | not tested |  |
+| `AOUWAL_Zip::zip_chunk` | 98 | public | critical | not tested |  |
+| `AOUWAL_Zip::verify` | 195 | public | critical | not tested |  |
+| `AOUWAL_Zip::delete_manifest` | 214 | public | critical | not tested |  |
+| `AOUWAL_Zip::zip_dir` | 238 | public | critical | not tested |  |
+| `AOUWAL_Zip::delete_partial_zip` | 316 | protected | critical | not tested |  |
