@@ -11,4 +11,8 @@ phpunit.xml.dist export-ignore
 phpunit.xml export-ignore
 phpunit-integration.xml.dist export-ignore
 .phpunit.cache export-ignore
+package.json export-ignore
+package-lock.json export-ignore
+eslint.config.js export-ignore
+node_modules export-ignore
 bin export-ignore

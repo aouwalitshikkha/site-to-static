@@ -112,12 +112,6 @@
 		return $notice;
 	}
 
-	function downloadLink( $notice, url ) {
-		$notice.find( 'p' ).append(
-			$( '<a class="button button-primary" download></a>' ).attr( 'href', url ).text( AOUWAL.i18n.download )
-		);
-	}
-
 	function describeFailure( res, action ) {
 		var message = AOUWAL.i18n.error;
 		var status  = res && res.status ? parseInt( res.status, 10 ) : 0;
@@ -251,6 +245,99 @@
 	}
 
 	/**
+	 * Watch a job that another tab is supposedly driving.
+	 *
+	 * Polls the status every 15 s and, when the processed count has not moved
+	 * for 90 s, offers Resume. Resuming is safe: the server refuses it while
+	 * another process holds a fresh lock.
+	 *
+	 * Kept at module scope because attach() runs from the status response and
+	 * must be able to start the watcher.
+	 */
+	function watchProgress() {
+		stopWatching();
+		if ( ! jobId ) {
+			return;
+		}
+
+		var lastCount   = -1;
+		var lastPhase   = '';
+		var lastPacked  = -1;
+		var lastFound   = -1;
+		var lastChanged = Date.now();
+
+		watchTimer = window.setInterval( function () {
+			if ( ! jobId ) {
+				stopWatching();
+				return;
+			}
+
+			$.post( AOUWAL.ajaxUrl, { action: 'aouwal_status', nonce: AOUWAL.nonce } )
+				.done( function ( res ) {
+					if ( ! res || ! res.success || ! res.data || ! res.data.job_id ) {
+						return;
+					}
+
+					var state = res.data;
+
+					if ( state.stale ) {
+						stopWatching();
+						setButtons( 'paused' );
+						phase( AOUWAL.i18n.interrupted );
+						log( AOUWAL.i18n.interrupted );
+						return;
+					}
+
+					if ( ! state.running ) {
+						stopWatching();
+						return;
+					}
+
+					var done         = state.counts && state.counts.done ? state.counts.done : 0;
+					var currentPhase = state.phase || '';
+					var packed       = state.finalize && state.finalize.packed ? state.finalize.packed : 0;
+					var found        = state.discover && state.discover.urls ? state.discover.urls : 0;
+
+					if ( done !== lastCount || currentPhase !== lastPhase || packed !== lastPacked || found !== lastFound ) {
+						lastCount   = done;
+						lastPhase   = currentPhase;
+						lastPacked  = packed;
+						lastFound   = found;
+						lastChanged = Date.now();
+						return;
+					}
+
+					// Packaging and deployment can hold one stage for minutes
+					// without an item count change. Only discovery and crawl are
+					// expected to keep moving; the server heartbeat covers the
+					// rest, so a dead tab is still caught there.
+					if ( 'discover' !== currentPhase && 'crawl' !== currentPhase ) {
+						return;
+					}
+
+					if ( Date.now() - lastChanged > 90000 ) {
+						stopWatching();
+						setButtons( 'paused' );
+						phase( AOUWAL.i18n.interrupted );
+						log( AOUWAL.i18n.interrupted );
+					}
+				} );
+		}, 15000 );
+	}
+
+	/**
+	 * Stop the other-tab watcher.
+	 *
+	 * @return void
+	 */
+	function stopWatching() {
+		if ( watchTimer ) {
+			window.clearInterval( watchTimer );
+			watchTimer = null;
+		}
+	}
+
+	/**
 	 * Restore the screen for a job that is still stored, for example after a
 	 * reload. The loop is never restarted automatically: two tabs would both
 	 * drive the same queue.
@@ -371,88 +458,6 @@
 				} );
 		} );
 
-		// Watch a job that another tab is supposedly driving.
-		//
-		// Polls the status every 15 s and, when the processed count has not
-		// moved for 90 s, offers Resume. Resuming is safe: the server refuses
-		// it while another process holds a fresh lock.
-		function watchProgress() {
-			stopWatching();
-			if ( ! jobId ) {
-				return;
-			}
-
-			var lastCount   = -1;
-			var lastPhase   = '';
-			var lastPacked  = -1;
-			var lastFound   = -1;
-			var lastChanged = Date.now();
-
-			watchTimer = window.setInterval( function () {
-				if ( ! jobId ) {
-					stopWatching();
-					return;
-				}
-
-				$.post( AOUWAL.ajaxUrl, { action: 'aouwal_status', nonce: AOUWAL.nonce } )
-					.done( function ( res ) {
-						if ( ! res || ! res.success || ! res.data || ! res.data.job_id ) {
-							return;
-						}
-
-						var state = res.data;
-
-						if ( state.stale ) {
-							stopWatching();
-							setButtons( 'paused' );
-							phase( AOUWAL.i18n.interrupted );
-							log( AOUWAL.i18n.interrupted );
-							return;
-						}
-
-						if ( ! state.running ) {
-							stopWatching();
-							return;
-						}
-
-						var done         = state.counts && state.counts.done ? state.counts.done : 0;
-						var currentPhase = state.phase || '';
-						var packed       = state.finalize && state.finalize.packed ? state.finalize.packed : 0;
-						var found        = state.discover && state.discover.urls ? state.discover.urls : 0;
-
-						if ( done !== lastCount || currentPhase !== lastPhase || packed !== lastPacked || found !== lastFound ) {
-							lastCount   = done;
-							lastPhase   = currentPhase;
-							lastPacked  = packed;
-							lastFound   = found;
-							lastChanged = Date.now();
-							return;
-						}
-
-						// Packaging and deployment can hold one stage for minutes
-						// without an item count change. Only discovery and crawl
-						// are expected to keep moving; the server heartbeat covers
-						// the rest, so a dead tab is still caught there.
-						if ( 'discover' !== currentPhase && 'crawl' !== currentPhase ) {
-							return;
-						}
-
-						if ( Date.now() - lastChanged > 90000 ) {
-							stopWatching();
-							setButtons( 'paused' );
-							phase( AOUWAL.i18n.interrupted );
-							log( AOUWAL.i18n.interrupted );
-						}
-					} );
-			}, 15000 );
-		}
-
-		function stopWatching() {
-			if ( watchTimer ) {
-				window.clearInterval( watchTimer );
-				watchTimer = null;
-			}
-		}
 
 		$( '#aouwal-resume' ).on( 'click', function () {
 			if ( ! jobId ) {

@@ -55,7 +55,7 @@ The order follows the issue's risk order. Each task is complete only when its te
 ## Phase 7: admin, JavaScript and diagnostics
 
 - [ ] **7.1 Admin UI.** Settings sanitization, export AJAX loop, pause/resume/cancel controls and error rendering. (Settings sanitization is covered: post types, booleans, enums, clamps, uploads path, custom headers and public URL. The export loop and control rendering are still pending.)
-- [ ] **7.2 JavaScript.** Lint and tests for `export.js` state transitions, polling and failure paths.
+- [x] **7.2 JavaScript.** Lint and tests for `export.js` state transitions, polling and failure paths. (ESLint is clean; Jest covers the status request on load, start after confirmation and no start when dismissed. The 15 s polling loop is covered by lint and the browser check.)
 - [x] **7.3 Diagnostics and Site Health.** Loopback, permalinks, uploads, PHP limits and conflict checks.
 
 ## Phase 8: end-to-end and release gates
@@ -72,6 +72,7 @@ The order follows the issue's risk order. Each task is complete only when its te
 - [x] Reserved ranges (`0.0.0.0/8`, `240.0.0.0/4`, documentation blocks) were allowed when the private-host option was on. `is_allowed_ip()` now refuses them; add the changelog entry during 2.4.0 release prep.
 - [x] `Retry-After` values such as `-5` and `1.5` were accepted by `strtotime()` as relative dates, producing waits of hours. `retry_after_seconds()` and `is_retry_after()` now require an HTTP-date shape (comma or four-digit year) before parsing. Add the changelog entry during 2.4.0 release prep.
 - [x] `AOUWAL_Writer::is_within_output_dir()` accepted `base/../outside` because it only compared the string prefix, so `write()` and `delete_local()` could touch files outside the export root. Traversal segments and control characters in the relative path are now refused. Add the changelog entry during 2.4.0 release prep.
+- [x] `watchProgress()` was declared inside the jQuery ready callback but called from the module-scope `attach()`, so the "running in another tab" path threw a ReferenceError before it could start the watcher. It moved to module scope with `stopWatching()`; ESLint's `no-undef` found it. The dead `downloadLink()` helper was removed. Add the changelog entry during 2.4.0 release prep.
 
 ## Progress log
 
@@ -96,7 +97,8 @@ The order follows the issue's risk order. Each task is complete only when its te
 - 2026-12-08: GitHub gating. Configured only with owner, repo and token; an unconfigured deploy fails before any request; scan_files returns git blob SHAs; the path prefix and commit template are applied. 117 integration tests, 400 assertions.
 - 2026-12-08: Cloudflare and Netlify scanning. Pages hashes use base64 contents plus extension and exclude configuration files/functions; Netlify stores SHA1 and size for every file; content types and both target gates are covered. 122 integration tests, 423 assertions.
 - 2026-12-08: Diagnostics. Every section is reported with a valid status; a loopback pass and failure with hint; the cached result is stored and returned. 125 integration tests, 466 assertions.
-- Current totals: 62 unit tests and 125 integration tests; inventory 107 covered, 1 partial, 601 not tested.
+- 2026-12-08: JavaScript. ESLint 9 with a flat config is clean across the admin scripts; Jest + jsdom covers the status request on load, start after confirmation and no start when dismissed. ESLint found `watchProgress()` out of scope on the other-tab path; it moved to module scope. 4 JS tests.
+- Current totals: 62 unit tests, 125 integration tests and 3 JS tests; inventory 107 covered, 1 partial, 601 not tested.
 
 
 

@@ -1,4 +1,4 @@
-/* global jQuery, AOUWAL_UI */
+/* global jQuery */
 ( function ( $ ) {
 	'use strict';
 
@@ -24,7 +24,7 @@
 			.append(
 				$( '<button type="button" class="aouwal-toast-close"></button>' )
 					.attr( 'aria-label', config.dismiss || 'Dismiss' )
-					.text( '×' )
+					.text( 'Ã—' )
 			);
 
 		container().append( $item );
@@ -109,7 +109,7 @@
 				var $tools = $( '<div class="aouwal-accordion-tools"></div>' )
 					.append(
 						$( '<input type="search" class="aouwal-settings-search" />' )
-							.attr( 'placeholder', config.searchSettings || 'Search settings…' )
+							.attr( 'placeholder', config.searchSettings || 'Search settingsâ€¦' )
 					)
 					.append(
 						$( '<button type="button" class="button button-small" data-aouwal-expand="1"></button>' )
@@ -222,3 +222,4 @@
 	config.flash = flash;
 	window.AOUWAL_UI = config;
 } )( jQuery );
+

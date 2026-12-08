@@ -1,4 +1,4 @@
-/* global jQuery, AOUWAL_OPS */
+/* global jQuery */
 ( function ( $ ) {
 	'use strict';
 
@@ -132,8 +132,8 @@
 
 		var $summary = $( '<div class="notice notice-info"><p></p></div>' );
 		$summary.find( 'p' ).text(
-			( text( 'added', 'Added' ) + ': ' + result.summary.added + ' · ' +
-				text( 'changed', 'Changed' ) + ': ' + result.summary.changed + ' · ' +
+			( text( 'added', 'Added' ) + ': ' + result.summary.added + ' Â· ' +
+				text( 'changed', 'Changed' ) + ': ' + result.summary.changed + ' Â· ' +
 				text( 'deleted', 'Deleted' ) + ': ' + result.summary.deleted )
 		);
 		$result.append( $summary );
@@ -148,7 +148,7 @@
 			var $table = $( '<table class="widefat striped"><thead><tr><th>' + text( 'path', 'Path' ) + '</th><th>' + text( 'size', 'Size' ) + '</th></tr></thead><tbody></tbody></table>' );
 			list.slice( 0, 300 ).forEach( function ( path ) {
 				var info = rows[ path ];
-				var size = withSizes ? ( ( info.size_a || 0 ) + ' → ' + ( info.size_b || 0 ) ) : ( info.size || 0 );
+				var size = withSizes ? ( ( info.size_a || 0 ) + ' â†’ ' + ( info.size_b || 0 ) ) : ( info.size || 0 );
 				$table.find( 'tbody' ).append(
 					$( '<tr></tr>' )
 						.append( $( '<td><code></code></td>' ).find( 'code' ).text( path ).end() )
@@ -268,7 +268,7 @@
 			if ( ! id || ! window.confirm( text( 'restore_confirm', 'Make this export the active snapshot?' ) ) ) {
 				return;
 			}
-			var $button = $( this ).prop( 'disabled', true ).text( text( 'restoring', 'Restoring export…' ) );
+			var $button = $( this ).prop( 'disabled', true ).text( text( 'restoring', 'Restoring exportâ€¦' ) );
 			post( 'aouwal_restore', { job_id: id } )
 				.done( function ( res ) {
 					if ( ! res || ! res.success ) {
@@ -302,7 +302,7 @@
 		$( '.aouwal-verify' ).on( 'click', function () {
 			var id = $( this ).data( 'job' );
 			var $button = $( this ).prop( 'disabled', true );
-			panel( text( 'verifying', 'Verifying export…' ), 'notice-info' );
+			panel( text( 'verifying', 'Verifying exportâ€¦' ), 'notice-info' );
 			post( 'aouwal_verify', { job_id: id } )
 				.done( function ( res ) {
 					$button.prop( 'disabled', false );
@@ -321,7 +321,7 @@
 		$( '.aouwal-audit' ).on( 'click', function () {
 			var id = $( this ).data( 'job' );
 			var $button = $( this ).prop( 'disabled', true );
-			panel( text( 'auditing', 'Auditing export…' ), 'notice-info' );
+			panel( text( 'auditing', 'Auditing exportâ€¦' ), 'notice-info' );
 			post( 'aouwal_audit', { job_id: id } )
 				.done( function ( res ) {
 					$button.prop( 'disabled', false );
@@ -393,7 +393,7 @@
 			}
 
 			function send( force ) {
-				$button.prop( 'disabled', true ).text( text( 'deleting', 'Deleting…' ) );
+				$button.prop( 'disabled', true ).text( text( 'deleting', 'Deletingâ€¦' ) );
 				post( 'aouwal_delete_export', { job_id: id, force: force ? 1 : 0 } )
 					.done( function ( res ) {
 						if ( ! res || ! res.success ) {
@@ -421,7 +421,7 @@
 			if ( ! window.confirm( text( 'delete_old_confirm', 'Delete every stored export except the active one? This frees disk space and cannot be undone.' ) ) ) {
 				return;
 			}
-			var $button = $( this ).prop( 'disabled', true ).text( text( 'deleting', 'Deleting…' ) );
+			var $button = $( this ).prop( 'disabled', true ).text( text( 'deleting', 'Deletingâ€¦' ) );
 			post( 'aouwal_delete_old', {} )
 				.done( function ( res ) {
 					$button.prop( 'disabled', false ).text( 'Delete old exports' );
@@ -445,7 +445,7 @@
 			if ( ! target || ! publication || ! window.confirm( text( 'rollback_confirm', 'Restore this publication on the live target?' ) ) ) {
 				return;
 			}
-			$button.prop( 'disabled', true ).text( text( 'rolling_back', 'Rolling back…' ) );
+			$button.prop( 'disabled', true ).text( text( 'rolling_back', 'Rolling backâ€¦' ) );
 			post( 'aouwal_deploy_rollback', { target: target, publication: publication } )
 				.done( function ( res ) {
 					$button.prop( 'disabled', false ).text( 'Rollback' );
@@ -470,3 +470,4 @@
 		} );
 	} );
 } )( jQuery );
+
