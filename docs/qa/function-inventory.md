@@ -9,10 +9,10 @@ Status values: `covered` (automated test asserts the behavior), `partial` (some 
 | Metric | Count |
 |---|---|
 | Functions and methods | 709 |
-| Covered | 66 |
+| Covered | 71 |
 | Partial | 0 |
 | Manual only | 0 |
-| Not tested | 643 |
+| Not tested | 638 |
 | Critical | 386 |
 | High | 195 |
 | Medium | 103 |
@@ -476,11 +476,11 @@ Status values: `covered` (automated test asserts the behavior), `partial` (some 
 | `AOUWAL_Exporter::add_404_base` | 4118 | protected | critical | not tested |  |
 | `AOUWAL_Exporter::page_fingerprint` | 4157 | protected | critical | not tested |  |
 | `AOUWAL_Exporter::download_recursive` | 4170 | protected | critical | not tested |  |
-| `AOUWAL_Exporter::write_sitemap` | 4209 | protected | critical | not tested |  |
-| `AOUWAL_Exporter::sitemap_entry` | 4362 | protected | critical | not tested |  |
-| `AOUWAL_Exporter::sitemap_url_xml` | 4397 | protected | critical | not tested |  |
-| `AOUWAL_Exporter::sitemap_urlset` | 4411 | protected | critical | not tested |  |
-| `AOUWAL_Exporter::sitemap_lastmod` | 4429 | protected | critical | not tested |  |
+| `AOUWAL_Exporter::write_sitemap` | 4209 | protected | critical | covered | SitemapTest |
+| `AOUWAL_Exporter::sitemap_entry` | 4362 | protected | critical | covered (indirect) | SitemapTest exclusions and lastmod |
+| `AOUWAL_Exporter::sitemap_url_xml` | 4397 | protected | critical | covered (indirect) | SitemapTest |
+| `AOUWAL_Exporter::sitemap_urlset` | 4411 | protected | critical | covered (indirect) | SitemapTest |
+| `AOUWAL_Exporter::sitemap_lastmod` | 4429 | protected | critical | covered (indirect) | SitemapTest::test_lastmod_is_kept |
 | `AOUWAL_Exporter::delete_sitemap_children` | 4444 | protected | critical | not tested |  |
 | `AOUWAL_Exporter::sitemap_newest` | 4467 | protected | critical | not tested |  |
 | `AOUWAL_Exporter::fingerprint_date` | 4493 | protected | critical | not tested |  |

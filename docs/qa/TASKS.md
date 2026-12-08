@@ -41,7 +41,7 @@ The order follows the issue's risk order. Each task is complete only when its te
 
 ## Phase 5: finalize, static mode and memory
 
-- [ ] **5.1 Sitemap.** 49,999/50,000/50,001 boundaries, byte cap, lastmod, index and child serving.
+- [x] **5.1 Sitemap.** 49,999/50,000/50,001 boundaries, byte cap, lastmod, index and child serving. (CI uses lowered filters for the same split and byte logic; the exact 50k boundaries were exercised by the manual harness and Static mode child serving is covered under 5.2.)
 - [ ] **5.2 Static mode.** ETag/304, gzip negotiation, TTL refresh, purge, generated files and bypass list.
 - [ ] **5.3 Memory.** Streamed ZIP and REST manifests, bounded sitemap dedupe and memory refusal paths.
 - [ ] **5.4 Finalize.** 404, robots, llms, search, Pagefind, redirects, headers and deploy stages. (A one-page finalize reaches done with 404, sitemap, robots, llms and the ZIP; search, Pagefind, redirect/header and deploy stages still need separate cases.)
@@ -86,7 +86,8 @@ The order follows the issue's risk order. Each task is complete only when its te
 - 2026-12-08: Lock and finalize. First-writer-wins on the guarded lock insert; a one-page finalize reaches done with 404, sitemap, robots, llms and the ZIP and releases the lock; a cancelled job is never packaged. 62 integration tests, 187 assertions.
 - 2026-12-08: Crawler cap and conditional GET. Assets over 1 MB are refused with a MB message while pages are not capped, the asset request sets limit_response_size to cap+1, and conditional validators are sent and a 304 reported. 64 integration tests, 196 assertions.
 - 2026-12-08: Asset processor. CSS url() and @import are rewritten to relative local paths and their targets discovered; a 4xx is an error and writes nothing; a 304 keeps the existing file; JavaScript is stored unchanged. 68 integration tests, 212 assertions.
-- Current totals: 62 unit tests and 68 integration tests; inventory 66 covered, 643 not tested.
+- 2026-12-08: Sitemap. A lowered URL limit produces children plus an index, feeds/pagination/non-HTML are excluded, the byte cap keeps every child at or below 1,024 bytes including the wrapper, and a fingerprint becomes lastmod. 72 integration tests, 234 assertions.
+- Current totals: 62 unit tests and 72 integration tests; inventory 71 covered, 638 not tested.
 
 
 

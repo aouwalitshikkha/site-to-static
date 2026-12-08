@@ -266,5 +266,25 @@
 	"includes/class-asset-processor.php:AOUWAL_Asset_Processor::process_css": {
 		"status": "covered (indirect)",
 		"tests": "AssetProcessorTest::test_css_is_rewritten"
+	},
+	"includes/class-exporter.php:AOUWAL_Exporter::write_sitemap": {
+		"status": "covered",
+		"tests": "SitemapTest"
+	},
+	"includes/class-exporter.php:AOUWAL_Exporter::sitemap_entry": {
+		"status": "covered (indirect)",
+		"tests": "SitemapTest exclusions and lastmod"
+	},
+	"includes/class-exporter.php:AOUWAL_Exporter::sitemap_urlset": {
+		"status": "covered (indirect)",
+		"tests": "SitemapTest"
+	},
+	"includes/class-exporter.php:AOUWAL_Exporter::sitemap_url_xml": {
+		"status": "covered (indirect)",
+		"tests": "SitemapTest"
+	},
+	"includes/class-exporter.php:AOUWAL_Exporter::sitemap_lastmod": {
+		"status": "covered (indirect)",
+		"tests": "SitemapTest::test_lastmod_is_kept"
 	}
 }
