@@ -22,38 +22,52 @@ The workflow also runs on `push` and `merge_group`, so the same gate covers dire
 
 ### Enabling the required check
 
-The rule is enabled on `main` (2026-12-08): required status check **`QA gate`**, strict (the branch must be up to date) and enforced for administrators. A maintainer with admin rights can change it in the repository settings:
+The rule is active on `main` (2026-12-08) as a repository ruleset named **`main QA gate`**:
 
-1. Open **Settings > Rules > Rulesets** (or **Settings > Branches** for classic protection) and edit the rule targeting `main`.
-2. Keep **Require status checks to pass before merging** enabled.
-3. Keep exactly one status check: **`QA gate`**. Every other job is already enforced by it, so do not add the individual jobs as well.
-4. Keep **Require branches to be up to date before merging** on if the project uses a merge queue or wants the PR rebased on `main`.
-5. Save the rule. The gate blocks a merge even for users with write access.
+- target: the default branch;
+- enforcement: active;
+- required status check: **`QA gate`** only, strict (the branch must be up to date);
+- no bypass actors, so administrators are subject to it too;
+- no other rules (direct pushes and force-push policy are unchanged).
+
+A maintainer with admin rights can review or change it under **Settings > Rules > Rulesets > main QA gate**. Keep **Require status checks to pass before merging** on, keep exactly one check (`QA gate`), and keep **Require branches to be up to date before merging** on if the project uses a merge queue. Do not add the individual jobs as separate required checks; the gate already fails when any of them fails.
 
 The same rule can be applied to `release/**` and `fix/**` when those branches are expected to merge into `main`.
 
-Required status checks apply to pull request merges. A direct push by a user with write access remains possible and bypasses the gate, so the release flow still verifies the tree locally before pushing to `main`.
+Required status checks gate pull request merges. A direct push by a user with write access still bypasses the rule, so the release flow continues to verify the tree locally before pushing to `main`.
 
-With the GitHub CLI, the classic protection rule can be created (or updated) from a repository admin account. Save this as `protection.json`:
+The equivalent ruleset payload, applied from an admin account:
 
 ```json
 {
-  "required_status_checks": {
-    "strict": true,
-    "contexts": ["QA gate"]
+  "name": "main QA gate",
+  "target": "branch",
+  "enforcement": "active",
+  "bypass_actors": [],
+  "conditions": {
+    "ref_name": {
+      "include": ["~DEFAULT_BRANCH"],
+      "exclude": []
+    }
   },
-  "enforce_admins": false,
-  "required_pull_request_reviews": null,
-  "restrictions": null
+  "rules": [
+    {
+      "type": "required_status_checks",
+      "parameters": {
+        "strict_required_status_checks_policy": true,
+        "required_status_checks": [{ "context": "QA gate" }]
+      }
+    }
+  ]
 }
 ```
 
 ```bash
-gh api --method PUT repos/aouwalitshikkha/site-to-static/branches/main/protection \
-  --input protection.json
+gh api --method POST repos/aouwalitshikkha/site-to-static/rulesets \
+  --input main-ruleset.json
 ```
 
-Prefer the ruleset UI when the repository already uses rulesets; do not duplicate the same rule in both places. If the API call returns `404`, the account is not a repository admin or the repository has migrated that setting to rulesets.
+If the API call returns `403` or `404`, the account is not a repository admin. Use the ruleset UI instead; do not duplicate the same rule as classic branch protection.
 
 ## Test levels
 

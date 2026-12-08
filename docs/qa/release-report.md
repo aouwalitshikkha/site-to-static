@@ -24,7 +24,7 @@ Template and current state for the QA branch. Copy this file into the release no
 | JavaScript | Node 20; ESLint 9; Jest + jsdom | Run in CI |
 | Browser | Chrome on `localhost/w` | Manual checks recorded below |
 | Deployments | Mocked HTTP for REST, webhooks, GitHub, Cloudflare Pages and Netlify | Provider flows run against mock endpoints, not live accounts |
-| Pull request gate | `.github/workflows/qa.yml` | One `QA gate` status check aggregates lint, PHPCS, Plugin Check, unit, integration and JavaScript; required on `main` since 2026-12-08 |
+| Pull request gate | `.github/workflows/qa.yml` | One `QA gate` status check aggregates lint, PHPCS, Plugin Check, unit, integration and JavaScript; required by the `main QA gate` ruleset since 2026-12-08 |
 
 ## Pull request gate
 
@@ -35,7 +35,7 @@ All CI jobs live in one workflow so the repository needs exactly one required st
 - The gate fails when any of `lint`, `phpcs`, `plugin-check`, `unit`, `integration` or `javascript` is not successful.
 - The workflow also runs on `push` and `merge_group`; the weekly stress workflow stays separate.
 
-Branch protection is a repository setting and cannot be committed. The rule is enabled on `main`: required status check `QA gate`, strict (up to date) and enforced for administrators. Direct pushes by write-access users still bypass required checks, so release verification stays local before a push. The exact settings are in `docs/qa/README.md`.
+Branch protection is repository state and cannot be committed. The rule is active on `main` as the `main QA gate` ruleset with no bypass actors: required status check `QA gate`, strict (up to date). Direct pushes by write-access users still bypass required checks, so release verification stays local before a push. The exact settings are in `docs/qa/README.md`.
 
 ## Automated tests
 
