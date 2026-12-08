@@ -402,5 +402,25 @@
 	"includes/class-deploy.php:AOUWAL_Deploy::commit_message": {
 		"status": "covered",
 		"tests": "GithubDeployTest::test_commit_message"
+	},
+	"includes/class-deploy.php:AOUWAL_Deploy::scan_cloudflare_files": {
+		"status": "covered",
+		"tests": "DeployScanTest::test_cloudflare_scan"
+	},
+	"includes/class-deploy.php:AOUWAL_Deploy::scan_netlify_files": {
+		"status": "covered",
+		"tests": "DeployScanTest::test_netlify_scan"
+	},
+	"includes/class-deploy.php:AOUWAL_Deploy::content_type": {
+		"status": "covered",
+		"tests": "DeployScanTest::test_content_type"
+	},
+	"includes/class-deploy.php:AOUWAL_Deploy::cloudflare_configured": {
+		"status": "covered",
+		"tests": "DeployScanTest::test_cloudflare_gating"
+	},
+	"includes/class-deploy.php:AOUWAL_Deploy::netlify_configured": {
+		"status": "covered",
+		"tests": "DeployScanTest::test_netlify_gating"
 	}
 }

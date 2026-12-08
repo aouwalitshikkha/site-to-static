@@ -9,10 +9,10 @@ Status values: `covered` (automated test asserts the behavior), `partial` (some 
 | Metric | Count |
 |---|---|
 | Functions and methods | 709 |
-| Covered | 99 |
+| Covered | 104 |
 | Partial | 1 |
 | Manual only | 0 |
-| Not tested | 609 |
+| Not tested | 604 |
 | Critical | 386 |
 | High | 195 |
 | Medium | 103 |
@@ -210,10 +210,10 @@ Status values: `covered` (automated test asserts the behavior), `partial` (some 
 | `AOUWAL_Deploy::github_configured` | 501 | public static | critical | covered | GithubDeployTest::test_configured |
 | `AOUWAL_Deploy::has_cloudflare_token` | 512 | public static | critical | not tested |  |
 | `AOUWAL_Deploy::cloudflare_token` | 521 | public static | critical | not tested |  |
-| `AOUWAL_Deploy::cloudflare_configured` | 534 | public static | critical | not tested |  |
+| `AOUWAL_Deploy::cloudflare_configured` | 534 | public static | critical | covered | DeployScanTest::test_cloudflare_gating |
 | `AOUWAL_Deploy::has_netlify_token` | 545 | public static | critical | not tested |  |
 | `AOUWAL_Deploy::netlify_token` | 554 | public static | critical | not tested |  |
-| `AOUWAL_Deploy::netlify_configured` | 567 | public static | critical | not tested |  |
+| `AOUWAL_Deploy::netlify_configured` | 567 | public static | critical | covered | DeployScanTest::test_netlify_gating |
 | `AOUWAL_Deploy::publications` | 577 | public static | critical | not tested |  |
 | `AOUWAL_Deploy::publication` | 610 | public static | critical | not tested |  |
 | `AOUWAL_Deploy::publication_job_ids` | 625 | public static | critical | not tested |  |
@@ -272,9 +272,9 @@ Status values: `covered` (automated test asserts the behavior), `partial` (some 
 | `AOUWAL_Deploy::cloudflare_error` | 3250 | protected static | critical | not tested |  |
 | `AOUWAL_Deploy::netlify_request` | 3265 | protected static | critical | not tested |  |
 | `AOUWAL_Deploy::netlify_error` | 3337 | protected static | critical | not tested |  |
-| `AOUWAL_Deploy::scan_netlify_files` | 3350 | protected static | critical | not tested |  |
-| `AOUWAL_Deploy::scan_cloudflare_files` | 3391 | protected static | critical | not tested |  |
-| `AOUWAL_Deploy::content_type` | 3433 | protected static | critical | not tested |  |
+| `AOUWAL_Deploy::scan_netlify_files` | 3350 | protected static | critical | covered | DeployScanTest::test_netlify_scan |
+| `AOUWAL_Deploy::scan_cloudflare_files` | 3391 | protected static | critical | covered | DeployScanTest::test_cloudflare_scan |
+| `AOUWAL_Deploy::content_type` | 3433 | protected static | critical | covered | DeployScanTest::test_content_type |
 | `AOUWAL_Deploy::multipart_body` | 3475 | protected static | critical | not tested |  |
 | `AOUWAL_Deploy::encode_ref` | 3501 | protected static | critical | not tested |  |
 | `AOUWAL_Deploy::retry_request` | 3517 | protected static | critical | not tested |  |
