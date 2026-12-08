@@ -36,7 +36,7 @@ The order follows the issue's risk order. Each task is complete only when its te
 ## Phase 4: crawler, discovery and assets
 
 - [x] **4.1 Crawler.** Loopback fetch, per-hop validation, timeouts, size cap and conditional GET.
-- [ ] **4.2 Assets.** Download, CSS recursion, failed asset status, external mirroring and image optimizer budgets.
+- [ ] **4.2 Assets.** Download, CSS recursion, failed asset status, external mirroring and image optimizer budgets. (Download, CSS `url()`/`@import` rewrite, 304 and HTTP 404 failure are covered; external mirroring and image budgets are still pending.)
 - [ ] **4.3 Discovery and rules.** Chunk parity, pagination, archives, authors, dates, feeds and ordered URL rules.
 
 ## Phase 5: finalize, static mode and memory
@@ -85,7 +85,8 @@ The order follows the issue's risk order. Each task is complete only when its te
 - 2026-12-08: Export state and schema. Signature stability, invalidation by `page_404` and permalinks, no invalidation by `schedule_mode`; upgrade from an older DB version, idempotent upgrade, and legacy option cleanup. 59 integration tests, 171 assertions.
 - 2026-12-08: Lock and finalize. First-writer-wins on the guarded lock insert; a one-page finalize reaches done with 404, sitemap, robots, llms and the ZIP and releases the lock; a cancelled job is never packaged. 62 integration tests, 187 assertions.
 - 2026-12-08: Crawler cap and conditional GET. Assets over 1 MB are refused with a MB message while pages are not capped, the asset request sets limit_response_size to cap+1, and conditional validators are sent and a 304 reported. 64 integration tests, 196 assertions.
-- Current totals: 62 unit tests and 64 integration tests; inventory 64 covered, 645 not tested.
+- 2026-12-08: Asset processor. CSS url() and @import are rewritten to relative local paths and their targets discovered; a 4xx is an error and writes nothing; a 304 keeps the existing file; JavaScript is stored unchanged. 68 integration tests, 212 assertions.
+- Current totals: 62 unit tests and 68 integration tests; inventory 66 covered, 643 not tested.
 
 
 

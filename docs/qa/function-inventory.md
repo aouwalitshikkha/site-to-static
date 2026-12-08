@@ -9,10 +9,10 @@ Status values: `covered` (automated test asserts the behavior), `partial` (some 
 | Metric | Count |
 |---|---|
 | Functions and methods | 709 |
-| Covered | 64 |
+| Covered | 66 |
 | Partial | 0 |
 | Manual only | 0 |
-| Not tested | 645 |
+| Not tested | 643 |
 | Critical | 386 |
 | High | 195 |
 | Medium | 103 |
@@ -125,10 +125,10 @@ Status values: `covered` (automated test asserts the behavior), `partial` (some 
 | Function | Line | Visibility | Risk | Status | Tests |
 |---|---:|---|---|---|---|
 | `AOUWAL_Asset_Processor::__construct` | 35 | public | high | not tested |  |
-| `AOUWAL_Asset_Processor::process` | 48 | public | high | not tested |  |
+| `AOUWAL_Asset_Processor::process` | 48 | public | high | covered | AssetProcessorTest |
 | `AOUWAL_Asset_Processor::is_manifest` | 138 | protected | high | not tested |  |
 | `AOUWAL_Asset_Processor::process_manifest` | 154 | protected | high | not tested |  |
-| `AOUWAL_Asset_Processor::process_css` | 222 | protected | high | not tested |  |
+| `AOUWAL_Asset_Processor::process_css` | 222 | protected | high | covered (indirect) | AssetProcessorTest::test_css_is_rewritten |
 | `AOUWAL_Asset_Processor::prepend_css_credit` | 273 | protected | high | not tested |  |
 | `AOUWAL_Asset_Processor::strip_query` | 295 | protected | high | not tested |  |
 | `AOUWAL_Asset_Processor::resolve_url` | 314 | protected | high | not tested |  |

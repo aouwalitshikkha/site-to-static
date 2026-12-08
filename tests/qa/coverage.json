@@ -258,5 +258,13 @@
 	"includes/class-crawler.php:AOUWAL_Crawler::too_large_message": {
 		"status": "covered (indirect)",
 		"tests": "CrawlerTest::test_asset_size_cap"
+	},
+	"includes/class-asset-processor.php:AOUWAL_Asset_Processor::process": {
+		"status": "covered",
+		"tests": "AssetProcessorTest"
+	},
+	"includes/class-asset-processor.php:AOUWAL_Asset_Processor::process_css": {
+		"status": "covered (indirect)",
+		"tests": "AssetProcessorTest::test_css_is_rewritten"
 	}
 }
