@@ -102,10 +102,24 @@ jobs:
           exclude-directories: |
             .git
             .github
+            tests
+            docs
+            bin
+            vendor
+            node_modules
           exclude-files: |
             .gitattributes
             .gitignore
             phpcs.xml.dist
+            phpunit.xml.dist
+            phpunit-integration.xml.dist
+            phpunit-stress.xml.dist
+            composer.json
+            composer.lock
+            package.json
+            package-lock.json
+            eslint.config.js
+            changelog.md
 
   unit:
     name: PHPUnit on PHP ${{ matrix.php }}
