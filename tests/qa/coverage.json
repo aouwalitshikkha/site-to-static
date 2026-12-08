@@ -338,5 +338,21 @@
 	"includes/class-exporter.php:AOUWAL_Exporter::build_search_index": {
 		"status": "covered",
 		"tests": "FinalizeExtrasTest::test_builtin_search_index"
+	},
+	"includes/class-url-discovery.php:AOUWAL_URL_Discovery::discovery_tasks": {
+		"status": "covered",
+		"tests": "DiscoveryTest::test_tasks"
+	},
+	"includes/class-url-discovery.php:AOUWAL_URL_Discovery::discover_chunk": {
+		"status": "covered",
+		"tests": "DiscoveryTest"
+	},
+	"includes/class-url-discovery.php:AOUWAL_URL_Discovery::discover_items": {
+		"status": "covered",
+		"tests": "DiscoveryTest::test_posts_chunk_parity"
+	},
+	"includes/class-url-discovery.php:AOUWAL_URL_Discovery::estimate_total": {
+		"status": "covered",
+		"tests": "DiscoveryTest::test_estimate"
 	}
 }

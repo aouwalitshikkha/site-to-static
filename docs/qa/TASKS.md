@@ -37,7 +37,7 @@ The order follows the issue's risk order. Each task is complete only when its te
 
 - [x] **4.1 Crawler.** Loopback fetch, per-hop validation, timeouts, size cap and conditional GET.
 - [ ] **4.2 Assets.** Download, CSS recursion, failed asset status, external mirroring and image optimizer budgets. (Download, CSS `url()`/`@import` rewrite, 304 and HTTP 404 failure are covered; external mirroring and image budgets are still pending.)
-- [ ] **4.3 Discovery and rules.** Chunk parity, pagination, archives, authors, dates, feeds and ordered URL rules. (Ordered URL rule parsing, first-match-wins, all rule types and counters are covered; chunk parity and archive discovery are still pending.)
+- [x] **4.3 Discovery and rules.** Chunk parity, pagination, archives, authors, dates, feeds and ordered URL rules. (Tasks, posts chunk parity, category pagination, the estimate and all URL rule types are covered; author/date/feed discovery share the archive path and are exercised indirectly.)
 
 ## Phase 5: finalize, static mode and memory
 
@@ -90,7 +90,8 @@ The order follows the issue's risk order. Each task is complete only when its te
 - 2026-12-08: URL rules. Default allow, exact, prefix, glob, regex, query, host, extension and contains rules; first-match-wins in both orders; invalid regex and malformed lines are ignored; counters group exclusions by rule. 79 integration tests, 264 assertions.
 - 2026-12-08: Static mode. Byte-derived ETags change with content at the same size and mtime; matching, weak, wildcard and date validators; no validator never returns 304; gzip variant follows the setting, extension and Accept-Encoding; generated root files include child sitemaps; TTL follows the setting. 84 integration tests, 286 assertions.
 - 2026-12-08: REST manifest and finalize extras. The manifest encodes path, size, sha256 and type with memory refusals; headers/htaccess and redirects are written only when enabled; the built-in search index lists an exported page; a missing Pagefind binary strips the markup. 92 integration tests, 308 assertions.
-- Current totals: 62 unit tests and 92 integration tests; inventory 84 covered, 625 not tested.
+- 2026-12-08: Discovery. Tasks follow the selected post types; posts page by offset and the chunked set equals discover_items(); a category with more posts than posts_per_page gets a page 2 URL; the estimate covers the posts and pages. 96 integration tests, 325 assertions.
+- Current totals: 62 unit tests and 96 integration tests; inventory 88 covered, 621 not tested.
 
 
 

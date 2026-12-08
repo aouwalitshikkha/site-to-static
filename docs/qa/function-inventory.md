@@ -9,10 +9,10 @@ Status values: `covered` (automated test asserts the behavior), `partial` (some 
 | Metric | Count |
 |---|---|
 | Functions and methods | 709 |
-| Covered | 84 |
+| Covered | 88 |
 | Partial | 0 |
 | Manual only | 0 |
-| Not tested | 625 |
+| Not tested | 621 |
 | Critical | 386 |
 | High | 195 |
 | Medium | 103 |
@@ -762,10 +762,10 @@ Status values: `covered` (automated test asserts the behavior), `partial` (some 
 |---|---:|---|---|---|---|
 | `AOUWAL_URL_Discovery::__construct` | 25 | public | high | not tested |  |
 | `AOUWAL_URL_Discovery::discover` | 34 | public | high | not tested |  |
-| `AOUWAL_URL_Discovery::discover_items` | 99 | public | high | not tested |  |
-| `AOUWAL_URL_Discovery::discovery_tasks` | 129 | public | high | not tested |  |
-| `AOUWAL_URL_Discovery::discover_chunk` | 158 | public | high | not tested |  |
-| `AOUWAL_URL_Discovery::estimate_total` | 269 | public | high | not tested |  |
+| `AOUWAL_URL_Discovery::discover_items` | 99 | public | high | covered | DiscoveryTest::test_posts_chunk_parity |
+| `AOUWAL_URL_Discovery::discovery_tasks` | 129 | public | high | covered | DiscoveryTest::test_tasks |
+| `AOUWAL_URL_Discovery::discover_chunk` | 158 | public | high | covered | DiscoveryTest |
+| `AOUWAL_URL_Discovery::estimate_total` | 269 | public | high | covered | DiscoveryTest::test_estimate |
 | `AOUWAL_URL_Discovery::modified_times` | 309 | protected | high | not tested |  |
 | `AOUWAL_URL_Discovery::make_item` | 339 | protected | high | not tested |  |
 | `AOUWAL_URL_Discovery::always_urls` | 369 | protected | high | not tested |  |
