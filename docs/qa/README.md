@@ -22,15 +22,17 @@ The workflow also runs on `push` and `merge_group`, so the same gate covers dire
 
 ### Enabling the required check
 
-A workflow cannot protect a branch by itself. A maintainer with admin rights must enable the rule once in the repository settings:
+The rule is enabled on `main` (2026-12-08): required status check **`QA gate`**, strict (the branch must be up to date) and enforced for administrators. A maintainer with admin rights can change it in the repository settings:
 
-1. Open **Settings > Rules > Rulesets** (or **Settings > Branches** for classic protection) and create a rule targeting `main`.
-2. Enable **Require status checks to pass before merging**.
-3. Add exactly one status check: **`QA gate`**. Every other job is already enforced by it, so do not add the individual jobs as well.
+1. Open **Settings > Rules > Rulesets** (or **Settings > Branches** for classic protection) and edit the rule targeting `main`.
+2. Keep **Require status checks to pass before merging** enabled.
+3. Keep exactly one status check: **`QA gate`**. Every other job is already enforced by it, so do not add the individual jobs as well.
 4. Keep **Require branches to be up to date before merging** on if the project uses a merge queue or wants the PR rebased on `main`.
-5. Save the rule. The gate can now block a merge even for users with write access.
+5. Save the rule. The gate blocks a merge even for users with write access.
 
 The same rule can be applied to `release/**` and `fix/**` when those branches are expected to merge into `main`.
+
+Required status checks apply to pull request merges. A direct push by a user with write access remains possible and bypasses the gate, so the release flow still verifies the tree locally before pushing to `main`.
 
 With the GitHub CLI, the classic protection rule can be created (or updated) from a repository admin account. Save this as `protection.json`:
 
