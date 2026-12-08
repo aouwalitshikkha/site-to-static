@@ -75,4 +75,52 @@ class ExportStateTest extends IntegrationTestCase {
 		AOUWAL_Export_State::clear_baseline();
 		$this->assertNull( AOUWAL_Export_State::baseline() );
 	}
+
+	/**
+	 * The signature is stable for an unchanged site.
+	 *
+	 * @return void
+	 */
+	public function test_signature_is_stable() {
+		$this->assertSame( AOUWAL_Export_State::signature(), AOUWAL_Export_State::signature() );
+	}
+
+	/**
+	 * An output-affecting setting changes the signature.
+	 *
+	 * @return void
+	 */
+	public function test_signature_changes_with_output_setting() {
+		$before = AOUWAL_Export_State::signature();
+
+		update_option( 'aouwal_settings', array( 'page_404' => 'builtin' ) );
+
+		$this->assertNotSame( $before, AOUWAL_Export_State::signature() );
+	}
+
+	/**
+	 * A permalink change invalidates the baseline.
+	 *
+	 * @return void
+	 */
+	public function test_signature_changes_with_permalink_structure() {
+		$before = AOUWAL_Export_State::signature();
+
+		update_option( 'permalink_structure', '/%postname%/' );
+
+		$this->assertNotSame( $before, AOUWAL_Export_State::signature() );
+	}
+
+	/**
+	 * A non-output setting does not invalidate the baseline.
+	 *
+	 * @return void
+	 */
+	public function test_signature_ignores_schedule_mode() {
+		$before = AOUWAL_Export_State::signature();
+
+		update_option( 'aouwal_settings', array( 'schedule_mode' => 'daily' ) );
+
+		$this->assertSame( $before, AOUWAL_Export_State::signature() );
+	}
 }

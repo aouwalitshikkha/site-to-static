@@ -183,6 +183,18 @@
 		"status": "covered",
 		"tests": "HtmlProcessorTest::test_feed_links_are_stripped_when_disabled"
 	},
+	"includes/class-export-state.php:AOUWAL_Export_State::signature": {
+		"status": "covered",
+		"tests": "ExportStateTest signature cases"
+	},
+	"aouwal-static-site-export.php:aouwal_maybe_upgrade": {
+		"status": "covered",
+		"tests": "UpgradeTest::test_maybe_upgrade_installs_current_schema"
+	},
+	"aouwal-static-site-export.php:aouwal_remove_legacy_data": {
+		"status": "covered",
+		"tests": "UpgradeTest::test_legacy_options_are_removed"
+	},
 	"includes/class-export-state.php:AOUWAL_Export_State::save": {
 		"status": "covered",
 		"tests": "ExportStateTest::test_save_get_list_delete"

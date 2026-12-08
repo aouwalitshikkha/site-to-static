@@ -9,10 +9,10 @@ Status values: `covered` (automated test asserts the behavior), `partial` (some 
 | Metric | Count |
 |---|---|
 | Functions and methods | 709 |
-| Covered | 40 |
+| Covered | 42 |
 | Partial | 0 |
 | Manual only | 0 |
-| Not tested | 669 |
+| Not tested | 667 |
 | Critical | 266 |
 | High | 157 |
 | Medium | 91 |
@@ -83,9 +83,9 @@ Status values: `covered` (automated test asserts the behavior), `partial` (some 
 | `aouwal_export_state_schema` | 132 | public | low | not tested |  |
 | `aouwal_install_schema` | 160 | public | low | covered | ActivationTest::test_schema_tables_exist |
 | `aouwal_activate` | 172 | public | low | covered | ActivationTest::test_activation_sets_db_version |
-| `aouwal_maybe_upgrade` | 207 | public | low | not tested |  |
+| `aouwal_maybe_upgrade` | 207 | public | low | covered | UpgradeTest::test_maybe_upgrade_installs_current_schema |
 | `aouwal_migrate_job_table` | 221 | public | low | not tested |  |
-| `aouwal_remove_legacy_data` | 247 | public | low | not tested |  |
+| `aouwal_remove_legacy_data` | 247 | public | low | covered | UpgradeTest::test_legacy_options_are_removed |
 | `aouwal_deactivate` | 271 | public | low | covered | ActivationTest::test_deactivation_clears_scheduled_events |
 
 ### cli/class-cli.php

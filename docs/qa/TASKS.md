@@ -30,8 +30,8 @@ The order follows the issue's risk order. Each task is complete only when its te
 - [ ] **3.1 Lock.** Acquire, heartbeat, stale takeover, conditional release, lost-lock refusal and parallel start. (Sequential ownership, heartbeat, stale takeover and refusal are covered; a process-level parallel-start test is still needed.)
 - [ ] **3.2 Job state.** Pause, resume, cancel, finalize resumption and terminal cancel. (Pause, resume and cancel are covered; finalize resumption and terminal cancel ordering need the concurrency harness in CI.)
 - [ ] **3.3 Retries.** Retryable statuses, backoff, Retry-After, attempt cap and blocked-refusal no-retry.
-- [ ] **3.4 Export state.** Fingerprints, baseline reuse, orphan cleanup, adoption and signature invalidation.
-- [ ] **3.5 Schema.** Fresh install, upgrade from older `aouwal_db_version`, repeated upgrade, uninstall cleanup.
+- [ ] **3.4 Export state.** Fingerprints, baseline reuse, orphan cleanup, adoption and signature invalidation. (Signature stability and invalidation on output settings and permalinks are covered; fingerprints, adoption and orphan cleanup belong to the export end-to-end suite.)
+- [ ] **3.5 Schema.** Fresh install, upgrade from older `aouwal_db_version`, repeated upgrade, uninstall cleanup. (Fresh install, upgrade, repeated upgrade and legacy option cleanup are covered; uninstall cleanup and the legacy table DDL are manual because MySQL DDL breaks the test transaction.)
 
 ## Phase 4: crawler, discovery and assets
 
@@ -82,4 +82,7 @@ The order follows the issue's risk order. Each task is complete only when its te
 - 2026-12-08: AJAX guards. Dispatched the real wp_ajax hooks with and without a nonce as administrator and subscriber: missing nonce, missing capability, and the admin success payload for status, start and delete-export. 40 integration tests, 123 assertions.
 - 2026-12-08: ZIP packaging. Manifest includes files and empty directories, chunked adds skip nothing and finish, verify matches the manifest count, entries are readable, a missing source or manifest is a WP_Error, and the one-shot packer works. 44 integration tests, 147 assertions.
 - 2026-12-08: HTML processor. Relative and nested links, external links, script bodies with tag-like strings, void elements, comment-area stripping, feed links when disabled and API link removal. 52 integration tests, 159 assertions.
-- Current totals: 62 unit tests and 52 integration tests; inventory 40 covered, 669 not tested.
+- 2026-12-08: Export state and schema. Signature stability, invalidation by `page_404` and permalinks, no invalidation by `schedule_mode`; upgrade from an older DB version, idempotent upgrade, and legacy option cleanup. 59 integration tests, 171 assertions.
+- Current totals: 62 unit tests and 59 integration tests; inventory 42 covered, 667 not tested.
+
+

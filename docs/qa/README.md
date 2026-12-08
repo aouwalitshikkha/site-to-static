@@ -70,9 +70,10 @@ The first integration slice covers:
 - writer and static request traversal boundaries;
 - AJAX nonce and capability guards for status, start and delete-export;
 - ZIP manifest, chunked packaging, verification and one-shot packing;
-- HTML relative links, script protection, void elements, comment stripping and feed/API link removal.
+- HTML relative links, script protection, void elements, comment stripping and feed/API link removal;
+- export state signature invalidation and the schema upgrade path.
 
-Totals: 62 unit tests and 52 integration tests. The inventory reports 40 covered and 669 not tested.
+Totals: 62 unit tests and 59 integration tests. The inventory reports 42 covered and 667 not tested.
 
 ## Rules
 
@@ -80,3 +81,5 @@ Totals: 62 unit tests and 52 integration tests. The inventory reports 40 covered
 - Failure paths are required: `WP_Error`, false and null returns, timeouts, HTTP 4xx/5xx, missing files, denied permissions and exhausted retries.
 - Static-analysis suppressions need a reason. New findings are not silenced to make CI green.
 - Fixtures are deterministic and cleaned up after each run.
+
+
