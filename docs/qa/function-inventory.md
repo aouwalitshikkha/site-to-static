@@ -9,10 +9,10 @@ Status values: `covered` (automated test asserts the behavior), `partial` (some 
 | Metric | Count |
 |---|---|
 | Functions and methods | 709 |
-| Covered | 10 |
+| Covered | 22 |
 | Partial | 0 |
 | Manual only | 0 |
-| Not tested | 699 |
+| Not tested | 687 |
 | Critical | 266 |
 | High | 157 |
 | Medium | 91 |
@@ -81,12 +81,12 @@ Status values: `covered` (automated test asserts the behavior), `partial` (some 
 | `aouwal_asset_version` | 37 | public | low | not tested |  |
 | `aouwal_job_items_schema` | 98 | public | low | not tested |  |
 | `aouwal_export_state_schema` | 132 | public | low | not tested |  |
-| `aouwal_install_schema` | 160 | public | low | not tested |  |
-| `aouwal_activate` | 172 | public | low | not tested |  |
+| `aouwal_install_schema` | 160 | public | low | covered | ActivationTest::test_schema_tables_exist |
+| `aouwal_activate` | 172 | public | low | covered | ActivationTest::test_activation_sets_db_version |
 | `aouwal_maybe_upgrade` | 207 | public | low | not tested |  |
 | `aouwal_migrate_job_table` | 221 | public | low | not tested |  |
 | `aouwal_remove_legacy_data` | 247 | public | low | not tested |  |
-| `aouwal_deactivate` | 271 | public | low | not tested |  |
+| `aouwal_deactivate` | 271 | public | low | covered | ActivationTest::test_deactivation_clears_scheduled_events |
 
 ### cli/class-cli.php
 
@@ -368,7 +368,7 @@ Status values: `covered` (automated test asserts the behavior), `partial` (some 
 |---|---:|---|---|---|---|
 | `AOUWAL_Export_State::table` | 32 | public static | critical | not tested |  |
 | `AOUWAL_Export_State::hash` | 47 | public static | critical | not tested |  |
-| `AOUWAL_Export_State::get` | 58 | public static | critical | not tested |  |
+| `AOUWAL_Export_State::get` | 58 | public static | critical | covered | ExportStateTest::test_save_get_list_delete |
 | `get_many` | 78 | public static | low | not tested |  |
 | `save` | 120 | public static | low | not tested |  |
 | `rows_for_job` | 150 | public static | low | not tested |  |
@@ -394,7 +394,7 @@ Status values: `covered` (automated test asserts the behavior), `partial` (some 
 | `AOUWAL_Exporter::get_download_url` | 186 | public | critical | not tested |  |
 | `AOUWAL_Exporter::protect_base_dir` | 210 | protected | critical | not tested |  |
 | `AOUWAL_Exporter::forget_lock_cache` | 248 | protected | critical | not tested |  |
-| `AOUWAL_Exporter::lock_info` | 259 | public | critical | not tested |  |
+| `AOUWAL_Exporter::lock_info` | 259 | public | critical | covered (indirect) | LockTest |
 | `AOUWAL_Exporter::update_lock_if` | 292 | protected | critical | not tested |  |
 | `delete_lock_if` | 324 | protected | low | not tested |  |
 | `create_lock` | 359 | protected | low | not tested |  |
@@ -694,7 +694,7 @@ Status values: `covered` (automated test asserts the behavior), `partial` (some 
 | `AOUWAL_Scheduler::interval_seconds` | 76 | public static | medium | not tested |  |
 | `AOUWAL_Scheduler::custom_schedule_key` | 90 | public static | medium | not tested |  |
 | `AOUWAL_Scheduler::cron_schedules` | 101 | public static | medium | not tested |  |
-| `AOUWAL_Scheduler::sync` | 121 | public static | medium | not tested |  |
+| `AOUWAL_Scheduler::sync` | 121 | public static | medium | covered | ActivationTest::test_deactivation_clears_scheduled_events |
 | `AOUWAL_Scheduler::on_post_change` | 158 | public static | medium | not tested |  |
 | `AOUWAL_Scheduler::on_delete` | 185 | public static | medium | not tested |  |
 | `AOUWAL_Scheduler::queue_debounced` | 209 | protected static | medium | not tested |  |
@@ -720,7 +720,7 @@ Status values: `covered` (automated test asserts the behavior), `partial` (some 
 | `AOUWAL_Settings::set_runtime` | 38 | public static | high | not tested |  |
 | `AOUWAL_Settings::defaults` | 47 | public static | high | not tested |  |
 | `AOUWAL_Settings::all` | 132 | public static | high | not tested |  |
-| `AOUWAL_Settings::get` | 149 | public static | high | not tested |  |
+| `AOUWAL_Settings::get` | 149 | public static | high | covered (indirect) | ActivationTest, WriterPathsTest |
 | `AOUWAL_Settings::search_engine` | 165 | public static | high | not tested |  |
 | `AOUWAL_Settings::uploads_target` | 183 | public static | high | not tested |  |
 | `AOUWAL_Settings::notice` | 208 | protected static | high | not tested |  |
@@ -855,25 +855,25 @@ Status values: `covered` (automated test asserts the behavior), `partial` (some 
 |---|---:|---|---|---|---|
 | `AOUWAL_Writer::__construct` | 74 | public | critical | not tested |  |
 | `AOUWAL_Writer::set_output_dir` | 99 | public | critical | not tested |  |
-| `AOUWAL_Writer::abs_path` | 109 | public | critical | not tested |  |
+| `AOUWAL_Writer::abs_path` | 109 | public | critical | covered (indirect) | WriterPathsTest |
 | `AOUWAL_Writer::is_internal_host` | 119 | public | critical | not tested |  |
 | `AOUWAL_Writer::is_internal_url` | 133 | public | critical | not tested |  |
 | `AOUWAL_Writer::strip_path_base` | 164 | public static | critical | not tested |  |
 | `AOUWAL_Writer::strip_base` | 192 | protected | critical | not tested |  |
 | `AOUWAL_Writer::rewrite_uploads_path` | 219 | protected | critical | not tested |  |
-| `AOUWAL_Writer::url_to_local_path` | 246 | public | critical | not tested |  |
+| `AOUWAL_Writer::url_to_local_path` | 246 | public | critical | covered | WriterPathsTest::test_page_paths |
 | `AOUWAL_Writer::file_extensions` | 330 | protected | critical | not tested |  |
 | `AOUWAL_Writer::looks_like_feed` | 395 | protected | critical | not tested |  |
 | `AOUWAL_Writer::clean_path` | 414 | protected | critical | not tested |  |
-| `AOUWAL_Writer::relative_href` | 441 | public | critical | not tested |  |
-| `AOUWAL_Writer::href` | 479 | public | critical | not tested |  |
+| `AOUWAL_Writer::relative_href` | 441 | public | critical | covered (indirect) | WriterPathsTest::test_relative_href |
+| `AOUWAL_Writer::href` | 479 | public | critical | covered | WriterPathsTest::test_relative_href |
 | `AOUWAL_Writer::ensure_dir_for` | 500 | public | critical | not tested |  |
 | `AOUWAL_Writer::gzip_available` | 513 | public static | critical | not tested |  |
 | `AOUWAL_Writer::reset_stats` | 529 | public | critical | not tested |  |
 | `AOUWAL_Writer::get_stats` | 543 | public | critical | not tested |  |
 | `AOUWAL_Writer::is_html_path` | 553 | protected | critical | not tested |  |
 | `AOUWAL_Writer::is_gzip_extension` | 563 | protected | critical | not tested |  |
-| `AOUWAL_Writer::write` | 582 | public | critical | not tested |  |
+| `AOUWAL_Writer::write` | 582 | public | critical | covered | WriterPathsTest::test_write_and_gzip_sidecar |
 | `AOUWAL_Writer::is_within_output_dir` | 628 | protected | critical | not tested |  |
 | `AOUWAL_Writer::filesystem` | 642 | protected | critical | not tested |  |
 | `AOUWAL_Writer::filesystem_instance` | 654 | public static | critical | not tested |  |

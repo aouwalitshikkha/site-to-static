@@ -9,5 +9,6 @@ composer.json export-ignore
 composer.lock export-ignore
 phpunit.xml.dist export-ignore
 phpunit.xml export-ignore
+phpunit-integration.xml.dist export-ignore
 .phpunit.cache export-ignore
 bin export-ignore

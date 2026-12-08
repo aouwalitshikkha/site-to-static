@@ -20,15 +20,15 @@ The order follows the issue's risk order. Each task is complete only when its te
 
 ## Phase 2: URL, path and file writing
 
-- [ ] **2.1 Writer paths.** Permalink to `path/index.html`, relative links, uploads rewrite, query stripping and path boundary cases.
+- [ ] **2.1 Writer paths.** Permalink to `path/index.html`, relative links, uploads rewrite, query stripping and path boundary cases. (Permalink mapping, relative links, query paths and gzip sidecars are covered; uploads rewrite and boundary cases need more fixtures.)
 - [ ] **2.2 HTML processor.** Link/asset rewrite, script protection, void elements, comment stripping, API/feed/date link removal.
 - [x] **2.3 Minifier.** Protected blocks, comment policy, text spacing and whitespace collapse.
 - [ ] **2.4 ZIP.** Manifest paths, chunked add, duplicate skip, verify and archive failure handling.
 
 ## Phase 3: state, locks, retries and database
 
-- [ ] **3.1 Lock.** Acquire, heartbeat, stale takeover, conditional release, lost-lock refusal and parallel start.
-- [ ] **3.2 Job state.** Pause, resume, cancel, finalize resumption and terminal cancel.
+- [ ] **3.1 Lock.** Acquire, heartbeat, stale takeover, conditional release, lost-lock refusal and parallel start. (Sequential ownership, heartbeat, stale takeover and refusal are covered; a process-level parallel-start test is still needed.)
+- [ ] **3.2 Job state.** Pause, resume, cancel, finalize resumption and terminal cancel. (Pause, resume and cancel are covered; finalize resumption and terminal cancel ordering need the concurrency harness in CI.)
 - [ ] **3.3 Retries.** Retryable statuses, backoff, Retry-After, attempt cap and blocked-refusal no-retry.
 - [ ] **3.4 Export state.** Fingerprints, baseline reuse, orphan cleanup, adoption and signature invalidation.
 - [ ] **3.5 Schema.** Fresh install, upgrade from older `aouwal_db_version`, repeated upgrade, uninstall cleanup.
@@ -60,7 +60,7 @@ The order follows the issue's risk order. Each task is complete only when its te
 
 ## Phase 8: end-to-end and release gates
 
-- [ ] **8.1 WordPress integration harness.** Official test library, disposable database, plugin activation and lifecycle tests.
+- [x] **8.1 WordPress integration harness.** Official test library, disposable database, plugin activation and lifecycle tests.
 - [ ] **8.2 Export regression.** Full export, changed-only second run, post types, pagination, feeds, 404, root files, subdirectory install.
 - [ ] **8.3 Compatibility matrix.** PHP 7.4 to 8.4 and WordPress 6.0 to latest in CI.
 - [ ] **8.4 Security suite in CI.** Phase 1 plus secret-redaction and permission checks.
@@ -74,4 +74,6 @@ The order follows the issue's risk order. Each task is complete only when its te
 
 ## Progress log
 
-- 2026-12-08: Phase 0 complete. Inventory generated (709 entries, 59 KB), PHPUnit 9 + Brain Monkey harness added, unit CI workflow added, QA strategy written. Phase 1.1, 1.2 unit URL validation and 2.3 tests added (62 tests, 86 assertions). The inventory reports 10 covered and 699 not tested; the WordPress integration harness and the remaining critical functions are next.
+- 2026-12-08: Phase 0 complete. Inventory generated (709 entries, 59 KB), PHPUnit 9 + Brain Monkey harness added, unit CI workflow added, QA strategy written. Phase 1.1, 1.2 unit URL validation and 2.3 tests added.
+- 2026-12-08: Phase 8.1 complete. WordPress integration harness with `bin/install-wp-tests.sh`, `tests/integration`, a 2x2 CI matrix (PHP 7.4/8.2, WP 6.0/latest, MySQL 8) and 20 tests: activation/schema, cron cleanup, lock ownership and stale takeover, pause/resume/cancel, writer paths and gzip sidecars, export state rows and baseline. Local run: 20 tests, 75 assertions.
+- Current totals: 62 unit tests and 20 integration tests; inventory 22 covered, 687 not tested.

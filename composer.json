@@ -9,12 +9,13 @@
 		"yoast/phpunit-polyfills": "^2.0"
 	},
 	"autoload-dev": {
-		"psr-4": {
-			"Aouwal\\Tests\\": "tests/"
-		}
+		"classmap": [
+			"tests/"
+		]
 	},
 	"scripts": {
 		"test": "phpunit",
+		"test:integration": "phpunit -c phpunit-integration.xml.dist",
 		"inventory": "php tests/qa/generate-inventory.php"
 	},
 	"config": {

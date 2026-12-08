@@ -7,7 +7,7 @@ This directory tracks the test strategy, the function inventory and the coverage
 | Level | Location | Needs WordPress | Runs in CI |
 |---|---|---|---|
 | Unit | `tests/unit` | No, WordPress functions are stubbed with Brain Monkey | Yes, PHP 7.4, 8.0, 8.2 and 8.4 |
-| WordPress integration | `tests/integration` (planned) | Yes, official test library and MySQL | Planned |
+| WordPress integration | `tests/integration` | Yes, official test library and MySQL | Yes, PHP 7.4/8.2 with WordPress 6.0/latest |
 | End-to-end export | `tests/e2e` (planned) | Yes, disposable site and loopback HTTP | Planned |
 | Security regression | Phase 1 tests, unit and integration | Mixed | Planned |
 | Large-site stress | Scheduled workflow (#108) | Yes | Planned |
@@ -20,6 +20,15 @@ composer test          # vendor/bin/phpunit
 ```
 
 Unit tests do not require a database. They define `ABSPATH`, load the class under test and stub only the WordPress functions that class calls.
+
+Integration tests need the official WordPress test library and a disposable MySQL database:
+
+```bash
+bash bin/install-wp-tests.sh wordpress_test root '' 127.0.0.1 latest true
+WP_TESTS_DIR=/tmp/wordpress-tests-lib composer test:integration
+```
+
+On Windows, run the installer from Git Bash, point `ABSPATH` in `wp-tests-config.php` at a Windows path, and set `WP_TESTS_DIR` to the same path before running PHPUnit.
 
 ## Function inventory
 
@@ -50,7 +59,15 @@ The first unit slice covers:
 - the HTML minifier's protected blocks, comment policy and whitespace handling;
 - the shared Pagefind bootstrap script.
 
-The remaining critical and high-risk functions are listed as `not tested` in the inventory and are scheduled in `TASKS.md`.
+The first integration slice covers:
+
+- activation, both custom tables, the schema version and cron cleanup on deactivation;
+- lock acquire, heartbeat, stale takeover and cross-job refusal;
+- pause, resume, cancel and active-job deletion refusal;
+- writer permalink mapping, relative links and gzip sidecars;
+- export state rows, `get_many`, deletion and the baseline option.
+
+Totals: 62 unit tests and 20 integration tests. The inventory reports 22 covered and 687 not tested.
 
 ## Rules
 

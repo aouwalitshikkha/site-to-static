@@ -46,5 +46,117 @@
 	"includes/class-pagefind.php:AOUWAL_Pagefind::init_script": {
 		"status": "covered",
 		"tests": "PagefindScriptTest"
+	},
+	"aouwal-static-site-export.php:aouwal_install_schema": {
+		"status": "covered",
+		"tests": "ActivationTest::test_schema_tables_exist"
+	},
+	"aouwal-static-site-export.php:aouwal_activate": {
+		"status": "covered",
+		"tests": "ActivationTest::test_activation_sets_db_version"
+	},
+	"aouwal-static-site-export.php:aouwal_deactivate": {
+		"status": "covered",
+		"tests": "ActivationTest::test_deactivation_clears_scheduled_events"
+	},
+	"includes/class-scheduler.php:AOUWAL_Scheduler::sync": {
+		"status": "covered",
+		"tests": "ActivationTest::test_deactivation_clears_scheduled_events"
+	},
+	"includes/class-settings.php:AOUWAL_Settings::get": {
+		"status": "covered (indirect)",
+		"tests": "ActivationTest, WriterPathsTest"
+	},
+	"includes/class-exporter.php:AOUWAL_Exporter::acquire_lock": {
+		"status": "covered",
+		"tests": "LockTest"
+	},
+	"includes/class-exporter.php:AOUWAL_Exporter::heartbeat_lock": {
+		"status": "covered",
+		"tests": "LockTest::test_heartbeat_refreshes_time"
+	},
+	"includes/class-exporter.php:AOUWAL_Exporter::release_lock": {
+		"status": "covered",
+		"tests": "LockTest"
+	},
+	"includes/class-exporter.php:AOUWAL_Exporter::lock_info": {
+		"status": "covered (indirect)",
+		"tests": "LockTest"
+	},
+	"includes/class-exporter.php:AOUWAL_Exporter::create_lock": {
+		"status": "covered (indirect)",
+		"tests": "LockTest"
+	},
+	"includes/class-exporter.php:AOUWAL_Exporter::pause": {
+		"status": "covered",
+		"tests": "JobControlsTest::test_pause_and_resume"
+	},
+	"includes/class-exporter.php:AOUWAL_Exporter::resume": {
+		"status": "covered",
+		"tests": "JobControlsTest::test_pause_and_resume"
+	},
+	"includes/class-exporter.php:AOUWAL_Exporter::cancel": {
+		"status": "covered",
+		"tests": "JobControlsTest::test_cancel_cleans_up"
+	},
+	"includes/class-exporter.php:AOUWAL_Exporter::delete_job": {
+		"status": "covered",
+		"tests": "JobControlsTest::test_delete_active_job_is_refused"
+	},
+	"includes/class-exporter.php:AOUWAL_Exporter::get_job": {
+		"status": "covered (indirect)",
+		"tests": "JobControlsTest"
+	},
+	"includes/class-writer.php:AOUWAL_Writer::url_to_local_path": {
+		"status": "covered",
+		"tests": "WriterPathsTest::test_page_paths"
+	},
+	"includes/class-writer.php:AOUWAL_Writer::href": {
+		"status": "covered",
+		"tests": "WriterPathsTest::test_relative_href"
+	},
+	"includes/class-writer.php:AOUWAL_Writer::write": {
+		"status": "covered",
+		"tests": "WriterPathsTest::test_write_and_gzip_sidecar"
+	},
+	"includes/class-writer.php:AOUWAL_Writer::abs_path": {
+		"status": "covered (indirect)",
+		"tests": "WriterPathsTest"
+	},
+	"includes/class-writer.php:AOUWAL_Writer::relative_href": {
+		"status": "covered (indirect)",
+		"tests": "WriterPathsTest::test_relative_href"
+	},
+	"includes/class-export-state.php:AOUWAL_Export_State::save": {
+		"status": "covered",
+		"tests": "ExportStateTest::test_save_get_list_delete"
+	},
+	"includes/class-export-state.php:AOUWAL_Export_State::get": {
+		"status": "covered",
+		"tests": "ExportStateTest::test_save_get_list_delete"
+	},
+	"includes/class-export-state.php:AOUWAL_Export_State::get_many": {
+		"status": "covered",
+		"tests": "ExportStateTest::test_save_get_list_delete"
+	},
+	"includes/class-export-state.php:AOUWAL_Export_State::delete": {
+		"status": "covered",
+		"tests": "ExportStateTest::test_save_get_list_delete"
+	},
+	"includes/class-export-state.php:AOUWAL_Export_State::rows_for_job": {
+		"status": "covered",
+		"tests": "ExportStateTest::test_save_get_list_delete"
+	},
+	"includes/class-export-state.php:AOUWAL_Export_State::set_baseline": {
+		"status": "covered",
+		"tests": "ExportStateTest::test_baseline_round_trip"
+	},
+	"includes/class-export-state.php:AOUWAL_Export_State::baseline": {
+		"status": "covered",
+		"tests": "ExportStateTest::test_baseline_round_trip"
+	},
+	"includes/class-export-state.php:AOUWAL_Export_State::clear_baseline": {
+		"status": "covered",
+		"tests": "ExportStateTest::test_baseline_round_trip"
 	}
 }
