@@ -42,7 +42,7 @@ The order follows the issue's risk order. Each task is complete only when its te
 ## Phase 5: finalize, static mode and memory
 
 - [x] **5.1 Sitemap.** 49,999/50,000/50,001 boundaries, byte cap, lastmod, index and child serving. (CI uses lowered filters for the same split and byte logic; the exact 50k boundaries were exercised by the manual harness and Static mode child serving is covered under 5.2.)
-- [ ] **5.2 Static mode.** ETag/304, gzip negotiation, TTL refresh, purge, generated files and bypass list.
+- [ ] **5.2 Static mode.** ETag/304, gzip negotiation, TTL refresh, purge, generated files and bypass list. (Byte-derived ETags, conditional headers, gzip variants, generated root files and TTL are covered; refresh scheduling, purge and the bypass list are still pending.)
 - [ ] **5.3 Memory.** Streamed ZIP and REST manifests, bounded sitemap dedupe and memory refusal paths.
 - [ ] **5.4 Finalize.** 404, robots, llms, search, Pagefind, redirects, headers and deploy stages. (A one-page finalize reaches done with 404, sitemap, robots, llms and the ZIP; search, Pagefind, redirect/header and deploy stages still need separate cases.)
 
@@ -88,7 +88,8 @@ The order follows the issue's risk order. Each task is complete only when its te
 - 2026-12-08: Asset processor. CSS url() and @import are rewritten to relative local paths and their targets discovered; a 4xx is an error and writes nothing; a 304 keeps the existing file; JavaScript is stored unchanged. 68 integration tests, 212 assertions.
 - 2026-12-08: Sitemap. A lowered URL limit produces children plus an index, feeds/pagination/non-HTML are excluded, the byte cap keeps every child at or below 1,024 bytes including the wrapper, and a fingerprint becomes lastmod. 72 integration tests, 234 assertions.
 - 2026-12-08: URL rules. Default allow, exact, prefix, glob, regex, query, host, extension and contains rules; first-match-wins in both orders; invalid regex and malformed lines are ignored; counters group exclusions by rule. 79 integration tests, 264 assertions.
-- Current totals: 62 unit tests and 79 integration tests; inventory 76 covered, 633 not tested.
+- 2026-12-08: Static mode. Byte-derived ETags change with content at the same size and mtime; matching, weak, wildcard and date validators; no validator never returns 304; gzip variant follows the setting, extension and Accept-Encoding; generated root files include child sitemaps; TTL follows the setting. 84 integration tests, 286 assertions.
+- Current totals: 62 unit tests and 84 integration tests; inventory 81 covered, 628 not tested.
 
 
 

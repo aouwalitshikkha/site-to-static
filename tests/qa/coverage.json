@@ -306,5 +306,25 @@
 	"includes/class-url-rules.php:AOUWAL_URL_Rules::relative_path": {
 		"status": "covered (indirect)",
 		"tests": "UrlRulesTest"
+	},
+	"includes/class-static-server.php:AOUWAL_Static_Server::etag": {
+		"status": "covered",
+		"tests": "StaticServerTest::test_etag_tracks_bytes"
+	},
+	"includes/class-static-server.php:AOUWAL_Static_Server::request_not_modified": {
+		"status": "covered",
+		"tests": "StaticServerTest::test_request_not_modified"
+	},
+	"includes/class-static-server.php:AOUWAL_Static_Server::compressed_variant": {
+		"status": "covered",
+		"tests": "StaticServerTest::test_compressed_variant"
+	},
+	"includes/class-static-server.php:AOUWAL_Static_Server::is_generated_file": {
+		"status": "covered",
+		"tests": "StaticServerTest::test_generated_files"
+	},
+	"includes/class-static-server.php:AOUWAL_Static_Server::ttl": {
+		"status": "covered",
+		"tests": "StaticServerTest::test_ttl"
 	}
 }
