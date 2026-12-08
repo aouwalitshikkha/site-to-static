@@ -9,10 +9,10 @@ Status values: `covered` (automated test asserts the behavior), `partial` (some 
 | Metric | Count |
 |---|---|
 | Functions and methods | 710 |
-| Covered | 148 |
+| Covered | 161 |
 | Partial | 0 |
 | Manual only | 0 |
-| Not tested | 562 |
+| Not tested | 549 |
 | Critical | 387 |
 | High | 195 |
 | Medium | 103 |
@@ -198,15 +198,15 @@ Status values: `covered` (automated test asserts the behavior), `partial` (some 
 | `AOUWAL_Deploy::all` | 184 | public static | critical | not tested |  |
 | `AOUWAL_Deploy::get` | 203 | public static | critical | not tested |  |
 | `AOUWAL_Deploy::notice` | 215 | protected static | critical | not tested |  |
-| `AOUWAL_Deploy::sanitize` | 232 | public static | critical | not tested |  |
+| `AOUWAL_Deploy::sanitize` | 232 | public static | critical | covered | DeployPublicationTest::test_github_sanitize |
 | `AOUWAL_Deploy::sanitize_github` | 267 | protected static | critical | not tested |  |
 | `AOUWAL_Deploy::sanitize_cloudflare` | 320 | protected static | critical | not tested |  |
 | `AOUWAL_Deploy::sanitize_netlify` | 371 | protected static | critical | not tested |  |
 | `AOUWAL_Deploy::sanitize_secret` | 398 | protected static | critical | not tested |  |
 | `AOUWAL_Deploy::sanitize_slug` | 444 | protected static | critical | not tested |  |
 | `AOUWAL_Deploy::sanitize_path` | 455 | protected static | critical | not tested |  |
-| `AOUWAL_Deploy::has_token` | 476 | public static | critical | not tested |  |
-| `AOUWAL_Deploy::token` | 488 | public static | critical | not tested |  |
+| `AOUWAL_Deploy::has_token` | 476 | public static | critical | covered | DeployPublicationTest::test_token_keep_and_clear |
+| `AOUWAL_Deploy::token` | 488 | public static | critical | covered | DeployPublicationTest::test_token_keep_and_clear |
 | `AOUWAL_Deploy::github_configured` | 501 | public static | critical | covered | GithubDeployTest::test_configured |
 | `AOUWAL_Deploy::has_cloudflare_token` | 512 | public static | critical | not tested |  |
 | `AOUWAL_Deploy::cloudflare_token` | 521 | public static | critical | not tested |  |
@@ -214,10 +214,10 @@ Status values: `covered` (automated test asserts the behavior), `partial` (some 
 | `AOUWAL_Deploy::has_netlify_token` | 545 | public static | critical | not tested |  |
 | `AOUWAL_Deploy::netlify_token` | 554 | public static | critical | not tested |  |
 | `AOUWAL_Deploy::netlify_configured` | 567 | public static | critical | covered | DeployScanTest::test_netlify_gating |
-| `AOUWAL_Deploy::publications` | 577 | public static | critical | not tested |  |
-| `AOUWAL_Deploy::publication` | 610 | public static | critical | not tested |  |
+| `AOUWAL_Deploy::publications` | 577 | public static | critical | covered | DeployPublicationTest::test_publication_history |
+| `AOUWAL_Deploy::publication` | 610 | public static | critical | covered | DeployPublicationTest::test_publication_history |
 | `AOUWAL_Deploy::publication_job_ids` | 625 | public static | critical | not tested |  |
-| `AOUWAL_Deploy::record_publications` | 646 | public static | critical | not tested |  |
+| `AOUWAL_Deploy::record_publications` | 646 | public static | critical | covered | DeployPublicationTest::test_publication_history |
 | `AOUWAL_Deploy::trim_publications` | 728 | protected static | critical | not tested |  |
 | `AOUWAL_Deploy::rollback` | 761 | public static | critical | not tested |  |
 | `AOUWAL_Deploy::rollback_github` | 810 | protected static | critical | not tested |  |
@@ -225,7 +225,7 @@ Status values: `covered` (automated test asserts the behavior), `partial` (some 
 | `AOUWAL_Deploy::repush_export` | 990 | protected static | critical | not tested |  |
 | `AOUWAL_Deploy::rollback_cloudflare` | 1007 | protected static | critical | not tested |  |
 | `AOUWAL_Deploy::rollback_netlify` | 1044 | protected static | critical | not tested |  |
-| `AOUWAL_Deploy::forget_job` | 1079 | public static | critical | not tested |  |
+| `AOUWAL_Deploy::forget_job` | 1079 | public static | critical | covered | DeployPublicationTest::test_publication_history |
 | `AOUWAL_Deploy::targets` | 1108 | public static | critical | not tested |  |
 | `AOUWAL_Deploy::callable_for` | 1161 | protected static | critical | not tested |  |
 | `AOUWAL_Deploy::planned_targets` | 1178 | public static | critical | not tested |  |
@@ -426,17 +426,17 @@ Status values: `covered` (automated test asserts the behavior), `partial` (some 
 | `AOUWAL_Exporter::counts` | 2133 | public | critical | not tested |  |
 | `AOUWAL_Exporter::empty_counts` | 2158 | protected | critical | not tested |  |
 | `AOUWAL_Exporter::cancel` | 2189 | public | critical | covered | JobControlsTest::test_cancel_cleans_up |
-| `AOUWAL_Exporter::promote` | 2254 | public | critical | not tested |  |
+| `AOUWAL_Exporter::promote` | 2254 | public | critical | covered | ExporterLifecycleTest::test_promote_staging_build |
 | `AOUWAL_Exporter::copy_queue_rows` | 2373 | protected | critical | not tested |  |
 | `AOUWAL_Exporter::staging_noindex_html` | 2397 | protected | critical | not tested |  |
 | `AOUWAL_Exporter::rewrite_public_url` | 2420 | protected | critical | not tested |  |
 | `AOUWAL_Exporter::refresh_gzip_sidecars` | 2460 | protected | critical | not tested |  |
 | `AOUWAL_Exporter::strip_staging_noindex` | 2497 | protected | critical | not tested |  |
 | `AOUWAL_Exporter::delete_job` | 2529 | public | critical | covered | JobControlsTest::test_delete_active_job_is_refused |
-| `AOUWAL_Exporter::delete_all_except_active` | 2599 | public | critical | not tested |  |
+| `AOUWAL_Exporter::delete_all_except_active` | 2599 | public | critical | covered | ExporterLifecycleTest::test_delete_all_except_active |
 | `AOUWAL_Exporter::pause` | 2642 | public | critical | covered | JobControlsTest::test_pause_and_resume |
 | `AOUWAL_Exporter::resume` | 2690 | public | critical | covered | JobControlsTest::test_pause_and_resume |
-| `AOUWAL_Exporter::retry_failed` | 2748 | public | critical | not tested |  |
+| `AOUWAL_Exporter::retry_failed` | 2748 | public | critical | covered | ExporterLifecycleTest::test_retry_failed |
 | `AOUWAL_Exporter::health` | 2803 | public | critical | not tested |  |
 | `AOUWAL_Exporter::failure_reason` | 2859 | protected | critical | not tested |  |
 | `AOUWAL_Exporter::status` | 2881 | public | critical | not tested |  |
@@ -462,9 +462,9 @@ Status values: `covered` (automated test asserts the behavior), `partial` (some 
 | `AOUWAL_Exporter::record_verify` | 3672 | public | critical | not tested |  |
 | `AOUWAL_Exporter::record_audit` | 3690 | public | critical | not tested |  |
 | `AOUWAL_Exporter::get_job` | 3707 | public | critical | covered (indirect) | JobControlsTest |
-| `AOUWAL_Exporter::active_job` | 3717 | public static | critical | not tested |  |
-| `AOUWAL_Exporter::restore` | 3752 | public static | critical | not tested |  |
-| `AOUWAL_Exporter::clear_active` | 3783 | public static | critical | not tested |  |
+| `AOUWAL_Exporter::active_job` | 3717 | public static | critical | covered | ExporterLifecycleTest::test_restore_and_clear_active |
+| `AOUWAL_Exporter::restore` | 3752 | public static | critical | covered | ExporterLifecycleTest::test_restore_and_clear_active |
+| `AOUWAL_Exporter::clear_active` | 3783 | public static | critical | covered | ExporterLifecycleTest::test_restore_and_clear_active |
 | `AOUWAL_Exporter::latest_done_job` | 3797 | public static | critical | not tested |  |
 | `AOUWAL_Exporter::prune_old_jobs` | 3831 | protected | critical | not tested |  |
 | `AOUWAL_Exporter::is_non_html` | 3920 | protected | critical | not tested |  |

@@ -591,6 +591,58 @@
 		"status": "covered",
 		"tests": "AjaxGuardTest::test_every_action_requires_capability"
 	},
+	"includes/class-exporter.php:AOUWAL_Exporter::retry_failed": {
+		"status": "covered",
+		"tests": "ExporterLifecycleTest::test_retry_failed"
+	},
+	"includes/class-exporter.php:AOUWAL_Exporter::restore": {
+		"status": "covered",
+		"tests": "ExporterLifecycleTest::test_restore_and_clear_active"
+	},
+	"includes/class-exporter.php:AOUWAL_Exporter::clear_active": {
+		"status": "covered",
+		"tests": "ExporterLifecycleTest::test_restore_and_clear_active"
+	},
+	"includes/class-exporter.php:AOUWAL_Exporter::active_job": {
+		"status": "covered",
+		"tests": "ExporterLifecycleTest::test_restore_and_clear_active"
+	},
+	"includes/class-exporter.php:AOUWAL_Exporter::promote": {
+		"status": "covered",
+		"tests": "ExporterLifecycleTest::test_promote_staging_build"
+	},
+	"includes/class-exporter.php:AOUWAL_Exporter::delete_all_except_active": {
+		"status": "covered",
+		"tests": "ExporterLifecycleTest::test_delete_all_except_active"
+	},
+	"includes/class-deploy.php:AOUWAL_Deploy::sanitize": {
+		"status": "covered",
+		"tests": "DeployPublicationTest::test_github_sanitize"
+	},
+	"includes/class-deploy.php:AOUWAL_Deploy::has_token": {
+		"status": "covered",
+		"tests": "DeployPublicationTest::test_token_keep_and_clear"
+	},
+	"includes/class-deploy.php:AOUWAL_Deploy::token": {
+		"status": "covered",
+		"tests": "DeployPublicationTest::test_token_keep_and_clear"
+	},
+	"includes/class-deploy.php:AOUWAL_Deploy::record_publications": {
+		"status": "covered",
+		"tests": "DeployPublicationTest::test_publication_history"
+	},
+	"includes/class-deploy.php:AOUWAL_Deploy::publication": {
+		"status": "covered",
+		"tests": "DeployPublicationTest::test_publication_history"
+	},
+	"includes/class-deploy.php:AOUWAL_Deploy::publications": {
+		"status": "covered",
+		"tests": "DeployPublicationTest::test_publication_history"
+	},
+	"includes/class-deploy.php:AOUWAL_Deploy::forget_job": {
+		"status": "covered",
+		"tests": "DeployPublicationTest::test_publication_history"
+	},
 	"admin/class-admin.php:AOUWAL_Admin::ajax_test_url_rules": {
 		"status": "covered",
 		"tests": "AjaxGuardTest::test_every_action_requires_capability"
@@ -602,5 +654,57 @@
 	"admin/class-admin.php:AOUWAL_Admin::ajax_deploy_run": {
 		"status": "covered",
 		"tests": "AjaxGuardTest::test_every_action_requires_capability"
+	},
+	"includes/class-exporter.php:AOUWAL_Exporter::retry_failed": {
+		"status": "covered",
+		"tests": "ExporterLifecycleTest::test_retry_failed"
+	},
+	"includes/class-exporter.php:AOUWAL_Exporter::restore": {
+		"status": "covered",
+		"tests": "ExporterLifecycleTest::test_restore_and_clear_active"
+	},
+	"includes/class-exporter.php:AOUWAL_Exporter::clear_active": {
+		"status": "covered",
+		"tests": "ExporterLifecycleTest::test_restore_and_clear_active"
+	},
+	"includes/class-exporter.php:AOUWAL_Exporter::active_job": {
+		"status": "covered",
+		"tests": "ExporterLifecycleTest::test_restore_and_clear_active"
+	},
+	"includes/class-exporter.php:AOUWAL_Exporter::promote": {
+		"status": "covered",
+		"tests": "ExporterLifecycleTest::test_promote_staging_build"
+	},
+	"includes/class-exporter.php:AOUWAL_Exporter::delete_all_except_active": {
+		"status": "covered",
+		"tests": "ExporterLifecycleTest::test_delete_all_except_active"
+	},
+	"includes/class-deploy.php:AOUWAL_Deploy::sanitize": {
+		"status": "covered",
+		"tests": "DeployPublicationTest::test_github_sanitize"
+	},
+	"includes/class-deploy.php:AOUWAL_Deploy::has_token": {
+		"status": "covered",
+		"tests": "DeployPublicationTest::test_token_keep_and_clear"
+	},
+	"includes/class-deploy.php:AOUWAL_Deploy::token": {
+		"status": "covered",
+		"tests": "DeployPublicationTest::test_token_keep_and_clear"
+	},
+	"includes/class-deploy.php:AOUWAL_Deploy::record_publications": {
+		"status": "covered",
+		"tests": "DeployPublicationTest::test_publication_history"
+	},
+	"includes/class-deploy.php:AOUWAL_Deploy::publication": {
+		"status": "covered",
+		"tests": "DeployPublicationTest::test_publication_history"
+	},
+	"includes/class-deploy.php:AOUWAL_Deploy::publications": {
+		"status": "covered",
+		"tests": "DeployPublicationTest::test_publication_history"
+	},
+	"includes/class-deploy.php:AOUWAL_Deploy::forget_job": {
+		"status": "covered",
+		"tests": "DeployPublicationTest::test_publication_history"
 	}
 }
