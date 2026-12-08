@@ -9,10 +9,10 @@ Status values: `covered` (automated test asserts the behavior), `partial` (some 
 | Metric | Count |
 |---|---|
 | Functions and methods | 709 |
-| Covered | 29 |
+| Covered | 32 |
 | Partial | 0 |
 | Manual only | 0 |
-| Not tested | 680 |
+| Not tested | 677 |
 | Critical | 266 |
 | High | 157 |
 | Medium | 91 |
@@ -32,7 +32,7 @@ Status values: `covered` (automated test asserts the behavior), `partial` (some 
 | `AOUWAL_Admin_Operations::ajax_compare` | 195 | public static | critical | not tested |  |
 | `AOUWAL_Admin_Operations::ajax_pages` | 221 | public static | critical | not tested |  |
 | `AOUWAL_Admin_Operations::ajax_deploy_rollback` | 239 | public static | critical | not tested |  |
-| `AOUWAL_Admin_Operations::ajax_delete_export` | 265 | public static | critical | not tested |  |
+| `AOUWAL_Admin_Operations::ajax_delete_export` | 265 | public static | critical | covered | AjaxGuardTest::test_delete_export_requires_capability |
 | `AOUWAL_Admin_Operations::ajax_delete_old` | 300 | public static | critical | not tested |  |
 | `AOUWAL_Admin_Operations::preview_export` | 322 | public static | high | not tested |  |
 | `AOUWAL_Admin_Operations::run_diagnostics` | 370 | public static | high | not tested |  |
@@ -51,13 +51,13 @@ Status values: `covered` (automated test asserts the behavior), `partial` (some 
 | `AOUWAL_Admin::assets` | 119 | public | high | not tested |  |
 | `AOUWAL_Admin::render` | 258 | public | high | not tested |  |
 | `AOUWAL_Admin::status_pill` | 438 | protected | high | not tested |  |
-| `AOUWAL_Admin::ajax_start` | 492 | public | critical | not tested |  |
+| `AOUWAL_Admin::ajax_start` | 492 | public | critical | covered | AjaxGuardTest::test_start_requires_capability |
 | `AOUWAL_Admin::ajax_batch` | 510 | public | critical | not tested |  |
 | `AOUWAL_Admin::ajax_finalize` | 531 | public | critical | not tested |  |
 | `AOUWAL_Admin::ajax_pause` | 551 | public | critical | not tested |  |
 | `AOUWAL_Admin::ajax_resume` | 574 | public | critical | not tested |  |
 | `AOUWAL_Admin::ajax_cancel` | 597 | public | critical | not tested |  |
-| `AOUWAL_Admin::ajax_status` | 620 | public | critical | not tested |  |
+| `AOUWAL_Admin::ajax_status` | 620 | public | critical | covered | AjaxGuardTest |
 | `AOUWAL_Admin::ajax_retry` | 635 | public | critical | not tested |  |
 | `AOUWAL_Admin::posted_deploy_values` | 661 | protected | high | not tested |  |
 | `AOUWAL_Admin::ajax_deploy_github_account` | 682 | public | critical | not tested |  |

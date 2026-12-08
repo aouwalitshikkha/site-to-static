@@ -139,6 +139,18 @@
 		"status": "covered",
 		"tests": "StaticServerPathsTest"
 	},
+	"admin/class-admin.php:AOUWAL_Admin::ajax_status": {
+		"status": "covered",
+		"tests": "AjaxGuardTest"
+	},
+	"admin/class-admin.php:AOUWAL_Admin::ajax_start": {
+		"status": "covered",
+		"tests": "AjaxGuardTest::test_start_requires_capability"
+	},
+	"admin/class-admin-operations.php:AOUWAL_Admin_Operations::ajax_delete_export": {
+		"status": "covered",
+		"tests": "AjaxGuardTest::test_delete_export_requires_capability"
+	},
 	"includes/class-export-state.php:AOUWAL_Export_State::save": {
 		"status": "covered",
 		"tests": "ExportStateTest::test_save_get_list_delete"
