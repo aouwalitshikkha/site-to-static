@@ -103,6 +103,60 @@ class ZipTest extends IntegrationTestCase {
 	}
 
 	/**
+	 * Archive entry names stay relative even when the tree contains a symlink.
+	 *
+	 * @return void
+	 */
+	public function test_entry_paths_stay_relative() {
+		$this->assertTrue( AOUWAL_Zip::available() );
+
+		$source   = $this->tree( 'entries' );
+		$outside  = get_temp_dir() . 'aouwal-zip-outside-' . wp_generate_password( 8, false, false );
+		$this->dirs[] = $outside;
+		wp_mkdir_p( $outside );
+		file_put_contents( $outside . '/secret.txt', 'secret' );
+
+		if ( ! @symlink( $outside . '/secret.txt', $source . '/linked.txt' ) ) {
+			$this->markTestSkipped( 'The host does not allow creating symlinks.' );
+		}
+
+		$zip_path = dirname( $source ) . '/entries-' . wp_generate_password( 6, false, false ) . '.zip';
+		$manifest = dirname( $source ) . '/entries-manifest.txt';
+		$zip      = new AOUWAL_Zip();
+
+		$result = $zip->manifest( $source, $manifest );
+		$this->assertIsArray( $result );
+
+		$lines = array_filter( array_map( 'trim', (array) file( $manifest ) ) );
+		$found = false;
+		foreach ( $lines as $line ) {
+			$this->assertStringNotContainsString( '..', $line );
+			$this->assertStringStartsNotWith( '/', $line );
+			$this->assertDoesNotMatchRegularExpression( '/^[A-Za-z]:/', $line );
+			if ( 'linked.txt' === $line ) {
+				$found = true;
+			}
+		}
+		$this->assertTrue( $found );
+
+		$zip->zip_dir( $source, $zip_path );
+		$archive = new ZipArchive();
+		$this->assertTrue( true === $archive->open( $zip_path ) );
+		for ( $i = 0; $i < $archive->numFiles; $i++ ) {
+			$name = (string) $archive->getNameIndex( $i );
+			$this->assertStringNotContainsString( '..', $name );
+			$this->assertStringStartsNotWith( '/', $name );
+			$this->assertDoesNotMatchRegularExpression( '/^[A-Za-z]:/', $name );
+		}
+		$this->assertNotFalse( $archive->locateName( 'linked.txt' ) );
+		$archive->close();
+
+		@unlink( $source . '/linked.txt' );
+		$zip->delete_manifest( $manifest );
+		unlink( $zip_path );
+	}
+
+	/**
 	 * The one-shot packer produces a readable archive.
 	 *
 	 * @return void

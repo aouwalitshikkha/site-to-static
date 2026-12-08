@@ -82,32 +82,11 @@ class AOUWAL_Static_Server {
 			return;
 		}
 
-		if (
-			is_admin()
-			|| wp_doing_ajax()
-			|| wp_doing_cron()
-			|| ( defined( 'REST_REQUEST' ) && REST_REQUEST )
-			|| ( defined( 'XMLRPC_REQUEST' ) && XMLRPC_REQUEST )
-			|| is_user_logged_in()
-			|| is_preview()
-			|| is_customize_preview()
-			|| is_feed()
-			|| is_embed()
-			// A generated root file is served even when WordPress has no route
-			// for it. A deleted page still falls through to WordPress 404.
-			|| ( is_404() && ! self::is_generated_file( $relative ) )
-			// The exporter's own loopback crawl must see live WordPress output, not the old export.
-			|| ! empty( $_SERVER['HTTP_X_AOUWAL_CRAWL'] )
-			|| ! empty( $_GET ) // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only cache gate; no data is processed.
-			|| ! empty( $_SERVER['HTTP_RANGE'] )
-		) {
+		if ( self::should_bypass( $relative ) ) {
 			return;
 		}
 
 		if ( is_singular() && post_password_required() ) {
-			return;
-		}
-		if ( function_exists( 'is_cart' ) && ( is_cart() || is_checkout() || is_account_page() ) ) {
 			return;
 		}
 
@@ -141,6 +120,43 @@ class AOUWAL_Static_Server {
 		}
 
 		self::serve( $real, $remaining, $method, $etag );
+	}
+
+	/**
+	 * Whether the request must be left to WordPress.
+	 *
+	 * Pulled out of maybe_serve() so every bypass can be asserted without
+	 * letting serve() read a file and exit the test process.
+	 *
+	 * @param string $relative Request-relative path.
+	 * @return bool
+	 */
+	protected static function should_bypass( $relative ) {
+		$bypass = (
+			is_admin()
+			|| wp_doing_ajax()
+			|| wp_doing_cron()
+			|| ( defined( 'REST_REQUEST' ) && REST_REQUEST )
+			|| ( defined( 'XMLRPC_REQUEST' ) && XMLRPC_REQUEST )
+			|| is_user_logged_in()
+			|| is_preview()
+			|| is_customize_preview()
+			|| is_feed()
+			|| is_embed()
+			// A generated root file is served even when WordPress has no route
+			// for it. A deleted page still falls through to WordPress 404.
+			|| ( is_404() && ! self::is_generated_file( $relative ) )
+			// The exporter's own loopback crawl must see live WordPress output, not the old export.
+			|| ! empty( $_SERVER['HTTP_X_AOUWAL_CRAWL'] )
+			|| ! empty( $_GET ) // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only cache gate; no data is processed.
+			|| ! empty( $_SERVER['HTTP_RANGE'] )
+		);
+
+		if ( $bypass ) {
+			return true;
+		}
+
+		return function_exists( 'is_cart' ) && ( is_cart() || is_checkout() || is_account_page() );
 	}
 
 	/**

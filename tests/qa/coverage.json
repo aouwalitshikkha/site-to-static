@@ -466,5 +466,141 @@
 	"includes/class-network.php:AOUWAL_Network::decrypt": {
 		"status": "covered",
 		"tests": "SecuritySecretsTest::test_encryption"
+	},
+	"includes/class-network.php:AOUWAL_Network::resolve_target": {
+		"status": "covered",
+		"tests": "OutboundTargetsTest"
+	},
+	"includes/class-external-assets.php:AOUWAL_External_Assets::hosts": {
+		"status": "covered",
+		"tests": "ExternalAssetsTest::test_custom_hosts"
+	},
+	"includes/class-external-assets.php:AOUWAL_External_Assets::normalize_host": {
+		"status": "covered",
+		"tests": "ExternalAssetsTest::test_custom_hosts"
+	},
+	"includes/class-external-assets.php:AOUWAL_External_Assets::is_allowed": {
+		"status": "covered",
+		"tests": "ExternalAssetsTest::test_allowlist"
+	},
+	"includes/class-external-assets.php:AOUWAL_External_Assets::filename": {
+		"status": "covered (indirect)",
+		"tests": "ExternalAssetsTest::test_mirroring_rewrites_allowed_host"
+	},
+	"includes/class-image-optimizer.php:AOUWAL_Image_Optimizer::mode": {
+		"status": "covered",
+		"tests": "ImageOptimizerTest"
+	},
+	"includes/class-image-optimizer.php:AOUWAL_Image_Optimizer::optimize": {
+		"status": "covered",
+		"tests": "ImageOptimizerTest"
+	},
+	"includes/class-image-optimizer.php:AOUWAL_Image_Optimizer::quality": {
+		"status": "covered",
+		"tests": "ImageOptimizerTest::test_clamps"
+	},
+	"includes/class-image-optimizer.php:AOUWAL_Image_Optimizer::max_bytes": {
+		"status": "covered",
+		"tests": "ImageOptimizerTest::test_clamps"
+	},
+	"includes/class-image-optimizer.php:AOUWAL_Image_Optimizer::budget": {
+		"status": "covered",
+		"tests": "ImageOptimizerTest::test_clamps"
+	},
+	"includes/class-rest-target.php:AOUWAL_REST_Target::url_allowed": {
+		"status": "covered",
+		"tests": "OutboundTargetsTest::test_rest_url_rules"
+	},
+	"includes/class-rest-target.php:AOUWAL_REST_Target::test": {
+		"status": "covered",
+		"tests": "OutboundTargetsTest::test_rest_refuses_unpinnable_transport"
+	},
+	"includes/class-static-server.php:AOUWAL_Static_Server::should_bypass": {
+		"status": "covered",
+		"tests": "StaticServerTest::test_bypass_list"
+	},
+	"includes/class-static-server.php:AOUWAL_Static_Server::schedule_refresh": {
+		"status": "covered",
+		"tests": "StaticServerTest::test_schedule_refresh"
+	},
+	"includes/class-static-server.php:AOUWAL_Static_Server::purge_cache": {
+		"status": "covered",
+		"tests": "StaticServerTest::test_purge_cache"
+	},
+	"includes/class-export-state.php:AOUWAL_Export_State::adopt": {
+		"status": "covered",
+		"tests": "ExportStateTest::test_adopt_only_done_and_skipped"
+	},
+	"includes/class-exporter.php:AOUWAL_Exporter::cleanup_orphans": {
+		"status": "covered",
+		"tests": "ExportStateTest::test_cleanup_orphans"
+	},
+	"includes/class-exporter.php:AOUWAL_Exporter::page_fingerprint": {
+		"status": "covered",
+		"tests": "ExportStateTest::test_page_fingerprint_ignores_markup"
+	},
+	"includes/class-exporter.php:AOUWAL_Exporter::finalize_step": {
+		"status": "covered",
+		"tests": "FinalizeResumeTest"
+	},
+	"includes/class-deploy.php:AOUWAL_Deploy::deploy_github": {
+		"status": "covered",
+		"tests": "DeployFlowTest::test_github_new_branch_flow"
+	},
+	"includes/class-deploy.php:AOUWAL_Deploy::deploy_cloudflare": {
+		"status": "covered",
+		"tests": "DeployFlowTest::test_cloudflare_upload_flow"
+	},
+	"includes/class-deploy.php:AOUWAL_Deploy::deploy_netlify": {
+		"status": "covered",
+		"tests": "DeployFlowTest::test_netlify_upload_flow"
+	},
+	"includes/class-deploy.php:AOUWAL_Deploy::cloudflare_request": {
+		"status": "covered (indirect)",
+		"tests": "DeployFlowTest"
+	},
+	"includes/class-deploy.php:AOUWAL_Deploy::netlify_request": {
+		"status": "covered (indirect)",
+		"tests": "DeployFlowTest"
+	},
+	"includes/class-rest-api.php:AOUWAL_REST_API::can_manage": {
+		"status": "covered",
+		"tests": "AjaxGuardTest::test_rest_routes_require_capability"
+	},
+	"admin/class-admin.php:AOUWAL_Admin::ajax_batch": {
+		"status": "covered",
+		"tests": "AdminExportFlowTest"
+	},
+	"admin/class-admin.php:AOUWAL_Admin::ajax_finalize": {
+		"status": "covered",
+		"tests": "AdminExportFlowTest"
+	},
+	"admin/class-admin.php:AOUWAL_Admin::ajax_pause": {
+		"status": "covered",
+		"tests": "AjaxGuardTest::test_every_action_requires_capability"
+	},
+	"admin/class-admin.php:AOUWAL_Admin::ajax_resume": {
+		"status": "covered",
+		"tests": "AjaxGuardTest::test_every_action_requires_capability"
+	},
+	"admin/class-admin.php:AOUWAL_Admin::ajax_cancel": {
+		"status": "covered",
+		"tests": "AjaxGuardTest::test_every_action_requires_capability"
+	},
+	"admin/class-admin.php:AOUWAL_Admin::ajax_retry": {
+		"status": "covered",
+		"tests": "AjaxGuardTest::test_every_action_requires_capability"
+	},
+	"admin/class-admin.php:AOUWAL_Admin::ajax_test_url_rules": {
+		"status": "covered",
+		"tests": "AjaxGuardTest::test_every_action_requires_capability"
+	},
+	"admin/class-admin.php:AOUWAL_Admin::ajax_deploy_test": {
+		"status": "covered",
+		"tests": "AjaxGuardTest::test_every_action_requires_capability"
+	},
+	"admin/class-admin.php:AOUWAL_Admin::ajax_deploy_run": {
+		"status": "covered",
+		"tests": "AjaxGuardTest::test_every_action_requires_capability"
 	}
 }

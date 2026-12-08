@@ -221,6 +221,45 @@ class CrawlerTest extends IntegrationTestCase {
 	}
 
 	/**
+	 * The attempt cap stops after retry_count retries.
+	 *
+	 * @return void
+	 */
+	public function test_attempt_cap() {
+		update_option( 'aouwal_settings', array( 'retry_count' => 2 ) );
+		$this->queue = array(
+			array( 'status' => 503 ),
+			array( 'status' => 503 ),
+			array( 'status' => 503 ),
+		);
+
+		$result = ( new AOUWAL_Crawler() )->fetch_with_retry( home_url( '/down' ) );
+
+		$this->assertSame( 503, $result['status'] );
+		$this->assertSame( 3, $result['attempts'] );
+		$this->assertCount( 2, $result['retries'] );
+		$this->assertCount( 3, $this->requests );
+	}
+
+	/**
+	 * Retry-After: 0 is honoured, so the retry has no delay.
+	 *
+	 * @return void
+	 */
+	public function test_retry_after_zero() {
+		update_option( 'aouwal_settings', array( 'retry_count' => 1 ) );
+		$this->queue = array(
+			array( 'status' => 429, 'headers' => array( 'retry-after' => '0' ) ),
+			array( 'status' => 200, 'body' => 'ok' ),
+		);
+
+		$result = ( new AOUWAL_Crawler() )->fetch_with_retry( home_url( '/limited' ) );
+
+		$this->assertSame( 200, $result['status'] );
+		$this->assertSame( 2, $result['attempts'] );
+	}
+
+	/**
 	 * The guard refuses a metadata address directly.
 	 *
 	 * @return void

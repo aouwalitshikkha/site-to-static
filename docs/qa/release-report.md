@@ -23,17 +23,17 @@ Template and current state for the QA branch. Copy this file into the release no
 | Integration tests | PHP 7.4, 8.2, 8.4; WordPress 6.0 and latest; MySQL 8 | Run in CI (6.0 + 8.4 excluded) |
 | JavaScript | Node 20; ESLint 9; Jest + jsdom | Run in CI |
 | Browser | Chrome on `localhost/w` | Manual checks recorded below |
-| Deployments | Mocked HTTP for REST and webhooks; GitHub, Cloudflare and Netlify hashing and gates | No real accounts in CI |
+| Deployments | Mocked HTTP for REST, webhooks, GitHub, Cloudflare Pages and Netlify | Provider flows run against mock endpoints, not live accounts |
 
 ## Automated tests
 
 | Suite | Tests | Assertions |
 |---|---|---|
-| Unit | 62 | 86 |
-| WordPress integration | 131 | 530 |
-| JavaScript | 4 | n/a |
+| Unit | 65 | 95 |
+| WordPress integration | 174 | 938 |
+| JavaScript | 7 | n/a |
 
-The function inventory lists 709 functions and methods: 115 covered, 1 partial, 593 not tested. The inventory file is `docs/qa/function-inventory.md`.
+The function inventory lists 710 functions and methods: 148 covered, 0 partial, 562 not tested. The inventory file is `docs/qa/function-inventory.md`.
 
 ## Covered workflows
 
@@ -47,8 +47,8 @@ The function inventory lists 709 functions and methods: 115 covered, 1 partial, 
 - Sitemap split, exclusions, byte cap and lastmod.
 - Static mode ETag, 304, gzip variants, generated files and TTL.
 - REST deploy manifest/custom payloads, bearer auth and failure reporting; signed webhooks, retries and disabled endpoints.
-- Cloudflare and Netlify hashing, exclusions, content types and target gates.
-- GitHub configuration gating, blob hashing, path prefix and commit template.
+- Cloudflare and Netlify hashing, exclusions, content types and target gates, plus mocked upload diff/poll flows.
+- GitHub configuration gating, blob hashing, path prefix and commit template, plus a mocked new-branch, unchanged, prune and rate-limit flow.
 - Settings sanitization and diagnostics.
 - Full export and an unchanged changed-only run end to end.
 
@@ -60,14 +60,17 @@ The function inventory lists 709 functions and methods: 115 covered, 1 partial, 
 | `Retry-After: -5` and `1.5` parsed as hours by `strtotime()` | HTTP-date shape required before parsing |
 | `AOUWAL_Writer::is_within_output_dir()` accepted `base/../outside` | Traversal and control characters refused below the output root |
 | `watchProgress()` out of scope on the other-tab path | Moved to module scope with `stopWatching()`; dead helper removed |
+| External asset allowlist compared `'.'` with the whole suffix, so subdomains never matched | Suffix comparison fixed |
+| `is_within_output_dir()` followed a symlink out of the output root | Nearest existing path resolved with `realpath()` and contained |
+| `AOUWAL_External_Assets::is_allowed()` compared the subdomain suffix with `.` instead of `.` + host | Suffix comparison fixed so allowlisted subdomains match |
+| The writer followed a symlink out of the output root | The nearest existing path is resolved with `realpath()` and must stay inside the real root |
 
 Each needs a 2.4.0 changelog and upgrade-notice entry at release prep.
 
 ## Gaps and known limitations
 
-- 595 functions and methods have no automated test yet. The inventory names each one and the remaining phases in `TASKS.md` prioritise them.
-- The full GitHub tree/commit API flow is partial in automation; the real end-to-end deployment from 1.10.0 is the reference.
-- Cloudflare and Netlify upload diffing, deployment polling and failure text are not mocked in CI yet.
+- 562 functions and methods have no automated test yet. The inventory names each one and the remaining phases are listed in the QA strategy.
+- The provider flows are mocked; real accounts, rate limits and host firewalls are still exercised manually.
 - Large-site stress runs weekly (`stress-tests.yml`): 200 posts, 220 done, 0 errors, 2.07 s, 52 MB peak locally.
 - DNS-rebinding TOCTOU and the missing per-lookup DNS timeout remain documented limitations of the WordPress HTTP API.
 - Real deployment accounts, host firewalls and provider rate limits are not exercised in CI.

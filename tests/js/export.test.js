@@ -57,19 +57,27 @@ const i18n = {
  *
  * @return {Function} The jQuery.post mock.
  */
-function load( statusData ) {
+function load( statusData, responses = {} ) {
 	document.body.innerHTML = ids.map( ( id ) => `<div id="${ id }"></div>` ).join( '' );
 	$( '#aouwal-start' ).prop( 'disabled', false );
 
 	const post = jest.fn( ( url, data ) => {
+		const action = data && data.action;
 		const chain = {
 			done: ( callback ) => {
-				if ( statusData && data && 'aouwal_status' === data.action ) {
+				if ( responses[ action ] && responses[ action ].done ) {
+					callback( responses[ action ].done );
+				} else if ( statusData && 'aouwal_status' === action ) {
 					callback( { success: true, data: statusData } );
 				}
 				return chain;
 			},
-			fail: () => chain,
+			fail: ( callback ) => {
+				if ( responses[ action ] && responses[ action ].fail ) {
+					callback( responses[ action ].fail );
+				}
+				return chain;
+			},
 		};
 		return chain;
 	} );
@@ -154,5 +162,76 @@ describe( 'export.js', () => {
 		expect( $( '#aouwal-phase' ).text() ).toBe( i18n.running_elsewhere );
 
 		interval.mockRestore();
+	} );
+
+	it( 'posts pause and resume for the stored job', async () => {
+		const post = load( {
+			job_id: '12345678901234567890',
+			running: false,
+			stale: false,
+			phase: 'paused',
+			counts: { done: 1, total: 2 },
+		} );
+		await ready();
+		post.mockClear();
+
+		$( '#aouwal-pause' ).trigger( 'click' );
+		expect( post ).toHaveBeenCalledWith(
+			'/wp-admin/admin-ajax.php',
+			{ action: 'aouwal_pause', nonce: 'nonce', job_id: '12345678901234567890' }
+		);
+
+		post.mockClear();
+		$( '#aouwal-resume' ).trigger( 'click' );
+		expect( post ).toHaveBeenCalledWith(
+			'/wp-admin/admin-ajax.php',
+			{ action: 'aouwal_resume', nonce: 'nonce', job_id: '12345678901234567890' }
+		);
+	} );
+
+	it( 'posts cancel only after confirmation', async () => {
+		const post = load( {
+			job_id: '12345678901234567890',
+			running: true,
+			stale: false,
+			phase: 'crawl',
+			counts: { done: 1, total: 2 },
+		} );
+		await ready();
+		post.mockClear();
+
+		window.confirm.mockReturnValue( false );
+		$( '#aouwal-cancel' ).trigger( 'click' );
+		expect( post ).not.toHaveBeenCalled();
+
+		window.confirm.mockReturnValue( true );
+		$( '#aouwal-cancel' ).trigger( 'click' );
+		expect( post ).toHaveBeenCalledWith(
+			'/wp-admin/admin-ajax.php',
+			{ action: 'aouwal_cancel', nonce: 'nonce', job_id: '12345678901234567890' }
+		);
+	} );
+
+	it( 'renders the server message when start is refused', async () => {
+		const post = load(
+			null,
+			{
+				aouwal_start: {
+					fail: {
+						status: 500,
+						responseJSON: {
+							success: false,
+							data: { message: 'An export is already running in another tab.' },
+						},
+					},
+				},
+			}
+		);
+		await ready();
+		post.mockClear();
+
+		$( '#aouwal-start' ).trigger( 'click' );
+
+		expect( $( '#aouwal-result' ).text() ).toContain( 'An export is already running in another tab.' );
 	} );
 } );

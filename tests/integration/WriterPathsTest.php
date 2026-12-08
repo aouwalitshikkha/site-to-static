@@ -74,6 +74,27 @@ class WriterPathsTest extends IntegrationTestCase {
 	}
 
 	/**
+	 * URLs under uploads follow the configured rewrite.
+	 *
+	 * @return void
+	 */
+	public function test_uploads_rewrite() {
+		update_option(
+			'aouwal_settings',
+			array(
+				'rewrite_uploads_path' => 1,
+				'uploads_path'         => 'media',
+			)
+		);
+		$writer = $this->writer( 'uploads' );
+
+		$this->assertSame(
+			'media/2026/01/a.jpg',
+			$writer->url_to_local_path( home_url( '/wp-content/uploads/2026/01/a.jpg' ), 'asset' )
+		);
+	}
+
+	/**
 	 * write() and delete_local() refuse a path that escapes the output root.
 	 *
 	 * @return void
@@ -92,6 +113,42 @@ class WriterPathsTest extends IntegrationTestCase {
 		$this->assertFalse( $writer->delete_local( '../' . basename( $outside ) ) );
 		$this->assertFileExists( $outside );
 		unlink( $outside );
+	}
+
+	/**
+	 * A symlink inside the output directory cannot redirect writes or deletes.
+	 *
+	 * @return void
+	 */
+	public function test_refuses_symlink_escape() {
+		if ( 'Windows' === PHP_OS_FAMILY && ! function_exists( 'symlink' ) ) {
+			$this->markTestSkipped( 'Symlinks are not available.' );
+		}
+
+		$writer  = $this->writer( 'symlink' );
+		$outside = get_temp_dir() . 'aouwal-outside-' . wp_generate_password( 8, false, false );
+		$this->dirs[] = $outside;
+		wp_mkdir_p( $outside );
+		file_put_contents( $outside . '/target.html', 'keep' );
+
+		$link = $this->writer_dir . '/link';
+
+		// Windows requires Developer Mode or elevation for symlinks; skip when
+		// the host cannot create one instead of failing the suite.
+		if ( ! @symlink( $outside, $link ) ) {
+			$this->markTestSkipped( 'The host does not allow creating symlinks.' );
+		}
+
+		$this->assertFalse( $writer->write( 'link/evil.html', 'x' ) );
+		$this->assertFileDoesNotExist( $outside . '/evil.html' );
+
+		$file_link = $this->writer_dir . '/target.html';
+		$this->assertTrue( @symlink( $outside . '/target.html', $file_link ) );
+		$this->assertFalse( $writer->delete_local( 'target.html' ) );
+		$this->assertFileExists( $outside . '/target.html' );
+
+		@unlink( $file_link );
+		@unlink( $link );
 	}
 
 	/**

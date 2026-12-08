@@ -186,4 +186,102 @@ class AjaxGuardTest extends IntegrationTestCase {
 		$this->assertFalse( $data['success'] );
 		$this->assertNotNull( ( new \AOUWAL_Exporter() )->get_job( $id ) );
 	}
+
+	/**
+	 * Every registered AJAX action refuses a missing nonce.
+	 *
+	 * @return void
+	 */
+	public function test_every_ajax_action_requires_nonce() {
+		$actions = $this->registered_actions();
+		$this->assertNotEmpty( $actions );
+
+		wp_set_current_user( $this->user( 'administrator' ) );
+
+		foreach ( $actions as $action ) {
+			$_REQUEST = array();
+
+			list( $thrown, $output ) = $this->dispatch( $action );
+
+			$this->assertInstanceOf( WPDieException::class, $thrown, $action );
+			$this->assertSame( 403, $thrown->getCode(), $action );
+			$this->assertSame( '', $output, $action );
+		}
+	}
+
+	/**
+	 * Every registered AJAX action refuses a subscriber with a valid nonce.
+	 *
+	 * @return void
+	 */
+	public function test_every_ajax_action_requires_capability() {
+		$actions = $this->registered_actions();
+		$this->assertNotEmpty( $actions );
+
+		wp_set_current_user( $this->user( 'subscriber' ) );
+
+		foreach ( $actions as $action ) {
+			$_REQUEST = array( 'nonce' => wp_create_nonce( 'aouwal_ajax' ) );
+
+			list( $thrown, $output ) = $this->dispatch( $action );
+
+			$this->assertInstanceOf( WPDieException::class, $thrown, $action );
+			$data = json_decode( $output, true );
+			$this->assertIsArray( $data, $action . ': ' . $output );
+			$this->assertFalse( $data['success'], $action );
+			$this->assertArrayHasKey( 'message', $data['data'], $action );
+			$this->assertMatchesRegularExpression( '/permission/i', (string) $data['data']['message'], $action );
+		}
+	}
+
+	/**
+	 * Every REST route refuses a logged-out visitor and a subscriber.
+	 *
+	 * @return void
+	 */
+	public function test_rest_routes_require_capability() {
+		$server = rest_get_server();
+		$routes = $server->get_routes( \AOUWAL_REST_API::NS );
+
+		$this->assertNotEmpty( $routes );
+
+		$request = new \WP_REST_Request( 'GET', '/' . \AOUWAL_REST_API::NS . '/status' );
+		$checked = 0;
+
+		foreach ( $routes as $handlers ) {
+			foreach ( (array) $handlers as $handler ) {
+				if ( empty( $handler['permission_callback'] ) ) {
+					continue;
+				}
+				++$checked;
+
+				wp_set_current_user( 0 );
+				$this->assertFalse( (bool) call_user_func( $handler['permission_callback'], $request ) );
+
+				wp_set_current_user( $this->user( 'subscriber' ) );
+				$this->assertFalse( (bool) call_user_func( $handler['permission_callback'], $request ) );
+
+				wp_set_current_user( $this->user( 'administrator' ) );
+				$this->assertTrue( (bool) call_user_func( $handler['permission_callback'], $request ) );
+			}
+		}
+
+		$this->assertGreaterThan( 0, $checked );
+	}
+
+	/**
+	 * Registered plugin AJAX action suffixes.
+	 *
+	 * @return string[]
+	 */
+	protected function registered_actions() {
+		$actions = array();
+		foreach ( array_keys( (array) $GLOBALS['wp_filter'] ) as $hook ) {
+			if ( 0 === strpos( (string) $hook, 'wp_ajax_aouwal_' ) ) {
+				$actions[] = substr( (string) $hook, strlen( 'wp_ajax_' ) );
+			}
+		}
+		sort( $actions );
+		return $actions;
+	}
 }

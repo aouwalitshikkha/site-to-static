@@ -7,6 +7,7 @@
 
 namespace Aouwal\Tests\Integration;
 
+use AOUWAL_Exporter;
 use AOUWAL_Static_Server;
 
 /**
@@ -20,7 +21,8 @@ class StaticServerTest extends IntegrationTestCase {
 	 * @return void
 	 */
 	public function tear_down() {
-		unset( $_SERVER['HTTP_IF_NONE_MATCH'], $_SERVER['HTTP_IF_MODIFIED_SINCE'], $_SERVER['HTTP_ACCEPT_ENCODING'] );
+		unset( $_SERVER['HTTP_IF_NONE_MATCH'], $_SERVER['HTTP_IF_MODIFIED_SINCE'], $_SERVER['HTTP_ACCEPT_ENCODING'], $_SERVER['HTTP_X_AOUWAL_CRAWL'], $_SERVER['HTTP_RANGE'] );
+		$_GET = array();
 		parent::tear_down();
 	}
 
@@ -138,6 +140,95 @@ class StaticServerTest extends IntegrationTestCase {
 		$this->assertTrue( $this->static_call( 'is_generated_file', array( 'sitemap-12.xml' ) ) );
 		$this->assertTrue( $this->static_call( 'is_generated_file', array( '404.html' ) ) );
 		$this->assertFalse( $this->static_call( 'is_generated_file', array( 'random.txt' ) ) );
+	}
+
+	/**
+	 * Purging removes the served copy, keeps the ZIP and queues a refresh.
+	 *
+	 * @return void
+	 */
+	public function test_purge_cache() {
+		update_option( 'aouwal_settings', array( 'serve_static' => 1 ) );
+
+		$id  = str_repeat( 'f', 20 );
+		$job = $this->make_job( $id, AOUWAL_Exporter::PHASE_DONE );
+		file_put_contents( $job['zip_path'], 'zip' );
+
+		$this->assertTrue( AOUWAL_Static_Server::purge_cache() );
+		$this->assertFalse( is_dir( $job['output_dir'] ) );
+		$this->assertFileExists( $job['zip_path'] );
+		$this->assertNotFalse( wp_next_scheduled( 'aouwal_refresh_static' ) );
+
+		wp_clear_scheduled_hook( 'aouwal_refresh_static' );
+	}
+
+	/**
+	 * The bypass list leaves dynamic requests to WordPress.
+	 *
+	 * @return void
+	 */
+	public function test_bypass_list() {
+		$this->assertFalse( $this->static_call( 'should_bypass', array( 'index.html' ) ) );
+
+		$_GET = array( 's' => 'query' ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Test fixture for the cache gate.
+		$this->assertTrue( $this->static_call( 'should_bypass', array( 'index.html' ) ) );
+		$_GET = array();
+
+		$_SERVER['HTTP_X_AOUWAL_CRAWL'] = '1';
+		$this->assertTrue( $this->static_call( 'should_bypass', array( 'index.html' ) ) );
+		unset( $_SERVER['HTTP_X_AOUWAL_CRAWL'] );
+
+		$_SERVER['HTTP_RANGE'] = 'bytes=0-99';
+		$this->assertTrue( $this->static_call( 'should_bypass', array( 'index.html' ) ) );
+		unset( $_SERVER['HTTP_RANGE'] );
+
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'subscriber' ) ) );
+		$this->assertTrue( $this->static_call( 'should_bypass', array( 'index.html' ) ) );
+		wp_set_current_user( 0 );
+	}
+
+	/**
+	 * A 404 request bypasses the cache except for generated root files.
+	 *
+	 * @return void
+	 */
+	public function test_bypass_generated_file_on_404() {
+		$this->go_to( home_url( '/missing-page-' . wp_generate_password( 6, false, false ) . '/' ) );
+
+		// go_to() parses the request but template loading sets the 404 flag.
+		$GLOBALS['wp_query']->set_404();
+
+		$this->assertTrue( is_404() );
+		$this->assertTrue( $this->static_call( 'should_bypass', array( 'about/index.html' ) ) );
+		$this->assertFalse( $this->static_call( 'should_bypass', array( 'robots.txt' ) ) );
+		$this->assertFalse( $this->static_call( 'should_bypass', array( 'sitemap-2.xml' ) ) );
+
+		$this->go_to( home_url( '/' ) );
+	}
+
+	/**
+	 * The refresh event is created once and only when static mode is on.
+	 *
+	 * @return void
+	 */
+	public function test_schedule_refresh() {
+		wp_clear_scheduled_hook( 'aouwal_refresh_static' );
+
+		update_option( 'aouwal_settings', array( 'serve_static' => 0 ) );
+		AOUWAL_Static_Server::schedule_refresh();
+		$this->assertFalse( wp_next_scheduled( 'aouwal_refresh_static' ) );
+
+		update_option( 'aouwal_settings', array( 'serve_static' => 1 ) );
+		AOUWAL_Static_Server::schedule_refresh();
+
+		$first = wp_next_scheduled( 'aouwal_refresh_static' );
+		$this->assertNotFalse( $first );
+		$this->assertLessThanOrEqual( time() + 10, $first );
+
+		AOUWAL_Static_Server::schedule_refresh();
+		$this->assertSame( $first, wp_next_scheduled( 'aouwal_refresh_static' ) );
+
+		wp_clear_scheduled_hook( 'aouwal_refresh_static' );
 	}
 
 	/**
