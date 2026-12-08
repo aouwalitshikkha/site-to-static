@@ -1,16 +1,69 @@
 # QA and regression testing
 
-This directory tracks the test strategy, the function inventory and the coverage decisions for the plugin. The suite is complete; `release-report.md` records the final matrix, totals and gaps.
+This directory tracks the test strategy, the function inventory and the coverage decisions for the plugin. Automated checks run on every pull request through one workflow, `.github/workflows/qa.yml`. The detailed matrix, totals and remaining gaps live in `release-report.md`.
+
+## Pull request gate
+
+`.github/workflows/qa.yml` is the only workflow that runs for a pull request. It runs every QA job and ends with a single `QA gate` job that fails unless all of them succeed:
+
+| Job | What it checks |
+|---|---|
+| `lint` | `php -l` on PHP 7.4, 8.2 and 8.4 |
+| `phpcs` | WordPress and WordPress-Extra coding standards |
+| `plugin-check` | WordPress.org Plugin Check |
+| `unit` | PHPUnit unit suite on PHP 7.4, 8.0, 8.2 and 8.4 |
+| `integration` | WordPress integration suite on WordPress 6.0/latest and PHP 7.4/8.2/8.4 (6.0 + 8.4 excluded) with MySQL 8 |
+| `javascript` | ESLint and Jest on Node 20 |
+| `qa-gate` | Aggregates the jobs above; this is the only required status check |
+
+The workflow also runs on `push` and `merge_group`, so the same gate covers direct pushes and the merge queue.
+
+`stress-tests.yml` is separate: it runs the synthetic large-site export weekly and on demand, not on pull requests.
+
+### Enabling the required check
+
+A workflow cannot protect a branch by itself. A maintainer with admin rights must enable the rule once in the repository settings:
+
+1. Open **Settings > Rules > Rulesets** (or **Settings > Branches** for classic protection) and create a rule targeting `main`.
+2. Enable **Require status checks to pass before merging**.
+3. Add exactly one status check: **`QA gate`**. Every other job is already enforced by it, so do not add the individual jobs as well.
+4. Keep **Require branches to be up to date before merging** on if the project uses a merge queue or wants the PR rebased on `main`.
+5. Save the rule. The gate can now block a merge even for users with write access.
+
+The same rule can be applied to `release/**` and `fix/**` when those branches are expected to merge into `main`.
+
+With the GitHub CLI, the classic protection rule can be created (or updated) from a repository admin account. Save this as `protection.json`:
+
+```json
+{
+  "required_status_checks": {
+    "strict": true,
+    "contexts": ["QA gate"]
+  },
+  "enforce_admins": false,
+  "required_pull_request_reviews": null,
+  "restrictions": null
+}
+```
+
+```bash
+gh api --method PUT repos/aouwalitshikkha/site-to-static/branches/main/protection \
+  --input protection.json
+```
+
+Prefer the ruleset UI when the repository already uses rulesets; do not duplicate the same rule in both places. If the API call returns `404`, the account is not a repository admin or the repository has migrated that setting to rulesets.
 
 ## Test levels
 
 | Level | Location | Needs WordPress | Runs in CI |
 |---|---|---|---|
 | Unit | `tests/unit` | No, WordPress functions are stubbed with Brain Monkey | Yes, PHP 7.4, 8.0, 8.2 and 8.4 |
-| WordPress integration | `tests/integration` | Yes, official test library and MySQL | Yes, PHP 7.4/8.2 with WordPress 6.0/latest |
-| End-to-end export | `tests/e2e` (planned) | Yes, disposable site and loopback HTTP | Planned |
-| Security regression | Phase 1 tests, unit and integration | Mixed | Planned |
-| Large-site stress | Scheduled workflow (#108) | Yes | Planned |
+| WordPress integration | `tests/integration` | Yes, official test library and MySQL | Yes, PHP 7.4/8.2/8.4 with WordPress 6.0/latest |
+| JavaScript | `tests/js` | No, jsdom and a mocked jQuery | Yes, Node 20 |
+| Large-site stress | `tests/stress` | Yes | Weekly and on demand (`stress-tests.yml`), not on pull requests |
+| End-to-end browser and real deploy | Manual | Yes | No, listed in the release report checklist |
+
+Security behavior is asserted inside the unit and integration suites: address policy, outbound URL validation, path traversal, symlink containment, AJAX/REST authorization and secret redaction.
 
 ## Running
 
@@ -28,7 +81,15 @@ bash bin/install-wp-tests.sh wordpress_test root '' 127.0.0.1 latest true
 WP_TESTS_DIR=/tmp/wordpress-tests-lib composer test:integration
 ```
 
-On Windows, run the installer from Git Bash, point `ABSPATH` in `wp-tests-config.php` at a Windows path, and set `WP_TESTS_DIR` to the same path before running PHPUnit.
+On Windows, run the installer from Git Bash, point `ABSPATH` in `wp-tests-config.php` at a Windows path, and set `WP_TESTS_DIR` to the same path before running PHPUnit. Two symlink tests skip on hosts that cannot create symlinks; they run on the Ubuntu CI runners.
+
+JavaScript checks need Node 20:
+
+```bash
+npm ci
+npx eslint admin/assets tests/js --max-warnings=0
+npx jest
+```
 
 ## Function inventory
 
@@ -48,32 +109,29 @@ Status values:
 - `manual`: documented manual verification only.
 - `not tested`: no test decision yet.
 
+A `not tested` function is not necessarily unexercised: the inventory only marks a function when a test names it. Many entries are internals reached through covered flows, getters, constructors and render helpers. New coverage work should start with the destructive and security-sensitive paths named in `release-report.md`, not with the raw count.
+
 ## Current baseline
 
-The first unit slice covers:
+Totals at the latest QA commit: 65 unit tests, 183 WordPress integration tests and 7 JavaScript tests. The inventory reports 161 covered, 0 partial and 549 not tested of 710 functions and methods.
 
-- the outbound address policy, including IPv4-mapped IPv6, cloud metadata addresses and reserved ranges;
-- `Retry-After` delta-seconds and HTTP-date parsing, including junk values that `strtotime()` would accept;
-- crawl origin normalization;
-- Generic REST endpoint validation for schemes, credentials and loopback hosts;
-- the HTML minifier's protected blocks, comment policy and whitespace handling;
-- the shared Pagefind bootstrap script.
+The suites cover, among other areas:
 
-The first integration slice covers:
+- activation, both custom tables, schema upgrade and cron cleanup;
+- export lock, pause/resume/cancel, retry, restore, promote and delete-all;
+- discovery tasks, chunk parity, pagination and every URL rule type;
+- crawler retries, size cap, conditional GET and the SSRF guard;
+- writer paths, symlinks, gzip sidecars and the uploads rewrite;
+- HTML rewriting, comment/feed/API stripping and the minifier;
+- sitemap splitting, generated root files, `llms.txt` and 404 handling;
+- Static mode ETags, gzip variants, TTL, purge and the bypass list;
+- Pagefind, redirects, custom headers, `.htaccess` and nginx rules;
+- REST, webhooks, GitHub, Cloudflare Pages and Netlify deployments;
+- every AJAX action and REST route for nonce and capability;
+- settings sanitization, diagnostics, secrets and publication history;
+- the full start, batch and finalize pipeline in both full and changed mode.
 
-- activation, both custom tables, the schema version and cron cleanup on deactivation;
-- lock acquire, heartbeat, stale takeover and cross-job refusal;
-- pause, resume, cancel and active-job deletion refusal;
-- writer permalink mapping, relative links and gzip sidecars;
-- export state rows, `get_many`, deletion and the baseline option;
-- crawler retries, a redirect to a metadata address and the direct guard;
-- writer and static request traversal boundaries;
-- AJAX nonce and capability guards for status, start and delete-export;
-- ZIP manifest, chunked packaging, verification and one-shot packing;
-- HTML relative links, script protection, void elements, comment stripping and feed/API link removal;
-- export state signature invalidation and the schema upgrade path.
-
-Totals: 65 unit tests, 183 integration tests and 7 JS tests. The inventory reports 161 covered, 0 partial, and 549 not tested.
+`release-report.md` records the environment matrix, the findings fixed during QA, the known limitations and the manual checks required before a release.
 
 ## Rules
 
@@ -81,5 +139,3 @@ Totals: 65 unit tests, 183 integration tests and 7 JS tests. The inventory repor
 - Failure paths are required: `WP_Error`, false and null returns, timeouts, HTTP 4xx/5xx, missing files, denied permissions and exhausted retries.
 - Static-analysis suppressions need a reason. New findings are not silenced to make CI green.
 - Fixtures are deterministic and cleaned up after each run.
-
-

@@ -24,6 +24,18 @@ Template and current state for the QA branch. Copy this file into the release no
 | JavaScript | Node 20; ESLint 9; Jest + jsdom | Run in CI |
 | Browser | Chrome on `localhost/w` | Manual checks recorded below |
 | Deployments | Mocked HTTP for REST, webhooks, GitHub, Cloudflare Pages and Netlify | Provider flows run against mock endpoints, not live accounts |
+| Pull request gate | `.github/workflows/qa.yml` | One `QA gate` status check aggregates lint, PHPCS, Plugin Check, unit, integration and JavaScript |
+
+## Pull request gate
+
+All CI jobs live in one workflow so the repository needs exactly one required status check:
+
+- Workflow: `.github/workflows/qa.yml`.
+- Required check name: **`QA gate`**.
+- The gate fails when any of `lint`, `phpcs`, `plugin-check`, `unit`, `integration` or `javascript` is not successful.
+- The workflow also runs on `push` and `merge_group`; the weekly stress workflow stays separate.
+
+Branch protection is a repository setting and cannot be committed. A maintainer must create a ruleset or branch protection rule for `main`, enable required status checks, and add only `QA gate`. The exact steps are in `docs/qa/README.md`.
 
 ## Automated tests
 
