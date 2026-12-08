@@ -25,3 +25,4 @@ $plugin = dirname( __DIR__ );
 require_once $plugin . '/includes/class-network.php';
 require_once $plugin . '/includes/class-minifier.php';
 require_once $plugin . '/includes/class-pagefind.php';
+require_once $plugin . '/includes/class-rest-target.php';

@@ -15,6 +15,30 @@
 		"status": "covered (indirect)",
 		"tests": "NetworkIpTest loopback cases"
 	},
+	"includes/class-network.php:AOUWAL_Network::retry_after_seconds": {
+		"status": "covered",
+		"tests": "RetryAfterTest"
+	},
+	"includes/class-network.php:AOUWAL_Network::is_retry_after": {
+		"status": "covered",
+		"tests": "RetryAfterTest"
+	},
+	"includes/class-network.php:AOUWAL_Network::retry_after_timestamp": {
+		"status": "covered (indirect)",
+		"tests": "RetryAfterTest"
+	},
+	"includes/class-network.php:AOUWAL_Network::sanitize_origin": {
+		"status": "covered",
+		"tests": "OriginSanitizeTest"
+	},
+	"includes/class-rest-target.php:AOUWAL_REST_Target::url_allowed": {
+		"status": "covered",
+		"tests": "RestUrlTest"
+	},
+	"includes/class-rest-target.php:AOUWAL_REST_Target::url_target": {
+		"status": "covered (indirect)",
+		"tests": "RestUrlTest"
+	},
 	"includes/class-minifier.php:AOUWAL_Minifier::html": {
 		"status": "covered",
 		"tests": "MinifierTest"

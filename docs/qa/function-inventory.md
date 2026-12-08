@@ -8,12 +8,12 @@ Status values: `covered` (automated test asserts the behavior), `partial` (some 
 
 | Metric | Count |
 |---|---|
-| Functions and methods | 708 |
-| Covered | 6 |
+| Functions and methods | 709 |
+| Covered | 10 |
 | Partial | 0 |
 | Manual only | 0 |
-| Not tested | 702 |
-| Critical | 265 |
+| Not tested | 699 |
+| Critical | 266 |
 | High | 157 |
 | Medium | 91 |
 | Low | 195 |
@@ -565,32 +565,33 @@ Status values: `covered` (automated test asserts the behavior), `partial` (some 
 | `AOUWAL_Network::value` | 57 | protected static | critical | not tested |  |
 | `AOUWAL_Network::timeout` | 72 | public static | critical | not tested |  |
 | `AOUWAL_Network::delay_ms` | 81 | public static | critical | not tested |  |
-| `AOUWAL_Network::retry_after_seconds` | 94 | public static | critical | not tested |  |
-| `AOUWAL_Network::is_retry_after` | 119 | public static | critical | not tested |  |
-| `AOUWAL_Network::origin` | 135 | public static | critical | not tested |  |
-| `AOUWAL_Network::sanitize_origin` | 145 | public static | critical | not tested |  |
-| `AOUWAL_Network::origin_host` | 186 | public static | critical | not tested |  |
-| `AOUWAL_Network::tls_mode` | 202 | public static | critical | not tested |  |
-| `AOUWAL_Network::ca_file` | 212 | public static | critical | not tested |  |
-| `AOUWAL_Network::verify_tls` | 232 | public static | critical | not tested |  |
-| `AOUWAL_Network::username` | 245 | public static | critical | not tested |  |
-| `AOUWAL_Network::has_password` | 258 | public static | critical | not tested |  |
-| `AOUWAL_Network::has_credentials` | 270 | public static | critical | not tested |  |
-| `AOUWAL_Network::credentials` | 279 | public static | critical | not tested |  |
-| `AOUWAL_Network::encrypt` | 309 | public static | critical | not tested |  |
-| `AOUWAL_Network::decrypt` | 353 | public static | critical | not tested |  |
-| `AOUWAL_Network::resolve_ip` | 399 | public static | critical | not tested |  |
-| `AOUWAL_Network::resolve_ips` | 410 | public static | critical | not tested |  |
-| `AOUWAL_Network::is_allowed_ip` | 454 | public static | critical | covered | NetworkIpTest::test_is_allowed_ip |
-| `AOUWAL_Network::normalize_ip` | 491 | protected static | critical | covered (indirect) | NetworkIpTest mapped-address cases |
-| `AOUWAL_Network::is_loopback_ip` | 518 | protected static | critical | covered (indirect) | NetworkIpTest loopback cases |
-| `AOUWAL_Network::is_metadata_ip` | 536 | protected static | critical | covered (indirect) | NetworkIpTest metadata cases |
-| `AOUWAL_Network::selected_transport` | 565 | public static | critical | not tested |  |
-| `AOUWAL_Network::transport_can_pin` | 602 | public static | critical | not tested |  |
-| `AOUWAL_Network::resolve_target` | 617 | public static | critical | not tested |  |
-| `AOUWAL_Network::is_loopback_target` | 655 | public static | critical | not tested |  |
-| `AOUWAL_Network::pin_curl` | 678 | public static | critical | not tested |  |
-| `AOUWAL_Network::key` | 713 | protected static | critical | not tested |  |
+| `AOUWAL_Network::retry_after_seconds` | 94 | public static | critical | covered | RetryAfterTest |
+| `AOUWAL_Network::is_retry_after` | 119 | public static | critical | covered | RetryAfterTest |
+| `AOUWAL_Network::retry_after_timestamp` | 140 | protected static | critical | covered (indirect) | RetryAfterTest |
+| `AOUWAL_Network::origin` | 154 | public static | critical | not tested |  |
+| `AOUWAL_Network::sanitize_origin` | 164 | public static | critical | covered | OriginSanitizeTest |
+| `AOUWAL_Network::origin_host` | 205 | public static | critical | not tested |  |
+| `AOUWAL_Network::tls_mode` | 221 | public static | critical | not tested |  |
+| `AOUWAL_Network::ca_file` | 231 | public static | critical | not tested |  |
+| `AOUWAL_Network::verify_tls` | 251 | public static | critical | not tested |  |
+| `AOUWAL_Network::username` | 264 | public static | critical | not tested |  |
+| `AOUWAL_Network::has_password` | 277 | public static | critical | not tested |  |
+| `AOUWAL_Network::has_credentials` | 289 | public static | critical | not tested |  |
+| `AOUWAL_Network::credentials` | 298 | public static | critical | not tested |  |
+| `AOUWAL_Network::encrypt` | 328 | public static | critical | not tested |  |
+| `AOUWAL_Network::decrypt` | 372 | public static | critical | not tested |  |
+| `AOUWAL_Network::resolve_ip` | 418 | public static | critical | not tested |  |
+| `AOUWAL_Network::resolve_ips` | 429 | public static | critical | not tested |  |
+| `AOUWAL_Network::is_allowed_ip` | 473 | public static | critical | covered | NetworkIpTest::test_is_allowed_ip |
+| `AOUWAL_Network::normalize_ip` | 510 | protected static | critical | covered (indirect) | NetworkIpTest mapped-address cases |
+| `AOUWAL_Network::is_loopback_ip` | 537 | protected static | critical | covered (indirect) | NetworkIpTest loopback cases |
+| `AOUWAL_Network::is_metadata_ip` | 555 | protected static | critical | covered (indirect) | NetworkIpTest metadata cases |
+| `AOUWAL_Network::selected_transport` | 584 | public static | critical | not tested |  |
+| `AOUWAL_Network::transport_can_pin` | 621 | public static | critical | not tested |  |
+| `AOUWAL_Network::resolve_target` | 636 | public static | critical | not tested |  |
+| `AOUWAL_Network::is_loopback_target` | 674 | public static | critical | not tested |  |
+| `AOUWAL_Network::pin_curl` | 697 | public static | critical | not tested |  |
+| `AOUWAL_Network::key` | 732 | protected static | critical | not tested |  |
 
 ### includes/class-pagefind.php
 

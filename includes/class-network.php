@@ -101,7 +101,7 @@ class AOUWAL_Network {
 			return max( 0, (int) $value );
 		}
 
-		$timestamp = strtotime( $value );
+		$timestamp = self::retry_after_timestamp( $value );
 		if ( false === $timestamp ) {
 			return 0;
 		}
@@ -123,7 +123,26 @@ class AOUWAL_Network {
 			return false;
 		}
 
-		return ctype_digit( $value ) || false !== strtotime( $value );
+		return ctype_digit( $value ) || false !== self::retry_after_timestamp( $value );
+	}
+
+	/**
+	 * Parse an HTTP-date Retry-After value.
+	 *
+	 * PHP's strtotime() accepts fragments such as "-5" and "1.5" as relative
+	 * dates, which would turn a junk header into a multi-hour wait. HTTP-dates
+	 * always contain a comma (IMF-fixdate, RFC 850) or a four-digit year
+	 * (asctime), so require one of those before parsing.
+	 *
+	 * @param string $value Header value.
+	 * @return int|false Timestamp, or false when it is not an HTTP-date.
+	 */
+	protected static function retry_after_timestamp( $value ) {
+		if ( ! preg_match( '/,|\b\d{4}\b/', $value ) ) {
+			return false;
+		}
+
+		return strtotime( $value );
 	}
 
 	/**

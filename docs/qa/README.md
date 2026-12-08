@@ -44,6 +44,9 @@ Status values:
 The first unit slice covers:
 
 - the outbound address policy, including IPv4-mapped IPv6, cloud metadata addresses and reserved ranges;
+- `Retry-After` delta-seconds and HTTP-date parsing, including junk values that `strtotime()` would accept;
+- crawl origin normalization;
+- Generic REST endpoint validation for schemes, credentials and loopback hosts;
 - the HTML minifier's protected blocks, comment policy and whitespace handling;
 - the shared Pagefind bootstrap script.
 

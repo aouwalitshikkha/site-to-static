@@ -14,7 +14,7 @@ The order follows the issue's risk order. Each task is complete only when its te
 ## Phase 1: security boundaries
 
 - [x] **1.1 Address policy.** Tests for IPv4, IPv6, mapped IPv6, metadata, Alibaba, AWS IPv6, loopback, private opt-in, reserved and malformed input.
-- [ ] **1.2 Outbound targets.** Tests for webhook/REST URL validation, redirect chains to private hosts, transport pinning refusal and non-loopback pin requirements.
+- [ ] **1.2 Outbound targets.** Tests for webhook/REST URL validation, redirect chains to private hosts, transport pinning refusal and non-loopback pin requirements. (URL validation unit tests are in place; redirect chains and pinning need the WordPress integration harness.)
 - [ ] **1.3 Filesystem boundaries.** Tests for `..`, encoded traversal, symlinks, NUL, backslashes and realpath containment in the writer, static server and ZIP.
 - [ ] **1.4 AJAX and REST auth.** Integration tests for nonce, capability and permission callbacks on every AJAX action and REST route.
 
@@ -70,7 +70,8 @@ The order follows the issue's risk order. Each task is complete only when its te
 ## Findings raised by the tests
 
 - [x] Reserved ranges (`0.0.0.0/8`, `240.0.0.0/4`, documentation blocks) were allowed when the private-host option was on. `is_allowed_ip()` now refuses them; add the changelog entry during 2.4.0 release prep.
+- [x] `Retry-After` values such as `-5` and `1.5` were accepted by `strtotime()` as relative dates, producing waits of hours. `retry_after_seconds()` and `is_retry_after()` now require an HTTP-date shape (comma or four-digit year) before parsing. Add the changelog entry during 2.4.0 release prep.
 
 ## Progress log
 
-- 2026-12-08: Phase 0 complete. Inventory generated (708 entries, 59 KB), PHPUnit 9 + Brain Monkey harness added, unit CI workflow added, QA strategy written. Phase 1.1 and 2.3 tests added (28 tests, 37 assertions). The inventory reports 6 covered and 702 not tested; critical functions are next.
+- 2026-12-08: Phase 0 complete. Inventory generated (709 entries, 59 KB), PHPUnit 9 + Brain Monkey harness added, unit CI workflow added, QA strategy written. Phase 1.1, 1.2 unit URL validation and 2.3 tests added (62 tests, 86 assertions). The inventory reports 10 covered and 699 not tested; the WordPress integration harness and the remaining critical functions are next.
