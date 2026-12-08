@@ -75,9 +75,17 @@ class OutboundTargetsTest extends IntegrationTestCase {
 	/**
 	 * Force WordPress to pick the streams transport.
 	 *
+	 * The filter is deprecated from WordPress 6.4, so the expected deprecation
+	 * is registered only there; on older versions it is a normal filter and no
+	 * notice is raised.
+	 *
 	 * @return void
 	 */
 	protected function force_streams() {
+		if ( version_compare( (string) get_bloginfo( 'version' ), '6.4', '>=' ) ) {
+			$this->setExpectedDeprecated( 'http_api_transports' );
+		}
+
 		add_filter(
 			'http_api_transports',
 			static function () {
@@ -142,7 +150,6 @@ class OutboundTargetsTest extends IntegrationTestCase {
 	 * @return void
 	 */
 	public function test_rest_refuses_unpinnable_transport() {
-		$this->setExpectedDeprecated( 'http_api_transports' );
 		$this->force_streams();
 
 		update_option(
@@ -185,7 +192,6 @@ class OutboundTargetsTest extends IntegrationTestCase {
 	 * @return void
 	 */
 	public function test_webhook_refuses_unpinnable_transport() {
-		$this->setExpectedDeprecated( 'http_api_transports' );
 		$this->force_streams();
 
 		update_option(
