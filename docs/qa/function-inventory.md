@@ -9,14 +9,14 @@ Status values: `covered` (automated test asserts the behavior), `partial` (some 
 | Metric | Count |
 |---|---|
 | Functions and methods | 709 |
-| Covered | 42 |
+| Covered | 62 |
 | Partial | 0 |
 | Manual only | 0 |
-| Not tested | 667 |
-| Critical | 266 |
-| High | 157 |
-| Medium | 91 |
-| Low | 195 |
+| Not tested | 647 |
+| Critical | 386 |
+| High | 195 |
+| Medium | 103 |
+| Low | 25 |
 
 ## Entries
 
@@ -349,18 +349,18 @@ Status values: `covered` (automated test asserts the behavior), `partial` (some 
 | `AOUWAL_Export_Inspector::audit_json` | 587 | public static | medium | not tested |  |
 | `AOUWAL_Export_Inspector::audit_csv` | 597 | public static | medium | not tested |  |
 | `AOUWAL_Export_Inspector::report_rows` | 618 | public static | medium | not tested |  |
-| `report_csv` | 640 | public static | low | not tested |  |
-| `report_json` | 662 | public static | low | not tested |  |
-| `page_list` | 682 | public static | low | not tested |  |
-| `page_paths` | 719 | public static | low | not tested |  |
-| `content_type` | 729 | public static | low | not tested |  |
-| `preview_url` | 773 | public static | low | not tested |  |
-| `rewrite_html` | 797 | public static | low | not tested |  |
-| `preview_attribute` | 861 | protected static | low | not tested |  |
-| `rewrite_css` | 885 | public static | low | not tested |  |
-| `preview_file` | 919 | public static | low | not tested |  |
-| `read_file` | 950 | protected static | low | not tested |  |
-| `resolve` | 966 | protected static | low | not tested |  |
+| `AOUWAL_Export_Inspector::report_csv` | 640 | public static | medium | not tested |  |
+| `AOUWAL_Export_Inspector::report_json` | 662 | public static | medium | not tested |  |
+| `AOUWAL_Export_Inspector::page_list` | 682 | public static | medium | not tested |  |
+| `AOUWAL_Export_Inspector::page_paths` | 719 | public static | medium | not tested |  |
+| `AOUWAL_Export_Inspector::content_type` | 729 | public static | medium | not tested |  |
+| `AOUWAL_Export_Inspector::preview_url` | 773 | public static | medium | not tested |  |
+| `AOUWAL_Export_Inspector::rewrite_html` | 797 | public static | medium | not tested |  |
+| `AOUWAL_Export_Inspector::preview_attribute` | 861 | protected static | medium | not tested |  |
+| `AOUWAL_Export_Inspector::rewrite_css` | 885 | public static | medium | not tested |  |
+| `AOUWAL_Export_Inspector::preview_file` | 919 | public static | medium | not tested |  |
+| `AOUWAL_Export_Inspector::read_file` | 950 | protected static | medium | not tested |  |
+| `AOUWAL_Export_Inspector::resolve` | 966 | protected static | medium | not tested |  |
 
 ### includes/class-export-state.php
 
@@ -369,18 +369,18 @@ Status values: `covered` (automated test asserts the behavior), `partial` (some 
 | `AOUWAL_Export_State::table` | 32 | public static | critical | not tested |  |
 | `AOUWAL_Export_State::hash` | 47 | public static | critical | not tested |  |
 | `AOUWAL_Export_State::get` | 58 | public static | critical | covered | ExportStateTest::test_save_get_list_delete |
-| `get_many` | 78 | public static | low | not tested |  |
-| `save` | 120 | public static | low | not tested |  |
-| `rows_for_job` | 150 | public static | low | not tested |  |
-| `delete` | 169 | public static | low | not tested |  |
-| `adopt` | 195 | public static | low | not tested |  |
-| `signature` | 220 | public static | low | not tested |  |
-| `template_hash` | 329 | protected static | low | not tested |  |
-| `menu_snapshot` | 341 | protected static | low | not tested |  |
-| `widget_snapshot` | 369 | protected static | low | not tested |  |
-| `baseline` | 391 | public static | low | not tested |  |
-| `set_baseline` | 413 | public static | low | not tested |  |
-| `clear_baseline` | 431 | public static | low | not tested |  |
+| `AOUWAL_Export_State::get_many` | 78 | public static | critical | covered | ExportStateTest::test_save_get_list_delete |
+| `AOUWAL_Export_State::save` | 120 | public static | critical | covered | ExportStateTest::test_save_get_list_delete |
+| `AOUWAL_Export_State::rows_for_job` | 150 | public static | critical | covered | ExportStateTest::test_save_get_list_delete |
+| `AOUWAL_Export_State::delete` | 169 | public static | critical | covered | ExportStateTest::test_save_get_list_delete |
+| `AOUWAL_Export_State::adopt` | 195 | public static | critical | not tested |  |
+| `AOUWAL_Export_State::signature` | 220 | public static | critical | covered | ExportStateTest signature cases |
+| `AOUWAL_Export_State::template_hash` | 329 | protected static | critical | not tested |  |
+| `AOUWAL_Export_State::menu_snapshot` | 341 | protected static | critical | not tested |  |
+| `AOUWAL_Export_State::widget_snapshot` | 369 | protected static | critical | not tested |  |
+| `AOUWAL_Export_State::baseline` | 391 | public static | critical | covered | ExportStateTest::test_baseline_round_trip |
+| `AOUWAL_Export_State::set_baseline` | 413 | public static | critical | covered | ExportStateTest::test_baseline_round_trip |
+| `AOUWAL_Export_State::clear_baseline` | 431 | public static | critical | covered | ExportStateTest::test_baseline_round_trip |
 
 ### includes/class-exporter.php
 
@@ -396,100 +396,100 @@ Status values: `covered` (automated test asserts the behavior), `partial` (some 
 | `AOUWAL_Exporter::forget_lock_cache` | 248 | protected | critical | not tested |  |
 | `AOUWAL_Exporter::lock_info` | 259 | public | critical | covered (indirect) | LockTest |
 | `AOUWAL_Exporter::update_lock_if` | 292 | protected | critical | not tested |  |
-| `delete_lock_if` | 324 | protected | low | not tested |  |
-| `create_lock` | 359 | protected | low | not tested |  |
-| `acquire_lock` | 387 | protected | low | not tested |  |
-| `lock_error` | 436 | protected | low | not tested |  |
-| `process_id` | 456 | protected | low | not tested |  |
-| `heartbeat_lock` | 470 | protected | low | not tested |  |
-| `ensure_lock` | 497 | protected | low | not tested |  |
-| `release_lock` | 515 | public | low | not tested |  |
-| `start` | 554 | public | low | not tested |  |
-| `process_discovery_batch` | 680 | protected | low | not tested |  |
-| `merge_rule_stats` | 781 | protected | low | not tested |  |
-| `queue_baseline_assets` | 810 | protected | low | not tested |  |
-| `errored_assets` | 833 | protected | low | not tested |  |
-| `process_batch` | 855 | public | low | not tested |  |
-| `finalize` | 1016 | public | low | not tested |  |
-| `finalize_state` | 1179 | protected | low | not tested |  |
-| `finalize_step` | 1202 | protected | low | not tested |  |
-| `next_finalize_stage` | 1248 | protected | low | not tested |  |
-| `finalize_extras_stage` | 1264 | protected | low | not tested |  |
-| `build_search_index` | 1408 | protected | low | not tested |  |
-| `search_page_data` | 1548 | protected | low | not tested |  |
-| `finalize_zip` | 1622 | protected | low | not tested |  |
-| `apply_image_rewrites` | 1718 | protected | low | not tested |  |
-| `restore_failed_external_assets` | 1789 | protected | low | not tested |  |
-| `finalize_post` | 1866 | protected | low | not tested |  |
-| `merge_writer_stats` | 2055 | protected | low | not tested |  |
-| `merge_image_stats` | 2086 | protected | low | not tested |  |
-| `counts` | 2133 | public | low | not tested |  |
-| `empty_counts` | 2158 | protected | low | not tested |  |
-| `cancel` | 2189 | public | low | not tested |  |
-| `promote` | 2254 | public | low | not tested |  |
-| `copy_queue_rows` | 2373 | protected | low | not tested |  |
-| `staging_noindex_html` | 2397 | protected | low | not tested |  |
-| `rewrite_public_url` | 2420 | protected | low | not tested |  |
-| `refresh_gzip_sidecars` | 2460 | protected | low | not tested |  |
-| `strip_staging_noindex` | 2497 | protected | low | not tested |  |
-| `delete_job` | 2529 | public | low | not tested |  |
-| `delete_all_except_active` | 2599 | public | low | not tested |  |
-| `pause` | 2642 | public | low | not tested |  |
-| `resume` | 2690 | public | low | not tested |  |
-| `retry_failed` | 2748 | public | low | not tested |  |
-| `health` | 2803 | public | low | not tested |  |
-| `failure_reason` | 2859 | protected | low | not tested |  |
-| `status` | 2881 | public | low | not tested |  |
-| `is_stale` | 2999 | protected | low | not tested |  |
-| `cleanup_output` | 3033 | protected | low | not tested |  |
-| `is_inside_storage` | 3074 | protected | low | not tested |  |
-| `cleanup_orphans` | 3099 | protected | low | not tested |  |
-| `delete_queue` | 3143 | protected | low | not tested |  |
-| `last_processed_url` | 3157 | protected | low | not tested |  |
-| `process_page_item` | 3199 | protected | low | not tested |  |
-| `save_state` | 3274 | protected | low | not tested |  |
-| `header_value` | 3298 | protected | low | not tested |  |
-| `write_failure` | 3320 | protected | low | not tested |  |
-| `process_asset_item` | 3335 | protected | low | not tested |  |
-| `insert_items` | 3392 | protected | low | not tested |  |
-| `flush_insert` | 3434 | protected | low | not tested |  |
-| `mark` | 3452 | protected | low | not tested |  |
-| `save_job` | 3483 | protected | low | not tested |  |
-| `save_job_safe` | 3559 | protected | low | not tested |  |
-| `forget_jobs_cache` | 3592 | protected | low | not tested |  |
-| `stopped_result` | 3603 | protected | low | not tested |  |
-| `record_deploy` | 3636 | public | low | not tested |  |
-| `record_verify` | 3672 | public | low | not tested |  |
-| `record_audit` | 3690 | public | low | not tested |  |
-| `get_job` | 3707 | public | low | not tested |  |
-| `active_job` | 3717 | public static | low | not tested |  |
-| `restore` | 3752 | public static | low | not tested |  |
-| `clear_active` | 3783 | public static | low | not tested |  |
-| `latest_done_job` | 3797 | public static | low | not tested |  |
-| `prune_old_jobs` | 3831 | protected | low | not tested |  |
-| `is_non_html` | 3920 | protected | low | not tested |  |
-| `rewrite_absolute_urls` | 3947 | protected | low | not tested |  |
-| `inject_xml_comment` | 3963 | protected | low | not tested |  |
-| `build_404` | 3989 | protected | low | not tested |  |
-| `fallback_404_html` | 4040 | protected | low | not tested |  |
-| `add_404_noindex` | 4095 | protected | low | not tested |  |
-| `add_404_base` | 4118 | protected | low | not tested |  |
-| `page_fingerprint` | 4157 | protected | low | not tested |  |
-| `download_recursive` | 4170 | protected | low | not tested |  |
-| `write_sitemap` | 4209 | protected | low | not tested |  |
-| `sitemap_entry` | 4362 | protected | low | not tested |  |
-| `sitemap_url_xml` | 4397 | protected | low | not tested |  |
-| `sitemap_urlset` | 4411 | protected | low | not tested |  |
-| `sitemap_lastmod` | 4429 | protected | low | not tested |  |
-| `delete_sitemap_children` | 4444 | protected | low | not tested |  |
-| `sitemap_newest` | 4467 | protected | low | not tested |  |
-| `fingerprint_date` | 4493 | protected | low | not tested |  |
-| `sitemap_date` | 4512 | protected | low | not tested |  |
-| `build_robots` | 4531 | protected | low | not tested |  |
-| `build_llms` | 4557 | protected | low | not tested |  |
-| `llms_url_key` | 4736 | protected | low | not tested |  |
-| `build_redirects` | 4759 | protected | low | not tested |  |
-| `build_headers` | 4797 | protected | low | not tested |  |
+| `AOUWAL_Exporter::delete_lock_if` | 324 | protected | critical | not tested |  |
+| `AOUWAL_Exporter::create_lock` | 359 | protected | critical | covered | LockTest::test_create_lock_is_first_writer_wins |
+| `AOUWAL_Exporter::acquire_lock` | 387 | protected | critical | covered | LockTest |
+| `AOUWAL_Exporter::lock_error` | 436 | protected | critical | not tested |  |
+| `AOUWAL_Exporter::process_id` | 456 | protected | critical | not tested |  |
+| `AOUWAL_Exporter::heartbeat_lock` | 470 | protected | critical | covered | LockTest::test_heartbeat_refreshes_time |
+| `AOUWAL_Exporter::ensure_lock` | 497 | protected | critical | not tested |  |
+| `AOUWAL_Exporter::release_lock` | 515 | public | critical | covered | LockTest |
+| `AOUWAL_Exporter::start` | 554 | public | critical | not tested |  |
+| `AOUWAL_Exporter::process_discovery_batch` | 680 | protected | critical | not tested |  |
+| `AOUWAL_Exporter::merge_rule_stats` | 781 | protected | critical | not tested |  |
+| `AOUWAL_Exporter::queue_baseline_assets` | 810 | protected | critical | not tested |  |
+| `AOUWAL_Exporter::errored_assets` | 833 | protected | critical | not tested |  |
+| `AOUWAL_Exporter::process_batch` | 855 | public | critical | not tested |  |
+| `AOUWAL_Exporter::finalize` | 1016 | public | critical | covered | FinalizeTest |
+| `AOUWAL_Exporter::finalize_state` | 1179 | protected | critical | not tested |  |
+| `AOUWAL_Exporter::finalize_step` | 1202 | protected | critical | not tested |  |
+| `AOUWAL_Exporter::next_finalize_stage` | 1248 | protected | critical | not tested |  |
+| `AOUWAL_Exporter::finalize_extras_stage` | 1264 | protected | critical | not tested |  |
+| `AOUWAL_Exporter::build_search_index` | 1408 | protected | critical | not tested |  |
+| `AOUWAL_Exporter::search_page_data` | 1548 | protected | critical | not tested |  |
+| `AOUWAL_Exporter::finalize_zip` | 1622 | protected | critical | not tested |  |
+| `AOUWAL_Exporter::apply_image_rewrites` | 1718 | protected | critical | not tested |  |
+| `AOUWAL_Exporter::restore_failed_external_assets` | 1789 | protected | critical | not tested |  |
+| `AOUWAL_Exporter::finalize_post` | 1866 | protected | critical | not tested |  |
+| `AOUWAL_Exporter::merge_writer_stats` | 2055 | protected | critical | not tested |  |
+| `AOUWAL_Exporter::merge_image_stats` | 2086 | protected | critical | not tested |  |
+| `AOUWAL_Exporter::counts` | 2133 | public | critical | not tested |  |
+| `AOUWAL_Exporter::empty_counts` | 2158 | protected | critical | not tested |  |
+| `AOUWAL_Exporter::cancel` | 2189 | public | critical | covered | JobControlsTest::test_cancel_cleans_up |
+| `AOUWAL_Exporter::promote` | 2254 | public | critical | not tested |  |
+| `AOUWAL_Exporter::copy_queue_rows` | 2373 | protected | critical | not tested |  |
+| `AOUWAL_Exporter::staging_noindex_html` | 2397 | protected | critical | not tested |  |
+| `AOUWAL_Exporter::rewrite_public_url` | 2420 | protected | critical | not tested |  |
+| `AOUWAL_Exporter::refresh_gzip_sidecars` | 2460 | protected | critical | not tested |  |
+| `AOUWAL_Exporter::strip_staging_noindex` | 2497 | protected | critical | not tested |  |
+| `AOUWAL_Exporter::delete_job` | 2529 | public | critical | covered | JobControlsTest::test_delete_active_job_is_refused |
+| `AOUWAL_Exporter::delete_all_except_active` | 2599 | public | critical | not tested |  |
+| `AOUWAL_Exporter::pause` | 2642 | public | critical | covered | JobControlsTest::test_pause_and_resume |
+| `AOUWAL_Exporter::resume` | 2690 | public | critical | covered | JobControlsTest::test_pause_and_resume |
+| `AOUWAL_Exporter::retry_failed` | 2748 | public | critical | not tested |  |
+| `AOUWAL_Exporter::health` | 2803 | public | critical | not tested |  |
+| `AOUWAL_Exporter::failure_reason` | 2859 | protected | critical | not tested |  |
+| `AOUWAL_Exporter::status` | 2881 | public | critical | not tested |  |
+| `AOUWAL_Exporter::is_stale` | 2999 | protected | critical | not tested |  |
+| `AOUWAL_Exporter::cleanup_output` | 3033 | protected | critical | not tested |  |
+| `AOUWAL_Exporter::is_inside_storage` | 3074 | protected | critical | not tested |  |
+| `AOUWAL_Exporter::cleanup_orphans` | 3099 | protected | critical | not tested |  |
+| `AOUWAL_Exporter::delete_queue` | 3143 | protected | critical | not tested |  |
+| `AOUWAL_Exporter::last_processed_url` | 3157 | protected | critical | not tested |  |
+| `AOUWAL_Exporter::process_page_item` | 3199 | protected | critical | not tested |  |
+| `AOUWAL_Exporter::save_state` | 3274 | protected | critical | not tested |  |
+| `AOUWAL_Exporter::header_value` | 3298 | protected | critical | not tested |  |
+| `AOUWAL_Exporter::write_failure` | 3320 | protected | critical | not tested |  |
+| `AOUWAL_Exporter::process_asset_item` | 3335 | protected | critical | not tested |  |
+| `AOUWAL_Exporter::insert_items` | 3392 | protected | critical | not tested |  |
+| `AOUWAL_Exporter::flush_insert` | 3434 | protected | critical | not tested |  |
+| `AOUWAL_Exporter::mark` | 3452 | protected | critical | not tested |  |
+| `AOUWAL_Exporter::save_job` | 3483 | protected | critical | not tested |  |
+| `AOUWAL_Exporter::save_job_safe` | 3559 | protected | critical | not tested |  |
+| `AOUWAL_Exporter::forget_jobs_cache` | 3592 | protected | critical | not tested |  |
+| `AOUWAL_Exporter::stopped_result` | 3603 | protected | critical | not tested |  |
+| `AOUWAL_Exporter::record_deploy` | 3636 | public | critical | not tested |  |
+| `AOUWAL_Exporter::record_verify` | 3672 | public | critical | not tested |  |
+| `AOUWAL_Exporter::record_audit` | 3690 | public | critical | not tested |  |
+| `AOUWAL_Exporter::get_job` | 3707 | public | critical | covered (indirect) | JobControlsTest |
+| `AOUWAL_Exporter::active_job` | 3717 | public static | critical | not tested |  |
+| `AOUWAL_Exporter::restore` | 3752 | public static | critical | not tested |  |
+| `AOUWAL_Exporter::clear_active` | 3783 | public static | critical | not tested |  |
+| `AOUWAL_Exporter::latest_done_job` | 3797 | public static | critical | not tested |  |
+| `AOUWAL_Exporter::prune_old_jobs` | 3831 | protected | critical | not tested |  |
+| `AOUWAL_Exporter::is_non_html` | 3920 | protected | critical | not tested |  |
+| `AOUWAL_Exporter::rewrite_absolute_urls` | 3947 | protected | critical | not tested |  |
+| `AOUWAL_Exporter::inject_xml_comment` | 3963 | protected | critical | not tested |  |
+| `AOUWAL_Exporter::build_404` | 3989 | protected | critical | not tested |  |
+| `AOUWAL_Exporter::fallback_404_html` | 4040 | protected | critical | not tested |  |
+| `AOUWAL_Exporter::add_404_noindex` | 4095 | protected | critical | not tested |  |
+| `AOUWAL_Exporter::add_404_base` | 4118 | protected | critical | not tested |  |
+| `AOUWAL_Exporter::page_fingerprint` | 4157 | protected | critical | not tested |  |
+| `AOUWAL_Exporter::download_recursive` | 4170 | protected | critical | not tested |  |
+| `AOUWAL_Exporter::write_sitemap` | 4209 | protected | critical | not tested |  |
+| `AOUWAL_Exporter::sitemap_entry` | 4362 | protected | critical | not tested |  |
+| `AOUWAL_Exporter::sitemap_url_xml` | 4397 | protected | critical | not tested |  |
+| `AOUWAL_Exporter::sitemap_urlset` | 4411 | protected | critical | not tested |  |
+| `AOUWAL_Exporter::sitemap_lastmod` | 4429 | protected | critical | not tested |  |
+| `AOUWAL_Exporter::delete_sitemap_children` | 4444 | protected | critical | not tested |  |
+| `AOUWAL_Exporter::sitemap_newest` | 4467 | protected | critical | not tested |  |
+| `AOUWAL_Exporter::fingerprint_date` | 4493 | protected | critical | not tested |  |
+| `AOUWAL_Exporter::sitemap_date` | 4512 | protected | critical | not tested |  |
+| `AOUWAL_Exporter::build_robots` | 4531 | protected | critical | not tested |  |
+| `AOUWAL_Exporter::build_llms` | 4557 | protected | critical | not tested |  |
+| `AOUWAL_Exporter::llms_url_key` | 4736 | protected | critical | not tested |  |
+| `AOUWAL_Exporter::build_redirects` | 4759 | protected | critical | not tested |  |
+| `AOUWAL_Exporter::build_headers` | 4797 | protected | critical | not tested |  |
 
 ### includes/class-external-assets.php
 
@@ -622,25 +622,25 @@ Status values: `covered` (automated test asserts the behavior), `partial` (some 
 |---|---:|---|---|---|---|
 | `AOUWAL_Redirects::available` | 35 | public static | high | not tested |  |
 | `AOUWAL_Redirects::items` | 54 | public static | high | not tested |  |
-| `skip` | 113 | protected static | low | not tested |  |
-| `skipped` | 128 | public static | low | not tested |  |
-| `summary` | 139 | public static | low | not tested |  |
-| `count` | 155 | public static | low | not tested |  |
-| `cloudflare_lines` | 164 | public static | low | not tested |  |
-| `apache_lines` | 193 | public static | low | not tested |  |
-| `nginx_lines` | 219 | public static | low | not tested |  |
-| `custom_rules` | 240 | public static | low | not tested |  |
-| `old_slug_rules` | 274 | public static | low | not tested |  |
-| `groups` | 334 | public static | low | not tested |  |
-| `cloudflare_extra_lines` | 366 | public static | low | not tested |  |
-| `apache_extra_lines` | 396 | public static | low | not tested |  |
-| `nginx_extra_lines` | 424 | public static | low | not tested |  |
-| `apache_rule` | 448 | protected static | low | not tested |  |
-| `sanitize_text` | 466 | public static | low | not tested |  |
-| `normalize_manual` | 525 | protected static | low | not tested |  |
-| `normalize` | 575 | protected static | low | not tested |  |
-| `strip_base` | 652 | protected static | low | not tested |  |
-| `site_host` | 674 | protected static | low | not tested |  |
+| `AOUWAL_Redirects::skip` | 113 | protected static | high | not tested |  |
+| `AOUWAL_Redirects::skipped` | 128 | public static | high | not tested |  |
+| `AOUWAL_Redirects::summary` | 139 | public static | high | not tested |  |
+| `AOUWAL_Redirects::count` | 155 | public static | high | not tested |  |
+| `AOUWAL_Redirects::cloudflare_lines` | 164 | public static | high | not tested |  |
+| `AOUWAL_Redirects::apache_lines` | 193 | public static | high | not tested |  |
+| `AOUWAL_Redirects::nginx_lines` | 219 | public static | high | not tested |  |
+| `AOUWAL_Redirects::custom_rules` | 240 | public static | high | not tested |  |
+| `AOUWAL_Redirects::old_slug_rules` | 274 | public static | high | not tested |  |
+| `AOUWAL_Redirects::groups` | 334 | public static | high | not tested |  |
+| `AOUWAL_Redirects::cloudflare_extra_lines` | 366 | public static | high | not tested |  |
+| `AOUWAL_Redirects::apache_extra_lines` | 396 | public static | high | not tested |  |
+| `AOUWAL_Redirects::nginx_extra_lines` | 424 | public static | high | not tested |  |
+| `AOUWAL_Redirects::apache_rule` | 448 | protected static | high | not tested |  |
+| `AOUWAL_Redirects::sanitize_text` | 466 | public static | high | not tested |  |
+| `AOUWAL_Redirects::normalize_manual` | 525 | protected static | high | not tested |  |
+| `AOUWAL_Redirects::normalize` | 575 | protected static | high | not tested |  |
+| `AOUWAL_Redirects::strip_base` | 652 | protected static | high | not tested |  |
+| `AOUWAL_Redirects::site_host` | 674 | protected static | high | not tested |  |
 
 ### includes/class-rest-api.php
 
@@ -670,20 +670,20 @@ Status values: `covered` (automated test asserts the behavior), `partial` (some 
 | `AOUWAL_REST_Target::summary` | 60 | public static | critical | not tested |  |
 | `AOUWAL_REST_Target::test` | 70 | public static | critical | not tested |  |
 | `AOUWAL_REST_Target::deploy` | 109 | public static | critical | not tested |  |
-| `send` | 219 | protected static | low | not tested |  |
-| `pause` | 297 | protected static | low | not tested |  |
-| `headers` | 309 | protected static | low | not tested |  |
-| `secret` | 344 | protected static | low | not tested |  |
-| `is_success` | 355 | protected static | low | not tested |  |
-| `failure_message` | 367 | protected static | low | not tested |  |
-| `result` | 387 | protected static | low | not tested |  |
-| `memory_available` | 401 | protected static | low | not tested |  |
-| `manifest_json` | 422 | protected static | low | not tested |  |
-| `manifest_memory_error` | 517 | protected static | low | not tested |  |
-| `custom_body` | 563 | protected static | low | not tested |  |
-| `url_allowed` | 589 | public static | low | not tested |  |
-| `url_target` | 599 | protected static | low | not tested |  |
-| `sanitize` | 630 | public static | low | not tested |  |
+| `AOUWAL_REST_Target::send` | 219 | protected static | critical | not tested |  |
+| `AOUWAL_REST_Target::pause` | 297 | protected static | critical | not tested |  |
+| `AOUWAL_REST_Target::headers` | 309 | protected static | critical | not tested |  |
+| `AOUWAL_REST_Target::secret` | 344 | protected static | critical | not tested |  |
+| `AOUWAL_REST_Target::is_success` | 355 | protected static | critical | not tested |  |
+| `AOUWAL_REST_Target::failure_message` | 367 | protected static | critical | not tested |  |
+| `AOUWAL_REST_Target::result` | 387 | protected static | critical | not tested |  |
+| `AOUWAL_REST_Target::memory_available` | 401 | protected static | critical | not tested |  |
+| `AOUWAL_REST_Target::manifest_json` | 422 | protected static | critical | not tested |  |
+| `AOUWAL_REST_Target::manifest_memory_error` | 517 | protected static | critical | not tested |  |
+| `AOUWAL_REST_Target::custom_body` | 563 | protected static | critical | not tested |  |
+| `AOUWAL_REST_Target::url_allowed` | 589 | public static | critical | covered | RestUrlTest |
+| `AOUWAL_REST_Target::url_target` | 599 | protected static | critical | covered (indirect) | RestUrlTest |
+| `AOUWAL_REST_Target::sanitize` | 630 | public static | critical | not tested |  |
 
 ### includes/class-scheduler.php
 
@@ -767,25 +767,25 @@ Status values: `covered` (automated test asserts the behavior), `partial` (some 
 | `AOUWAL_URL_Discovery::discover_chunk` | 158 | public | high | not tested |  |
 | `AOUWAL_URL_Discovery::estimate_total` | 269 | public | high | not tested |  |
 | `AOUWAL_URL_Discovery::modified_times` | 309 | protected | high | not tested |  |
-| `make_item` | 339 | protected | low | not tested |  |
-| `always_urls` | 369 | protected | low | not tested |  |
-| `post_fingerprints` | 398 | protected | low | not tested |  |
-| `archive_fingerprints` | 451 | protected | low | not tested |  |
-| `term_sums` | 548 | protected | low | not tested |  |
-| `author_sums` | 579 | protected | low | not tested |  |
-| `archive_parent` | 613 | protected | low | not tested |  |
-| `get_post_ids` | 627 | protected | low | not tested |  |
-| `discover_home_pagination` | 647 | protected | low | not tested |  |
-| `paginate` | 680 | protected | low | not tested |  |
-| `pagination_base` | 742 | protected | low | not tested |  |
-| `date_counts` | 759 | protected | low | not tested |  |
-| `discover_taxonomies` | 810 | protected | low | not tested |  |
-| `discover_authors` | 841 | protected | low | not tested |  |
-| `discover_dates` | 864 | protected | low | not tested |  |
-| `discover_feeds` | 912 | protected | low | not tested |  |
-| `normalize` | 964 | protected | low | not tested |  |
-| `stats` | 983 | public | low | not tested |  |
-| `is_allowed` | 993 | public | low | not tested |  |
+| `AOUWAL_URL_Discovery::make_item` | 339 | protected | high | not tested |  |
+| `AOUWAL_URL_Discovery::always_urls` | 369 | protected | high | not tested |  |
+| `AOUWAL_URL_Discovery::post_fingerprints` | 398 | protected | high | not tested |  |
+| `AOUWAL_URL_Discovery::archive_fingerprints` | 451 | protected | high | not tested |  |
+| `AOUWAL_URL_Discovery::term_sums` | 548 | protected | high | not tested |  |
+| `AOUWAL_URL_Discovery::author_sums` | 579 | protected | high | not tested |  |
+| `AOUWAL_URL_Discovery::archive_parent` | 613 | protected | high | not tested |  |
+| `AOUWAL_URL_Discovery::get_post_ids` | 627 | protected | high | not tested |  |
+| `AOUWAL_URL_Discovery::discover_home_pagination` | 647 | protected | high | not tested |  |
+| `AOUWAL_URL_Discovery::paginate` | 680 | protected | high | not tested |  |
+| `AOUWAL_URL_Discovery::pagination_base` | 742 | protected | high | not tested |  |
+| `AOUWAL_URL_Discovery::date_counts` | 759 | protected | high | not tested |  |
+| `AOUWAL_URL_Discovery::discover_taxonomies` | 810 | protected | high | not tested |  |
+| `AOUWAL_URL_Discovery::discover_authors` | 841 | protected | high | not tested |  |
+| `AOUWAL_URL_Discovery::discover_dates` | 864 | protected | high | not tested |  |
+| `AOUWAL_URL_Discovery::discover_feeds` | 912 | protected | high | not tested |  |
+| `AOUWAL_URL_Discovery::normalize` | 964 | protected | high | not tested |  |
+| `AOUWAL_URL_Discovery::stats` | 983 | public | high | not tested |  |
+| `AOUWAL_URL_Discovery::is_allowed` | 993 | public | high | not tested |  |
 
 ### includes/class-url-rules.php
 

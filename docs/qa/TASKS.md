@@ -27,8 +27,8 @@ The order follows the issue's risk order. Each task is complete only when its te
 
 ## Phase 3: state, locks, retries and database
 
-- [ ] **3.1 Lock.** Acquire, heartbeat, stale takeover, conditional release, lost-lock refusal and parallel start. (Sequential ownership, heartbeat, stale takeover and refusal are covered; a process-level parallel-start test is still needed.)
-- [ ] **3.2 Job state.** Pause, resume, cancel, finalize resumption and terminal cancel. (Pause, resume and cancel are covered; finalize resumption and terminal cancel ordering need the concurrency harness in CI.)
+- [ ] **3.1 Lock.** Acquire, heartbeat, stale takeover, conditional release, lost-lock refusal and parallel start. (Sequential ownership, heartbeat, stale takeover, first-writer-wins atomic insert and refusal are covered; a process-level parallel-start test is still needed.)
+- [ ] **3.2 Job state.** Pause, resume, cancel, finalize resumption and terminal cancel. (Pause, resume, cancel, a full finalize to done and the cancelled refusal are covered; forcing a finalize across multiple requests is still pending.)
 - [ ] **3.3 Retries.** Retryable statuses, backoff, Retry-After, attempt cap and blocked-refusal no-retry.
 - [ ] **3.4 Export state.** Fingerprints, baseline reuse, orphan cleanup, adoption and signature invalidation. (Signature stability and invalidation on output settings and permalinks are covered; fingerprints, adoption and orphan cleanup belong to the export end-to-end suite.)
 - [ ] **3.5 Schema.** Fresh install, upgrade from older `aouwal_db_version`, repeated upgrade, uninstall cleanup. (Fresh install, upgrade, repeated upgrade and legacy option cleanup are covered; uninstall cleanup and the legacy table DDL are manual because MySQL DDL breaks the test transaction.)
@@ -44,7 +44,7 @@ The order follows the issue's risk order. Each task is complete only when its te
 - [ ] **5.1 Sitemap.** 49,999/50,000/50,001 boundaries, byte cap, lastmod, index and child serving.
 - [ ] **5.2 Static mode.** ETag/304, gzip negotiation, TTL refresh, purge, generated files and bypass list.
 - [ ] **5.3 Memory.** Streamed ZIP and REST manifests, bounded sitemap dedupe and memory refusal paths.
-- [ ] **5.4 Finalize.** 404, robots, llms, search, Pagefind, redirects, headers and deploy stages.
+- [ ] **5.4 Finalize.** 404, robots, llms, search, Pagefind, redirects, headers and deploy stages. (A one-page finalize reaches done with 404, sitemap, robots, llms and the ZIP; search, Pagefind, redirect/header and deploy stages still need separate cases.)
 
 ## Phase 6: deployment and webhooks
 
@@ -83,6 +83,8 @@ The order follows the issue's risk order. Each task is complete only when its te
 - 2026-12-08: ZIP packaging. Manifest includes files and empty directories, chunked adds skip nothing and finish, verify matches the manifest count, entries are readable, a missing source or manifest is a WP_Error, and the one-shot packer works. 44 integration tests, 147 assertions.
 - 2026-12-08: HTML processor. Relative and nested links, external links, script bodies with tag-like strings, void elements, comment-area stripping, feed links when disabled and API link removal. 52 integration tests, 159 assertions.
 - 2026-12-08: Export state and schema. Signature stability, invalidation by `page_404` and permalinks, no invalidation by `schedule_mode`; upgrade from an older DB version, idempotent upgrade, and legacy option cleanup. 59 integration tests, 171 assertions.
-- Current totals: 62 unit tests and 59 integration tests; inventory 42 covered, 667 not tested.
+- 2026-12-08: Lock and finalize. First-writer-wins on the guarded lock insert; a one-page finalize reaches done with 404, sitemap, robots, llms and the ZIP and releases the lock; a cancelled job is never packaged. 62 integration tests, 187 assertions.
+- Current totals: 62 unit tests and 62 integration tests; inventory 62 covered, 647 not tested.
+
 
 

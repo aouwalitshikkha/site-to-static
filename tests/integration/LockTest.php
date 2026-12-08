@@ -88,6 +88,29 @@ class LockTest extends IntegrationTestCase {
 	}
 
 	/**
+	 * The first guarded INSERT wins and a second job cannot overwrite it.
+	 *
+	 * @return void
+	 */
+	public function test_create_lock_is_first_writer_wins() {
+		$ex    = new AOUWAL_Exporter();
+		$first = array(
+			'job_id' => str_repeat( 'a', 20 ),
+			'time'   => time(),
+			'pid'    => 0,
+		);
+		$second = array(
+			'job_id' => str_repeat( 'b', 20 ),
+			'time'   => time(),
+			'pid'    => 0,
+		);
+
+		$this->assertTrue( $this->call( $ex, 'create_lock', array( $first ) ) );
+		$this->assertFalse( $this->call( $ex, 'create_lock', array( $second ) ) );
+		$this->assertSame( $first['job_id'], $ex->lock_info()['job_id'] );
+	}
+
+	/**
 	 * One job cannot release another job's lock.
 	 *
 	 * @return void

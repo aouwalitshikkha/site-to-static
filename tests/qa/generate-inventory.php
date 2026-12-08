@@ -77,6 +77,14 @@ foreach ( $files as $file ) {
 			continue;
 		}
 
+		// Interpolated strings emit "{$" and "${" as tokens, and the closing
+		// "}" as a plain string. Count the opening token, otherwise the depth
+		// drifts down and the class context is lost for the rest of the file.
+		if ( in_array( $token[0], array( T_CURLY_OPEN, T_DOLLAR_OPEN_CURLY_BRACES ), true ) ) {
+			++$depth;
+			continue;
+		}
+
 		if ( in_array( $token[0], array( T_CLASS, T_INTERFACE, T_TRAIT ), true ) ) {
 			$name = next_string( $tokens, $i );
 			if ( '' !== $name && 'anonymous' !== strtolower( $name ) ) {
