@@ -422,5 +422,17 @@
 	"includes/class-deploy.php:AOUWAL_Deploy::netlify_configured": {
 		"status": "covered",
 		"tests": "DeployScanTest::test_netlify_gating"
+	},
+	"includes/class-diagnostics.php:AOUWAL_Diagnostics::run": {
+		"status": "covered",
+		"tests": "DiagnosticsTest"
+	},
+	"includes/class-diagnostics.php:AOUWAL_Diagnostics::run_and_cache": {
+		"status": "covered",
+		"tests": "DiagnosticsTest::test_cache"
+	},
+	"includes/class-diagnostics.php:AOUWAL_Diagnostics::cached": {
+		"status": "covered",
+		"tests": "DiagnosticsTest::test_cache"
 	}
 }

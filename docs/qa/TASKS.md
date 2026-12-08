@@ -56,7 +56,7 @@ The order follows the issue's risk order. Each task is complete only when its te
 
 - [ ] **7.1 Admin UI.** Settings sanitization, export AJAX loop, pause/resume/cancel controls and error rendering. (Settings sanitization is covered: post types, booleans, enums, clamps, uploads path, custom headers and public URL. The export loop and control rendering are still pending.)
 - [ ] **7.2 JavaScript.** Lint and tests for `export.js` state transitions, polling and failure paths.
-- [ ] **7.3 Diagnostics and Site Health.** Loopback, permalinks, uploads, PHP limits and conflict checks.
+- [x] **7.3 Diagnostics and Site Health.** Loopback, permalinks, uploads, PHP limits and conflict checks.
 
 ## Phase 8: end-to-end and release gates
 
@@ -95,7 +95,8 @@ The order follows the issue's risk order. Each task is complete only when its te
 - 2026-12-08: Settings sanitization. Defaults for non-checkbox fields, post type cleanup, booleans, enum fallbacks, numeric clamps, uploads path traversal, path-scoped custom headers and a dropped javascript public URL. 112 integration tests, 388 assertions.
 - 2026-12-08: GitHub gating. Configured only with owner, repo and token; an unconfigured deploy fails before any request; scan_files returns git blob SHAs; the path prefix and commit template are applied. 117 integration tests, 400 assertions.
 - 2026-12-08: Cloudflare and Netlify scanning. Pages hashes use base64 contents plus extension and exclude configuration files/functions; Netlify stores SHA1 and size for every file; content types and both target gates are covered. 122 integration tests, 423 assertions.
-- Current totals: 62 unit tests and 122 integration tests; inventory 104 covered, 1 partial, 605 not tested.
+- 2026-12-08: Diagnostics. Every section is reported with a valid status; a loopback pass and failure with hint; the cached result is stored and returned. 125 integration tests, 466 assertions.
+- Current totals: 62 unit tests and 125 integration tests; inventory 107 covered, 1 partial, 601 not tested.
 
 
 

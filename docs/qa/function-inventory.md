@@ -9,10 +9,10 @@ Status values: `covered` (automated test asserts the behavior), `partial` (some 
 | Metric | Count |
 |---|---|
 | Functions and methods | 709 |
-| Covered | 104 |
+| Covered | 107 |
 | Partial | 1 |
 | Manual only | 0 |
-| Not tested | 604 |
+| Not tested | 601 |
 | Critical | 386 |
 | High | 195 |
 | Medium | 103 |
@@ -296,9 +296,9 @@ Status values: `covered` (automated test asserts the behavior), `partial` (some 
 |---|---:|---|---|---|---|
 | `AOUWAL_Diagnostics::init` | 33 | public static | medium | not tested |  |
 | `AOUWAL_Diagnostics::site_status_tests` | 43 | public static | medium | not tested |  |
-| `AOUWAL_Diagnostics::run` | 59 | public static | medium | not tested |  |
-| `AOUWAL_Diagnostics::cached` | 78 | public static | medium | not tested |  |
-| `AOUWAL_Diagnostics::run_and_cache` | 88 | public static | medium | not tested |  |
+| `AOUWAL_Diagnostics::run` | 59 | public static | medium | covered | DiagnosticsTest |
+| `AOUWAL_Diagnostics::cached` | 78 | public static | medium | covered | DiagnosticsTest::test_cache |
+| `AOUWAL_Diagnostics::run_and_cache` | 88 | public static | medium | covered | DiagnosticsTest::test_cache |
 | `AOUWAL_Diagnostics::row` | 109 | protected static | medium | not tested |  |
 | `AOUWAL_Diagnostics::is_local_host` | 125 | protected static | medium | not tested |  |
 | `AOUWAL_Diagnostics::check_loopback` | 141 | protected static | medium | not tested |  |
