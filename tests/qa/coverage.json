@@ -382,5 +382,25 @@
 	"includes/class-settings.php:AOUWAL_Settings::sanitize_custom_headers": {
 		"status": "covered (indirect)",
 		"tests": "SettingsSanitizeTest::test_custom_headers"
+	},
+	"includes/class-deploy.php:AOUWAL_Deploy::github_configured": {
+		"status": "covered",
+		"tests": "GithubDeployTest::test_configured"
+	},
+	"includes/class-deploy.php:AOUWAL_Deploy::deploy_github": {
+		"status": "partial",
+		"tests": "GithubDeployTest::test_deploy_requires_configuration"
+	},
+	"includes/class-deploy.php:AOUWAL_Deploy::scan_files": {
+		"status": "covered",
+		"tests": "GithubDeployTest::test_scan_files_hashes"
+	},
+	"includes/class-deploy.php:AOUWAL_Deploy::remote_path": {
+		"status": "covered",
+		"tests": "GithubDeployTest::test_remote_path"
+	},
+	"includes/class-deploy.php:AOUWAL_Deploy::commit_message": {
+		"status": "covered",
+		"tests": "GithubDeployTest::test_commit_message"
 	}
 }

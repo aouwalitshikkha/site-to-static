@@ -9,10 +9,10 @@ Status values: `covered` (automated test asserts the behavior), `partial` (some 
 | Metric | Count |
 |---|---|
 | Functions and methods | 709 |
-| Covered | 95 |
-| Partial | 0 |
+| Covered | 99 |
+| Partial | 1 |
 | Manual only | 0 |
-| Not tested | 614 |
+| Not tested | 609 |
 | Critical | 386 |
 | High | 195 |
 | Medium | 103 |
@@ -207,7 +207,7 @@ Status values: `covered` (automated test asserts the behavior), `partial` (some 
 | `AOUWAL_Deploy::sanitize_path` | 455 | protected static | critical | not tested |  |
 | `AOUWAL_Deploy::has_token` | 476 | public static | critical | not tested |  |
 | `AOUWAL_Deploy::token` | 488 | public static | critical | not tested |  |
-| `AOUWAL_Deploy::github_configured` | 501 | public static | critical | not tested |  |
+| `AOUWAL_Deploy::github_configured` | 501 | public static | critical | covered | GithubDeployTest::test_configured |
 | `AOUWAL_Deploy::has_cloudflare_token` | 512 | public static | critical | not tested |  |
 | `AOUWAL_Deploy::cloudflare_token` | 521 | public static | critical | not tested |  |
 | `AOUWAL_Deploy::cloudflare_configured` | 534 | public static | critical | not tested |  |
@@ -263,7 +263,7 @@ Status values: `covered` (automated test asserts the behavior), `partial` (some 
 | `AOUWAL_Deploy::netlify_sites` | 2181 | protected static | critical | not tested |  |
 | `AOUWAL_Deploy::deploy_netlify` | 2238 | public static | critical | not tested |  |
 | `AOUWAL_Deploy::deploy_cloudflare` | 2420 | public static | critical | not tested |  |
-| `AOUWAL_Deploy::deploy_github` | 2689 | public static | critical | not tested |  |
+| `AOUWAL_Deploy::deploy_github` | 2689 | public static | critical | partial | GithubDeployTest::test_deploy_requires_configuration |
 | `AOUWAL_Deploy::repo_path` | 3089 | protected static | critical | not tested |  |
 | `AOUWAL_Deploy::repo_slug` | 3098 | protected static | critical | not tested |  |
 | `AOUWAL_Deploy::folder_tree` | 3114 | protected static | critical | not tested |  |
@@ -284,9 +284,9 @@ Status values: `covered` (automated test asserts the behavior), `partial` (some 
 | `AOUWAL_Deploy::request` | 3657 | protected static | critical | not tested |  |
 | `AOUWAL_Deploy::error_status` | 3774 | protected static | critical | not tested |  |
 | `AOUWAL_Deploy::error_message` | 3788 | protected static | critical | not tested |  |
-| `AOUWAL_Deploy::scan_files` | 3804 | protected static | critical | not tested |  |
-| `AOUWAL_Deploy::remote_path` | 3836 | protected static | critical | not tested |  |
-| `AOUWAL_Deploy::commit_message` | 3847 | protected static | critical | not tested |  |
+| `AOUWAL_Deploy::scan_files` | 3804 | protected static | critical | covered | GithubDeployTest::test_scan_files_hashes |
+| `AOUWAL_Deploy::remote_path` | 3836 | protected static | critical | covered | GithubDeployTest::test_remote_path |
+| `AOUWAL_Deploy::commit_message` | 3847 | protected static | critical | covered | GithubDeployTest::test_commit_message |
 | `AOUWAL_Deploy::result` | 3863 | protected static | critical | not tested |  |
 | `AOUWAL_Deploy::fail_result` | 3884 | protected static | critical | not tested |  |
 

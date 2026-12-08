@@ -48,7 +48,7 @@ The order follows the issue's risk order. Each task is complete only when its te
 
 ## Phase 6: deployment and webhooks
 
-- [ ] **6.1 GitHub.** Blob compare, tree chunks, commit, ref update, new branch, prune and rate limit.
+- [ ] **6.1 GitHub.** Blob compare, tree chunks, commit, ref update, new branch, prune and rate limit. (Configuration gating, the unconfigured refusal, git blob SHA scanning, the path prefix and the commit template are covered; the API flow is covered by the real end-to-end deployment from 1.10.0 and still needs a mocked full-flow test.)
 - [ ] **6.2 Cloudflare and Netlify.** Asset hashing, required-upload diff, deployment poll and failure text.
 - [ ] **6.3 REST and webhooks.** Local mock endpoints, signatures, retries, timeouts and secret redaction. (REST manifest/custom deploy, bearer auth and 500 reporting, plus webhook body/header/signature/retry/disabled cases, are covered; GitHub, Cloudflare and Netlify mocks remain under 6.1/6.2.)
 
@@ -93,7 +93,8 @@ The order follows the issue's risk order. Each task is complete only when its te
 - 2026-12-08: Discovery. Tasks follow the selected post types; posts page by offset and the chunked set equals discover_items(); a category with more posts than posts_per_page gets a page 2 URL; the estimate covers the posts and pages. 96 integration tests, 325 assertions.
 - 2026-12-08: REST and webhooks. REST manifest and custom payloads, bearer auth and a reported 500; webhook payload, custom header, HMAC signature over the body, retry-on-500 and disabled endpoint. 104 integration tests, 348 assertions.
 - 2026-12-08: Settings sanitization. Defaults for non-checkbox fields, post type cleanup, booleans, enum fallbacks, numeric clamps, uploads path traversal, path-scoped custom headers and a dropped javascript public URL. 112 integration tests, 388 assertions.
-- Current totals: 62 unit tests and 112 integration tests; inventory 95 covered, 614 not tested.
+- 2026-12-08: GitHub gating. Configured only with owner, repo and token; an unconfigured deploy fails before any request; scan_files returns git blob SHAs; the path prefix and commit template are applied. 117 integration tests, 400 assertions.
+- Current totals: 62 unit tests and 117 integration tests; inventory 99 covered, 610 not tested.
 
 
 
