@@ -15,7 +15,7 @@ The order follows the issue's risk order. Each task is complete only when its te
 
 - [x] **1.1 Address policy.** Tests for IPv4, IPv6, mapped IPv6, metadata, Alibaba, AWS IPv6, loopback, private opt-in, reserved and malformed input.
 - [ ] **1.2 Outbound targets.** Tests for webhook/REST URL validation, redirect chains to private hosts, transport pinning refusal and non-loopback pin requirements. (URL validation and the crawler redirect-to-metadata refusal are covered; transport pinning and webhook redirects still need the mocked HTTP harness.)
-- [ ] **1.3 Filesystem boundaries.** Tests for `..`, encoded traversal, symlinks, NUL, backslashes and realpath containment in the writer, static server and ZIP.
+- [ ] **1.3 Filesystem boundaries.** Tests for `..`, encoded traversal, symlinks, NUL, backslashes and realpath containment in the writer, static server and ZIP. (Writer write/delete traversal and control characters, and static request path traversal, are covered; symlink containment and ZIP entry paths are still pending.)
 - [ ] **1.4 AJAX and REST auth.** Integration tests for nonce, capability and permission callbacks on every AJAX action and REST route.
 
 ## Phase 2: URL, path and file writing
@@ -71,10 +71,12 @@ The order follows the issue's risk order. Each task is complete only when its te
 
 - [x] Reserved ranges (`0.0.0.0/8`, `240.0.0.0/4`, documentation blocks) were allowed when the private-host option was on. `is_allowed_ip()` now refuses them; add the changelog entry during 2.4.0 release prep.
 - [x] `Retry-After` values such as `-5` and `1.5` were accepted by `strtotime()` as relative dates, producing waits of hours. `retry_after_seconds()` and `is_retry_after()` now require an HTTP-date shape (comma or four-digit year) before parsing. Add the changelog entry during 2.4.0 release prep.
+- [x] `AOUWAL_Writer::is_within_output_dir()` accepted `base/../outside` because it only compared the string prefix, so `write()` and `delete_local()` could touch files outside the export root. Traversal segments and control characters in the relative path are now refused. Add the changelog entry during 2.4.0 release prep.
 
 ## Progress log
 
 - 2026-12-08: Phase 0 complete. Inventory generated (709 entries, 59 KB), PHPUnit 9 + Brain Monkey harness added, unit CI workflow added, QA strategy written. Phase 1.1, 1.2 unit URL validation and 2.3 tests added.
 - 2026-12-08: Phase 8.1 complete. WordPress integration harness with `bin/install-wp-tests.sh`, `tests/integration`, a 2x2 CI matrix (PHP 7.4/8.2, WP 6.0/latest, MySQL 8) and 20 tests: activation/schema, cron cleanup, lock ownership and stale takeover, pause/resume/cancel, writer paths and gzip sidecars, export state rows and baseline. Local run: 20 tests, 75 assertions.
 - 2026-12-08: Crawler integration slice. Mocked the HTTP API to test 503 and transport-error retries, 404 no-retry, a redirect to 169.254.169.254 refused before a second request, and the direct metadata URL refusal. 25 integration tests, 90 assertions.
-- Current totals: 62 unit tests and 25 integration tests; inventory 26 covered, 683 not tested.
+- 2026-12-08: Filesystem boundaries. Writer write/delete refuse `..` and control characters; static request paths reject parent segments, encoded traversal, backslashes and NUL. Found and fixed the writer prefix check. 35 integration tests, 105 assertions.
+- Current totals: 62 unit tests and 35 integration tests; inventory 29 covered, 680 not tested.

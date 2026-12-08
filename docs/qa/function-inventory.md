@@ -9,10 +9,10 @@ Status values: `covered` (automated test asserts the behavior), `partial` (some 
 | Metric | Count |
 |---|---|
 | Functions and methods | 709 |
-| Covered | 26 |
+| Covered | 29 |
 | Partial | 0 |
 | Manual only | 0 |
-| Not tested | 683 |
+| Not tested | 680 |
 | Critical | 266 |
 | High | 157 |
 | Medium | 91 |
@@ -739,7 +739,7 @@ Status values: `covered` (automated test asserts the behavior), `partial` (some 
 | `AOUWAL_Static_Server::ttl` | 56 | public static | critical | not tested |  |
 | `AOUWAL_Static_Server::maybe_serve` | 66 | public static | critical | not tested |  |
 | `AOUWAL_Static_Server::is_generated_file` | 152 | protected static | critical | not tested |  |
-| `AOUWAL_Static_Server::request_relative_path` | 171 | protected static | critical | not tested |  |
+| `AOUWAL_Static_Server::request_relative_path` | 171 | protected static | critical | covered | StaticServerPathsTest |
 | `AOUWAL_Static_Server::etag` | 221 | protected static | critical | not tested |  |
 | `AOUWAL_Static_Server::request_not_modified` | 252 | protected static | critical | not tested |  |
 | `AOUWAL_Static_Server::serve_not_modified` | 295 | protected static | critical | not tested |  |
@@ -874,13 +874,13 @@ Status values: `covered` (automated test asserts the behavior), `partial` (some 
 | `AOUWAL_Writer::is_html_path` | 553 | protected | critical | not tested |  |
 | `AOUWAL_Writer::is_gzip_extension` | 563 | protected | critical | not tested |  |
 | `AOUWAL_Writer::write` | 582 | public | critical | covered | WriterPathsTest::test_write_and_gzip_sidecar |
-| `AOUWAL_Writer::is_within_output_dir` | 628 | protected | critical | not tested |  |
-| `AOUWAL_Writer::filesystem` | 642 | protected | critical | not tested |  |
-| `AOUWAL_Writer::filesystem_instance` | 654 | public static | critical | not tested |  |
-| `AOUWAL_Writer::exists` | 677 | public | critical | not tested |  |
-| `AOUWAL_Writer::copy_dir` | 692 | public | critical | not tested |  |
-| `AOUWAL_Writer::copy_tree` | 726 | protected | critical | not tested |  |
-| `AOUWAL_Writer::delete_local` | 770 | public | critical | not tested |  |
+| `AOUWAL_Writer::is_within_output_dir` | 628 | protected | critical | covered (indirect) | WriterPathsTest::test_refuses_traversal_and_control_characters |
+| `AOUWAL_Writer::filesystem` | 656 | protected | critical | not tested |  |
+| `AOUWAL_Writer::filesystem_instance` | 668 | public static | critical | not tested |  |
+| `AOUWAL_Writer::exists` | 691 | public | critical | not tested |  |
+| `AOUWAL_Writer::copy_dir` | 706 | public | critical | not tested |  |
+| `AOUWAL_Writer::copy_tree` | 740 | protected | critical | not tested |  |
+| `AOUWAL_Writer::delete_local` | 784 | public | critical | covered | WriterPathsTest::test_refuses_traversal_and_control_characters |
 
 ### includes/class-zip.php
 

@@ -631,7 +631,21 @@ class AOUWAL_Writer {
 		if ( '' === $base ) {
 			return false;
 		}
-		return $path === $base || 0 === strpos( $path, $base . '/' );
+		if ( $path !== $base && 0 !== strpos( $path, $base . '/' ) ) {
+			return false;
+		}
+
+		// A prefix match alone accepts "base/../outside". Reject traversal and
+		// control characters in the part below the output directory.
+		$relative = $path === $base ? '' : substr( $path, strlen( $base ) + 1 );
+		if ( preg_match( '~(^|/)\.\.(/|$)~', $relative ) ) {
+			return false;
+		}
+		if ( preg_match( '/[\x00-\x1F\x7F]/', $relative ) ) {
+			return false;
+		}
+
+		return true;
 	}
 
 	/**

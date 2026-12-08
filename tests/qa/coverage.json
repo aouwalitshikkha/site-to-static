@@ -127,6 +127,18 @@
 		"status": "covered (indirect)",
 		"tests": "WriterPathsTest::test_relative_href"
 	},
+	"includes/class-writer.php:AOUWAL_Writer::is_within_output_dir": {
+		"status": "covered (indirect)",
+		"tests": "WriterPathsTest::test_refuses_traversal_and_control_characters"
+	},
+	"includes/class-writer.php:AOUWAL_Writer::delete_local": {
+		"status": "covered",
+		"tests": "WriterPathsTest::test_refuses_traversal_and_control_characters"
+	},
+	"includes/class-static-server.php:AOUWAL_Static_Server::request_relative_path": {
+		"status": "covered",
+		"tests": "StaticServerPathsTest"
+	},
 	"includes/class-export-state.php:AOUWAL_Export_State::save": {
 		"status": "covered",
 		"tests": "ExportStateTest::test_save_get_list_delete"

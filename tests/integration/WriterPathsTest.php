@@ -15,14 +15,22 @@ use AOUWAL_Writer;
 class WriterPathsTest extends IntegrationTestCase {
 
 	/**
+	 * Directory of the last writer() call.
+	 *
+	 * @var string
+	 */
+	protected $writer_dir = '';
+
+	/**
 	 * A writer rooted in a temporary directory.
 	 *
 	 * @param string $name Test name.
 	 * @return AOUWAL_Writer
 	 */
 	protected function writer( $name ) {
-		$dir          = get_temp_dir() . 'aouwal-writer-' . $name . '-' . wp_generate_password( 6, false, false );
-		$this->dirs[] = $dir;
+		$dir              = get_temp_dir() . 'aouwal-writer-' . $name . '-' . wp_generate_password( 6, false, false );
+		$this->writer_dir = $dir;
+		$this->dirs[]     = $dir;
 		wp_mkdir_p( $dir );
 		return new AOUWAL_Writer( $dir );
 	}
@@ -63,6 +71,27 @@ class WriterPathsTest extends IntegrationTestCase {
 
 		$this->assertSame( '../../assets/app.css', $writer->href( 'blog/post/index.html', 'assets/app.css' ) );
 		$this->assertSame( 'about/index.html', $writer->href( 'index.html', 'about/index.html' ) );
+	}
+
+	/**
+	 * write() and delete_local() refuse a path that escapes the output root.
+	 *
+	 * @return void
+	 */
+	public function test_refuses_traversal_and_control_characters() {
+		$writer  = $this->writer( 'traversal' );
+		$outside = dirname( $this->writer_dir ) . '/escape-' . wp_generate_password( 8, false, false ) . '.html';
+
+		$this->assertFalse( $writer->write( '../' . basename( $outside ), 'x' ) );
+		$this->assertFileDoesNotExist( $outside );
+
+		$this->assertFalse( $writer->write( 'sub/../inside.html', 'x' ) );
+		$this->assertFalse( $writer->write( "bad\x00name.html", 'x' ) );
+
+		file_put_contents( $outside, 'keep' );
+		$this->assertFalse( $writer->delete_local( '../' . basename( $outside ) ) );
+		$this->assertFileExists( $outside );
+		unlink( $outside );
 	}
 
 	/**
