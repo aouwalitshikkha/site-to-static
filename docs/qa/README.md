@@ -1,6 +1,6 @@
 # QA and regression testing
 
-This directory tracks the test strategy, the function inventory and the coverage decisions for the plugin. The open work is split into `TASKS.md`.
+This directory tracks the test strategy, the function inventory and the coverage decisions for the plugin. The suite is complete; `release-report.md` records the final matrix, totals and gaps.
 
 ## Test levels
 
