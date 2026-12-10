@@ -43,10 +43,10 @@ Branch protection is repository state and cannot be committed. The rule is activ
 | Suite | Tests | Assertions |
 |---|---|---|
 | Unit | 65 | 95 |
-| WordPress integration | 224 | 1202 |
+| WordPress integration | 229 | 1227 |
 | JavaScript | 14 | n/a |
 
-The function inventory lists 710 functions and methods: 205 covered, 0 partial, 505 not tested. The inventory file is `docs/qa/function-inventory.md`.
+The function inventory lists 710 functions and methods: 213 covered, 0 partial, 497 not tested. The inventory file is `docs/qa/function-inventory.md`.
 
 ## Covered workflows
 
@@ -64,7 +64,7 @@ The function inventory lists 710 functions and methods: 205 covered, 0 partial, 
 - REST deploy manifest/custom payloads, bearer auth and failure reporting; signed webhooks, retries and disabled endpoints.
 - Cloudflare and Netlify hashing, exclusions, content types and target gates, plus mocked upload diff/poll flows.
 - GitHub configuration gating, blob hashing, path prefix and commit template, plus a mocked new-branch, unchanged, prune and rate-limit flow.
-- Settings sanitization, diagnostics, writer host/path checks, directory copy, gzip/stats helpers, Static mode post/template purge hooks.
+- Settings sanitization, diagnostics, writer helpers, Static mode purge hooks and webhook event mapping/queueing.
 - Network timeouts, delays, custom origin, TLS modes, credentials and CLI overrides; exporter counts, status, health reasons, download URL and recorded deploy/verify/audit results.
 - Full export and an unchanged changed-only run end to end.
 
@@ -85,7 +85,7 @@ Each needs a 2.4.0 changelog and upgrade-notice entry at release prep.
 
 ## Gaps and known limitations
 
-- 505 functions and methods have no automated test yet. Most are internals reached through covered flows, getters and render helpers; the inventory names each one.
+- 497 functions and methods have no automated test yet. Most are internals reached through covered flows, getters and render helpers; the inventory names each one.
 - The provider flows are mocked; real accounts, rate limits and host firewalls are still exercised manually.
 - Large-site stress runs weekly (`stress-tests.yml`): 200 posts, 220 done, 0 errors, 2.07 s, 52 MB peak locally.
 - DNS-rebinding TOCTOU and the missing per-lookup DNS timeout remain documented limitations of the WordPress HTTP API.

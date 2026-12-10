@@ -9,10 +9,10 @@ Status values: `covered` (automated test asserts the behavior), `partial` (some 
 | Metric | Count |
 |---|---|
 | Functions and methods | 710 |
-| Covered | 205 |
+| Covered | 213 |
 | Partial | 0 |
 | Manual only | 0 |
-| Not tested | 505 |
+| Not tested | 497 |
 | Critical | 387 |
 | High | 195 |
 | Medium | 103 |
@@ -821,15 +821,15 @@ Status values: `covered` (automated test asserts the behavior), `partial` (some 
 | `AOUWAL_Webhooks::init` | 71 | public static | critical | not tested |  |
 | `AOUWAL_Webhooks::all` | 87 | public static | critical | covered (indirect) | WebhookTest |
 | `AOUWAL_Webhooks::endpoints_for` | 98 | protected static | critical | not tested |  |
-| `AOUWAL_Webhooks::queue` | 120 | public static | critical | not tested |  |
+| `AOUWAL_Webhooks::queue` | 120 | public static | critical | covered | WebhookEventsTest |
 | `AOUWAL_Webhooks::payload` | 134 | protected static | critical | not tested |  |
-| `AOUWAL_Webhooks::on_started` | 157 | public static | critical | not tested |  |
-| `AOUWAL_Webhooks::on_finished` | 175 | public static | critical | not tested |  |
-| `AOUWAL_Webhooks::on_skipped` | 197 | public static | critical | not tested |  |
-| `AOUWAL_Webhooks::on_paused` | 207 | public static | critical | not tested |  |
-| `AOUWAL_Webhooks::on_cancelled` | 217 | public static | critical | not tested |  |
-| `AOUWAL_Webhooks::on_deploy` | 228 | public static | critical | not tested |  |
-| `AOUWAL_Webhooks::on_rollback` | 253 | public static | critical | not tested |  |
+| `AOUWAL_Webhooks::on_started` | 157 | public static | critical | covered | WebhookEventsTest::test_lifecycle_events |
+| `AOUWAL_Webhooks::on_finished` | 175 | public static | critical | covered | WebhookEventsTest::test_finished_completed |
+| `AOUWAL_Webhooks::on_skipped` | 197 | public static | critical | covered | WebhookEventsTest::test_lifecycle_events |
+| `AOUWAL_Webhooks::on_paused` | 207 | public static | critical | covered | WebhookEventsTest::test_lifecycle_events |
+| `AOUWAL_Webhooks::on_cancelled` | 217 | public static | critical | covered | WebhookEventsTest::test_lifecycle_events |
+| `AOUWAL_Webhooks::on_deploy` | 228 | public static | critical | covered | WebhookEventsTest::test_deploy_results |
+| `AOUWAL_Webhooks::on_rollback` | 253 | public static | critical | covered | WebhookEventsTest::test_lifecycle_events |
 | `AOUWAL_Webhooks::deliver` | 274 | public static | critical | covered | WebhookTest |
 | `AOUWAL_Webhooks::backoff` | 380 | protected static | critical | not tested |  |
 | `AOUWAL_Webhooks::record` | 397 | protected static | critical | not tested |  |

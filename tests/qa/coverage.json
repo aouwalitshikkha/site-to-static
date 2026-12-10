@@ -890,6 +890,38 @@
 	"includes/class-static-server.php:AOUWAL_Static_Server::on_template_change": {
 		"status": "covered",
 		"tests": "StaticServerTest::test_template_change_purges"
+	},
+	"includes/class-webhooks.php:AOUWAL_Webhooks::queue": {
+		"status": "covered",
+		"tests": "WebhookEventsTest"
+	},
+	"includes/class-webhooks.php:AOUWAL_Webhooks::on_started": {
+		"status": "covered",
+		"tests": "WebhookEventsTest::test_lifecycle_events"
+	},
+	"includes/class-webhooks.php:AOUWAL_Webhooks::on_finished": {
+		"status": "covered",
+		"tests": "WebhookEventsTest::test_finished_completed"
+	},
+	"includes/class-webhooks.php:AOUWAL_Webhooks::on_skipped": {
+		"status": "covered",
+		"tests": "WebhookEventsTest::test_lifecycle_events"
+	},
+	"includes/class-webhooks.php:AOUWAL_Webhooks::on_paused": {
+		"status": "covered",
+		"tests": "WebhookEventsTest::test_lifecycle_events"
+	},
+	"includes/class-webhooks.php:AOUWAL_Webhooks::on_cancelled": {
+		"status": "covered",
+		"tests": "WebhookEventsTest::test_lifecycle_events"
+	},
+	"includes/class-webhooks.php:AOUWAL_Webhooks::on_deploy": {
+		"status": "covered",
+		"tests": "WebhookEventsTest::test_deploy_results"
+	},
+	"includes/class-webhooks.php:AOUWAL_Webhooks::on_rollback": {
+		"status": "covered",
+		"tests": "WebhookEventsTest::test_lifecycle_events"
 	}
 }
 
