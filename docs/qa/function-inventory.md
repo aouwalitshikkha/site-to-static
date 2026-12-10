@@ -92,7 +92,7 @@ Status values: `covered` (automated test asserts the behavior), `partial` (some 
 
 | Function | Line | Visibility | Risk | Status | Tests |
 |---|---:|---|---|---|---|
-| `AOUWAL_CLI::run` | 92 | public | high | covered | CliExitCodesTest (pre-flight exit codes) |
+| `AOUWAL_CLI::run` | 92 | public | high | covered | CliExitCodesTest, CliLifecycleTest |
 | `AOUWAL_CLI::retry` | 253 | public | high | not tested |  |
 | `AOUWAL_CLI::run_batches` | 280 | protected | high | not tested |  |
 | `AOUWAL_CLI::finish_human` | 394 | protected | high | not tested |  |

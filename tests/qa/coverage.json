@@ -721,7 +721,7 @@
 	},
 	"cli/class-cli.php:AOUWAL_CLI::run": {
 		"status": "covered",
-		"tests": "CliExitCodesTest (pre-flight exit codes)"
+		"tests": "CliExitCodesTest, CliLifecycleTest"
 	},
 	"includes/class-redirects.php:AOUWAL_Redirects::sanitize_text": {
 		"status": "covered",
@@ -768,3 +768,4 @@
 		"tests": "AdminOperationsTest::test_rollback"
 	}
 }
+
