@@ -1146,6 +1146,58 @@
 	"includes/class-writer.php:AOUWAL_Writer::filesystem_instance": {
 		"status": "covered",
 		"tests": "WriterInternalsTest::test_ensure_dir_and_filesystem"
+	},
+	"admin/class-admin.php:AOUWAL_Admin::ajax_deploy_github_account": {
+		"status": "covered",
+		"tests": "AdminDeployAccountTest::test_github_account_action"
+	},
+	"admin/class-admin.php:AOUWAL_Admin::ajax_deploy_cloudflare_account": {
+		"status": "covered",
+		"tests": "AdminDeployAccountTest::test_cloudflare_account_action"
+	},
+	"admin/class-admin.php:AOUWAL_Admin::ajax_deploy_netlify_account": {
+		"status": "covered",
+		"tests": "AdminDeployAccountTest::test_netlify_account_action"
+	},
+	"includes/class-crawler.php:AOUWAL_Crawler::failure_label": {
+		"status": "covered",
+		"tests": "CrawlerInternalsTest::test_failure_labels"
+	},
+	"includes/class-crawler.php:AOUWAL_Crawler::is_redirect": {
+		"status": "covered",
+		"tests": "CrawlerInternalsTest::test_redirect_and_size_checks"
+	},
+	"includes/class-crawler.php:AOUWAL_Crawler::is_size_abort": {
+		"status": "covered",
+		"tests": "CrawlerInternalsTest::test_redirect_and_size_checks"
+	},
+	"includes/class-crawler.php:AOUWAL_Crawler::is_public_ip": {
+		"status": "covered",
+		"tests": "CrawlerInternalsTest::test_ip_policy"
+	},
+	"includes/class-crawler.php:AOUWAL_Crawler::is_link_local": {
+		"status": "covered",
+		"tests": "CrawlerInternalsTest::test_ip_policy"
+	},
+	"includes/class-crawler.php:AOUWAL_Crawler::block": {
+		"status": "covered",
+		"tests": "CrawlerInternalsTest::test_block_and_last_error"
+	},
+	"includes/class-crawler.php:AOUWAL_Crawler::last_error": {
+		"status": "covered",
+		"tests": "CrawlerInternalsTest::test_block_and_last_error"
+	},
+	"includes/class-crawler.php:AOUWAL_Crawler::site_hosts": {
+		"status": "covered",
+		"tests": "CrawlerInternalsTest::test_hosts"
+	},
+	"includes/class-crawler.php:AOUWAL_Crawler::is_local_host": {
+		"status": "covered",
+		"tests": "CrawlerInternalsTest::test_hosts"
+	},
+	"includes/class-crawler.php:AOUWAL_Crawler::resolve_host": {
+		"status": "covered",
+		"tests": "CrawlerInternalsTest::test_hosts"
 	}
 }
 

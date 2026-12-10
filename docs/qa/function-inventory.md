@@ -9,10 +9,10 @@ Status values: `covered` (automated test asserts the behavior), `partial` (some 
 | Metric | Count |
 |---|---|
 | Functions and methods | 710 |
-| Covered | 268 |
+| Covered | 278 |
 | Partial | 0 |
 | Manual only | 0 |
-| Not tested | 442 |
+| Not tested | 432 |
 | Critical | 387 |
 | High | 195 |
 | Medium | 103 |
@@ -171,23 +171,23 @@ Status values: `covered` (automated test asserts the behavior), `partial` (some 
 | `AOUWAL_Crawler::retry_limit` | 256 | public static | critical | covered | CrawlerHelpersTest::test_retry_policy |
 | `AOUWAL_Crawler::is_transient_failure` | 266 | public static | critical | covered | CrawlerHelpersTest::test_retry_policy |
 | `AOUWAL_Crawler::retry_delay_ms` | 291 | public static | critical | not tested |  |
-| `AOUWAL_Crawler::failure_label` | 316 | public static | critical | not tested |  |
+| `AOUWAL_Crawler::failure_label` | 316 | public static | critical | covered | CrawlerInternalsTest::test_failure_labels |
 | `AOUWAL_Crawler::request_headers` | 331 | protected | critical | covered | CrawlerHelpersTest::test_default_headers |
 | `AOUWAL_Crawler::auth_header` | 359 | protected | critical | covered | CrawlerHelpersTest::test_auth_header_scope |
 | `AOUWAL_Crawler::throttle` | 393 | protected | critical | not tested |  |
 | `AOUWAL_Crawler::apply_origin` | 417 | protected | critical | covered | CrawlerHelpersTest::test_apply_origin |
-| `AOUWAL_Crawler::block` | 469 | protected | critical | not tested |  |
-| `AOUWAL_Crawler::is_redirect` | 481 | protected | critical | not tested |  |
-| `AOUWAL_Crawler::last_error` | 490 | public | critical | not tested |  |
+| `AOUWAL_Crawler::block` | 469 | protected | critical | covered | CrawlerInternalsTest::test_block_and_last_error |
+| `AOUWAL_Crawler::is_redirect` | 481 | protected | critical | covered | CrawlerInternalsTest::test_redirect_and_size_checks |
+| `AOUWAL_Crawler::last_error` | 490 | public | critical | covered | CrawlerInternalsTest::test_block_and_last_error |
 | `AOUWAL_Crawler::asset_size_limit` | 499 | protected | critical | covered (indirect) | CrawlerTest::test_asset_size_cap |
-| `AOUWAL_Crawler::is_size_abort` | 510 | protected | critical | not tested |  |
+| `AOUWAL_Crawler::is_size_abort` | 510 | protected | critical | covered | CrawlerInternalsTest::test_redirect_and_size_checks |
 | `AOUWAL_Crawler::too_large_message` | 520 | protected | critical | covered (indirect) | CrawlerTest::test_asset_size_cap |
 | `AOUWAL_Crawler::is_url_allowed_for_fetch` | 556 | public | critical | covered | CrawlerTest::test_metadata_url_is_never_allowed |
-| `AOUWAL_Crawler::is_public_ip` | 618 | protected | critical | not tested |  |
-| `AOUWAL_Crawler::is_link_local` | 639 | protected | critical | not tested |  |
-| `AOUWAL_Crawler::resolve_host` | 684 | protected | critical | not tested |  |
-| `AOUWAL_Crawler::site_hosts` | 726 | protected | critical | not tested |  |
-| `AOUWAL_Crawler::is_local_host` | 748 | protected | critical | not tested |  |
+| `AOUWAL_Crawler::is_public_ip` | 618 | protected | critical | covered | CrawlerInternalsTest::test_ip_policy |
+| `AOUWAL_Crawler::is_link_local` | 639 | protected | critical | covered | CrawlerInternalsTest::test_ip_policy |
+| `AOUWAL_Crawler::resolve_host` | 684 | protected | critical | covered | CrawlerInternalsTest::test_hosts |
+| `AOUWAL_Crawler::site_hosts` | 726 | protected | critical | covered | CrawlerInternalsTest::test_hosts |
+| `AOUWAL_Crawler::is_local_host` | 748 | protected | critical | covered | CrawlerInternalsTest::test_hosts |
 
 ### includes/class-deploy.php
 
