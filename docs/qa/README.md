@@ -111,6 +111,8 @@ npx jest
 
 `docs/qa/function-inventory.md` lists every PHP function and method with its file, line, visibility, risk, status and the test that covers it.
 
+`docs/qa/backlog.md` maps the remaining `not tested` entries into the ten feature groups used for planning, with priority, risk counts and a note when a protected helper is likely reached through an already-covered public flow. `docs/qa/backlog.csv` is the same mapping for tooling. Verify the indirect candidates before writing new tests; the group list is a plan, not a count of missing tests.
+
 ```bash
 composer inventory     # php tests/qa/generate-inventory.php
 ```
