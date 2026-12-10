@@ -9,10 +9,10 @@ Status values: `covered` (automated test asserts the behavior), `partial` (some 
 | Metric | Count |
 |---|---|
 | Functions and methods | 710 |
-| Covered | 302 |
+| Covered | 330 |
 | Partial | 0 |
-| Manual only | 0 |
-| Not tested | 408 |
+| Manual only | 3 |
+| Not tested | 377 |
 | Critical | 387 |
 | High | 195 |
 | Medium | 103 |
@@ -338,29 +338,29 @@ Status values: `covered` (automated test asserts the behavior), `partial` (some 
 
 | Function | Line | Visibility | Risk | Status | Tests |
 |---|---:|---|---|---|---|
-| `AOUWAL_Export_Inspector::jobs` | 37 | public static | medium | not tested |  |
-| `AOUWAL_Export_Inspector::dir_bytes` | 82 | protected static | medium | not tested |  |
-| `AOUWAL_Export_Inspector::scan` | 106 | public static | medium | not tested |  |
-| `AOUWAL_Export_Inspector::compare` | 162 | public static | medium | not tested |  |
-| `AOUWAL_Export_Inspector::integrity` | 225 | public static | medium | not tested |  |
-| `AOUWAL_Export_Inspector::health` | 305 | public static | medium | not tested |  |
-| `AOUWAL_Export_Inspector::compare_csv` | 550 | public static | medium | not tested |  |
-| `AOUWAL_Export_Inspector::compare_json` | 577 | public static | medium | not tested |  |
-| `AOUWAL_Export_Inspector::audit_json` | 587 | public static | medium | not tested |  |
-| `AOUWAL_Export_Inspector::audit_csv` | 597 | public static | medium | not tested |  |
-| `AOUWAL_Export_Inspector::report_rows` | 618 | public static | medium | not tested |  |
-| `AOUWAL_Export_Inspector::report_csv` | 640 | public static | medium | not tested |  |
-| `AOUWAL_Export_Inspector::report_json` | 662 | public static | medium | not tested |  |
-| `AOUWAL_Export_Inspector::page_list` | 682 | public static | medium | not tested |  |
-| `AOUWAL_Export_Inspector::page_paths` | 719 | public static | medium | not tested |  |
+| `AOUWAL_Export_Inspector::jobs` | 37 | public static | medium | covered | ExportInspectorReportTest::test_jobs |
+| `AOUWAL_Export_Inspector::dir_bytes` | 82 | protected static | medium | covered (indirect) | ExportInspectorReportTest::test_jobs |
+| `AOUWAL_Export_Inspector::scan` | 106 | public static | medium | covered | ExportInspectorReportTest::test_scan_and_compare |
+| `AOUWAL_Export_Inspector::compare` | 162 | public static | medium | covered | ExportInspectorReportTest::test_scan_and_compare |
+| `AOUWAL_Export_Inspector::integrity` | 225 | public static | medium | covered | ExportInspectorReportTest::test_integrity_and_health |
+| `AOUWAL_Export_Inspector::health` | 305 | public static | medium | covered | ExportInspectorReportTest::test_integrity_and_health |
+| `AOUWAL_Export_Inspector::compare_csv` | 550 | public static | medium | covered | ExportInspectorReportTest::test_scan_and_compare |
+| `AOUWAL_Export_Inspector::compare_json` | 577 | public static | medium | covered | ExportInspectorReportTest::test_scan_and_compare |
+| `AOUWAL_Export_Inspector::audit_json` | 587 | public static | medium | covered | ExportInspectorReportTest::test_integrity_and_health |
+| `AOUWAL_Export_Inspector::audit_csv` | 597 | public static | medium | covered | ExportInspectorReportTest::test_integrity_and_health |
+| `AOUWAL_Export_Inspector::report_rows` | 618 | public static | medium | covered | ExportInspectorReportTest::test_queue_reports |
+| `AOUWAL_Export_Inspector::report_csv` | 640 | public static | medium | covered | ExportInspectorReportTest::test_queue_reports |
+| `AOUWAL_Export_Inspector::report_json` | 662 | public static | medium | covered | ExportInspectorReportTest::test_queue_reports |
+| `AOUWAL_Export_Inspector::page_list` | 682 | public static | medium | covered | ExportInspectorReportTest::test_page_list |
+| `AOUWAL_Export_Inspector::page_paths` | 719 | public static | medium | covered | ExportInspectorReportTest::test_page_list |
 | `AOUWAL_Export_Inspector::content_type` | 729 | public static | medium | covered | ExportInspectorTest::test_content_type |
 | `AOUWAL_Export_Inspector::preview_url` | 773 | public static | medium | covered | ExportInspectorTest::test_preview_url |
-| `AOUWAL_Export_Inspector::rewrite_html` | 797 | public static | medium | not tested |  |
-| `AOUWAL_Export_Inspector::preview_attribute` | 861 | protected static | medium | not tested |  |
-| `AOUWAL_Export_Inspector::rewrite_css` | 885 | public static | medium | not tested |  |
+| `AOUWAL_Export_Inspector::rewrite_html` | 797 | public static | medium | covered | ExportInspectorReportTest::test_rewrite_html |
+| `AOUWAL_Export_Inspector::preview_attribute` | 861 | protected static | medium | covered (indirect) | ExportInspectorReportTest::test_rewrite_html |
+| `AOUWAL_Export_Inspector::rewrite_css` | 885 | public static | medium | covered | ExportInspectorReportTest::test_rewrite_css |
 | `AOUWAL_Export_Inspector::preview_file` | 919 | public static | medium | covered | ExportInspectorTest |
-| `AOUWAL_Export_Inspector::read_file` | 950 | protected static | medium | not tested |  |
-| `AOUWAL_Export_Inspector::resolve` | 966 | protected static | medium | not tested |  |
+| `AOUWAL_Export_Inspector::read_file` | 950 | protected static | medium | covered | ExportInspectorReportTest::test_read_file |
+| `AOUWAL_Export_Inspector::resolve` | 966 | protected static | medium | covered (indirect) | ExportInspectorReportTest::test_rewrite_html |
 
 ### includes/class-export-state.php
 
@@ -734,25 +734,25 @@ Status values: `covered` (automated test asserts the behavior), `partial` (some 
 
 | Function | Line | Visibility | Risk | Status | Tests |
 |---|---:|---|---|---|---|
-| `AOUWAL_Static_Server::init` | 30 | public static | critical | not tested |  |
+| `AOUWAL_Static_Server::init` | 30 | public static | critical | covered | FilesystemBootstrapTest::test_static_hooks |
 | `AOUWAL_Static_Server::enabled` | 47 | public static | critical | covered | StaticServerHeadersTest::test_enabled |
 | `AOUWAL_Static_Server::ttl` | 56 | public static | critical | covered | StaticServerTest::test_ttl |
-| `AOUWAL_Static_Server::maybe_serve` | 66 | public static | critical | not tested |  |
+| `AOUWAL_Static_Server::maybe_serve` | 66 | public static | critical | covered | FilesystemBootstrapTest::test_no_job_is_served |
 | `AOUWAL_Static_Server::should_bypass` | 134 | protected static | critical | covered | StaticServerTest::test_bypass_list |
 | `AOUWAL_Static_Server::is_generated_file` | 168 | protected static | critical | covered | StaticServerTest::test_generated_files |
 | `AOUWAL_Static_Server::request_relative_path` | 187 | protected static | critical | covered | StaticServerPathsTest |
 | `AOUWAL_Static_Server::etag` | 237 | protected static | critical | covered | StaticServerTest::test_etag_tracks_bytes |
 | `AOUWAL_Static_Server::request_not_modified` | 268 | protected static | critical | covered | StaticServerTest::test_request_not_modified |
-| `AOUWAL_Static_Server::serve_not_modified` | 311 | protected static | critical | not tested |  |
-| `AOUWAL_Static_Server::serve` | 342 | protected static | critical | not tested |  |
-| `AOUWAL_Static_Server::filter_api_headers` | 393 | protected static | critical | not tested |  |
+| `AOUWAL_Static_Server::serve_not_modified` | 311 | protected static | critical | manual | Browser 304 check (sends headers and exits) |
+| `AOUWAL_Static_Server::serve` | 342 | protected static | critical | manual | Browser static serving check (sends headers and exits) |
+| `AOUWAL_Static_Server::filter_api_headers` | 393 | protected static | critical | manual | Browser response-header check (operates on headers_list()) |
 | `AOUWAL_Static_Server::split_link_header` | 428 | protected static | critical | covered | StaticServerHeadersTest::test_split_link_header |
 | `AOUWAL_Static_Server::is_api_link` | 439 | protected static | critical | covered | StaticServerHeadersTest::test_is_api_link |
 | `AOUWAL_Static_Server::mime_types` | 469 | protected static | critical | covered | StaticServerHeadersTest::test_mime_types |
 | `AOUWAL_Static_Server::compressed_variant` | 506 | protected static | critical | covered | StaticServerTest::test_compressed_variant |
 | `AOUWAL_Static_Server::stats` | 535 | public static | critical | covered | StaticServerHeadersTest::test_stats |
 | `AOUWAL_Static_Server::schedule_refresh` | 581 | public static | critical | covered | StaticServerTest::test_schedule_refresh |
-| `AOUWAL_Static_Server::refresh` | 596 | public static | critical | not tested |  |
+| `AOUWAL_Static_Server::refresh` | 596 | public static | critical | covered (indirect) | FilesystemBootstrapTest::test_disabled_static_mode |
 | `AOUWAL_Static_Server::purge_cache` | 610 | public static | critical | covered | StaticServerTest::test_purge_cache |
 | `AOUWAL_Static_Server::on_template_change` | 648 | public static | critical | covered | StaticServerTest::test_template_change_purges |
 | `AOUWAL_Static_Server::on_post_change` | 669 | public static | critical | covered | StaticServerTest::test_post_change_deletes_stale_pages |
@@ -854,7 +854,7 @@ Status values: `covered` (automated test asserts the behavior), `partial` (some 
 
 | Function | Line | Visibility | Risk | Status | Tests |
 |---|---:|---|---|---|---|
-| `AOUWAL_Writer::__construct` | 74 | public | critical | not tested |  |
+| `AOUWAL_Writer::__construct` | 74 | public | critical | covered | FilesystemBootstrapTest::test_writer_bootstrap |
 | `AOUWAL_Writer::set_output_dir` | 99 | public | critical | covered | WriterHelpersTest::test_paths_and_exists |
 | `AOUWAL_Writer::abs_path` | 109 | public | critical | covered | WriterHelpersTest::test_paths_and_exists |
 | `AOUWAL_Writer::is_internal_host` | 119 | public | critical | covered | WriterHelpersTest::test_internal_hosts |
@@ -876,21 +876,21 @@ Status values: `covered` (automated test asserts the behavior), `partial` (some 
 | `AOUWAL_Writer::is_gzip_extension` | 563 | protected | critical | covered | WriterInternalsTest::test_extensions |
 | `AOUWAL_Writer::write` | 582 | public | critical | covered | WriterPathsTest::test_write_and_gzip_sidecar |
 | `AOUWAL_Writer::is_within_output_dir` | 628 | protected | critical | covered (indirect) | WriterPathsTest::test_refuses_traversal_and_control_characters |
-| `AOUWAL_Writer::filesystem` | 681 | protected | critical | not tested |  |
+| `AOUWAL_Writer::filesystem` | 681 | protected | critical | covered (indirect) | FilesystemBootstrapTest::test_writer_bootstrap |
 | `AOUWAL_Writer::filesystem_instance` | 693 | public static | critical | covered | WriterInternalsTest::test_ensure_dir_and_filesystem |
 | `AOUWAL_Writer::exists` | 716 | public | critical | covered | WriterHelpersTest::test_paths_and_exists |
 | `AOUWAL_Writer::copy_dir` | 731 | public | critical | covered | WriterHelpersTest::test_copy_dir |
-| `AOUWAL_Writer::copy_tree` | 765 | protected | critical | not tested |  |
+| `AOUWAL_Writer::copy_tree` | 765 | protected | critical | covered (indirect) | WriterHelpersTest::test_copy_dir |
 | `AOUWAL_Writer::delete_local` | 809 | public | critical | covered | WriterPathsTest::test_refuses_traversal_and_control_characters |
 
 ### includes/class-zip.php
 
 | Function | Line | Visibility | Risk | Status | Tests |
 |---|---:|---|---|---|---|
-| `AOUWAL_Zip::available` | 20 | public static | critical | not tested |  |
+| `AOUWAL_Zip::available` | 20 | public static | critical | covered | FilesystemBootstrapTest::test_zip_helpers |
 | `AOUWAL_Zip::manifest` | 34 | public | critical | covered | ZipTest::test_manifest_chunks_and_verify |
 | `AOUWAL_Zip::zip_chunk` | 98 | public | critical | covered | ZipTest::test_manifest_chunks_and_verify |
 | `AOUWAL_Zip::verify` | 207 | public | critical | covered | ZipTest::test_manifest_chunks_and_verify |
 | `AOUWAL_Zip::delete_manifest` | 226 | public | critical | covered | ZipTest::test_manifest_chunks_and_verify |
 | `AOUWAL_Zip::zip_dir` | 250 | public | critical | covered | ZipTest::test_zip_dir |
-| `AOUWAL_Zip::delete_partial_zip` | 328 | protected | critical | not tested |  |
+| `AOUWAL_Zip::delete_partial_zip` | 328 | protected | critical | covered | FilesystemBootstrapTest::test_zip_helpers |

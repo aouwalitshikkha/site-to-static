@@ -1294,6 +1294,130 @@
 	"includes/class-rest-api.php:AOUWAL_REST_API::error": {
 		"status": "covered (indirect)",
 		"tests": "RestApiTest::test_summary_and_error"
+	},
+	"includes/class-export-inspector.php:AOUWAL_Export_Inspector::jobs": {
+		"status": "covered",
+		"tests": "ExportInspectorReportTest::test_jobs"
+	},
+	"includes/class-export-inspector.php:AOUWAL_Export_Inspector::dir_bytes": {
+		"status": "covered (indirect)",
+		"tests": "ExportInspectorReportTest::test_jobs"
+	},
+	"includes/class-export-inspector.php:AOUWAL_Export_Inspector::scan": {
+		"status": "covered",
+		"tests": "ExportInspectorReportTest::test_scan_and_compare"
+	},
+	"includes/class-export-inspector.php:AOUWAL_Export_Inspector::compare": {
+		"status": "covered",
+		"tests": "ExportInspectorReportTest::test_scan_and_compare"
+	},
+	"includes/class-export-inspector.php:AOUWAL_Export_Inspector::integrity": {
+		"status": "covered",
+		"tests": "ExportInspectorReportTest::test_integrity_and_health"
+	},
+	"includes/class-export-inspector.php:AOUWAL_Export_Inspector::health": {
+		"status": "covered",
+		"tests": "ExportInspectorReportTest::test_integrity_and_health"
+	},
+	"includes/class-export-inspector.php:AOUWAL_Export_Inspector::compare_csv": {
+		"status": "covered",
+		"tests": "ExportInspectorReportTest::test_scan_and_compare"
+	},
+	"includes/class-export-inspector.php:AOUWAL_Export_Inspector::compare_json": {
+		"status": "covered",
+		"tests": "ExportInspectorReportTest::test_scan_and_compare"
+	},
+	"includes/class-export-inspector.php:AOUWAL_Export_Inspector::audit_json": {
+		"status": "covered",
+		"tests": "ExportInspectorReportTest::test_integrity_and_health"
+	},
+	"includes/class-export-inspector.php:AOUWAL_Export_Inspector::audit_csv": {
+		"status": "covered",
+		"tests": "ExportInspectorReportTest::test_integrity_and_health"
+	},
+	"includes/class-export-inspector.php:AOUWAL_Export_Inspector::report_rows": {
+		"status": "covered",
+		"tests": "ExportInspectorReportTest::test_queue_reports"
+	},
+	"includes/class-export-inspector.php:AOUWAL_Export_Inspector::report_csv": {
+		"status": "covered",
+		"tests": "ExportInspectorReportTest::test_queue_reports"
+	},
+	"includes/class-export-inspector.php:AOUWAL_Export_Inspector::report_json": {
+		"status": "covered",
+		"tests": "ExportInspectorReportTest::test_queue_reports"
+	},
+	"includes/class-export-inspector.php:AOUWAL_Export_Inspector::page_list": {
+		"status": "covered",
+		"tests": "ExportInspectorReportTest::test_page_list"
+	},
+	"includes/class-export-inspector.php:AOUWAL_Export_Inspector::page_paths": {
+		"status": "covered",
+		"tests": "ExportInspectorReportTest::test_page_list"
+	},
+	"includes/class-export-inspector.php:AOUWAL_Export_Inspector::rewrite_html": {
+		"status": "covered",
+		"tests": "ExportInspectorReportTest::test_rewrite_html"
+	},
+	"includes/class-export-inspector.php:AOUWAL_Export_Inspector::preview_attribute": {
+		"status": "covered (indirect)",
+		"tests": "ExportInspectorReportTest::test_rewrite_html"
+	},
+	"includes/class-export-inspector.php:AOUWAL_Export_Inspector::rewrite_css": {
+		"status": "covered",
+		"tests": "ExportInspectorReportTest::test_rewrite_css"
+	},
+	"includes/class-export-inspector.php:AOUWAL_Export_Inspector::read_file": {
+		"status": "covered",
+		"tests": "ExportInspectorReportTest::test_read_file"
+	},
+	"includes/class-export-inspector.php:AOUWAL_Export_Inspector::resolve": {
+		"status": "covered (indirect)",
+		"tests": "ExportInspectorReportTest::test_rewrite_html"
+	},
+	"includes/class-static-server.php:AOUWAL_Static_Server::init": {
+		"status": "covered",
+		"tests": "FilesystemBootstrapTest::test_static_hooks"
+	},
+	"includes/class-static-server.php:AOUWAL_Static_Server::maybe_serve": {
+		"status": "covered",
+		"tests": "FilesystemBootstrapTest::test_no_job_is_served"
+	},
+	"includes/class-static-server.php:AOUWAL_Static_Server::refresh": {
+		"status": "covered (indirect)",
+		"tests": "FilesystemBootstrapTest::test_disabled_static_mode"
+	},
+	"includes/class-writer.php:AOUWAL_Writer::__construct": {
+		"status": "covered",
+		"tests": "FilesystemBootstrapTest::test_writer_bootstrap"
+	},
+	"includes/class-writer.php:AOUWAL_Writer::filesystem": {
+		"status": "covered (indirect)",
+		"tests": "FilesystemBootstrapTest::test_writer_bootstrap"
+	},
+	"includes/class-writer.php:AOUWAL_Writer::copy_tree": {
+		"status": "covered (indirect)",
+		"tests": "WriterHelpersTest::test_copy_dir"
+	},
+	"includes/class-zip.php:AOUWAL_Zip::available": {
+		"status": "covered",
+		"tests": "FilesystemBootstrapTest::test_zip_helpers"
+	},
+	"includes/class-zip.php:AOUWAL_Zip::delete_partial_zip": {
+		"status": "covered",
+		"tests": "FilesystemBootstrapTest::test_zip_helpers"
+	},
+	"includes/class-static-server.php:AOUWAL_Static_Server::serve": {
+		"status": "manual",
+		"tests": "Browser static serving check (sends headers and exits)"
+	},
+	"includes/class-static-server.php:AOUWAL_Static_Server::serve_not_modified": {
+		"status": "manual",
+		"tests": "Browser 304 check (sends headers and exits)"
+	},
+	"includes/class-static-server.php:AOUWAL_Static_Server::filter_api_headers": {
+		"status": "manual",
+		"tests": "Browser response-header check (operates on headers_list())"
 	}
 }
 
