@@ -9,10 +9,10 @@ Status values: `covered` (automated test asserts the behavior), `partial` (some 
 | Metric | Count |
 |---|---|
 | Functions and methods | 710 |
-| Covered | 194 |
+| Covered | 203 |
 | Partial | 0 |
 | Manual only | 0 |
-| Not tested | 516 |
+| Not tested | 507 |
 | Critical | 387 |
 | High | 195 |
 | Medium | 103 |
@@ -855,11 +855,11 @@ Status values: `covered` (automated test asserts the behavior), `partial` (some 
 | Function | Line | Visibility | Risk | Status | Tests |
 |---|---:|---|---|---|---|
 | `AOUWAL_Writer::__construct` | 74 | public | critical | not tested |  |
-| `AOUWAL_Writer::set_output_dir` | 99 | public | critical | not tested |  |
-| `AOUWAL_Writer::abs_path` | 109 | public | critical | covered (indirect) | WriterPathsTest |
-| `AOUWAL_Writer::is_internal_host` | 119 | public | critical | not tested |  |
-| `AOUWAL_Writer::is_internal_url` | 133 | public | critical | not tested |  |
-| `AOUWAL_Writer::strip_path_base` | 164 | public static | critical | not tested |  |
+| `AOUWAL_Writer::set_output_dir` | 99 | public | critical | covered | WriterHelpersTest::test_paths_and_exists |
+| `AOUWAL_Writer::abs_path` | 109 | public | critical | covered | WriterHelpersTest::test_paths_and_exists |
+| `AOUWAL_Writer::is_internal_host` | 119 | public | critical | covered | WriterHelpersTest::test_internal_hosts |
+| `AOUWAL_Writer::is_internal_url` | 133 | public | critical | covered | WriterHelpersTest::test_internal_hosts |
+| `AOUWAL_Writer::strip_path_base` | 164 | public static | critical | covered | WriterHelpersTest::test_strip_path_base |
 | `AOUWAL_Writer::strip_base` | 192 | protected | critical | not tested |  |
 | `AOUWAL_Writer::rewrite_uploads_path` | 219 | protected | critical | not tested |  |
 | `AOUWAL_Writer::url_to_local_path` | 246 | public | critical | covered | WriterPathsTest::test_page_paths |
@@ -869,17 +869,17 @@ Status values: `covered` (automated test asserts the behavior), `partial` (some 
 | `AOUWAL_Writer::relative_href` | 441 | public | critical | covered (indirect) | WriterPathsTest::test_relative_href |
 | `AOUWAL_Writer::href` | 479 | public | critical | covered | WriterPathsTest::test_relative_href |
 | `AOUWAL_Writer::ensure_dir_for` | 500 | public | critical | not tested |  |
-| `AOUWAL_Writer::gzip_available` | 513 | public static | critical | not tested |  |
-| `AOUWAL_Writer::reset_stats` | 529 | public | critical | not tested |  |
-| `AOUWAL_Writer::get_stats` | 543 | public | critical | not tested |  |
+| `AOUWAL_Writer::gzip_available` | 513 | public static | critical | covered | WriterHelpersTest::test_stats_and_gzip_filter |
+| `AOUWAL_Writer::reset_stats` | 529 | public | critical | covered | WriterHelpersTest::test_stats_and_gzip_filter |
+| `AOUWAL_Writer::get_stats` | 543 | public | critical | covered | WriterHelpersTest::test_stats_and_gzip_filter |
 | `AOUWAL_Writer::is_html_path` | 553 | protected | critical | not tested |  |
 | `AOUWAL_Writer::is_gzip_extension` | 563 | protected | critical | not tested |  |
 | `AOUWAL_Writer::write` | 582 | public | critical | covered | WriterPathsTest::test_write_and_gzip_sidecar |
 | `AOUWAL_Writer::is_within_output_dir` | 628 | protected | critical | covered (indirect) | WriterPathsTest::test_refuses_traversal_and_control_characters |
 | `AOUWAL_Writer::filesystem` | 681 | protected | critical | not tested |  |
 | `AOUWAL_Writer::filesystem_instance` | 693 | public static | critical | not tested |  |
-| `AOUWAL_Writer::exists` | 716 | public | critical | not tested |  |
-| `AOUWAL_Writer::copy_dir` | 731 | public | critical | not tested |  |
+| `AOUWAL_Writer::exists` | 716 | public | critical | covered | WriterHelpersTest::test_paths_and_exists |
+| `AOUWAL_Writer::copy_dir` | 731 | public | critical | covered | WriterHelpersTest::test_copy_dir |
 | `AOUWAL_Writer::copy_tree` | 765 | protected | critical | not tested |  |
 | `AOUWAL_Writer::delete_local` | 809 | public | critical | covered | WriterPathsTest::test_refuses_traversal_and_control_characters |
 

@@ -129,7 +129,7 @@ A `not tested` function is not necessarily unexercised: the inventory only marks
 
 ## Current baseline
 
-Totals at the latest QA commit: 65 unit tests, 216 WordPress integration tests and 14 JavaScript tests. The inventory reports 194 covered, 0 partial and 516 not tested of 710 functions and methods.
+Totals at the latest QA commit: 65 unit tests, 221 WordPress integration tests and 14 JavaScript tests. The inventory reports 203 covered, 0 partial and 507 not tested of 710 functions and methods.
 
 The suites cover, among other areas:
 

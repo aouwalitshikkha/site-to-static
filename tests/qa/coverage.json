@@ -842,6 +842,46 @@
 	"includes/class-exporter.php:AOUWAL_Exporter::record_audit": {
 		"status": "covered",
 		"tests": "ExporterReportingTest::test_record_results"
+	},
+	"includes/class-writer.php:AOUWAL_Writer::set_output_dir": {
+		"status": "covered",
+		"tests": "WriterHelpersTest::test_paths_and_exists"
+	},
+	"includes/class-writer.php:AOUWAL_Writer::abs_path": {
+		"status": "covered",
+		"tests": "WriterHelpersTest::test_paths_and_exists"
+	},
+	"includes/class-writer.php:AOUWAL_Writer::is_internal_host": {
+		"status": "covered",
+		"tests": "WriterHelpersTest::test_internal_hosts"
+	},
+	"includes/class-writer.php:AOUWAL_Writer::is_internal_url": {
+		"status": "covered",
+		"tests": "WriterHelpersTest::test_internal_hosts"
+	},
+	"includes/class-writer.php:AOUWAL_Writer::strip_path_base": {
+		"status": "covered",
+		"tests": "WriterHelpersTest::test_strip_path_base"
+	},
+	"includes/class-writer.php:AOUWAL_Writer::exists": {
+		"status": "covered",
+		"tests": "WriterHelpersTest::test_paths_and_exists"
+	},
+	"includes/class-writer.php:AOUWAL_Writer::copy_dir": {
+		"status": "covered",
+		"tests": "WriterHelpersTest::test_copy_dir"
+	},
+	"includes/class-writer.php:AOUWAL_Writer::reset_stats": {
+		"status": "covered",
+		"tests": "WriterHelpersTest::test_stats_and_gzip_filter"
+	},
+	"includes/class-writer.php:AOUWAL_Writer::get_stats": {
+		"status": "covered",
+		"tests": "WriterHelpersTest::test_stats_and_gzip_filter"
+	},
+	"includes/class-writer.php:AOUWAL_Writer::gzip_available": {
+		"status": "covered",
+		"tests": "WriterHelpersTest::test_stats_and_gzip_filter"
 	}
 }
 
