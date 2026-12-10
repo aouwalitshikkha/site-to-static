@@ -232,6 +232,86 @@ class StaticServerTest extends IntegrationTestCase {
 	}
 
 	/**
+	 * A published post deletes its page, home and the posts page.
+	 *
+	 * @return void
+	 */
+	public function test_post_change_deletes_stale_pages() {
+		$this->set_permalink_structure( '/%postname%/' );
+		update_option( 'aouwal_settings', array( 'serve_static' => 1, 'post_types' => array( 'post' ) ) );
+
+		$id  = str_repeat( 'a', 20 );
+		$job = $this->make_job( $id, AOUWAL_Exporter::PHASE_DONE );
+
+		$post = self::factory()->post->create_and_get(
+			array(
+				'post_title'  => 'Hello',
+				'post_name'   => 'hello',
+				'post_status' => 'publish',
+			)
+		);
+
+		wp_mkdir_p( $job['output_dir'] . '/hello' );
+		file_put_contents( $job['output_dir'] . '/hello/index.html', 'post' );
+		file_put_contents( $job['output_dir'] . '/index.html', 'home' );
+
+		AOUWAL_Static_Server::on_post_change( 'publish', 'publish', $post );
+
+		$this->assertFileDoesNotExist( $job['output_dir'] . '/hello/index.html' );
+		$this->assertFileDoesNotExist( $job['output_dir'] . '/index.html' );
+		$this->assertNotFalse( wp_next_scheduled( 'aouwal_refresh_static' ) );
+
+		wp_clear_scheduled_hook( 'aouwal_refresh_static' );
+	}
+
+	/**
+	 * When static mode is off, a publish does not touch the export.
+	 *
+	 * @return void
+	 */
+	public function test_post_change_is_ignored_when_disabled() {
+		$this->set_permalink_structure( '/%postname%/' );
+		update_option( 'aouwal_settings', array( 'serve_static' => 0, 'post_types' => array( 'post' ) ) );
+
+		$id  = str_repeat( 'b', 20 );
+		$job = $this->make_job( $id, AOUWAL_Exporter::PHASE_DONE );
+
+		$post = self::factory()->post->create_and_get(
+			array(
+				'post_title'  => 'Hello',
+				'post_name'   => 'hello',
+				'post_status' => 'publish',
+			)
+		);
+
+		wp_mkdir_p( $job['output_dir'] . '/hello' );
+		file_put_contents( $job['output_dir'] . '/hello/index.html', 'post' );
+
+		AOUWAL_Static_Server::on_post_change( 'publish', 'publish', $post );
+
+		$this->assertFileExists( $job['output_dir'] . '/hello/index.html' );
+	}
+
+	/**
+	 * A template change purges the served copy and queues a rebuild.
+	 *
+	 * @return void
+	 */
+	public function test_template_change_purges() {
+		update_option( 'aouwal_settings', array( 'serve_static' => 1 ) );
+
+		$id  = str_repeat( 'c', 20 );
+		$job = $this->make_job( $id, AOUWAL_Exporter::PHASE_DONE );
+
+		AOUWAL_Static_Server::on_template_change();
+
+		$this->assertFalse( is_dir( $job['output_dir'] ) );
+		$this->assertNotFalse( wp_next_scheduled( 'aouwal_refresh_static' ) );
+
+		wp_clear_scheduled_hook( 'aouwal_refresh_static' );
+	}
+
+	/**
 	 * TTL is the configured hours in seconds, with a one-hour floor.
 	 *
 	 * @return void

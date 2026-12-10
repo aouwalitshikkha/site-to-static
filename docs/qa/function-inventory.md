@@ -9,10 +9,10 @@ Status values: `covered` (automated test asserts the behavior), `partial` (some 
 | Metric | Count |
 |---|---|
 | Functions and methods | 710 |
-| Covered | 203 |
+| Covered | 205 |
 | Partial | 0 |
 | Manual only | 0 |
-| Not tested | 507 |
+| Not tested | 505 |
 | Critical | 387 |
 | High | 195 |
 | Medium | 103 |
@@ -754,8 +754,8 @@ Status values: `covered` (automated test asserts the behavior), `partial` (some 
 | `AOUWAL_Static_Server::schedule_refresh` | 581 | public static | critical | covered | StaticServerTest::test_schedule_refresh |
 | `AOUWAL_Static_Server::refresh` | 596 | public static | critical | not tested |  |
 | `AOUWAL_Static_Server::purge_cache` | 610 | public static | critical | covered | StaticServerTest::test_purge_cache |
-| `AOUWAL_Static_Server::on_template_change` | 648 | public static | critical | not tested |  |
-| `AOUWAL_Static_Server::on_post_change` | 669 | public static | critical | not tested |  |
+| `AOUWAL_Static_Server::on_template_change` | 648 | public static | critical | covered | StaticServerTest::test_template_change_purges |
+| `AOUWAL_Static_Server::on_post_change` | 669 | public static | critical | covered | StaticServerTest::test_post_change_deletes_stale_pages |
 
 ### includes/class-url-discovery.php
 

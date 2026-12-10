@@ -882,6 +882,14 @@
 	"includes/class-writer.php:AOUWAL_Writer::gzip_available": {
 		"status": "covered",
 		"tests": "WriterHelpersTest::test_stats_and_gzip_filter"
+	},
+	"includes/class-static-server.php:AOUWAL_Static_Server::on_post_change": {
+		"status": "covered",
+		"tests": "StaticServerTest::test_post_change_deletes_stale_pages"
+	},
+	"includes/class-static-server.php:AOUWAL_Static_Server::on_template_change": {
+		"status": "covered",
+		"tests": "StaticServerTest::test_template_change_purges"
 	}
 }
 
