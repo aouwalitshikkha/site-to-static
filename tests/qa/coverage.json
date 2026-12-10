@@ -934,6 +934,26 @@
 	"includes/class-rest-target.php:AOUWAL_REST_Target::summary": {
 		"status": "covered",
 		"tests": "RestTargetConfigTest::test_summary"
+	},
+	"includes/class-crawler.php:AOUWAL_Crawler::retry_limit": {
+		"status": "covered",
+		"tests": "CrawlerHelpersTest::test_retry_policy"
+	},
+	"includes/class-crawler.php:AOUWAL_Crawler::is_transient_failure": {
+		"status": "covered",
+		"tests": "CrawlerHelpersTest::test_retry_policy"
+	},
+	"includes/class-crawler.php:AOUWAL_Crawler::request_headers": {
+		"status": "covered",
+		"tests": "CrawlerHelpersTest::test_default_headers"
+	},
+	"includes/class-crawler.php:AOUWAL_Crawler::auth_header": {
+		"status": "covered",
+		"tests": "CrawlerHelpersTest::test_auth_header_scope"
+	},
+	"includes/class-crawler.php:AOUWAL_Crawler::apply_origin": {
+		"status": "covered",
+		"tests": "CrawlerHelpersTest::test_apply_origin"
 	}
 }
 

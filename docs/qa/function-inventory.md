@@ -9,10 +9,10 @@ Status values: `covered` (automated test asserts the behavior), `partial` (some 
 | Metric | Count |
 |---|---|
 | Functions and methods | 710 |
-| Covered | 216 |
+| Covered | 220 |
 | Partial | 0 |
 | Manual only | 0 |
-| Not tested | 494 |
+| Not tested | 490 |
 | Critical | 387 |
 | High | 195 |
 | Medium | 103 |
@@ -168,14 +168,14 @@ Status values: `covered` (automated test asserts the behavior), `partial` (some 
 |---|---:|---|---|---|---|
 | `AOUWAL_Crawler::fetch` | 46 | public | critical | covered (indirect) | CrawlerTest redirect case |
 | `AOUWAL_Crawler::fetch_with_retry` | 216 | public | critical | covered | CrawlerTest |
-| `AOUWAL_Crawler::retry_limit` | 256 | public static | critical | not tested |  |
-| `AOUWAL_Crawler::is_transient_failure` | 266 | public static | critical | covered (indirect) | CrawlerTest retry cases |
+| `AOUWAL_Crawler::retry_limit` | 256 | public static | critical | covered | CrawlerHelpersTest::test_retry_policy |
+| `AOUWAL_Crawler::is_transient_failure` | 266 | public static | critical | covered | CrawlerHelpersTest::test_retry_policy |
 | `AOUWAL_Crawler::retry_delay_ms` | 291 | public static | critical | not tested |  |
 | `AOUWAL_Crawler::failure_label` | 316 | public static | critical | not tested |  |
-| `AOUWAL_Crawler::request_headers` | 331 | protected | critical | not tested |  |
-| `AOUWAL_Crawler::auth_header` | 359 | protected | critical | not tested |  |
+| `AOUWAL_Crawler::request_headers` | 331 | protected | critical | covered | CrawlerHelpersTest::test_default_headers |
+| `AOUWAL_Crawler::auth_header` | 359 | protected | critical | covered | CrawlerHelpersTest::test_auth_header_scope |
 | `AOUWAL_Crawler::throttle` | 393 | protected | critical | not tested |  |
-| `AOUWAL_Crawler::apply_origin` | 417 | protected | critical | not tested |  |
+| `AOUWAL_Crawler::apply_origin` | 417 | protected | critical | covered | CrawlerHelpersTest::test_apply_origin |
 | `AOUWAL_Crawler::block` | 469 | protected | critical | not tested |  |
 | `AOUWAL_Crawler::is_redirect` | 481 | protected | critical | not tested |  |
 | `AOUWAL_Crawler::last_error` | 490 | public | critical | not tested |  |
