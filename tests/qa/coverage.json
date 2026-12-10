@@ -1418,6 +1418,166 @@
 	"includes/class-static-server.php:AOUWAL_Static_Server::filter_api_headers": {
 		"status": "manual",
 		"tests": "Browser response-header check (operates on headers_list())"
+	},
+	"includes/class-asset-processor.php:AOUWAL_Asset_Processor::__construct": {
+		"status": "covered",
+		"tests": "ExportEngineWiringTest::test_constructors"
+	},
+	"includes/class-asset-processor.php:AOUWAL_Asset_Processor::resolve_url": {
+		"status": "covered (indirect)",
+		"tests": "AssetProcessorTest::test_css_is_rewritten"
+	},
+	"includes/class-asset-processor.php:AOUWAL_Asset_Processor::strip_query": {
+		"status": "covered (indirect)",
+		"tests": "AssetProcessorTest::test_css_is_rewritten"
+	},
+	"includes/class-asset-processor.php:AOUWAL_Asset_Processor::normalize_path": {
+		"status": "covered (indirect)",
+		"tests": "AssetProcessorTest::test_css_is_rewritten"
+	},
+	"includes/class-html-processor.php:AOUWAL_HTML_Processor::__construct": {
+		"status": "covered",
+		"tests": "ExportEngineWiringTest::test_constructors"
+	},
+	"includes/class-html-processor.php:AOUWAL_HTML_Processor::protect_scripts": {
+		"status": "covered (indirect)",
+		"tests": "HtmlProcessorTest script-body cases"
+	},
+	"includes/class-html-processor.php:AOUWAL_HTML_Processor::restore_scripts": {
+		"status": "covered (indirect)",
+		"tests": "HtmlProcessorTest script-body cases"
+	},
+	"includes/class-html-processor.php:AOUWAL_HTML_Processor::normalise_void_elements": {
+		"status": "covered (indirect)",
+		"tests": "HtmlProcessorTest void-element cases"
+	},
+	"includes/class-html-processor.php:AOUWAL_HTML_Processor::strip_void_end_tags": {
+		"status": "covered (indirect)",
+		"tests": "HtmlProcessorTest void-element cases"
+	},
+	"includes/class-html-processor.php:AOUWAL_HTML_Processor::remove_dynamic": {
+		"status": "covered (indirect)",
+		"tests": "HtmlProcessorTest comment-stripping cases"
+	},
+	"includes/class-html-processor.php:AOUWAL_HTML_Processor::unwrap_wp_json_anchors": {
+		"status": "covered (indirect)",
+		"tests": "HtmlProcessorTest API-link cases"
+	},
+	"includes/class-html-processor.php:AOUWAL_HTML_Processor::strip_disabled_archive_links": {
+		"status": "covered (indirect)",
+		"tests": "HtmlProcessorTest feed/date-link cases"
+	},
+	"includes/class-html-processor.php:AOUWAL_HTML_Processor::is_feed_url": {
+		"status": "covered (indirect)",
+		"tests": "HtmlProcessorTest feed-link cases"
+	},
+	"includes/class-html-processor.php:AOUWAL_HTML_Processor::rewrite_urls": {
+		"status": "covered (indirect)",
+		"tests": "HtmlProcessorTest link-rewrite cases"
+	},
+	"includes/class-html-processor.php:AOUWAL_HTML_Processor::process_url": {
+		"status": "covered (indirect)",
+		"tests": "HtmlProcessorTest link-rewrite cases"
+	},
+	"includes/class-html-processor.php:AOUWAL_HTML_Processor::classify": {
+		"status": "covered (indirect)",
+		"tests": "HtmlProcessorTest link-rewrite cases"
+	},
+	"includes/class-html-processor.php:AOUWAL_HTML_Processor::rewrite_srcset": {
+		"status": "covered (indirect)",
+		"tests": "HtmlProcessorTest srcset cases"
+	},
+	"includes/class-html-processor.php:AOUWAL_HTML_Processor::rewrite_css_urls": {
+		"status": "covered (indirect)",
+		"tests": "HtmlProcessorTest style cases"
+	},
+	"includes/class-html-processor.php:AOUWAL_HTML_Processor::strip_query": {
+		"status": "covered (indirect)",
+		"tests": "HtmlProcessorTest link-rewrite cases"
+	},
+	"includes/class-html-processor.php:AOUWAL_HTML_Processor::resolve_url": {
+		"status": "covered (indirect)",
+		"tests": "HtmlProcessorTest link-rewrite cases"
+	},
+	"includes/class-html-processor.php:AOUWAL_HTML_Processor::normalize_path": {
+		"status": "covered (indirect)",
+		"tests": "HtmlProcessorTest link-rewrite cases"
+	},
+	"includes/class-url-discovery.php:AOUWAL_URL_Discovery::__construct": {
+		"status": "covered",
+		"tests": "ExportEngineWiringTest::test_constructors"
+	},
+	"includes/class-url-discovery.php:AOUWAL_URL_Discovery::discover": {
+		"status": "covered",
+		"tests": "ExportEngineWiringTest::test_full_discovery"
+	},
+	"includes/class-url-discovery.php:AOUWAL_URL_Discovery::make_item": {
+		"status": "covered (indirect)",
+		"tests": "DiscoveryTest chunk parity"
+	},
+	"includes/class-url-discovery.php:AOUWAL_URL_Discovery::always_urls": {
+		"status": "covered (indirect)",
+		"tests": "ExportE2ETest full export"
+	},
+	"includes/class-url-discovery.php:AOUWAL_URL_Discovery::post_fingerprints": {
+		"status": "covered (indirect)",
+		"tests": "DiscoveryTest chunk parity"
+	},
+	"includes/class-url-discovery.php:AOUWAL_URL_Discovery::archive_fingerprints": {
+		"status": "covered (indirect)",
+		"tests": "DiscoveryTest"
+	},
+	"includes/class-crawler.php:AOUWAL_Crawler::retry_delay_ms": {
+		"status": "covered",
+		"tests": "RetryBackoffTest"
+	},
+	"includes/class-exporter.php:AOUWAL_Exporter::__construct": {
+		"status": "covered",
+		"tests": "StateSchedulerTest::test_state_identifiers"
+	},
+	"includes/class-export-state.php:AOUWAL_Export_State::table": {
+		"status": "covered",
+		"tests": "StateSchedulerTest::test_state_identifiers"
+	},
+	"includes/class-export-state.php:AOUWAL_Export_State::hash": {
+		"status": "covered",
+		"tests": "StateSchedulerTest::test_state_identifiers"
+	},
+	"includes/class-scheduler.php:AOUWAL_Scheduler::init": {
+		"status": "covered (indirect)",
+		"tests": "StateSchedulerTest hook registration"
+	},
+	"includes/class-scheduler.php:AOUWAL_Scheduler::mode": {
+		"status": "covered",
+		"tests": "StateSchedulerTest::test_schedule_settings"
+	},
+	"includes/class-scheduler.php:AOUWAL_Scheduler::interval_seconds": {
+		"status": "covered",
+		"tests": "StateSchedulerTest::test_schedule_settings"
+	},
+	"includes/class-scheduler.php:AOUWAL_Scheduler::custom_schedule_key": {
+		"status": "covered",
+		"tests": "StateSchedulerTest::test_schedule_settings"
+	},
+	"includes/class-scheduler.php:AOUWAL_Scheduler::cron_schedules": {
+		"status": "covered",
+		"tests": "StateSchedulerTest::test_schedule_settings"
+	},
+	"includes/class-scheduler.php:AOUWAL_Scheduler::sync": {
+		"status": "covered",
+		"tests": "StateSchedulerTest::test_sync"
+	},
+	"includes/class-scheduler.php:AOUWAL_Scheduler::on_post_change": {
+		"status": "covered",
+		"tests": "StateSchedulerTest::test_post_change"
+	},
+	"includes/class-scheduler.php:AOUWAL_Scheduler::on_delete": {
+		"status": "covered",
+		"tests": "StateSchedulerTest::test_delete_and_clear"
+	},
+	"includes/class-scheduler.php:AOUWAL_Scheduler::clear_events": {
+		"status": "covered",
+		"tests": "StateSchedulerTest::test_delete_and_clear"
 	}
 }
 

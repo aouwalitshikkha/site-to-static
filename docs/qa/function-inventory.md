@@ -9,10 +9,10 @@ Status values: `covered` (automated test asserts the behavior), `partial` (some 
 | Metric | Count |
 |---|---|
 | Functions and methods | 710 |
-| Covered | 330 |
+| Covered | 369 |
 | Partial | 0 |
 | Manual only | 3 |
-| Not tested | 377 |
+| Not tested | 338 |
 | Critical | 387 |
 | High | 195 |
 | Medium | 103 |
@@ -124,15 +124,15 @@ Status values: `covered` (automated test asserts the behavior), `partial` (some 
 
 | Function | Line | Visibility | Risk | Status | Tests |
 |---|---:|---|---|---|---|
-| `AOUWAL_Asset_Processor::__construct` | 35 | public | high | not tested |  |
+| `AOUWAL_Asset_Processor::__construct` | 35 | public | high | covered | ExportEngineWiringTest::test_constructors |
 | `AOUWAL_Asset_Processor::process` | 48 | public | high | covered | AssetProcessorTest |
 | `AOUWAL_Asset_Processor::is_manifest` | 138 | protected | high | not tested |  |
 | `AOUWAL_Asset_Processor::process_manifest` | 154 | protected | high | not tested |  |
 | `AOUWAL_Asset_Processor::process_css` | 222 | protected | high | covered (indirect) | AssetProcessorTest::test_css_is_rewritten |
 | `AOUWAL_Asset_Processor::prepend_css_credit` | 273 | protected | high | not tested |  |
-| `AOUWAL_Asset_Processor::strip_query` | 295 | protected | high | not tested |  |
-| `AOUWAL_Asset_Processor::resolve_url` | 314 | protected | high | not tested |  |
-| `AOUWAL_Asset_Processor::normalize_path` | 352 | protected | high | not tested |  |
+| `AOUWAL_Asset_Processor::strip_query` | 295 | protected | high | covered (indirect) | AssetProcessorTest::test_css_is_rewritten |
+| `AOUWAL_Asset_Processor::resolve_url` | 314 | protected | high | covered (indirect) | AssetProcessorTest::test_css_is_rewritten |
+| `AOUWAL_Asset_Processor::normalize_path` | 352 | protected | high | covered (indirect) | AssetProcessorTest::test_css_is_rewritten |
 
 ### includes/class-brand.php
 
@@ -170,7 +170,7 @@ Status values: `covered` (automated test asserts the behavior), `partial` (some 
 | `AOUWAL_Crawler::fetch_with_retry` | 216 | public | critical | covered | CrawlerTest |
 | `AOUWAL_Crawler::retry_limit` | 256 | public static | critical | covered | CrawlerHelpersTest::test_retry_policy |
 | `AOUWAL_Crawler::is_transient_failure` | 266 | public static | critical | covered | CrawlerHelpersTest::test_retry_policy |
-| `AOUWAL_Crawler::retry_delay_ms` | 291 | public static | critical | not tested |  |
+| `AOUWAL_Crawler::retry_delay_ms` | 291 | public static | critical | covered | RetryBackoffTest |
 | `AOUWAL_Crawler::failure_label` | 316 | public static | critical | covered | CrawlerInternalsTest::test_failure_labels |
 | `AOUWAL_Crawler::request_headers` | 331 | protected | critical | covered | CrawlerHelpersTest::test_default_headers |
 | `AOUWAL_Crawler::auth_header` | 359 | protected | critical | covered | CrawlerHelpersTest::test_auth_header_scope |
@@ -366,8 +366,8 @@ Status values: `covered` (automated test asserts the behavior), `partial` (some 
 
 | Function | Line | Visibility | Risk | Status | Tests |
 |---|---:|---|---|---|---|
-| `AOUWAL_Export_State::table` | 32 | public static | critical | not tested |  |
-| `AOUWAL_Export_State::hash` | 47 | public static | critical | not tested |  |
+| `AOUWAL_Export_State::table` | 32 | public static | critical | covered | StateSchedulerTest::test_state_identifiers |
+| `AOUWAL_Export_State::hash` | 47 | public static | critical | covered | StateSchedulerTest::test_state_identifiers |
 | `AOUWAL_Export_State::get` | 58 | public static | critical | covered | ExportStateTest::test_save_get_list_delete |
 | `AOUWAL_Export_State::get_many` | 78 | public static | critical | covered | ExportStateTest::test_save_get_list_delete |
 | `AOUWAL_Export_State::save` | 120 | public static | critical | covered | ExportStateTest::test_save_get_list_delete |
@@ -386,7 +386,7 @@ Status values: `covered` (automated test asserts the behavior), `partial` (some 
 
 | Function | Line | Visibility | Risk | Status | Tests |
 |---|---:|---|---|---|---|
-| `AOUWAL_Exporter::__construct` | 95 | public | critical | not tested |  |
+| `AOUWAL_Exporter::__construct` | 95 | public | critical | covered | StateSchedulerTest::test_state_identifiers |
 | `AOUWAL_Exporter::table` | 104 | public | critical | covered | ExporterPathsTest::test_base_dir_and_storage |
 | `AOUWAL_Exporter::mode` | 114 | public | critical | covered | ExporterPathsTest::test_mode |
 | `AOUWAL_Exporter::base_dir` | 128 | public static | critical | covered | ExporterPathsTest::test_base_dir_and_storage |
@@ -507,30 +507,30 @@ Status values: `covered` (automated test asserts the behavior), `partial` (some 
 
 | Function | Line | Visibility | Risk | Status | Tests |
 |---|---:|---|---|---|---|
-| `AOUWAL_HTML_Processor::__construct` | 82 | public | high | not tested |  |
+| `AOUWAL_HTML_Processor::__construct` | 82 | public | high | covered | ExportEngineWiringTest::test_constructors |
 | `AOUWAL_HTML_Processor::process` | 95 | public | high | covered | HtmlProcessorTest |
 | `AOUWAL_HTML_Processor::add_static_search` | 158 | protected | high | not tested |  |
 | `AOUWAL_HTML_Processor::add_pagefind_search` | 217 | protected | high | not tested |  |
 | `AOUWAL_HTML_Processor::add_brand_comment` | 270 | protected | high | not tested |  |
 | `AOUWAL_HTML_Processor::add_footer_comment` | 305 | protected | high | not tested |  |
 | `AOUWAL_HTML_Processor::load` | 342 | protected | high | covered (indirect) | HtmlProcessorTest script and void cases |
-| `AOUWAL_HTML_Processor::protect_scripts` | 381 | protected | high | not tested |  |
-| `AOUWAL_HTML_Processor::restore_scripts` | 406 | protected | high | not tested |  |
-| `AOUWAL_HTML_Processor::normalise_void_elements` | 426 | protected | high | not tested |  |
-| `AOUWAL_HTML_Processor::strip_void_end_tags` | 462 | protected | high | not tested |  |
-| `AOUWAL_HTML_Processor::remove_dynamic` | 486 | protected | high | not tested |  |
-| `AOUWAL_HTML_Processor::unwrap_wp_json_anchors` | 613 | protected | high | not tested |  |
-| `AOUWAL_HTML_Processor::strip_disabled_archive_links` | 648 | protected | high | not tested |  |
+| `AOUWAL_HTML_Processor::protect_scripts` | 381 | protected | high | covered (indirect) | HtmlProcessorTest script-body cases |
+| `AOUWAL_HTML_Processor::restore_scripts` | 406 | protected | high | covered (indirect) | HtmlProcessorTest script-body cases |
+| `AOUWAL_HTML_Processor::normalise_void_elements` | 426 | protected | high | covered (indirect) | HtmlProcessorTest void-element cases |
+| `AOUWAL_HTML_Processor::strip_void_end_tags` | 462 | protected | high | covered (indirect) | HtmlProcessorTest void-element cases |
+| `AOUWAL_HTML_Processor::remove_dynamic` | 486 | protected | high | covered (indirect) | HtmlProcessorTest comment-stripping cases |
+| `AOUWAL_HTML_Processor::unwrap_wp_json_anchors` | 613 | protected | high | covered (indirect) | HtmlProcessorTest API-link cases |
+| `AOUWAL_HTML_Processor::strip_disabled_archive_links` | 648 | protected | high | covered (indirect) | HtmlProcessorTest feed/date-link cases |
 | `AOUWAL_HTML_Processor::strip_disabled_feed_links` | 727 | protected | high | covered | HtmlProcessorTest::test_feed_links_are_stripped_when_disabled |
-| `AOUWAL_HTML_Processor::is_feed_url` | 781 | protected | high | not tested |  |
-| `AOUWAL_HTML_Processor::rewrite_urls` | 824 | protected | high | not tested |  |
-| `AOUWAL_HTML_Processor::process_url` | 904 | protected | high | not tested |  |
-| `AOUWAL_HTML_Processor::classify` | 981 | protected | high | not tested |  |
-| `AOUWAL_HTML_Processor::rewrite_srcset` | 1032 | protected | high | not tested |  |
-| `AOUWAL_HTML_Processor::rewrite_css_urls` | 1083 | protected | high | not tested |  |
-| `AOUWAL_HTML_Processor::strip_query` | 1121 | protected | high | not tested |  |
-| `AOUWAL_HTML_Processor::resolve_url` | 1142 | protected | high | not tested |  |
-| `AOUWAL_HTML_Processor::normalize_path` | 1186 | protected | high | not tested |  |
+| `AOUWAL_HTML_Processor::is_feed_url` | 781 | protected | high | covered (indirect) | HtmlProcessorTest feed-link cases |
+| `AOUWAL_HTML_Processor::rewrite_urls` | 824 | protected | high | covered (indirect) | HtmlProcessorTest link-rewrite cases |
+| `AOUWAL_HTML_Processor::process_url` | 904 | protected | high | covered (indirect) | HtmlProcessorTest link-rewrite cases |
+| `AOUWAL_HTML_Processor::classify` | 981 | protected | high | covered (indirect) | HtmlProcessorTest link-rewrite cases |
+| `AOUWAL_HTML_Processor::rewrite_srcset` | 1032 | protected | high | covered (indirect) | HtmlProcessorTest srcset cases |
+| `AOUWAL_HTML_Processor::rewrite_css_urls` | 1083 | protected | high | covered (indirect) | HtmlProcessorTest style cases |
+| `AOUWAL_HTML_Processor::strip_query` | 1121 | protected | high | covered (indirect) | HtmlProcessorTest link-rewrite cases |
+| `AOUWAL_HTML_Processor::resolve_url` | 1142 | protected | high | covered (indirect) | HtmlProcessorTest link-rewrite cases |
+| `AOUWAL_HTML_Processor::normalize_path` | 1186 | protected | high | covered (indirect) | HtmlProcessorTest link-rewrite cases |
 
 ### includes/class-image-optimizer.php
 
@@ -689,19 +689,19 @@ Status values: `covered` (automated test asserts the behavior), `partial` (some 
 
 | Function | Line | Visibility | Risk | Status | Tests |
 |---|---:|---|---|---|---|
-| `AOUWAL_Scheduler::init` | 52 | public static | medium | not tested |  |
-| `AOUWAL_Scheduler::mode` | 66 | public static | medium | not tested |  |
-| `AOUWAL_Scheduler::interval_seconds` | 76 | public static | medium | not tested |  |
-| `AOUWAL_Scheduler::custom_schedule_key` | 90 | public static | medium | not tested |  |
-| `AOUWAL_Scheduler::cron_schedules` | 101 | public static | medium | not tested |  |
-| `AOUWAL_Scheduler::sync` | 121 | public static | medium | covered | ActivationTest::test_deactivation_clears_scheduled_events |
-| `AOUWAL_Scheduler::on_post_change` | 158 | public static | medium | not tested |  |
-| `AOUWAL_Scheduler::on_delete` | 185 | public static | medium | not tested |  |
+| `AOUWAL_Scheduler::init` | 52 | public static | medium | covered (indirect) | StateSchedulerTest hook registration |
+| `AOUWAL_Scheduler::mode` | 66 | public static | medium | covered | StateSchedulerTest::test_schedule_settings |
+| `AOUWAL_Scheduler::interval_seconds` | 76 | public static | medium | covered | StateSchedulerTest::test_schedule_settings |
+| `AOUWAL_Scheduler::custom_schedule_key` | 90 | public static | medium | covered | StateSchedulerTest::test_schedule_settings |
+| `AOUWAL_Scheduler::cron_schedules` | 101 | public static | medium | covered | StateSchedulerTest::test_schedule_settings |
+| `AOUWAL_Scheduler::sync` | 121 | public static | medium | covered | StateSchedulerTest::test_sync |
+| `AOUWAL_Scheduler::on_post_change` | 158 | public static | medium | covered | StateSchedulerTest::test_post_change |
+| `AOUWAL_Scheduler::on_delete` | 185 | public static | medium | covered | StateSchedulerTest::test_delete_and_clear |
 | `AOUWAL_Scheduler::queue_debounced` | 209 | protected static | medium | not tested |  |
 | `AOUWAL_Scheduler::run_recurring` | 221 | public static | medium | not tested |  |
 | `AOUWAL_Scheduler::run_debounced` | 233 | public static | medium | not tested |  |
 | `AOUWAL_Scheduler::run_export` | 250 | public static | medium | not tested |  |
-| `AOUWAL_Scheduler::clear_events` | 313 | public static | medium | not tested |  |
+| `AOUWAL_Scheduler::clear_events` | 313 | public static | medium | covered | StateSchedulerTest::test_delete_and_clear |
 | `AOUWAL_Scheduler::log` | 325 | protected static | medium | not tested |  |
 
 ### includes/class-server-rules.php
@@ -761,17 +761,17 @@ Status values: `covered` (automated test asserts the behavior), `partial` (some 
 
 | Function | Line | Visibility | Risk | Status | Tests |
 |---|---:|---|---|---|---|
-| `AOUWAL_URL_Discovery::__construct` | 25 | public | high | not tested |  |
-| `AOUWAL_URL_Discovery::discover` | 34 | public | high | not tested |  |
+| `AOUWAL_URL_Discovery::__construct` | 25 | public | high | covered | ExportEngineWiringTest::test_constructors |
+| `AOUWAL_URL_Discovery::discover` | 34 | public | high | covered | ExportEngineWiringTest::test_full_discovery |
 | `AOUWAL_URL_Discovery::discover_items` | 99 | public | high | covered | DiscoveryTest::test_posts_chunk_parity |
 | `AOUWAL_URL_Discovery::discovery_tasks` | 129 | public | high | covered | DiscoveryTest::test_tasks |
 | `AOUWAL_URL_Discovery::discover_chunk` | 158 | public | high | covered | DiscoveryTest |
 | `AOUWAL_URL_Discovery::estimate_total` | 269 | public | high | covered | DiscoveryTest::test_estimate |
 | `AOUWAL_URL_Discovery::modified_times` | 309 | protected | high | not tested |  |
-| `AOUWAL_URL_Discovery::make_item` | 339 | protected | high | not tested |  |
-| `AOUWAL_URL_Discovery::always_urls` | 369 | protected | high | not tested |  |
-| `AOUWAL_URL_Discovery::post_fingerprints` | 398 | protected | high | not tested |  |
-| `AOUWAL_URL_Discovery::archive_fingerprints` | 451 | protected | high | not tested |  |
+| `AOUWAL_URL_Discovery::make_item` | 339 | protected | high | covered (indirect) | DiscoveryTest chunk parity |
+| `AOUWAL_URL_Discovery::always_urls` | 369 | protected | high | covered (indirect) | ExportE2ETest full export |
+| `AOUWAL_URL_Discovery::post_fingerprints` | 398 | protected | high | covered (indirect) | DiscoveryTest chunk parity |
+| `AOUWAL_URL_Discovery::archive_fingerprints` | 451 | protected | high | covered (indirect) | DiscoveryTest |
 | `AOUWAL_URL_Discovery::term_sums` | 548 | protected | high | not tested |  |
 | `AOUWAL_URL_Discovery::author_sums` | 579 | protected | high | not tested |  |
 | `AOUWAL_URL_Discovery::archive_parent` | 613 | protected | high | not tested |  |

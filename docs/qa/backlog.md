@@ -9,8 +9,8 @@ Only `not tested` entries are listed. Covered entries are excluded to avoid dupl
 | Group | Feature | Priority | Not tested | Critical | High | Medium | Low | Verify indirect |
 |---|---|---|---:|---:|---:|---:|---:|---:|
 | 1 | Security and permissions | P0 | 3 | 2 |  | 0 | 0 | 2 |
-| 3 | Export engine | P0 | 71 | 9 | 50 | 12 | 0 | 52 |
-| 4 | Export state and recovery | P0 | 64 | 51 | 0 | 13 | 0 | 50 |
+| 3 | Export engine | P0 | 43 | 8 | 23 | 12 | 0 | 29 |
+| 4 | Export state and recovery | P0 | 53 | 48 | 0 | 5 | 0 | 50 |
 | 5 | Deployment | P0 | 66 | 66 | 0 | 0 | 0 | 54 |
 | 6 | URL and content handling | P1 | 47 | 5 | 33 | 9 | 0 | 13 |
 | 7 | Admin settings | P1 | 63 | 2 | 47 | 14 | 0 | 3 |
@@ -44,7 +44,6 @@ Focus: Discovery, crawl, HTML rewrite and asset processing, normal and failure p
 
 | Function | File | Line | Risk | Visibility | Coverage note |
 |---|---|---:|---|---|---|
-| `AOUWAL_Crawler::retry_delay_ms` | includes/class-crawler.php | 291 | critical | public static | explicit test needed |
 | `AOUWAL_Crawler::throttle` | includes/class-crawler.php | 393 | critical | protected | verify indirect coverage |
 | `AOUWAL_Exporter::apply_image_rewrites` | includes/class-exporter.php | 1734 | critical | protected | verify indirect coverage |
 | `AOUWAL_Exporter::rewrite_public_url` | includes/class-exporter.php | 2436 | critical | protected | verify indirect coverage |
@@ -53,41 +52,14 @@ Focus: Discovery, crawl, HTML rewrite and asset processing, normal and failure p
 | `AOUWAL_Exporter::process_asset_item` | includes/class-exporter.php | 3351 | critical | protected | verify indirect coverage |
 | `AOUWAL_Exporter::rewrite_absolute_urls` | includes/class-exporter.php | 3963 | critical | protected | verify indirect coverage |
 | `AOUWAL_Exporter::download_recursive` | includes/class-exporter.php | 4186 | critical | protected | verify indirect coverage |
-| `AOUWAL_Asset_Processor::__construct` | includes/class-asset-processor.php | 35 | high | public | explicit test needed |
 | `AOUWAL_Asset_Processor::is_manifest` | includes/class-asset-processor.php | 138 | high | protected | verify indirect coverage |
 | `AOUWAL_Asset_Processor::process_manifest` | includes/class-asset-processor.php | 154 | high | protected | verify indirect coverage |
 | `AOUWAL_Asset_Processor::prepend_css_credit` | includes/class-asset-processor.php | 273 | high | protected | verify indirect coverage |
-| `AOUWAL_Asset_Processor::strip_query` | includes/class-asset-processor.php | 295 | high | protected | verify indirect coverage |
-| `AOUWAL_Asset_Processor::resolve_url` | includes/class-asset-processor.php | 314 | high | protected | verify indirect coverage |
-| `AOUWAL_Asset_Processor::normalize_path` | includes/class-asset-processor.php | 352 | high | protected | verify indirect coverage |
-| `AOUWAL_HTML_Processor::__construct` | includes/class-html-processor.php | 82 | high | public | explicit test needed |
 | `AOUWAL_HTML_Processor::add_static_search` | includes/class-html-processor.php | 158 | high | protected | verify indirect coverage |
 | `AOUWAL_HTML_Processor::add_pagefind_search` | includes/class-html-processor.php | 217 | high | protected | verify indirect coverage |
 | `AOUWAL_HTML_Processor::add_brand_comment` | includes/class-html-processor.php | 270 | high | protected | verify indirect coverage |
 | `AOUWAL_HTML_Processor::add_footer_comment` | includes/class-html-processor.php | 305 | high | protected | verify indirect coverage |
-| `AOUWAL_HTML_Processor::protect_scripts` | includes/class-html-processor.php | 381 | high | protected | verify indirect coverage |
-| `AOUWAL_HTML_Processor::restore_scripts` | includes/class-html-processor.php | 406 | high | protected | verify indirect coverage |
-| `AOUWAL_HTML_Processor::normalise_void_elements` | includes/class-html-processor.php | 426 | high | protected | verify indirect coverage |
-| `AOUWAL_HTML_Processor::strip_void_end_tags` | includes/class-html-processor.php | 462 | high | protected | verify indirect coverage |
-| `AOUWAL_HTML_Processor::remove_dynamic` | includes/class-html-processor.php | 486 | high | protected | verify indirect coverage |
-| `AOUWAL_HTML_Processor::unwrap_wp_json_anchors` | includes/class-html-processor.php | 613 | high | protected | verify indirect coverage |
-| `AOUWAL_HTML_Processor::strip_disabled_archive_links` | includes/class-html-processor.php | 648 | high | protected | verify indirect coverage |
-| `AOUWAL_HTML_Processor::is_feed_url` | includes/class-html-processor.php | 781 | high | protected | verify indirect coverage |
-| `AOUWAL_HTML_Processor::rewrite_urls` | includes/class-html-processor.php | 824 | high | protected | verify indirect coverage |
-| `AOUWAL_HTML_Processor::process_url` | includes/class-html-processor.php | 904 | high | protected | verify indirect coverage |
-| `AOUWAL_HTML_Processor::classify` | includes/class-html-processor.php | 981 | high | protected | verify indirect coverage |
-| `AOUWAL_HTML_Processor::rewrite_srcset` | includes/class-html-processor.php | 1032 | high | protected | verify indirect coverage |
-| `AOUWAL_HTML_Processor::rewrite_css_urls` | includes/class-html-processor.php | 1083 | high | protected | verify indirect coverage |
-| `AOUWAL_HTML_Processor::strip_query` | includes/class-html-processor.php | 1121 | high | protected | verify indirect coverage |
-| `AOUWAL_HTML_Processor::resolve_url` | includes/class-html-processor.php | 1142 | high | protected | verify indirect coverage |
-| `AOUWAL_HTML_Processor::normalize_path` | includes/class-html-processor.php | 1186 | high | protected | verify indirect coverage |
-| `AOUWAL_URL_Discovery::__construct` | includes/class-url-discovery.php | 25 | high | public | explicit test needed |
-| `AOUWAL_URL_Discovery::discover` | includes/class-url-discovery.php | 34 | high | public | explicit test needed |
 | `AOUWAL_URL_Discovery::modified_times` | includes/class-url-discovery.php | 309 | high | protected | verify indirect coverage |
-| `AOUWAL_URL_Discovery::make_item` | includes/class-url-discovery.php | 339 | high | protected | verify indirect coverage |
-| `AOUWAL_URL_Discovery::always_urls` | includes/class-url-discovery.php | 369 | high | protected | verify indirect coverage |
-| `AOUWAL_URL_Discovery::post_fingerprints` | includes/class-url-discovery.php | 398 | high | protected | verify indirect coverage |
-| `AOUWAL_URL_Discovery::archive_fingerprints` | includes/class-url-discovery.php | 451 | high | protected | verify indirect coverage |
 | `AOUWAL_URL_Discovery::term_sums` | includes/class-url-discovery.php | 548 | high | protected | verify indirect coverage |
 | `AOUWAL_URL_Discovery::author_sums` | includes/class-url-discovery.php | 579 | high | protected | verify indirect coverage |
 | `AOUWAL_URL_Discovery::archive_parent` | includes/class-url-discovery.php | 613 | high | protected | verify indirect coverage |
@@ -122,7 +94,6 @@ Focus: Lock, pause/resume/cancel, retry, cleanup, finalize resumption.
 
 | Function | File | Line | Risk | Visibility | Coverage note |
 |---|---|---:|---|---|---|
-| `AOUWAL_Exporter::__construct` | includes/class-exporter.php | 95 | critical | public | explicit test needed |
 | `AOUWAL_Exporter::protect_base_dir` | includes/class-exporter.php | 210 | critical | protected | verify indirect coverage |
 | `AOUWAL_Exporter::forget_lock_cache` | includes/class-exporter.php | 248 | critical | protected | verify indirect coverage |
 | `AOUWAL_Exporter::update_lock_if` | includes/class-exporter.php | 292 | critical | protected | verify indirect coverage |
@@ -168,23 +139,13 @@ Focus: Lock, pause/resume/cancel, retry, cleanup, finalize resumption.
 | `AOUWAL_Exporter::add_404_base` | includes/class-exporter.php | 4134 | critical | protected | verify indirect coverage |
 | `AOUWAL_Exporter::delete_sitemap_children` | includes/class-exporter.php | 4460 | critical | protected | verify indirect coverage |
 | `AOUWAL_Exporter::fingerprint_date` | includes/class-exporter.php | 4509 | critical | protected | verify indirect coverage |
-| `AOUWAL_Export_State::table` | includes/class-export-state.php | 32 | critical | public static | explicit test needed |
-| `AOUWAL_Export_State::hash` | includes/class-export-state.php | 47 | critical | public static | explicit test needed |
 | `AOUWAL_Export_State::template_hash` | includes/class-export-state.php | 329 | critical | protected static | verify indirect coverage |
 | `AOUWAL_Export_State::menu_snapshot` | includes/class-export-state.php | 341 | critical | protected static | verify indirect coverage |
 | `AOUWAL_Export_State::widget_snapshot` | includes/class-export-state.php | 369 | critical | protected static | verify indirect coverage |
-| `AOUWAL_Scheduler::init` | includes/class-scheduler.php | 52 | medium | public static | explicit test needed |
-| `AOUWAL_Scheduler::mode` | includes/class-scheduler.php | 66 | medium | public static | explicit test needed |
-| `AOUWAL_Scheduler::interval_seconds` | includes/class-scheduler.php | 76 | medium | public static | explicit test needed |
-| `AOUWAL_Scheduler::custom_schedule_key` | includes/class-scheduler.php | 90 | medium | public static | explicit test needed |
-| `AOUWAL_Scheduler::cron_schedules` | includes/class-scheduler.php | 101 | medium | public static | explicit test needed |
-| `AOUWAL_Scheduler::on_post_change` | includes/class-scheduler.php | 158 | medium | public static | explicit test needed |
-| `AOUWAL_Scheduler::on_delete` | includes/class-scheduler.php | 185 | medium | public static | explicit test needed |
 | `AOUWAL_Scheduler::queue_debounced` | includes/class-scheduler.php | 209 | medium | protected static | verify indirect coverage |
 | `AOUWAL_Scheduler::run_recurring` | includes/class-scheduler.php | 221 | medium | public static | explicit test needed |
 | `AOUWAL_Scheduler::run_debounced` | includes/class-scheduler.php | 233 | medium | public static | explicit test needed |
 | `AOUWAL_Scheduler::run_export` | includes/class-scheduler.php | 250 | medium | public static | explicit test needed |
-| `AOUWAL_Scheduler::clear_events` | includes/class-scheduler.php | 313 | medium | public static | explicit test needed |
 | `AOUWAL_Scheduler::log` | includes/class-scheduler.php | 325 | medium | protected static | verify indirect coverage |
 
 ## Group 5 - Deployment (P0)
