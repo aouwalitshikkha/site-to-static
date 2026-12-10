@@ -16,7 +16,7 @@ This directory tracks the test strategy, the function inventory and the coverage
 | `javascript` | ESLint and Jest on Node 20 |
 | `qa-gate` | Aggregates the jobs above; this is the only required status check |
 
-The workflow also runs on `push` and `merge_group`, so the same gate covers direct pushes and the merge queue.
+The workflow also runs after pushes and on `merge_group`. Those runs only report results: the ruleset's required check gates pull request merges, and a direct push to `main` is not blocked by it.
 
 `stress-tests.yml` is separate: it runs the synthetic large-site export weekly and on demand, not on pull requests.
 
@@ -129,7 +129,7 @@ A `not tested` function is not necessarily unexercised: the inventory only marks
 
 ## Current baseline
 
-Totals at the latest QA commit: 65 unit tests, 194 WordPress integration tests and 7 JavaScript tests. The inventory reports 168 covered, 0 partial and 542 not tested of 710 functions and methods.
+Totals at the latest QA commit: 65 unit tests, 200 WordPress integration tests and 7 JavaScript tests. The inventory reports 176 covered, 0 partial and 534 not tested of 710 functions and methods.
 
 The suites cover, among other areas:
 

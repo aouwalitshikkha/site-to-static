@@ -9,7 +9,7 @@ Template and current state for the QA branch. Copy this file into the release no
 | Branch | `feature/qa-harness` |
 | Plugin version | 2.3.0 plus the QA fixes listed below |
 | Report date | 2026-12-08 |
-| Tested commit | Fill from `git rev-parse --short HEAD` on the QA branch |
+| Tested commit | `be2d085` at the last QA update; replace with the release candidate SHA at release prep |
 | Merge status | Not merged; `main` stays at 2.3.0 until approval |
 
 ## Environment matrix
@@ -42,10 +42,10 @@ Branch protection is repository state and cannot be committed. The rule is activ
 | Suite | Tests | Assertions |
 |---|---|---|
 | Unit | 65 | 95 |
-| WordPress integration | 194 | 1049 |
+| WordPress integration | 200 | 1100 |
 | JavaScript | 7 | n/a |
 
-The function inventory lists 710 functions and methods: 168 covered, 0 partial, 542 not tested. The inventory file is `docs/qa/function-inventory.md`.
+The function inventory lists 710 functions and methods: 176 covered, 0 partial, 534 not tested. The inventory file is `docs/qa/function-inventory.md`.
 
 ## Covered workflows
 
@@ -56,6 +56,7 @@ The function inventory lists 710 functions and methods: 168 covered, 0 partial, 
 - Asset download, CSS rewrite, 404 failure and 304 keep.
 - Writer paths, traversal refusal, gzip sidecars, ZIP manifest and verification.
 - Export inspector preview containment (traversal, absolute paths, NUL and symlinks), plus CLI pre-flight exit codes and redirect text/rule normalization.
+- Admin operations restore/latest, verify, audit, compare and deploy rollback, plus Cloudflare, Apache and nginx redirect output including wildcards.
 - HTML rewriting: relative links, script protection, void elements, comment/feed/API stripping.
 - Sitemap split, exclusions, byte cap and lastmod.
 - Static mode ETag, 304, gzip variants, generated files and TTL.
@@ -82,7 +83,7 @@ Each needs a 2.4.0 changelog and upgrade-notice entry at release prep.
 
 ## Gaps and known limitations
 
-- 542 functions and methods have no automated test yet. Most are internals reached through covered flows, getters and render helpers; the inventory names each one.
+- 534 functions and methods have no automated test yet. Most are internals reached through covered flows, getters and render helpers; the inventory names each one.
 - The provider flows are mocked; real accounts, rate limits and host firewalls are still exercised manually.
 - Large-site stress runs weekly (`stress-tests.yml`): 200 posts, 220 done, 0 errors, 2.07 s, 52 MB peak locally.
 - DNS-rebinding TOCTOU and the missing per-lookup DNS timeout remain documented limitations of the WordPress HTTP API.

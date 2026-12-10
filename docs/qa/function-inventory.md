@@ -9,10 +9,10 @@ Status values: `covered` (automated test asserts the behavior), `partial` (some 
 | Metric | Count |
 |---|---|
 | Functions and methods | 710 |
-| Covered | 168 |
+| Covered | 176 |
 | Partial | 0 |
 | Manual only | 0 |
-| Not tested | 542 |
+| Not tested | 534 |
 | Critical | 387 |
 | High | 195 |
 | Medium | 103 |
@@ -26,12 +26,12 @@ Status values: `covered` (automated test asserts the behavior), `partial` (some 
 |---|---:|---|---|---|---|
 | `AOUWAL_Admin_Operations::init` | 20 | public static | high | not tested |  |
 | `AOUWAL_Admin_Operations::assets` | 43 | public static | high | not tested |  |
-| `AOUWAL_Admin_Operations::ajax_restore` | 104 | public static | critical | not tested |  |
-| `AOUWAL_Admin_Operations::ajax_verify` | 145 | public static | critical | not tested |  |
-| `AOUWAL_Admin_Operations::ajax_audit` | 170 | public static | critical | not tested |  |
-| `AOUWAL_Admin_Operations::ajax_compare` | 195 | public static | critical | not tested |  |
+| `AOUWAL_Admin_Operations::ajax_restore` | 104 | public static | critical | covered | AdminOperationsTest::test_restore |
+| `AOUWAL_Admin_Operations::ajax_verify` | 145 | public static | critical | covered | AdminOperationsTest::test_verify |
+| `AOUWAL_Admin_Operations::ajax_audit` | 170 | public static | critical | covered | AdminOperationsTest::test_audit |
+| `AOUWAL_Admin_Operations::ajax_compare` | 195 | public static | critical | covered | AdminOperationsTest::test_compare |
 | `AOUWAL_Admin_Operations::ajax_pages` | 221 | public static | critical | not tested |  |
-| `AOUWAL_Admin_Operations::ajax_deploy_rollback` | 239 | public static | critical | not tested |  |
+| `AOUWAL_Admin_Operations::ajax_deploy_rollback` | 239 | public static | critical | covered | AdminOperationsTest::test_rollback |
 | `AOUWAL_Admin_Operations::ajax_delete_export` | 265 | public static | critical | covered | AjaxGuardTest::test_delete_export_requires_capability |
 | `AOUWAL_Admin_Operations::ajax_delete_old` | 300 | public static | critical | not tested |  |
 | `AOUWAL_Admin_Operations::preview_export` | 322 | public static | high | not tested |  |
@@ -630,17 +630,17 @@ Status values: `covered` (automated test asserts the behavior), `partial` (some 
 | `AOUWAL_Redirects::apache_lines` | 193 | public static | high | not tested |  |
 | `AOUWAL_Redirects::nginx_lines` | 219 | public static | high | not tested |  |
 | `AOUWAL_Redirects::custom_rules` | 240 | public static | high | not tested |  |
-| `AOUWAL_Redirects::old_slug_rules` | 274 | public static | high | not tested |  |
-| `AOUWAL_Redirects::groups` | 334 | public static | high | not tested |  |
-| `AOUWAL_Redirects::cloudflare_extra_lines` | 366 | public static | high | not tested |  |
-| `AOUWAL_Redirects::apache_extra_lines` | 396 | public static | high | not tested |  |
-| `AOUWAL_Redirects::nginx_extra_lines` | 424 | public static | high | not tested |  |
-| `AOUWAL_Redirects::apache_rule` | 448 | protected static | high | covered (indirect) | RedirectsTest::test_apache_rule |
-| `AOUWAL_Redirects::sanitize_text` | 466 | public static | high | covered | RedirectsTest::test_sanitize_text |
-| `AOUWAL_Redirects::normalize_manual` | 525 | protected static | high | covered (indirect) | RedirectsTest::test_normalize_manual |
-| `AOUWAL_Redirects::normalize` | 575 | protected static | high | not tested |  |
-| `AOUWAL_Redirects::strip_base` | 652 | protected static | high | not tested |  |
-| `AOUWAL_Redirects::site_host` | 674 | protected static | high | not tested |  |
+| `AOUWAL_Redirects::old_slug_rules` | 275 | public static | high | not tested |  |
+| `AOUWAL_Redirects::groups` | 335 | public static | high | not tested |  |
+| `AOUWAL_Redirects::cloudflare_extra_lines` | 367 | public static | high | covered | RedirectsTest::test_generated_output |
+| `AOUWAL_Redirects::apache_extra_lines` | 397 | public static | high | covered | RedirectsTest::test_generated_output |
+| `AOUWAL_Redirects::nginx_extra_lines` | 425 | public static | high | covered | RedirectsTest::test_generated_output |
+| `AOUWAL_Redirects::apache_rule` | 449 | protected static | high | covered (indirect) | RedirectsTest::test_apache_rule |
+| `AOUWAL_Redirects::sanitize_text` | 467 | public static | high | covered | RedirectsTest::test_sanitize_text |
+| `AOUWAL_Redirects::normalize_manual` | 526 | protected static | high | covered (indirect) | RedirectsTest::test_normalize_manual |
+| `AOUWAL_Redirects::normalize` | 576 | protected static | high | not tested |  |
+| `AOUWAL_Redirects::strip_base` | 653 | protected static | high | not tested |  |
+| `AOUWAL_Redirects::site_host` | 675 | protected static | high | not tested |  |
 
 ### includes/class-rest-api.php
 

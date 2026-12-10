@@ -120,4 +120,38 @@ class RedirectsTest extends IntegrationTestCase {
 			$this->static_call( 'apache_rule', array( $rule ) )
 		);
 	}
+
+	/**
+	 * Custom rules produce _redirects, Apache and nginx output.
+	 *
+	 * @return void
+	 */
+	public function test_generated_output() {
+		$text = "/old /new 301\n/docs/* https://example.test/docs/:splat 308\n";
+
+		update_option(
+			'aouwal_settings',
+			array(
+				'custom_redirects'   => $text,
+				'import_redirection' => 0,
+				'import_old_slugs'   => 0,
+			)
+		);
+
+		$cloudflare = AOUWAL_Redirects::cloudflare_extra_lines();
+		$this->assertContains( '/old /new 301', $cloudflare );
+		$this->assertContains( '/old/ /new 301', $cloudflare );
+		$this->assertContains( '/docs/* https://example.test/docs/:splat 308', $cloudflare );
+		$this->assertNotContains( '/docs/*/ https://example.test/docs/:splat 308', $cloudflare );
+
+		$apache = implode( "\n", AOUWAL_Redirects::apache_extra_lines() );
+		$this->assertStringContainsString( 'RewriteRule ^old/?$ /new [R=301,L]', $apache );
+		$this->assertStringContainsString( 'RewriteRule ^docs/(.*)/?$ https://example.test/docs/$1 [R=308,L]', $apache );
+
+		$nginx = implode( "\n", AOUWAL_Redirects::nginx_extra_lines() );
+		$this->assertStringContainsString( 'location ~ ^/old/?$ {', $nginx );
+		$this->assertStringContainsString( 'return 301 /new;', $nginx );
+		$this->assertStringContainsString( 'location ~ ^/docs/(.*)/?$ {', $nginx );
+		$this->assertStringContainsString( 'return 308 https://example.test/docs/$1;', $nginx );
+	}
 }

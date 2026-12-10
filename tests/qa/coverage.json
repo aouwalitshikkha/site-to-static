@@ -734,5 +734,37 @@
 	"includes/class-redirects.php:AOUWAL_Redirects::apache_rule": {
 		"status": "covered (indirect)",
 		"tests": "RedirectsTest::test_apache_rule"
+	},
+	"includes/class-redirects.php:AOUWAL_Redirects::cloudflare_extra_lines": {
+		"status": "covered",
+		"tests": "RedirectsTest::test_generated_output"
+	},
+	"includes/class-redirects.php:AOUWAL_Redirects::apache_extra_lines": {
+		"status": "covered",
+		"tests": "RedirectsTest::test_generated_output"
+	},
+	"includes/class-redirects.php:AOUWAL_Redirects::nginx_extra_lines": {
+		"status": "covered",
+		"tests": "RedirectsTest::test_generated_output"
+	},
+	"admin/class-admin-operations.php:AOUWAL_Admin_Operations::ajax_restore": {
+		"status": "covered",
+		"tests": "AdminOperationsTest::test_restore"
+	},
+	"admin/class-admin-operations.php:AOUWAL_Admin_Operations::ajax_verify": {
+		"status": "covered",
+		"tests": "AdminOperationsTest::test_verify"
+	},
+	"admin/class-admin-operations.php:AOUWAL_Admin_Operations::ajax_audit": {
+		"status": "covered",
+		"tests": "AdminOperationsTest::test_audit"
+	},
+	"admin/class-admin-operations.php:AOUWAL_Admin_Operations::ajax_compare": {
+		"status": "covered",
+		"tests": "AdminOperationsTest::test_compare"
+	},
+	"admin/class-admin-operations.php:AOUWAL_Admin_Operations::ajax_deploy_rollback": {
+		"status": "covered",
+		"tests": "AdminOperationsTest::test_rollback"
 	}
 }
