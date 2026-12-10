@@ -100,6 +100,18 @@ class AOUWAL_Zip {
 			return new WP_Error( 'aouwal_zip_missing', __( 'The PHP zip extension is not available.', 'aouwal-static-site-export' ) );
 		}
 
+		/**
+		 * Force a packaging failure in tests.
+		 *
+		 * Production returns null. The test suite returns a WP_Error here to
+		 * exercise the real finalize and CLI error path without mocking the
+		 * export workflow or relying on filesystem permissions.
+		 */
+		$forced = apply_filters( 'aouwal_zip_chunk_error', null, $source_dir, $zip_path, (int) $offset );
+		if ( is_wp_error( $forced ) ) {
+			return $forced;
+		}
+
 		$fs = AOUWAL_Writer::filesystem_instance();
 		if ( ! $fs || ! $fs->exists( $manifest_path ) ) {
 			return new WP_Error( 'aouwal_zip_manifest', __( 'The ZIP manifest is missing.', 'aouwal-static-site-export' ) );

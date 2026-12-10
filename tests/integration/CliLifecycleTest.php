@@ -173,6 +173,75 @@ class CliLifecycleTest extends IntegrationTestCase {
 	}
 
 	/**
+	 * A ZIP packaging failure makes the command exit 1 and clears the
+	 * partial archive without deleting the exported pages.
+	 *
+	 * @return void
+	 */
+	public function test_zip_failure_exit_one() {
+		$message = 'Simulated ZIP packaging failure.';
+		$filter  = static function ( $forced, $source, $zip, $offset ) use ( $message ) {
+			unset( $source, $zip );
+			return 0 === (int) $offset ? new \WP_Error( 'aouwal_zip_test', $message ) : $forced;
+		};
+
+		add_filter( 'aouwal_zip_chunk_error', $filter, 10, 4 );
+		$cli = new \AOUWAL_CLI();
+
+		try {
+			$cli->run( array(), array( 'batch' => 10 ) );
+		} catch ( \RuntimeException $e ) {
+			$this->assertSame( 1, (int) $e->getCode() );
+
+			$exporter = new AOUWAL_Exporter();
+			$state    = $exporter->status();
+			$job      = $exporter->get_job( (string) $state['job_id'] );
+
+			$this->assertNotSame( AOUWAL_Exporter::PHASE_DONE, $job['phase'] );
+			$this->assertStringContainsString( $message, implode( "\n", (array) $job['notice'] ) );
+			$this->assertFileDoesNotExist( $job['zip_path'] );
+			$this->assertFileExists( $job['output_dir'] . '/index.html' );
+			$this->assertSame( false, $job['finalize']['zip_ready'] );
+
+			remove_filter( 'aouwal_zip_chunk_error', $filter, 10 );
+			return;
+		}
+
+		remove_filter( 'aouwal_zip_chunk_error', $filter, 10 );
+		$this->fail( 'The CLI did not halt with exit code 1 after a ZIP packaging failure.' );
+	}
+
+	/**
+	 * JSON mode also exits 1 and does not print a success summary.
+	 *
+	 * @return void
+	 */
+	public function test_zip_failure_json_exit_one() {
+		$filter = static function ( $forced, $source, $zip, $offset ) {
+			unset( $source, $zip );
+			return 0 === (int) $offset ? new \WP_Error( 'aouwal_zip_test', 'Simulated ZIP packaging failure.' ) : $forced;
+		};
+
+		add_filter( 'aouwal_zip_chunk_error', $filter, 10, 4 );
+		$cli = new \AOUWAL_CLI();
+
+		try {
+			$cli->run( array(), array( 'format' => 'json' ) );
+		} catch ( \RuntimeException $e ) {
+			$this->assertSame( 1, (int) $e->getCode() );
+
+			$state = ( new AOUWAL_Exporter() )->status();
+			$this->assertNotSame( AOUWAL_Exporter::PHASE_DONE, $state['phase'] );
+
+			remove_filter( 'aouwal_zip_chunk_error', $filter, 10 );
+			return;
+		}
+
+		remove_filter( 'aouwal_zip_chunk_error', $filter, 10 );
+		$this->fail( 'JSON mode did not halt with exit code 1 after a ZIP failure.' );
+	}
+
+	/**
 	 * JSON mode keeps the same exit behavior.
 	 *
 	 * @return void

@@ -42,7 +42,7 @@ Branch protection is repository state and cannot be committed. The rule is activ
 | Suite | Tests | Assertions |
 |---|---|---|
 | Unit | 65 | 95 |
-| WordPress integration | 204 | 1107 |
+| WordPress integration | 206 | 1115 |
 | JavaScript | 7 | n/a |
 
 The function inventory lists 710 functions and methods: 176 covered, 0 partial, 534 not tested. The inventory file is `docs/qa/function-inventory.md`.
@@ -55,7 +55,7 @@ The function inventory lists 710 functions and methods: 176 covered, 0 partial, 
 - Crawler retries, asset size cap, conditional GET and a redirect to a metadata address refused.
 - Asset download, CSS rewrite, 404 failure and 304 keep.
 - Writer paths, traversal refusal, gzip sidecars, ZIP manifest and verification.
-- Export inspector preview containment (traversal, absolute paths, NUL and symlinks), plus CLI pre-flight, success, failure and cancellation exit codes and redirect text/rule normalization.
+- Export inspector preview containment (traversal, absolute paths, NUL and symlinks), plus CLI pre-flight, success, page-failure, cancellation and ZIP-packaging-failure exit codes and redirect text/rule normalization.
 - Admin operations restore/latest, verify, audit, compare and deploy rollback, plus Cloudflare, Apache and nginx redirect output including wildcards.
 - HTML rewriting: relative links, script protection, void elements, comment/feed/API stripping.
 - Sitemap split, exclusions, byte cap and lastmod.

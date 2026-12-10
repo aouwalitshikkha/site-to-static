@@ -1679,6 +1679,22 @@ class AOUWAL_Exporter {
 			10
 		);
 		if ( is_wp_error( $chunk ) ) {
+			// Do not leave a partial archive that a later request or a user
+			// could mistake for the finished export. Reset the packaging state
+			// so a retry starts a fresh archive.
+			$fs = AOUWAL_Writer::filesystem_instance();
+			if ( $fs && $fs->exists( (string) $job['zip_path'] ) ) {
+				$fs->delete( (string) $job['zip_path'] );
+			}
+			$zip->delete_manifest( $manifest );
+
+			$job['finalize']               = $this->finalize_state( $job );
+			$job['finalize']['zip_ready']  = false;
+			$job['finalize']['zip_offset'] = 0;
+			$job['finalize']['zip_total']  = 0;
+			$job['notice'][]               = $chunk->get_error_message();
+			$this->save_job_safe( $job_id, $job );
+
 			return $chunk;
 		}
 
