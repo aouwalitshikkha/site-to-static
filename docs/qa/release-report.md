@@ -80,6 +80,7 @@ The function inventory lists 710 functions and methods: 692 covered, 0 partial, 
 | External asset allowlist compared `'.'` with the whole suffix, so subdomains never matched | Suffix comparison fixed |
 | `is_within_output_dir()` followed a symlink out of the output root | Nearest existing path resolved with `realpath()` and contained |
 | `AOUWAL_External_Assets::is_allowed()` compared the subdomain suffix with `.` instead of `.` + host | Suffix comparison fixed so allowlisted subdomains match |
+| `AOUWAL_Pagefind::inject()` ran the relative `pagefind/…` paths through `esc_url()`, which rewrote them to `http://pagefind/…` | URLs come from `AOUWAL_Writer::href()`, so the widget loads at any folder depth and follows the `url_style` setting |
 | The writer followed a symlink out of the output root | The nearest existing path is resolved with `realpath()` and must stay inside the real root |
 
 Each needs a 2.4.0 changelog and upgrade-notice entry at release prep.
