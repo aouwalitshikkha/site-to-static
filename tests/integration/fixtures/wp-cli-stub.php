@@ -1,6 +1,8 @@
 <?php
 /**
- * Minimal WP_CLI stub for CLI exit-code tests.
+ * Minimal WP_CLI stub for CLI tests.
+ *
+ * Records every message so a test can assert what the command printed.
  *
  * @package Aouwal_Static_Export
  */
@@ -11,9 +13,49 @@ if ( ! defined( 'WP_CLI' ) ) {
 
 if ( ! class_exists( 'WP_CLI' ) ) {
 	/**
-	 * Records the exit code and stops the command under test.
+	 * Records output and the exit code, then stops the command under test.
 	 */
 	class WP_CLI {
+
+		/**
+		 * Logged lines.
+		 *
+		 * @var string[]
+		 */
+		public static $messages = array();
+
+		/**
+		 * Success lines.
+		 *
+		 * @var string[]
+		 */
+		public static $successes = array();
+
+		/**
+		 * Warning lines.
+		 *
+		 * @var string[]
+		 */
+		public static $warnings = array();
+
+		/**
+		 * Error lines.
+		 *
+		 * @var string[]
+		 */
+		public static $errors = array();
+
+		/**
+		 * Reset the recorded output.
+		 *
+		 * @return void
+		 */
+		public static function reset() {
+			self::$messages  = array();
+			self::$successes = array();
+			self::$warnings  = array();
+			self::$errors    = array();
+		}
 
 		/**
 		 * Stop the command.
@@ -33,7 +75,7 @@ if ( ! class_exists( 'WP_CLI' ) ) {
 		 * @return void
 		 */
 		public static function error( $message, $exit = true ) {
-			unset( $message );
+			self::$errors[] = (string) $message;
 			if ( $exit ) {
 				self::halt( 1 );
 			}
@@ -46,7 +88,7 @@ if ( ! class_exists( 'WP_CLI' ) ) {
 		 * @return void
 		 */
 		public static function success( $message ) {
-			unset( $message );
+			self::$successes[] = (string) $message;
 		}
 
 		/**
@@ -56,7 +98,7 @@ if ( ! class_exists( 'WP_CLI' ) ) {
 		 * @return void
 		 */
 		public static function log( $message ) {
-			unset( $message );
+			self::$messages[] = (string) $message;
 		}
 
 		/**
@@ -66,7 +108,7 @@ if ( ! class_exists( 'WP_CLI' ) ) {
 		 * @return void
 		 */
 		public static function warning( $message ) {
-			unset( $message );
+			self::$warnings[] = (string) $message;
 		}
 
 		/**

@@ -13,7 +13,6 @@ Only `not tested` entries are listed. Covered entries are excluded to avoid dupl
 | 4 | Export state and recovery | P0 | 53 | 48 | 0 | 5 | 0 | 50 |
 | 5 | Deployment | P0 | 38 | 38 | 0 | 0 | 0 | 37 |
 | 9 | Utilities and helpers | P2 | 37 | 0 | 0 | 17 | 20 | 0 |
-| 10 | Release and regression | P0 | 26 | 0 | 26 | 0 | 0 | 0 |
 
 Group 8 has no function-level rows: compatibility is a CI matrix task. Group 10 lists CLI helpers; the rest of release work is the manual checklist plus the stress workflow.
 
@@ -234,39 +233,6 @@ Focus: Formatting, small transformations, edge inputs.
 | `AOUWAL_Pagefind::html_files` | includes/class-pagefind.php | 542 | medium | protected static | explicit test needed |
 | `AOUWAL_Pagefind::count_files` | includes/class-pagefind.php | 569 | medium | protected static | explicit test needed |
 | `AOUWAL_Pagefind::delete_dir` | includes/class-pagefind.php | 593 | medium | protected static | explicit test needed |
-
-## Group 10 - Release and regression (P0)
-
-Focus: Full export, large site, browser, upgrade and SVN tree validation.
-
-| Function | File | Line | Risk | Visibility | Coverage note |
-|---|---|---:|---|---|---|
-| `AOUWAL_CLI::retry` | cli/class-cli.php | 255 | high | public | explicit test needed |
-| `AOUWAL_CLI::run_batches` | cli/class-cli.php | 282 | high | protected | explicit test needed |
-| `AOUWAL_CLI::finish_human` | cli/class-cli.php | 396 | high | protected | explicit test needed |
-| `AOUWAL_CLI::line` | cli/class-cli.php | 442 | high | protected | explicit test needed |
-| `AOUWAL_CLI::warning` | cli/class-cli.php | 456 | high | protected | explicit test needed |
-| `AOUWAL_CLI::emit_error` | cli/class-cli.php | 472 | high | protected | explicit test needed |
-| `AOUWAL_CLI::fail` | cli/class-cli.php | 491 | high | protected | explicit test needed |
-| `AOUWAL_CLI::summary` | cli/class-cli.php | 510 | high | protected | explicit test needed |
-| `AOUWAL_CLI::publish` | cli/class-cli.php | 548 | high | protected | explicit test needed |
-| `AOUWAL_CLI::copy_tree_cli` | cli/class-cli.php | 616 | high | protected | explicit test needed |
-| `AOUWAL_CLI::validate_target` | cli/class-cli.php | 653 | high | protected | explicit test needed |
-| `AOUWAL_CLI::report_cancelled` | cli/class-cli.php | 724 | high | protected | explicit test needed |
-| `AOUWAL_CLI::status` | cli/class-cli.php | 744 | high | public | explicit test needed |
-| `AOUWAL_CLI::deploy` | cli/class-cli.php | 816 | high | public | explicit test needed |
-| `AOUWAL_CLI::delete` | cli/class-cli.php | 907 | high | public | explicit test needed |
-| `AOUWAL_CLI::cancel` | cli/class-cli.php | 949 | high | public | explicit test needed |
-| `AOUWAL_CLI::resume` | cli/class-cli.php | 987 | high | public | explicit test needed |
-| `AOUWAL_CLI::history` | cli/class-cli.php | 1025 | high | public | explicit test needed |
-| `AOUWAL_CLI::restore` | cli/class-cli.php | 1075 | high | public | explicit test needed |
-| `AOUWAL_CLI::verify` | cli/class-cli.php | 1112 | high | public | explicit test needed |
-| `AOUWAL_CLI::pagefind` | cli/class-cli.php | 1159 | high | public | explicit test needed |
-| `AOUWAL_CLI::audit` | cli/class-cli.php | 1211 | high | public | explicit test needed |
-| `AOUWAL_CLI::compare` | cli/class-cli.php | 1263 | high | public | explicit test needed |
-| `AOUWAL_CLI::publications` | cli/class-cli.php | 1329 | high | public | explicit test needed |
-| `AOUWAL_CLI::rollback` | cli/class-cli.php | 1380 | high | public | explicit test needed |
-| `AOUWAL_CLI::default_job_id` | cli/class-cli.php | 1413 | high | protected | explicit test needed |
 
 ## Acceptance criteria per group
 

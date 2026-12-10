@@ -2130,6 +2130,110 @@
 	"includes/class-diagnostics.php:AOUWAL_Diagnostics::site_health_test": {
 		"status": "covered",
 		"tests": "DiagnosticsBranchesTest::test_site_health"
+	},
+	"cli/class-cli.php:AOUWAL_CLI::retry": {
+		"status": "covered",
+		"tests": "CliCommandsTest::test_retry_and_resume"
+	},
+	"cli/class-cli.php:AOUWAL_CLI::run_batches": {
+		"status": "covered (indirect)",
+		"tests": "CliLifecycleTest::test_success_exit_zero"
+	},
+	"cli/class-cli.php:AOUWAL_CLI::finish_human": {
+		"status": "covered (indirect)",
+		"tests": "CliLifecycleTest::test_success_exit_zero / test_failed_export_exit_one"
+	},
+	"cli/class-cli.php:AOUWAL_CLI::line": {
+		"status": "covered",
+		"tests": "CliCommandsTest::test_output_helpers"
+	},
+	"cli/class-cli.php:AOUWAL_CLI::warning": {
+		"status": "covered",
+		"tests": "CliCommandsTest::test_output_helpers"
+	},
+	"cli/class-cli.php:AOUWAL_CLI::emit_error": {
+		"status": "covered",
+		"tests": "CliCommandsTest::test_output_helpers"
+	},
+	"cli/class-cli.php:AOUWAL_CLI::fail": {
+		"status": "covered",
+		"tests": "CliCommandsTest::test_fail"
+	},
+	"cli/class-cli.php:AOUWAL_CLI::summary": {
+		"status": "covered",
+		"tests": "CliCommandsTest::test_summary"
+	},
+	"cli/class-cli.php:AOUWAL_CLI::publish": {
+		"status": "covered",
+		"tests": "CliCommandsTest::test_publish"
+	},
+	"cli/class-cli.php:AOUWAL_CLI::copy_tree_cli": {
+		"status": "covered (indirect)",
+		"tests": "CliCommandsTest::test_publish"
+	},
+	"cli/class-cli.php:AOUWAL_CLI::validate_target": {
+		"status": "covered",
+		"tests": "CliCommandsTest::test_validate_target"
+	},
+	"cli/class-cli.php:AOUWAL_CLI::report_cancelled": {
+		"status": "covered (indirect)",
+		"tests": "CliLifecycleTest::test_cancel_exit_one"
+	},
+	"cli/class-cli.php:AOUWAL_CLI::status": {
+		"status": "covered",
+		"tests": "CliCommandsTest::test_status"
+	},
+	"cli/class-cli.php:AOUWAL_CLI::deploy": {
+		"status": "covered",
+		"tests": "CliCommandsTest::test_deploy"
+	},
+	"cli/class-cli.php:AOUWAL_CLI::delete": {
+		"status": "covered",
+		"tests": "CliCommandsTest::test_lifecycle_commands"
+	},
+	"cli/class-cli.php:AOUWAL_CLI::cancel": {
+		"status": "covered",
+		"tests": "CliCommandsTest::test_lifecycle_commands"
+	},
+	"cli/class-cli.php:AOUWAL_CLI::resume": {
+		"status": "covered",
+		"tests": "CliCommandsTest::test_retry_and_resume"
+	},
+	"cli/class-cli.php:AOUWAL_CLI::history": {
+		"status": "covered",
+		"tests": "CliCommandsTest::test_history"
+	},
+	"cli/class-cli.php:AOUWAL_CLI::restore": {
+		"status": "covered",
+		"tests": "CliCommandsTest::test_lifecycle_commands"
+	},
+	"cli/class-cli.php:AOUWAL_CLI::verify": {
+		"status": "covered",
+		"tests": "CliCommandsTest::test_verify_and_audit"
+	},
+	"cli/class-cli.php:AOUWAL_CLI::pagefind": {
+		"status": "covered",
+		"tests": "CliCommandsTest::test_pagefind_and_compare"
+	},
+	"cli/class-cli.php:AOUWAL_CLI::audit": {
+		"status": "covered",
+		"tests": "CliCommandsTest::test_verify_and_audit"
+	},
+	"cli/class-cli.php:AOUWAL_CLI::compare": {
+		"status": "covered",
+		"tests": "CliCommandsTest::test_pagefind_and_compare"
+	},
+	"cli/class-cli.php:AOUWAL_CLI::publications": {
+		"status": "covered",
+		"tests": "CliCommandsTest::test_publications_and_rollback"
+	},
+	"cli/class-cli.php:AOUWAL_CLI::rollback": {
+		"status": "covered",
+		"tests": "CliCommandsTest::test_publications_and_rollback"
+	},
+	"cli/class-cli.php:AOUWAL_CLI::default_job_id": {
+		"status": "covered",
+		"tests": "CliCommandsTest::test_default_job_id"
 	}
 }
 

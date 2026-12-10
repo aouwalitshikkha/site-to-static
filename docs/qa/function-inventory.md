@@ -9,10 +9,10 @@ Status values: `covered` (automated test asserts the behavior), `partial` (some 
 | Metric | Count |
 |---|---|
 | Functions and methods | 710 |
-| Covered | 494 |
+| Covered | 520 |
 | Partial | 0 |
 | Manual only | 16 |
-| Not tested | 200 |
+| Not tested | 174 |
 | Critical | 387 |
 | High | 195 |
 | Medium | 103 |
@@ -93,32 +93,32 @@ Status values: `covered` (automated test asserts the behavior), `partial` (some 
 | Function | Line | Visibility | Risk | Status | Tests |
 |---|---:|---|---|---|---|
 | `AOUWAL_CLI::run` | 92 | public | high | covered | CliExitCodesTest, CliLifecycleTest |
-| `AOUWAL_CLI::retry` | 255 | public | high | not tested |  |
-| `AOUWAL_CLI::run_batches` | 282 | protected | high | not tested |  |
-| `AOUWAL_CLI::finish_human` | 396 | protected | high | not tested |  |
-| `AOUWAL_CLI::line` | 442 | protected | high | not tested |  |
-| `AOUWAL_CLI::warning` | 456 | protected | high | not tested |  |
-| `AOUWAL_CLI::emit_error` | 472 | protected | high | not tested |  |
-| `AOUWAL_CLI::fail` | 491 | protected | high | not tested |  |
-| `AOUWAL_CLI::summary` | 510 | protected | high | not tested |  |
-| `AOUWAL_CLI::publish` | 548 | protected | high | not tested |  |
-| `AOUWAL_CLI::copy_tree_cli` | 616 | protected | high | not tested |  |
-| `AOUWAL_CLI::validate_target` | 653 | protected | high | not tested |  |
-| `AOUWAL_CLI::report_cancelled` | 724 | protected | high | not tested |  |
-| `AOUWAL_CLI::status` | 744 | public | high | not tested |  |
-| `AOUWAL_CLI::deploy` | 816 | public | high | not tested |  |
-| `AOUWAL_CLI::delete` | 907 | public | high | not tested |  |
-| `AOUWAL_CLI::cancel` | 949 | public | high | not tested |  |
-| `AOUWAL_CLI::resume` | 987 | public | high | not tested |  |
-| `AOUWAL_CLI::history` | 1025 | public | high | not tested |  |
-| `AOUWAL_CLI::restore` | 1075 | public | high | not tested |  |
-| `AOUWAL_CLI::verify` | 1112 | public | high | not tested |  |
-| `AOUWAL_CLI::pagefind` | 1159 | public | high | not tested |  |
-| `AOUWAL_CLI::audit` | 1211 | public | high | not tested |  |
-| `AOUWAL_CLI::compare` | 1263 | public | high | not tested |  |
-| `AOUWAL_CLI::publications` | 1329 | public | high | not tested |  |
-| `AOUWAL_CLI::rollback` | 1380 | public | high | not tested |  |
-| `AOUWAL_CLI::default_job_id` | 1413 | protected | high | not tested |  |
+| `AOUWAL_CLI::retry` | 255 | public | high | covered | CliCommandsTest::test_retry_and_resume |
+| `AOUWAL_CLI::run_batches` | 282 | protected | high | covered (indirect) | CliLifecycleTest::test_success_exit_zero |
+| `AOUWAL_CLI::finish_human` | 396 | protected | high | covered (indirect) | CliLifecycleTest::test_success_exit_zero / test_failed_export_exit_one |
+| `AOUWAL_CLI::line` | 442 | protected | high | covered | CliCommandsTest::test_output_helpers |
+| `AOUWAL_CLI::warning` | 456 | protected | high | covered | CliCommandsTest::test_output_helpers |
+| `AOUWAL_CLI::emit_error` | 472 | protected | high | covered | CliCommandsTest::test_output_helpers |
+| `AOUWAL_CLI::fail` | 491 | protected | high | covered | CliCommandsTest::test_fail |
+| `AOUWAL_CLI::summary` | 510 | protected | high | covered | CliCommandsTest::test_summary |
+| `AOUWAL_CLI::publish` | 548 | protected | high | covered | CliCommandsTest::test_publish |
+| `AOUWAL_CLI::copy_tree_cli` | 616 | protected | high | covered (indirect) | CliCommandsTest::test_publish |
+| `AOUWAL_CLI::validate_target` | 653 | protected | high | covered | CliCommandsTest::test_validate_target |
+| `AOUWAL_CLI::report_cancelled` | 724 | protected | high | covered (indirect) | CliLifecycleTest::test_cancel_exit_one |
+| `AOUWAL_CLI::status` | 744 | public | high | covered | CliCommandsTest::test_status |
+| `AOUWAL_CLI::deploy` | 816 | public | high | covered | CliCommandsTest::test_deploy |
+| `AOUWAL_CLI::delete` | 907 | public | high | covered | CliCommandsTest::test_lifecycle_commands |
+| `AOUWAL_CLI::cancel` | 949 | public | high | covered | CliCommandsTest::test_lifecycle_commands |
+| `AOUWAL_CLI::resume` | 987 | public | high | covered | CliCommandsTest::test_retry_and_resume |
+| `AOUWAL_CLI::history` | 1025 | public | high | covered | CliCommandsTest::test_history |
+| `AOUWAL_CLI::restore` | 1075 | public | high | covered | CliCommandsTest::test_lifecycle_commands |
+| `AOUWAL_CLI::verify` | 1112 | public | high | covered | CliCommandsTest::test_verify_and_audit |
+| `AOUWAL_CLI::pagefind` | 1159 | public | high | covered | CliCommandsTest::test_pagefind_and_compare |
+| `AOUWAL_CLI::audit` | 1211 | public | high | covered | CliCommandsTest::test_verify_and_audit |
+| `AOUWAL_CLI::compare` | 1263 | public | high | covered | CliCommandsTest::test_pagefind_and_compare |
+| `AOUWAL_CLI::publications` | 1329 | public | high | covered | CliCommandsTest::test_publications_and_rollback |
+| `AOUWAL_CLI::rollback` | 1380 | public | high | covered | CliCommandsTest::test_publications_and_rollback |
+| `AOUWAL_CLI::default_job_id` | 1413 | protected | high | covered | CliCommandsTest::test_default_job_id |
 
 ### includes/class-asset-processor.php
 

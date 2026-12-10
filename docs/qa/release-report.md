@@ -9,8 +9,8 @@ Template and current state for the QA branch. Copy this file into the release no
 | Branch | `feature/qa-harness` |
 | Plugin version | 2.3.0 plus the QA fixes listed below |
 | Report date | 2026-12-10 |
-| Tested commit | `bc69d7a` (PR head at the latest green QA run); replace with the release candidate SHA at release prep |
-| Latest QA run | [#48560131402](https://github.com/aouwalitshikkha/site-to-static/actions/runs/48560131402), 16/16 jobs successful. Later documentation-only commits do not change the tested code. |
+| Tested commit | `3ed5187` (PR head at the latest green QA run); replace with the release candidate SHA at release prep |
+| Latest QA run | [#48562528850](https://github.com/aouwalitshikkha/site-to-static/actions/runs/48562528850), 16/16 jobs successful. Later documentation-only commits do not change the tested code. |
 | Merge status | Not merged; `main` stays at 2.3.0 until approval |
 
 ## Environment matrix
@@ -43,10 +43,10 @@ Branch protection is repository state and cannot be committed. The rule is activ
 | Suite | Tests | Assertions |
 |---|---|---|
 | Unit | 65 | 95 |
-| WordPress integration | 357 | 1952 |
+| WordPress integration | 372 | 2043 |
 | JavaScript | 14 | n/a |
 
-The function inventory lists 710 functions and methods: 494 covered, 0 partial, 16 manual and 200 not tested. The inventory file is `docs/qa/function-inventory.md`.
+The function inventory lists 710 functions and methods: 520 covered, 0 partial, 16 manual and 174 not tested. The inventory file is `docs/qa/function-inventory.md`.
 
 ## Covered workflows
 
@@ -64,7 +64,7 @@ The function inventory lists 710 functions and methods: 494 covered, 0 partial, 
 - REST deploy manifest/custom payloads, bearer auth and failure reporting; signed webhooks, retries and disabled endpoints.
 - Cloudflare and Netlify hashing, exclusions, content types and target gates, plus mocked upload diff/poll flows.
 - GitHub configuration gating, blob hashing, path prefix and commit template, plus a mocked new-branch, unchanged, prune and rate-limit flow.
-- Settings sanitization, diagnostics, writer helpers, Static mode purge hooks webhook event mapping/queueing, Generic REST target configuration crawler helpers, deployment tokens/account discovery, target registry/checks, writer path internals, account-discovery AJAX handlers crawler internals, Static mode helpers, network transport pinning, REST routes, inspector reports, filesystem/static bootstrap scheduler/state, provider checks, webhooks, redirects, server rules, URL rules, comment providers, environments, diagnostics and the admin shell.
+- Settings sanitization, diagnostics, writer helpers, Static mode purge hooks webhook event mapping/queueing, Generic REST target configuration crawler helpers, deployment tokens/account discovery, target registry/checks, writer path internals, account-discovery AJAX handlers crawler internals, Static mode helpers, network transport pinning, REST routes, inspector reports, filesystem/static bootstrap scheduler/state, provider checks, webhooks, redirects, server rules, URL rules, comment providers, environments, diagnostics, the admin shell and the CLI commands.
 - Network timeouts, delays, custom origin, TLS modes, credentials and CLI overrides; exporter counts, status, health reasons, download URL and recorded deploy/verify/audit results.
 - Full export and an unchanged changed-only run end to end.
 
@@ -86,7 +86,7 @@ Each needs a 2.4.0 changelog and upgrade-notice entry at release prep.
 
 ## Gaps and known limitations
 
-- 200 functions and methods have no automated test yet; 16 are manual-only header/redirect paths. Most are internals reached through covered flows, getters and render helpers; the inventory names each one.
+- 174 functions and methods have no automated test yet; 16 are manual-only header/redirect paths. Most are internals reached through covered flows, getters and render helpers; the inventory names each one.
 - The provider flows are mocked; real accounts, rate limits and host firewalls are still exercised manually.
 - Large-site stress runs weekly (`stress-tests.yml`): 200 posts, 220 done, 0 errors, 2.07 s, 52 MB peak locally.
 - DNS-rebinding TOCTOU and the missing per-lookup DNS timeout remain documented limitations of the WordPress HTTP API.
