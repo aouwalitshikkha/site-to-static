@@ -76,6 +76,7 @@ The function inventory lists 710 functions and methods: 369 covered, 0 partial, 
 | `Retry-After: -5` and `1.5` parsed as hours by `strtotime()` | HTTP-date shape required before parsing |
 | `AOUWAL_Writer::is_within_output_dir()` accepted `base/../outside` | Traversal and control characters refused below the output root |
 | `watchProgress()` out of scope on the other-tab path | Moved to module scope with `stopWatching()`; dead helper removed |
+| PHP 8.4 deprecation for `fputcsv()` without an explicit escape argument | All report CSV calls pass `,`, `"` and `\` explicitly |
 | External asset allowlist compared `'.'` with the whole suffix, so subdomains never matched | Suffix comparison fixed |
 | `is_within_output_dir()` followed a symlink out of the output root | Nearest existing path resolved with `realpath()` and contained |
 | `AOUWAL_External_Assets::is_allowed()` compared the subdomain suffix with `.` instead of `.` + host | Suffix comparison fixed so allowlisted subdomains match |
