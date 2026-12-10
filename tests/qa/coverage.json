@@ -1218,6 +1218,82 @@
 	"includes/class-static-server.php:AOUWAL_Static_Server::stats": {
 		"status": "covered",
 		"tests": "StaticServerHeadersTest::test_stats"
+	},
+	"includes/class-network.php:AOUWAL_Network::username": {
+		"status": "covered",
+		"tests": "NetworkTransportTest::test_loopback_and_user"
+	},
+	"includes/class-network.php:AOUWAL_Network::resolve_ip": {
+		"status": "covered",
+		"tests": "NetworkTransportTest::test_resolution"
+	},
+	"includes/class-network.php:AOUWAL_Network::resolve_ips": {
+		"status": "covered",
+		"tests": "NetworkTransportTest::test_resolution"
+	},
+	"includes/class-network.php:AOUWAL_Network::selected_transport": {
+		"status": "covered",
+		"tests": "NetworkTransportTest::test_transport_selection"
+	},
+	"includes/class-network.php:AOUWAL_Network::transport_can_pin": {
+		"status": "covered",
+		"tests": "NetworkTransportTest::test_transport_selection"
+	},
+	"includes/class-network.php:AOUWAL_Network::is_loopback_target": {
+		"status": "covered",
+		"tests": "NetworkTransportTest::test_loopback_and_user"
+	},
+	"includes/class-network.php:AOUWAL_Network::pin_curl": {
+		"status": "covered",
+		"tests": "NetworkTransportTest::test_pin_curl"
+	},
+	"includes/class-rest-api.php:AOUWAL_REST_API::init": {
+		"status": "covered",
+		"tests": "RestApiTest::test_routes"
+	},
+	"includes/class-rest-api.php:AOUWAL_REST_API::register": {
+		"status": "covered",
+		"tests": "RestApiTest::test_routes"
+	},
+	"includes/class-rest-api.php:AOUWAL_REST_API::validate_job_id": {
+		"status": "covered",
+		"tests": "RestApiTest::test_validate_job_id"
+	},
+	"includes/class-rest-api.php:AOUWAL_REST_API::status": {
+		"status": "covered",
+		"tests": "RestApiTest::test_status_and_exports"
+	},
+	"includes/class-rest-api.php:AOUWAL_REST_API::batch": {
+		"status": "covered",
+		"tests": "RestApiTest::test_error_paths"
+	},
+	"includes/class-rest-api.php:AOUWAL_REST_API::export_action": {
+		"status": "covered",
+		"tests": "RestApiTest::test_error_paths"
+	},
+	"includes/class-rest-api.php:AOUWAL_REST_API::exports": {
+		"status": "covered",
+		"tests": "RestApiTest::test_status_and_exports"
+	},
+	"includes/class-rest-api.php:AOUWAL_REST_API::deploy": {
+		"status": "covered",
+		"tests": "RestApiTest::test_error_paths"
+	},
+	"includes/class-rest-api.php:AOUWAL_REST_API::rollback": {
+		"status": "covered",
+		"tests": "RestApiTest::test_error_paths"
+	},
+	"includes/class-rest-api.php:AOUWAL_REST_API::verify": {
+		"status": "covered",
+		"tests": "RestApiTest::test_verify"
+	},
+	"includes/class-rest-api.php:AOUWAL_REST_API::summary": {
+		"status": "covered (indirect)",
+		"tests": "RestApiTest::test_summary_and_error"
+	},
+	"includes/class-rest-api.php:AOUWAL_REST_API::error": {
+		"status": "covered (indirect)",
+		"tests": "RestApiTest::test_summary_and_error"
 	}
 }
 

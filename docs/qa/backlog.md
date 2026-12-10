@@ -8,7 +8,7 @@ Only `not tested` entries are listed. Covered entries are excluded to avoid dupl
 
 | Group | Feature | Priority | Not tested | Critical | High | Medium | Low | Verify indirect |
 |---|---|---|---:|---:|---:|---:|---:|---:|
-| 1 | Security and permissions | P0 | 22 | 9 | 13 | 0 | 0 | 2 |
+| 1 | Security and permissions | P0 | 3 | 2 |  | 0 | 0 | 2 |
 | 2 | Filesystem and paths | P0 | 31 | 11 | 0 | 20 | 0 | 6 |
 | 3 | Export engine | P0 | 71 | 9 | 50 | 12 | 0 | 52 |
 | 4 | Export state and recovery | P0 | 64 | 51 | 0 | 13 | 0 | 50 |
@@ -36,27 +36,8 @@ Focus: Nonce/capability, outbound URL policy, secret redaction, input validation
 | Function | File | Line | Risk | Visibility | Coverage note |
 |---|---|---:|---|---|---|
 | `AOUWAL_Network::value` | includes/class-network.php | 57 | critical | protected static | verify indirect coverage |
-| `AOUWAL_Network::username` | includes/class-network.php | 264 | critical | public static | explicit test needed |
-| `AOUWAL_Network::resolve_ip` | includes/class-network.php | 418 | critical | public static | explicit test needed |
-| `AOUWAL_Network::resolve_ips` | includes/class-network.php | 429 | critical | public static | explicit test needed |
-| `AOUWAL_Network::selected_transport` | includes/class-network.php | 584 | critical | public static | explicit test needed |
-| `AOUWAL_Network::transport_can_pin` | includes/class-network.php | 621 | critical | public static | explicit test needed |
-| `AOUWAL_Network::is_loopback_target` | includes/class-network.php | 674 | critical | public static | explicit test needed |
-| `AOUWAL_Network::pin_curl` | includes/class-network.php | 697 | critical | public static | explicit test needed |
 | `AOUWAL_Network::key` | includes/class-network.php | 732 | critical | protected static | verify indirect coverage |
-| `AOUWAL_REST_API::init` | includes/class-rest-api.php | 28 | high | public static | explicit test needed |
-| `AOUWAL_REST_API::register` | includes/class-rest-api.php | 37 | high | public static | explicit test needed |
-| `AOUWAL_REST_API::validate_job_id` | includes/class-rest-api.php | 202 | high | public static | explicit test needed |
 | `AOUWAL_REST_API::start_export` | includes/class-rest-api.php | 212 | high | public static | explicit test needed |
-| `AOUWAL_REST_API::status` | includes/class-rest-api.php | 243 | high | public static | explicit test needed |
-| `AOUWAL_REST_API::batch` | includes/class-rest-api.php | 255 | high | public static | explicit test needed |
-| `AOUWAL_REST_API::export_action` | includes/class-rest-api.php | 298 | high | public static | explicit test needed |
-| `AOUWAL_REST_API::exports` | includes/class-rest-api.php | 336 | high | public static | explicit test needed |
-| `AOUWAL_REST_API::deploy` | includes/class-rest-api.php | 362 | high | public static | explicit test needed |
-| `AOUWAL_REST_API::rollback` | includes/class-rest-api.php | 408 | high | public static | explicit test needed |
-| `AOUWAL_REST_API::verify` | includes/class-rest-api.php | 427 | high | public static | explicit test needed |
-| `AOUWAL_REST_API::summary` | includes/class-rest-api.php | 453 | high | protected static | explicit test needed |
-| `AOUWAL_REST_API::error` | includes/class-rest-api.php | 482 | high | protected static | explicit test needed |
 
 ## Group 2 - Filesystem and paths (P0)
 

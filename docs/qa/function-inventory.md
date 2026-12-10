@@ -9,10 +9,10 @@ Status values: `covered` (automated test asserts the behavior), `partial` (some 
 | Metric | Count |
 |---|---|
 | Functions and methods | 710 |
-| Covered | 283 |
+| Covered | 302 |
 | Partial | 0 |
 | Manual only | 0 |
-| Not tested | 427 |
+| Not tested | 408 |
 | Critical | 387 |
 | High | 195 |
 | Medium | 103 |
@@ -574,23 +574,23 @@ Status values: `covered` (automated test asserts the behavior), `partial` (some 
 | `AOUWAL_Network::tls_mode` | 221 | public static | critical | covered | NetworkSettingsTest::test_tls |
 | `AOUWAL_Network::ca_file` | 231 | public static | critical | covered | NetworkSettingsTest::test_tls |
 | `AOUWAL_Network::verify_tls` | 251 | public static | critical | covered | NetworkSettingsTest::test_tls |
-| `AOUWAL_Network::username` | 264 | public static | critical | not tested |  |
+| `AOUWAL_Network::username` | 264 | public static | critical | covered | NetworkTransportTest::test_loopback_and_user |
 | `AOUWAL_Network::has_password` | 277 | public static | critical | covered | NetworkSettingsTest::test_credentials |
 | `AOUWAL_Network::has_credentials` | 289 | public static | critical | covered | NetworkSettingsTest::test_credentials |
 | `AOUWAL_Network::credentials` | 298 | public static | critical | covered | NetworkSettingsTest::test_credentials |
 | `AOUWAL_Network::encrypt` | 328 | public static | critical | covered | SecuritySecretsTest::test_encryption |
 | `AOUWAL_Network::decrypt` | 372 | public static | critical | covered | SecuritySecretsTest::test_encryption |
-| `AOUWAL_Network::resolve_ip` | 418 | public static | critical | not tested |  |
-| `AOUWAL_Network::resolve_ips` | 429 | public static | critical | not tested |  |
+| `AOUWAL_Network::resolve_ip` | 418 | public static | critical | covered | NetworkTransportTest::test_resolution |
+| `AOUWAL_Network::resolve_ips` | 429 | public static | critical | covered | NetworkTransportTest::test_resolution |
 | `AOUWAL_Network::is_allowed_ip` | 473 | public static | critical | covered | NetworkIpTest::test_is_allowed_ip |
 | `AOUWAL_Network::normalize_ip` | 510 | protected static | critical | covered (indirect) | NetworkIpTest mapped-address cases |
 | `AOUWAL_Network::is_loopback_ip` | 537 | protected static | critical | covered (indirect) | NetworkIpTest loopback cases |
 | `AOUWAL_Network::is_metadata_ip` | 555 | protected static | critical | covered (indirect) | NetworkIpTest metadata cases |
-| `AOUWAL_Network::selected_transport` | 584 | public static | critical | not tested |  |
-| `AOUWAL_Network::transport_can_pin` | 621 | public static | critical | not tested |  |
+| `AOUWAL_Network::selected_transport` | 584 | public static | critical | covered | NetworkTransportTest::test_transport_selection |
+| `AOUWAL_Network::transport_can_pin` | 621 | public static | critical | covered | NetworkTransportTest::test_transport_selection |
 | `AOUWAL_Network::resolve_target` | 636 | public static | critical | covered | OutboundTargetsTest |
-| `AOUWAL_Network::is_loopback_target` | 674 | public static | critical | not tested |  |
-| `AOUWAL_Network::pin_curl` | 697 | public static | critical | not tested |  |
+| `AOUWAL_Network::is_loopback_target` | 674 | public static | critical | covered | NetworkTransportTest::test_loopback_and_user |
+| `AOUWAL_Network::pin_curl` | 697 | public static | critical | covered | NetworkTransportTest::test_pin_curl |
 | `AOUWAL_Network::key` | 732 | protected static | critical | not tested |  |
 
 ### includes/class-pagefind.php
@@ -646,20 +646,20 @@ Status values: `covered` (automated test asserts the behavior), `partial` (some 
 
 | Function | Line | Visibility | Risk | Status | Tests |
 |---|---:|---|---|---|---|
-| `AOUWAL_REST_API::init` | 28 | public static | high | not tested |  |
-| `AOUWAL_REST_API::register` | 37 | public static | high | not tested |  |
+| `AOUWAL_REST_API::init` | 28 | public static | high | covered | RestApiTest::test_routes |
+| `AOUWAL_REST_API::register` | 37 | public static | high | covered | RestApiTest::test_routes |
 | `AOUWAL_REST_API::can_manage` | 192 | public static | high | covered | AjaxGuardTest::test_rest_routes_require_capability |
-| `AOUWAL_REST_API::validate_job_id` | 202 | public static | high | not tested |  |
+| `AOUWAL_REST_API::validate_job_id` | 202 | public static | high | covered | RestApiTest::test_validate_job_id |
 | `AOUWAL_REST_API::start_export` | 212 | public static | high | not tested |  |
-| `AOUWAL_REST_API::status` | 243 | public static | high | not tested |  |
-| `AOUWAL_REST_API::batch` | 255 | public static | high | not tested |  |
-| `AOUWAL_REST_API::export_action` | 298 | public static | high | not tested |  |
-| `AOUWAL_REST_API::exports` | 336 | public static | high | not tested |  |
-| `AOUWAL_REST_API::deploy` | 362 | public static | high | not tested |  |
-| `AOUWAL_REST_API::rollback` | 408 | public static | high | not tested |  |
-| `AOUWAL_REST_API::verify` | 427 | public static | high | not tested |  |
-| `AOUWAL_REST_API::summary` | 453 | protected static | high | not tested |  |
-| `AOUWAL_REST_API::error` | 482 | protected static | high | not tested |  |
+| `AOUWAL_REST_API::status` | 243 | public static | high | covered | RestApiTest::test_status_and_exports |
+| `AOUWAL_REST_API::batch` | 255 | public static | high | covered | RestApiTest::test_error_paths |
+| `AOUWAL_REST_API::export_action` | 298 | public static | high | covered | RestApiTest::test_error_paths |
+| `AOUWAL_REST_API::exports` | 336 | public static | high | covered | RestApiTest::test_status_and_exports |
+| `AOUWAL_REST_API::deploy` | 362 | public static | high | covered | RestApiTest::test_error_paths |
+| `AOUWAL_REST_API::rollback` | 408 | public static | high | covered | RestApiTest::test_error_paths |
+| `AOUWAL_REST_API::verify` | 427 | public static | high | covered | RestApiTest::test_verify |
+| `AOUWAL_REST_API::summary` | 453 | protected static | high | covered (indirect) | RestApiTest::test_summary_and_error |
+| `AOUWAL_REST_API::error` | 482 | protected static | high | covered (indirect) | RestApiTest::test_summary_and_error |
 
 ### includes/class-rest-target.php
 
