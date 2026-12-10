@@ -9,7 +9,7 @@ Template and current state for the QA branch. Copy this file into the release no
 | Branch | `feature/qa-harness` |
 | Plugin version | 2.3.0 plus the QA fixes listed below |
 | Report date | 2026-12-10 |
-| Tested commit | `cc7ce85` (latest green QA run); replace with the release candidate SHA at release prep |
+| Tested commit | `1764d9c` (latest green QA run); replace with the release candidate SHA at release prep |
 | Merge status | Not merged; `main` stays at 2.3.0 until approval |
 
 ## Environment matrix
