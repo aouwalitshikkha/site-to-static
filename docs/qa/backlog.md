@@ -12,7 +12,6 @@ Only `not tested` entries are listed. Covered entries are excluded to avoid dupl
 | 3 | Export engine | P0 | 43 | 8 | 23 | 12 | 0 | 29 |
 | 4 | Export state and recovery | P0 | 53 | 48 | 0 | 5 | 0 | 50 |
 | 5 | Deployment | P0 | 38 | 38 | 0 | 0 | 0 | 37 |
-| 7 | Admin settings | P1 | 63 | 2 | 47 | 14 | 0 | 3 |
 | 9 | Utilities and helpers | P2 | 37 | 0 | 0 | 17 | 20 | 0 |
 | 10 | Release and regression | P0 | 26 | 0 | 26 | 0 | 0 | 0 |
 
@@ -191,76 +190,6 @@ Focus: Provider success/failure, credentials, publication and rollback.
 | `AOUWAL_Webhooks::record` | includes/class-webhooks.php | 397 | critical | protected static | verify indirect coverage |
 | `AOUWAL_Webhooks::url_allowed` | includes/class-webhooks.php | 598 | critical | protected static | verify indirect coverage |
 | `AOUWAL_Webhooks::url_target` | includes/class-webhooks.php | 609 | critical | protected static | verify indirect coverage |
-
-## Group 7 - Admin settings (P1)
-
-Focus: Defaults, sanitize, save/reset, notices and screen data contracts.
-
-| Function | File | Line | Risk | Visibility | Coverage note |
-|---|---|---:|---|---|---|
-| `AOUWAL_Admin_Operations::ajax_pages` | admin/class-admin-operations.php | 221 | critical | public static | explicit test needed |
-| `AOUWAL_Admin_Operations::ajax_delete_old` | admin/class-admin-operations.php | 300 | critical | public static | explicit test needed |
-| `AOUWAL_Admin::__construct` | admin/class-admin.php | 25 | high | public | explicit test needed |
-| `AOUWAL_Admin::menu` | admin/class-admin.php | 64 | high | public | explicit test needed |
-| `AOUWAL_Admin::register_settings` | admin/class-admin.php | 81 | high | public | explicit test needed |
-| `AOUWAL_Admin::assets` | admin/class-admin.php | 119 | high | public | explicit test needed |
-| `AOUWAL_Admin::render` | admin/class-admin.php | 258 | high | public | explicit test needed |
-| `AOUWAL_Admin::status_pill` | admin/class-admin.php | 438 | high | protected | verify indirect coverage |
-| `AOUWAL_Admin::posted_deploy_values` | admin/class-admin.php | 661 | high | protected | verify indirect coverage |
-| `AOUWAL_Admin::purge_static_cache` | admin/class-admin.php | 863 | high | public | explicit test needed |
-| `AOUWAL_Admin::switch_environment` | admin/class-admin.php | 930 | high | public | explicit test needed |
-| `AOUWAL_Admin::promote_export` | admin/class-admin.php | 967 | high | public | explicit test needed |
-| `AOUWAL_Admin::save_webhooks` | admin/class-admin.php | 1012 | high | public | explicit test needed |
-| `AOUWAL_Admin::delete_webhook` | admin/class-admin.php | 1073 | high | public | explicit test needed |
-| `AOUWAL_Admin::test_webhook` | admin/class-admin.php | 1107 | high | public | explicit test needed |
-| `AOUWAL_Admin::download_zip` | admin/class-admin.php | 1151 | high | public | explicit test needed |
-| `AOUWAL_Admin_Operations::init` | admin/class-admin-operations.php | 20 | high | public static | explicit test needed |
-| `AOUWAL_Admin_Operations::assets` | admin/class-admin-operations.php | 43 | high | public static | explicit test needed |
-| `AOUWAL_Admin_Operations::preview_export` | admin/class-admin-operations.php | 322 | high | public static | explicit test needed |
-| `AOUWAL_Admin_Operations::run_diagnostics` | admin/class-admin-operations.php | 370 | high | public static | explicit test needed |
-| `AOUWAL_Admin_Operations::download_report` | admin/class-admin-operations.php | 396 | high | public static | explicit test needed |
-| `AOUWAL_Admin_Operations::download_compare_report` | admin/class-admin-operations.php | 418 | high | public static | explicit test needed |
-| `AOUWAL_Admin_Operations::download_audit_report` | admin/class-admin-operations.php | 446 | high | public static | explicit test needed |
-| `AOUWAL_Admin_Operations::send_download` | admin/class-admin-operations.php | 476 | high | protected static | verify indirect coverage |
-| `AOUWAL_Environment::defaults` | includes/class-environment.php | 46 | high | public static | explicit test needed |
-| `AOUWAL_Environment::all` | includes/class-environment.php | 60 | high | public static | explicit test needed |
-| `AOUWAL_Environment::get` | includes/class-environment.php | 87 | high | public static | explicit test needed |
-| `AOUWAL_Environment::is_enabled` | includes/class-environment.php | 97 | high | public static | explicit test needed |
-| `AOUWAL_Environment::active` | includes/class-environment.php | 106 | high | public static | explicit test needed |
-| `AOUWAL_Environment::is_staging` | includes/class-environment.php | 115 | high | public static | explicit test needed |
-| `AOUWAL_Environment::scoped_keys` | includes/class-environment.php | 124 | high | public static | explicit test needed |
-| `AOUWAL_Environment::apply` | includes/class-environment.php | 150 | high | public static | explicit test needed |
-| `AOUWAL_Environment::base_settings` | includes/class-environment.php | 173 | high | public static | explicit test needed |
-| `AOUWAL_Environment::deploy_option_name` | includes/class-environment.php | 190 | high | public static | explicit test needed |
-| `AOUWAL_Environment::deploy_environment` | includes/class-environment.php | 202 | high | public static | explicit test needed |
-| `AOUWAL_Environment::with_deploy_environment` | includes/class-environment.php | 216 | high | public static | explicit test needed |
-| `AOUWAL_Environment::job_environment` | includes/class-environment.php | 233 | high | public static | explicit test needed |
-| `AOUWAL_Environment::label` | includes/class-environment.php | 244 | high | public static | explicit test needed |
-| `AOUWAL_Environment::should_noindex` | includes/class-environment.php | 255 | high | public static | explicit test needed |
-| `AOUWAL_Environment::store_staging` | includes/class-environment.php | 266 | high | public static | explicit test needed |
-| `AOUWAL_Environment::sanitize` | includes/class-environment.php | 287 | high | public static | explicit test needed |
-| `AOUWAL_Settings::set_runtime` | includes/class-settings.php | 38 | high | public static | explicit test needed |
-| `AOUWAL_Settings::all` | includes/class-settings.php | 132 | high | public static | explicit test needed |
-| `AOUWAL_Settings::search_engine` | includes/class-settings.php | 165 | high | public static | explicit test needed |
-| `AOUWAL_Settings::uploads_target` | includes/class-settings.php | 183 | high | public static | explicit test needed |
-| `AOUWAL_Settings::notice` | includes/class-settings.php | 208 | high | protected static | explicit test needed |
-| `AOUWAL_Settings::additional_urls` | includes/class-settings.php | 524 | high | public static | explicit test needed |
-| `AOUWAL_Settings::exclude_urls` | includes/class-settings.php | 533 | high | public static | explicit test needed |
-| `AOUWAL_Settings::parse_lines` | includes/class-settings.php | 543 | high | private static | explicit test needed |
-| `AOUWAL_Diagnostics::init` | includes/class-diagnostics.php | 33 | medium | public static | explicit test needed |
-| `AOUWAL_Diagnostics::site_status_tests` | includes/class-diagnostics.php | 43 | medium | public static | explicit test needed |
-| `AOUWAL_Diagnostics::row` | includes/class-diagnostics.php | 109 | medium | protected static | explicit test needed |
-| `AOUWAL_Diagnostics::is_local_host` | includes/class-diagnostics.php | 125 | medium | protected static | explicit test needed |
-| `AOUWAL_Diagnostics::check_loopback` | includes/class-diagnostics.php | 141 | medium | protected static | explicit test needed |
-| `AOUWAL_Diagnostics::check_permalinks` | includes/class-diagnostics.php | 215 | medium | protected static | explicit test needed |
-| `AOUWAL_Diagnostics::check_uploads` | includes/class-diagnostics.php | 241 | medium | protected static | explicit test needed |
-| `AOUWAL_Diagnostics::check_extensions` | includes/class-diagnostics.php | 309 | medium | protected static | explicit test needed |
-| `AOUWAL_Diagnostics::check_memory` | includes/class-diagnostics.php | 332 | medium | protected static | explicit test needed |
-| `AOUWAL_Diagnostics::check_execution` | includes/class-diagnostics.php | 378 | medium | protected static | explicit test needed |
-| `AOUWAL_Diagnostics::check_batch` | includes/class-diagnostics.php | 410 | medium | protected static | explicit test needed |
-| `AOUWAL_Diagnostics::check_plugins` | includes/class-diagnostics.php | 446 | medium | protected static | explicit test needed |
-| `AOUWAL_Diagnostics::to_bytes` | includes/class-diagnostics.php | 522 | medium | protected static | explicit test needed |
-| `AOUWAL_Diagnostics::site_health_test` | includes/class-diagnostics.php | 554 | medium | public static | explicit test needed |
 
 ## Group 9 - Utilities and helpers (P2)
 

@@ -1878,6 +1878,258 @@
 	"includes/class-comments.php:AOUWAL_Comments::mapping": {
 		"status": "covered (indirect)",
 		"tests": "CommentsConfigTest::test_mark_and_render (giscus/utterances defaults not asserted)"
+	},
+	"admin/class-admin.php:AOUWAL_Admin::__construct": {
+		"status": "covered",
+		"tests": "AdminShellTest::test_construct"
+	},
+	"admin/class-admin.php:AOUWAL_Admin::menu": {
+		"status": "covered",
+		"tests": "AdminShellTest::test_menu"
+	},
+	"admin/class-admin.php:AOUWAL_Admin::register_settings": {
+		"status": "covered",
+		"tests": "AdminShellTest::test_register_settings"
+	},
+	"admin/class-admin.php:AOUWAL_Admin::assets": {
+		"status": "covered",
+		"tests": "AdminShellTest::test_assets"
+	},
+	"admin/class-admin.php:AOUWAL_Admin::render": {
+		"status": "covered",
+		"tests": "AdminShellTest::test_render"
+	},
+	"admin/class-admin.php:AOUWAL_Admin::status_pill": {
+		"status": "covered",
+		"tests": "AdminShellTest::test_status_pill"
+	},
+	"admin/class-admin.php:AOUWAL_Admin::posted_deploy_values": {
+		"status": "covered",
+		"tests": "AdminShellTest::test_posted_deploy_values"
+	},
+	"admin/class-admin.php:AOUWAL_Admin::purge_static_cache": {
+		"status": "manual",
+		"tests": "Browser: admin-post form redirects and exits"
+	},
+	"admin/class-admin.php:AOUWAL_Admin::switch_environment": {
+		"status": "manual",
+		"tests": "Browser: admin-post form redirects and exits"
+	},
+	"admin/class-admin.php:AOUWAL_Admin::promote_export": {
+		"status": "manual",
+		"tests": "Browser: admin-post form redirects and exits"
+	},
+	"admin/class-admin.php:AOUWAL_Admin::save_webhooks": {
+		"status": "manual",
+		"tests": "Browser: admin-post form redirects and exits"
+	},
+	"admin/class-admin.php:AOUWAL_Admin::delete_webhook": {
+		"status": "manual",
+		"tests": "Browser: admin-post form redirects and exits"
+	},
+	"admin/class-admin.php:AOUWAL_Admin::test_webhook": {
+		"status": "manual",
+		"tests": "Browser: admin-post form redirects and exits"
+	},
+	"admin/class-admin.php:AOUWAL_Admin::download_zip": {
+		"status": "manual",
+		"tests": "Browser: streams the ZIP with headers and exits"
+	},
+	"admin/class-admin-operations.php:AOUWAL_Admin_Operations::init": {
+		"status": "covered",
+		"tests": "AdminShellTest::test_operations"
+	},
+	"admin/class-admin-operations.php:AOUWAL_Admin_Operations::assets": {
+		"status": "covered",
+		"tests": "AdminShellTest::test_operations"
+	},
+	"admin/class-admin-operations.php:AOUWAL_Admin_Operations::ajax_pages": {
+		"status": "covered",
+		"tests": "AjaxOperationsTest::test_pages"
+	},
+	"admin/class-admin-operations.php:AOUWAL_Admin_Operations::ajax_delete_old": {
+		"status": "covered",
+		"tests": "AjaxOperationsTest::test_delete_old"
+	},
+	"admin/class-admin-operations.php:AOUWAL_Admin_Operations::preview_export": {
+		"status": "manual",
+		"tests": "Browser: streams the preview file with headers and exits"
+	},
+	"admin/class-admin-operations.php:AOUWAL_Admin_Operations::run_diagnostics": {
+		"status": "manual",
+		"tests": "Browser: admin-post form redirects and exits"
+	},
+	"admin/class-admin-operations.php:AOUWAL_Admin_Operations::download_report": {
+		"status": "manual",
+		"tests": "Browser: streams the report with headers and exits"
+	},
+	"admin/class-admin-operations.php:AOUWAL_Admin_Operations::download_compare_report": {
+		"status": "manual",
+		"tests": "Browser: streams the report with headers and exits"
+	},
+	"admin/class-admin-operations.php:AOUWAL_Admin_Operations::download_audit_report": {
+		"status": "manual",
+		"tests": "Browser: streams the report with headers and exits"
+	},
+	"admin/class-admin-operations.php:AOUWAL_Admin_Operations::send_download": {
+		"status": "manual",
+		"tests": "Browser: sends download headers and exits"
+	},
+	"includes/class-environment.php:AOUWAL_Environment::defaults": {
+		"status": "covered",
+		"tests": "EnvironmentSettingsTest::test_defaults"
+	},
+	"includes/class-environment.php:AOUWAL_Environment::all": {
+		"status": "covered",
+		"tests": "EnvironmentSettingsTest::test_all_normalizes"
+	},
+	"includes/class-environment.php:AOUWAL_Environment::get": {
+		"status": "covered",
+		"tests": "EnvironmentSettingsTest::test_defaults"
+	},
+	"includes/class-environment.php:AOUWAL_Environment::is_enabled": {
+		"status": "covered",
+		"tests": "EnvironmentSettingsTest::test_defaults"
+	},
+	"includes/class-environment.php:AOUWAL_Environment::active": {
+		"status": "covered",
+		"tests": "EnvironmentSettingsTest::test_all_normalizes"
+	},
+	"includes/class-environment.php:AOUWAL_Environment::is_staging": {
+		"status": "covered",
+		"tests": "EnvironmentSettingsTest::test_all_normalizes"
+	},
+	"includes/class-environment.php:AOUWAL_Environment::scoped_keys": {
+		"status": "covered",
+		"tests": "EnvironmentSettingsTest::test_apply"
+	},
+	"includes/class-environment.php:AOUWAL_Environment::apply": {
+		"status": "covered",
+		"tests": "EnvironmentSettingsTest::test_apply"
+	},
+	"includes/class-environment.php:AOUWAL_Environment::base_settings": {
+		"status": "covered",
+		"tests": "EnvironmentSettingsTest::test_base_settings"
+	},
+	"includes/class-environment.php:AOUWAL_Environment::deploy_option_name": {
+		"status": "covered",
+		"tests": "EnvironmentSettingsTest::test_deploy_environment"
+	},
+	"includes/class-environment.php:AOUWAL_Environment::deploy_environment": {
+		"status": "covered",
+		"tests": "EnvironmentSettingsTest::test_deploy_environment"
+	},
+	"includes/class-environment.php:AOUWAL_Environment::with_deploy_environment": {
+		"status": "covered",
+		"tests": "EnvironmentSettingsTest::test_deploy_environment"
+	},
+	"includes/class-environment.php:AOUWAL_Environment::job_environment": {
+		"status": "covered",
+		"tests": "EnvironmentSettingsTest::test_job_and_noindex"
+	},
+	"includes/class-environment.php:AOUWAL_Environment::label": {
+		"status": "covered",
+		"tests": "EnvironmentSettingsTest::test_job_and_noindex"
+	},
+	"includes/class-environment.php:AOUWAL_Environment::should_noindex": {
+		"status": "covered",
+		"tests": "EnvironmentSettingsTest::test_job_and_noindex"
+	},
+	"includes/class-environment.php:AOUWAL_Environment::store_staging": {
+		"status": "covered",
+		"tests": "EnvironmentSettingsTest::test_store_staging"
+	},
+	"includes/class-environment.php:AOUWAL_Environment::sanitize": {
+		"status": "covered",
+		"tests": "EnvironmentSettingsTest::test_sanitize"
+	},
+	"includes/class-settings.php:AOUWAL_Settings::set_runtime": {
+		"status": "covered",
+		"tests": "EnvironmentSettingsTest::test_runtime_overrides"
+	},
+	"includes/class-settings.php:AOUWAL_Settings::all": {
+		"status": "covered",
+		"tests": "EnvironmentSettingsTest::test_settings_accessors"
+	},
+	"includes/class-settings.php:AOUWAL_Settings::search_engine": {
+		"status": "covered",
+		"tests": "EnvironmentSettingsTest::test_settings_accessors"
+	},
+	"includes/class-settings.php:AOUWAL_Settings::uploads_target": {
+		"status": "covered",
+		"tests": "EnvironmentSettingsTest::test_settings_accessors"
+	},
+	"includes/class-settings.php:AOUWAL_Settings::notice": {
+		"status": "covered (indirect)",
+		"tests": "SettingsSanitizeTest invalid-value cases"
+	},
+	"includes/class-settings.php:AOUWAL_Settings::additional_urls": {
+		"status": "covered",
+		"tests": "EnvironmentSettingsTest::test_line_lists"
+	},
+	"includes/class-settings.php:AOUWAL_Settings::exclude_urls": {
+		"status": "covered",
+		"tests": "EnvironmentSettingsTest::test_line_lists"
+	},
+	"includes/class-settings.php:AOUWAL_Settings::parse_lines": {
+		"status": "covered (indirect)",
+		"tests": "EnvironmentSettingsTest::test_line_lists"
+	},
+	"includes/class-diagnostics.php:AOUWAL_Diagnostics::init": {
+		"status": "covered",
+		"tests": "DiagnosticsBranchesTest::test_site_health"
+	},
+	"includes/class-diagnostics.php:AOUWAL_Diagnostics::site_status_tests": {
+		"status": "covered",
+		"tests": "DiagnosticsBranchesTest::test_site_health"
+	},
+	"includes/class-diagnostics.php:AOUWAL_Diagnostics::row": {
+		"status": "covered",
+		"tests": "DiagnosticsBranchesTest::test_row_and_local_host"
+	},
+	"includes/class-diagnostics.php:AOUWAL_Diagnostics::is_local_host": {
+		"status": "covered",
+		"tests": "DiagnosticsBranchesTest::test_row_and_local_host"
+	},
+	"includes/class-diagnostics.php:AOUWAL_Diagnostics::check_loopback": {
+		"status": "covered",
+		"tests": "DiagnosticsBranchesTest::test_loopback_statuses"
+	},
+	"includes/class-diagnostics.php:AOUWAL_Diagnostics::check_permalinks": {
+		"status": "covered",
+		"tests": "DiagnosticsBranchesTest::test_permalinks"
+	},
+	"includes/class-diagnostics.php:AOUWAL_Diagnostics::check_uploads": {
+		"status": "covered",
+		"tests": "DiagnosticsBranchesTest::test_uploads_folder"
+	},
+	"includes/class-diagnostics.php:AOUWAL_Diagnostics::check_extensions": {
+		"status": "covered (indirect)",
+		"tests": "DiagnosticsTest::test_run_reports_sections"
+	},
+	"includes/class-diagnostics.php:AOUWAL_Diagnostics::check_memory": {
+		"status": "covered (indirect)",
+		"tests": "DiagnosticsTest::test_run_reports_sections"
+	},
+	"includes/class-diagnostics.php:AOUWAL_Diagnostics::check_execution": {
+		"status": "covered (indirect)",
+		"tests": "DiagnosticsTest::test_run_reports_sections"
+	},
+	"includes/class-diagnostics.php:AOUWAL_Diagnostics::check_batch": {
+		"status": "covered",
+		"tests": "DiagnosticsBranchesTest::test_batch"
+	},
+	"includes/class-diagnostics.php:AOUWAL_Diagnostics::check_plugins": {
+		"status": "covered",
+		"tests": "DiagnosticsBranchesTest::test_plugins"
+	},
+	"includes/class-diagnostics.php:AOUWAL_Diagnostics::to_bytes": {
+		"status": "covered",
+		"tests": "DiagnosticsBranchesTest::test_to_bytes"
+	},
+	"includes/class-diagnostics.php:AOUWAL_Diagnostics::site_health_test": {
+		"status": "covered",
+		"tests": "DiagnosticsBranchesTest::test_site_health"
 	}
 }
 
