@@ -147,10 +147,10 @@
 
 			var label = repo.full_name;
 			if ( repo.private ) {
-				label += ' Â· ' + ( i18n.repoPrivate || 'private' );
+				label += ' · ' + ( i18n.repoPrivate || 'private' );
 			}
 			if ( ! repo.can_push ) {
-				label += ' Â· ' + ( i18n.repoReadOnly || 'read only' );
+				label += ' · ' + ( i18n.repoReadOnly || 'read only' );
 			}
 
 			$( '<option>' )
@@ -162,7 +162,7 @@
 		} );
 
 		if ( current && ! found ) {
-			$( '<option>' ).val( current ).text( current + ' Â· ' + ( i18n.repoMissing || 'not in this account' ) ).prependTo( $select );
+			$( '<option>' ).val( current ).text( current + ' · ' + ( i18n.repoMissing || 'not in this account' ) ).prependTo( $select );
 		}
 
 		if ( current ) {
@@ -206,7 +206,7 @@
 			$btn.prop( 'disabled', true );
 		}
 		lockSave( true );
-		$box.removeClass( 'is-success is-error' ).addClass( 'is-testing' ).text( i18n.testing || 'Testing connectionâ€¦' );
+		$box.removeClass( 'is-success is-error' ).addClass( 'is-testing' ).text( i18n.testing || 'Testing connection…' );
 
 		$.post( cfg.ajaxUrl, {
 			action: 'aouwal_deploy_test',
@@ -256,7 +256,7 @@
 		if ( ! repo ) {
 			return;
 		}
-		progressWaiting( 70, fmt( i18n.verifying || 'Verifying %sâ€¦', repo ) );
+		progressWaiting( 70, fmt( i18n.verifying || 'Verifying %s…', repo ) );
 		runTest( null, function ( ok, message ) {
 			if ( ok ) {
 				progressDone( i18n.ready || 'Ready to save.' );
@@ -325,7 +325,7 @@
 			$btn.prop( 'disabled', true );
 			$( '#aouwal-github-check-spinner' ).addClass( 'is-active' );
 			$box.removeClass( 'is-success is-error' ).empty();
-			progressWaiting( 10, i18n.checking || 'Checking your GitHub accountâ€¦' );
+			progressWaiting( 10, i18n.checking || 'Checking your GitHub account…' );
 
 			$.post( cfg.ajaxUrl, {
 				action: 'aouwal_deploy_github_account',
@@ -447,13 +447,13 @@
 				}
 				var label = project.name;
 				if ( project.git ) {
-					label += ' Â· ' + ( i18n.projectGit || 'connected to Git' );
+					label += ' · ' + ( i18n.projectGit || 'connected to Git' );
 				}
 				$( '<option>' ).val( project.name ).text( label ).appendTo( $select );
 			} );
 
 			if ( current && ! found ) {
-				$( '<option>' ).val( current ).text( current + ' Â· ' + ( i18n.projectMissing || 'not in this account' ) ).prependTo( $select );
+				$( '<option>' ).val( current ).text( current + ' · ' + ( i18n.projectMissing || 'not in this account' ) ).prependTo( $select );
 			}
 
 			if ( current ) {
@@ -471,7 +471,7 @@
 			if ( ! project ) {
 				return;
 			}
-			cfProgress( 70, fmt( i18n.verifying || 'Verifying %sâ€¦', project ), 'waiting' );
+			cfProgress( 70, fmt( i18n.verifying || 'Verifying %s…', project ), 'waiting' );
 			runTest( null, function ( ok ) {
 				if ( ok ) {
 					cfProgress( 100, i18n.ready || 'Ready to save.', 'done' );
@@ -493,7 +493,7 @@
 			$btn.prop( 'disabled', true );
 			$( '#aouwal-cloudflare-check-spinner' ).addClass( 'is-active' );
 			$box.removeClass( 'is-success is-error' ).empty();
-			cfProgress( 10, i18n.checkingCf || 'Checking your Cloudflare accountâ€¦', 'waiting' );
+			cfProgress( 10, i18n.checkingCf || 'Checking your Cloudflare account…', 'waiting' );
 
 			$.post( cfg.ajaxUrl, {
 				action: 'aouwal_deploy_cloudflare_account',
@@ -640,13 +640,13 @@
 				}
 				$( '<option>' )
 					.val( site.id )
-					.text( site.name + ( site.url ? ' Â· ' + site.url.replace( /^https?:\/\//, '' ) : '' ) )
+					.text( site.name + ( site.url ? ' · ' + site.url.replace( /^https?:\/\//, '' ) : '' ) )
 					.attr( 'data-id', site.id )
 					.appendTo( $select );
 			} );
 
 			if ( current && ! found ) {
-				$( '<option>' ).val( current ).text( current + ' Â· ' + ( i18n.siteMissing || 'not in this account' ) ).prependTo( $select );
+				$( '<option>' ).val( current ).text( current + ' · ' + ( i18n.siteMissing || 'not in this account' ) ).prependTo( $select );
 			}
 
 			if ( current ) {
@@ -664,7 +664,7 @@
 			if ( ! site ) {
 				return;
 			}
-			nfProgress( 70, fmt( i18n.verifying || 'Verifying %sâ€¦', site ), 'waiting' );
+			nfProgress( 70, fmt( i18n.verifying || 'Verifying %s…', site ), 'waiting' );
 			runTest( null, function ( ok ) {
 				if ( ok ) {
 					nfProgress( 100, i18n.ready || 'Ready to save.', 'done' );
@@ -685,7 +685,7 @@
 			$btn.prop( 'disabled', true );
 			$( '#aouwal-netlify-check-spinner' ).addClass( 'is-active' );
 			$box.removeClass( 'is-success is-error' ).empty();
-			nfProgress( 10, i18n.checkingNf || 'Checking your Netlify accountâ€¦', 'waiting' );
+			nfProgress( 10, i18n.checkingNf || 'Checking your Netlify account…', 'waiting' );
 
 			$.post( cfg.ajaxUrl, {
 				action: 'aouwal_deploy_netlify_account',
@@ -744,7 +744,7 @@
 			// A listed site with that name can be resolved to its ID.
 			var match = '';
 			nfSelect().find( 'option' ).each( function () {
-				if ( String( $( this ).text() ).split( ' Â· ' )[0] === value ) {
+				if ( String( $( this ).text() ).split( ' · ' )[0] === value ) {
 					match = String( $( this ).val() );
 				}
 			} );
@@ -890,7 +890,7 @@
 				return;
 			}
 			busy( true );
-			show( i18n.deploying || 'Deployingâ€¦', true );
+			show( i18n.deploying || 'Deploying…', true );
 			$.post( cfg.ajaxUrl, {
 				action: 'aouwal_deploy_run',
 				nonce: cfg.nonce,
@@ -960,4 +960,3 @@
 		} );
 	} );
 }( jQuery ) );
-
