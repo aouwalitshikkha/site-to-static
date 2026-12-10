@@ -954,6 +954,90 @@
 	"includes/class-crawler.php:AOUWAL_Crawler::apply_origin": {
 		"status": "covered",
 		"tests": "CrawlerHelpersTest::test_apply_origin"
+	},
+	"includes/class-deploy.php:AOUWAL_Deploy::has_cloudflare_token": {
+		"status": "covered",
+		"tests": "DeployAccountTest::test_token_accessors"
+	},
+	"includes/class-deploy.php:AOUWAL_Deploy::cloudflare_token": {
+		"status": "covered",
+		"tests": "DeployAccountTest::test_token_accessors"
+	},
+	"includes/class-deploy.php:AOUWAL_Deploy::has_netlify_token": {
+		"status": "covered",
+		"tests": "DeployAccountTest::test_token_accessors"
+	},
+	"includes/class-deploy.php:AOUWAL_Deploy::netlify_token": {
+		"status": "covered",
+		"tests": "DeployAccountTest::test_token_accessors"
+	},
+	"includes/class-deploy.php:AOUWAL_Deploy::github_account": {
+		"status": "covered",
+		"tests": "DeployAccountTest::test_github_account"
+	},
+	"includes/class-deploy.php:AOUWAL_Deploy::cloudflare_account": {
+		"status": "covered",
+		"tests": "DeployAccountTest::test_cloudflare_account"
+	},
+	"includes/class-deploy.php:AOUWAL_Deploy::netlify_account": {
+		"status": "covered",
+		"tests": "DeployAccountTest::test_netlify_account"
+	},
+	"includes/class-deploy.php:AOUWAL_Deploy::targets": {
+		"status": "covered",
+		"tests": "DeployConfigTest::test_registry"
+	},
+	"includes/class-deploy.php:AOUWAL_Deploy::planned_targets": {
+		"status": "covered",
+		"tests": "DeployConfigTest::test_registry"
+	},
+	"includes/class-deploy.php:AOUWAL_Deploy::target_label": {
+		"status": "covered",
+		"tests": "DeployConfigTest::test_registry"
+	},
+	"includes/class-deploy.php:AOUWAL_Deploy::status": {
+		"status": "covered",
+		"tests": "DeployConfigTest::test_status"
+	},
+	"includes/class-deploy.php:AOUWAL_Deploy::checks": {
+		"status": "covered",
+		"tests": "DeployConfigTest::test_checks"
+	},
+	"includes/class-deploy.php:AOUWAL_Deploy::check": {
+		"status": "covered",
+		"tests": "DeployConfigTest::test_checks"
+	},
+	"includes/class-deploy.php:AOUWAL_Deploy::record_check": {
+		"status": "covered",
+		"tests": "DeployConfigTest::test_checks"
+	},
+	"includes/class-deploy.php:AOUWAL_Deploy::clear_check": {
+		"status": "covered",
+		"tests": "DeployConfigTest::test_checks"
+	},
+	"includes/class-deploy.php:AOUWAL_Deploy::enabled_targets": {
+		"status": "covered",
+		"tests": "DeployConfigTest::test_enabled_and_auto_targets"
+	},
+	"includes/class-deploy.php:AOUWAL_Deploy::auto_targets": {
+		"status": "covered",
+		"tests": "DeployConfigTest::test_enabled_and_auto_targets"
+	},
+	"includes/class-deploy.php:AOUWAL_Deploy::auto_enabled": {
+		"status": "covered",
+		"tests": "DeployConfigTest::test_enabled_and_auto_targets"
+	},
+	"includes/class-deploy.php:AOUWAL_Deploy::github_summary": {
+		"status": "covered",
+		"tests": "DeployConfigTest::test_summary"
+	},
+	"includes/class-deploy.php:AOUWAL_Deploy::cloudflare_summary": {
+		"status": "covered",
+		"tests": "DeployConfigTest::test_summary"
+	},
+	"includes/class-deploy.php:AOUWAL_Deploy::netlify_summary": {
+		"status": "covered",
+		"tests": "DeployConfigTest::test_summary"
 	}
 }
 
