@@ -766,6 +766,82 @@
 	"admin/class-admin-operations.php:AOUWAL_Admin_Operations::ajax_deploy_rollback": {
 		"status": "covered",
 		"tests": "AdminOperationsTest::test_rollback"
+	},
+	"includes/class-network.php:AOUWAL_Network::timeout": {
+		"status": "covered",
+		"tests": "NetworkSettingsTest::test_clamps"
+	},
+	"includes/class-network.php:AOUWAL_Network::delay_ms": {
+		"status": "covered",
+		"tests": "NetworkSettingsTest::test_clamps"
+	},
+	"includes/class-network.php:AOUWAL_Network::sanitize_origin": {
+		"status": "covered",
+		"tests": "NetworkSettingsTest::test_origin"
+	},
+	"includes/class-network.php:AOUWAL_Network::origin": {
+		"status": "covered",
+		"tests": "NetworkSettingsTest::test_origin"
+	},
+	"includes/class-network.php:AOUWAL_Network::origin_host": {
+		"status": "covered",
+		"tests": "NetworkSettingsTest::test_origin"
+	},
+	"includes/class-network.php:AOUWAL_Network::tls_mode": {
+		"status": "covered",
+		"tests": "NetworkSettingsTest::test_tls"
+	},
+	"includes/class-network.php:AOUWAL_Network::ca_file": {
+		"status": "covered",
+		"tests": "NetworkSettingsTest::test_tls"
+	},
+	"includes/class-network.php:AOUWAL_Network::verify_tls": {
+		"status": "covered",
+		"tests": "NetworkSettingsTest::test_tls"
+	},
+	"includes/class-network.php:AOUWAL_Network::has_password": {
+		"status": "covered",
+		"tests": "NetworkSettingsTest::test_credentials"
+	},
+	"includes/class-network.php:AOUWAL_Network::has_credentials": {
+		"status": "covered",
+		"tests": "NetworkSettingsTest::test_credentials"
+	},
+	"includes/class-network.php:AOUWAL_Network::credentials": {
+		"status": "covered",
+		"tests": "NetworkSettingsTest::test_credentials"
+	},
+	"includes/class-network.php:AOUWAL_Network::set_overrides": {
+		"status": "covered",
+		"tests": "NetworkSettingsTest::test_overrides"
+	},
+	"includes/class-exporter.php:AOUWAL_Exporter::counts": {
+		"status": "covered",
+		"tests": "ExporterReportingTest::test_counts"
+	},
+	"includes/class-exporter.php:AOUWAL_Exporter::status": {
+		"status": "covered",
+		"tests": "ExporterReportingTest::test_status"
+	},
+	"includes/class-exporter.php:AOUWAL_Exporter::get_download_url": {
+		"status": "covered",
+		"tests": "ExporterReportingTest::test_download_url"
+	},
+	"includes/class-exporter.php:AOUWAL_Exporter::health": {
+		"status": "covered",
+		"tests": "ExporterReportingTest::test_health"
+	},
+	"includes/class-exporter.php:AOUWAL_Exporter::record_deploy": {
+		"status": "covered",
+		"tests": "ExporterReportingTest::test_record_results"
+	},
+	"includes/class-exporter.php:AOUWAL_Exporter::record_verify": {
+		"status": "covered",
+		"tests": "ExporterReportingTest::test_record_results"
+	},
+	"includes/class-exporter.php:AOUWAL_Exporter::record_audit": {
+		"status": "covered",
+		"tests": "ExporterReportingTest::test_record_results"
 	}
 }
 
