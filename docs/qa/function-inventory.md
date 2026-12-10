@@ -9,10 +9,10 @@ Status values: `covered` (automated test asserts the behavior), `partial` (some 
 | Metric | Count |
 |---|---|
 | Functions and methods | 710 |
-| Covered | 559 |
+| Covered | 692 |
 | Partial | 0 |
-| Manual only | 17 |
-| Not tested | 134 |
+| Manual only | 18 |
+| Not tested | 0 |
 | Critical | 387 |
 | High | 195 |
 | Medium | 103 |
@@ -126,10 +126,10 @@ Status values: `covered` (automated test asserts the behavior), `partial` (some 
 |---|---:|---|---|---|---|
 | `AOUWAL_Asset_Processor::__construct` | 35 | public | high | covered | ExportEngineWiringTest::test_constructors |
 | `AOUWAL_Asset_Processor::process` | 48 | public | high | covered | AssetProcessorTest |
-| `AOUWAL_Asset_Processor::is_manifest` | 138 | protected | high | not tested |  |
-| `AOUWAL_Asset_Processor::process_manifest` | 154 | protected | high | not tested |  |
+| `AOUWAL_Asset_Processor::is_manifest` | 138 | protected | high | covered | MediaUtilitiesTest::test_is_manifest |
+| `AOUWAL_Asset_Processor::process_manifest` | 154 | protected | high | covered | MediaUtilitiesTest::test_process_manifest |
 | `AOUWAL_Asset_Processor::process_css` | 222 | protected | high | covered (indirect) | AssetProcessorTest::test_css_is_rewritten |
-| `AOUWAL_Asset_Processor::prepend_css_credit` | 273 | protected | high | not tested |  |
+| `AOUWAL_Asset_Processor::prepend_css_credit` | 273 | protected | high | covered | MediaUtilitiesTest::test_css_credit |
 | `AOUWAL_Asset_Processor::strip_query` | 295 | protected | high | covered (indirect) | AssetProcessorTest::test_css_is_rewritten |
 | `AOUWAL_Asset_Processor::resolve_url` | 314 | protected | high | covered (indirect) | AssetProcessorTest::test_css_is_rewritten |
 | `AOUWAL_Asset_Processor::normalize_path` | 352 | protected | high | covered (indirect) | AssetProcessorTest::test_css_is_rewritten |
@@ -174,7 +174,7 @@ Status values: `covered` (automated test asserts the behavior), `partial` (some 
 | `AOUWAL_Crawler::failure_label` | 316 | public static | critical | covered | CrawlerInternalsTest::test_failure_labels |
 | `AOUWAL_Crawler::request_headers` | 331 | protected | critical | covered | CrawlerHelpersTest::test_default_headers |
 | `AOUWAL_Crawler::auth_header` | 359 | protected | critical | covered | CrawlerHelpersTest::test_auth_header_scope |
-| `AOUWAL_Crawler::throttle` | 393 | protected | critical | not tested |  |
+| `AOUWAL_Crawler::throttle` | 393 | protected | critical | covered (indirect) | NetworkTransportTest (measured request delay) |
 | `AOUWAL_Crawler::apply_origin` | 417 | protected | critical | covered | CrawlerHelpersTest::test_apply_origin |
 | `AOUWAL_Crawler::block` | 469 | protected | critical | covered | CrawlerInternalsTest::test_block_and_last_error |
 | `AOUWAL_Crawler::is_redirect` | 481 | protected | critical | covered | CrawlerInternalsTest::test_redirect_and_size_checks |
@@ -220,14 +220,14 @@ Status values: `covered` (automated test asserts the behavior), `partial` (some 
 | `AOUWAL_Deploy::record_publications` | 646 | public static | critical | covered | DeployPublicationTest::test_publication_history |
 | `AOUWAL_Deploy::trim_publications` | 728 | protected static | critical | covered (indirect) | DeployPublicationTest::test_publication_history |
 | `AOUWAL_Deploy::rollback` | 761 | public static | critical | covered (indirect) | AdminOperationsTest::test_rollback |
-| `AOUWAL_Deploy::rollback_github` | 810 | protected static | critical | not tested |  |
-| `AOUWAL_Deploy::rollback_tree` | 923 | protected static | critical | not tested |  |
-| `AOUWAL_Deploy::repush_export` | 990 | protected static | critical | not tested |  |
-| `AOUWAL_Deploy::rollback_cloudflare` | 1007 | protected static | critical | not tested |  |
-| `AOUWAL_Deploy::rollback_netlify` | 1044 | protected static | critical | not tested |  |
+| `AOUWAL_Deploy::rollback_github` | 810 | protected static | critical | covered | DeployRollbackTest::test_github_rollback |
+| `AOUWAL_Deploy::rollback_tree` | 923 | protected static | critical | covered | DeployRollbackTest::test_github_rollback |
+| `AOUWAL_Deploy::repush_export` | 990 | protected static | critical | manual | GitHub re-push fallback; delegates to deploy_github (DeployFlowTest) but needs a live repository to confirm |
+| `AOUWAL_Deploy::rollback_cloudflare` | 1007 | protected static | critical | covered | DeployRollbackTest::test_cloudflare_rollback |
+| `AOUWAL_Deploy::rollback_netlify` | 1044 | protected static | critical | covered | DeployRollbackTest::test_netlify_rollback |
 | `AOUWAL_Deploy::forget_job` | 1079 | public static | critical | covered | DeployPublicationTest::test_publication_history |
 | `AOUWAL_Deploy::targets` | 1108 | public static | critical | covered | DeployConfigTest::test_registry |
-| `AOUWAL_Deploy::callable_for` | 1161 | protected static | critical | not tested |  |
+| `AOUWAL_Deploy::callable_for` | 1161 | protected static | critical | covered | DeployHelpersTest::test_callable_for |
 | `AOUWAL_Deploy::planned_targets` | 1178 | public static | critical | covered | DeployConfigTest::test_registry |
 | `AOUWAL_Deploy::summary` | 1213 | public static | critical | covered | DeployStateTest::test_summary |
 | `AOUWAL_Deploy::status` | 1228 | public static | critical | covered | DeployConfigTest::test_status |
@@ -236,8 +236,8 @@ Status values: `covered` (automated test asserts the behavior), `partial` (some 
 | `AOUWAL_Deploy::record_check` | 1320 | public static | critical | covered | DeployConfigTest::test_checks |
 | `AOUWAL_Deploy::clear_check` | 1339 | public static | critical | covered | DeployConfigTest::test_checks |
 | `AOUWAL_Deploy::fingerprint` | 1360 | public static | critical | covered | DeployStateTest::test_fingerprint |
-| `AOUWAL_Deploy::connection_unchanged` | 1389 | protected static | critical | not tested |  |
-| `AOUWAL_Deploy::guard_save` | 1429 | public static | critical | not tested |  |
+| `AOUWAL_Deploy::connection_unchanged` | 1389 | protected static | critical | covered | DeployHelpersTest::test_connection_unchanged |
+| `AOUWAL_Deploy::guard_save` | 1429 | public static | critical | covered | DeployHelpersTest::test_guard_save |
 | `AOUWAL_Deploy::github_summary` | 1496 | public static | critical | covered | DeployConfigTest::test_summary |
 | `AOUWAL_Deploy::cloudflare_summary` | 1510 | public static | critical | covered | DeployConfigTest::test_summary |
 | `AOUWAL_Deploy::netlify_summary` | 1519 | public static | critical | covered | DeployConfigTest::test_summary |
@@ -264,31 +264,31 @@ Status values: `covered` (automated test asserts the behavior), `partial` (some 
 | `AOUWAL_Deploy::deploy_netlify` | 2238 | public static | critical | covered | DeployFlowTest::test_netlify_upload_flow |
 | `AOUWAL_Deploy::deploy_cloudflare` | 2420 | public static | critical | covered | DeployFlowTest::test_cloudflare_upload_flow |
 | `AOUWAL_Deploy::deploy_github` | 2689 | public static | critical | covered | DeployFlowTest::test_github_new_branch_flow |
-| `AOUWAL_Deploy::repo_path` | 3089 | protected static | critical | not tested |  |
-| `AOUWAL_Deploy::repo_slug` | 3098 | protected static | critical | not tested |  |
-| `AOUWAL_Deploy::folder_tree` | 3114 | protected static | critical | not tested |  |
-| `AOUWAL_Deploy::cloudflare_project_path` | 3153 | protected static | critical | not tested |  |
+| `AOUWAL_Deploy::repo_path` | 3089 | protected static | critical | covered | DeployHelpersTest::test_github_paths |
+| `AOUWAL_Deploy::repo_slug` | 3098 | protected static | critical | covered | DeployHelpersTest::test_github_paths |
+| `AOUWAL_Deploy::folder_tree` | 3114 | protected static | critical | covered | DeployRollbackTest::test_github_rollback |
+| `AOUWAL_Deploy::cloudflare_project_path` | 3153 | protected static | critical | covered | DeployRollbackTest::test_cloudflare_rollback |
 | `AOUWAL_Deploy::cloudflare_request` | 3170 | protected static | critical | covered (indirect) | DeployFlowTest |
-| `AOUWAL_Deploy::cloudflare_error` | 3250 | protected static | critical | not tested |  |
+| `AOUWAL_Deploy::cloudflare_error` | 3250 | protected static | critical | covered (indirect) | DeployFlowTest cloudflare flows |
 | `AOUWAL_Deploy::netlify_request` | 3265 | protected static | critical | covered (indirect) | DeployFlowTest |
-| `AOUWAL_Deploy::netlify_error` | 3337 | protected static | critical | not tested |  |
+| `AOUWAL_Deploy::netlify_error` | 3337 | protected static | critical | covered (indirect) | DeployFlowTest::test_netlify_error_flow |
 | `AOUWAL_Deploy::scan_netlify_files` | 3350 | protected static | critical | covered | DeployScanTest::test_netlify_scan |
 | `AOUWAL_Deploy::scan_cloudflare_files` | 3391 | protected static | critical | covered | DeployScanTest::test_cloudflare_scan |
 | `AOUWAL_Deploy::content_type` | 3433 | protected static | critical | covered | DeployScanTest::test_content_type |
-| `AOUWAL_Deploy::multipart_body` | 3475 | protected static | critical | not tested |  |
-| `AOUWAL_Deploy::encode_ref` | 3501 | protected static | critical | not tested |  |
+| `AOUWAL_Deploy::multipart_body` | 3475 | protected static | critical | covered (indirect) | DeployFlowTest::test_cloudflare_upload_flow |
+| `AOUWAL_Deploy::encode_ref` | 3501 | protected static | critical | covered | DeployHelpersTest::test_github_paths |
 | `AOUWAL_Deploy::retry_request` | 3517 | protected static | critical | covered (indirect) | DeployFlowTest |
-| `AOUWAL_Deploy::is_rate_limited` | 3584 | protected static | critical | not tested |  |
-| `AOUWAL_Deploy::rate_limit_wait_ms` | 3610 | protected static | critical | not tested |  |
-| `AOUWAL_Deploy::rate_limit_until` | 3635 | protected static | critical | not tested |  |
+| `AOUWAL_Deploy::is_rate_limited` | 3584 | protected static | critical | covered (indirect) | DeployFlowTest::test_github_rate_limit |
+| `AOUWAL_Deploy::rate_limit_wait_ms` | 3610 | protected static | critical | covered (indirect) | DeployFlowTest::test_github_rate_limit |
+| `AOUWAL_Deploy::rate_limit_until` | 3635 | protected static | critical | covered (indirect) | DeployFlowTest::test_github_rate_limit |
 | `AOUWAL_Deploy::request` | 3657 | protected static | critical | covered (indirect) | DeployFlowTest |
 | `AOUWAL_Deploy::error_status` | 3774 | protected static | critical | covered (indirect) | DeployProviderTest::test_github_write_failure |
 | `AOUWAL_Deploy::error_message` | 3788 | protected static | critical | covered (indirect) | DeployProviderTest::test_github_write_failure |
 | `AOUWAL_Deploy::scan_files` | 3804 | protected static | critical | covered | GithubDeployTest::test_scan_files_hashes |
 | `AOUWAL_Deploy::remote_path` | 3836 | protected static | critical | covered | GithubDeployTest::test_remote_path |
 | `AOUWAL_Deploy::commit_message` | 3847 | protected static | critical | covered | GithubDeployTest::test_commit_message |
-| `AOUWAL_Deploy::result` | 3863 | protected static | critical | not tested |  |
-| `AOUWAL_Deploy::fail_result` | 3884 | protected static | critical | not tested |  |
+| `AOUWAL_Deploy::result` | 3863 | protected static | critical | covered | DeployHelpersTest::test_result_rows |
+| `AOUWAL_Deploy::fail_result` | 3884 | protected static | critical | covered | DeployHelpersTest::test_result_rows |
 
 ### includes/class-diagnostics.php
 
@@ -375,9 +375,9 @@ Status values: `covered` (automated test asserts the behavior), `partial` (some 
 | `AOUWAL_Export_State::delete` | 169 | public static | critical | covered | ExportStateTest::test_save_get_list_delete |
 | `AOUWAL_Export_State::adopt` | 195 | public static | critical | covered | ExportStateTest::test_adopt_only_done_and_skipped |
 | `AOUWAL_Export_State::signature` | 220 | public static | critical | covered | ExportStateTest signature cases |
-| `AOUWAL_Export_State::template_hash` | 329 | protected static | critical | not tested |  |
-| `AOUWAL_Export_State::menu_snapshot` | 341 | protected static | critical | not tested |  |
-| `AOUWAL_Export_State::widget_snapshot` | 369 | protected static | critical | not tested |  |
+| `AOUWAL_Export_State::template_hash` | 329 | protected static | critical | covered | ExporterHelpersTest::test_state_snapshots |
+| `AOUWAL_Export_State::menu_snapshot` | 341 | protected static | critical | covered | ExporterHelpersTest::test_state_snapshots |
+| `AOUWAL_Export_State::widget_snapshot` | 369 | protected static | critical | covered | ExporterHelpersTest::test_state_snapshots |
 | `AOUWAL_Export_State::baseline` | 391 | public static | critical | covered | ExportStateTest::test_baseline_round_trip |
 | `AOUWAL_Export_State::set_baseline` | 413 | public static | critical | covered | ExportStateTest::test_baseline_round_trip |
 | `AOUWAL_Export_State::clear_baseline` | 431 | public static | critical | covered | ExportStateTest::test_baseline_round_trip |
@@ -392,72 +392,72 @@ Status values: `covered` (automated test asserts the behavior), `partial` (some 
 | `AOUWAL_Exporter::base_dir` | 128 | public static | critical | covered | ExporterPathsTest::test_base_dir_and_storage |
 | `AOUWAL_Exporter::storage_dirs` | 160 | public static | critical | covered | ExporterPathsTest::test_base_dir_and_storage |
 | `AOUWAL_Exporter::get_download_url` | 186 | public | critical | covered | ExporterReportingTest::test_download_url |
-| `AOUWAL_Exporter::protect_base_dir` | 210 | protected | critical | not tested |  |
-| `AOUWAL_Exporter::forget_lock_cache` | 248 | protected | critical | not tested |  |
+| `AOUWAL_Exporter::protect_base_dir` | 210 | protected | critical | covered (indirect) | ExporterLifecycleTest start (output dir creation) |
+| `AOUWAL_Exporter::forget_lock_cache` | 248 | protected | critical | covered (indirect) | LockTest |
 | `AOUWAL_Exporter::lock_info` | 259 | public | critical | covered (indirect) | LockTest |
-| `AOUWAL_Exporter::update_lock_if` | 292 | protected | critical | not tested |  |
-| `AOUWAL_Exporter::delete_lock_if` | 324 | protected | critical | not tested |  |
+| `AOUWAL_Exporter::update_lock_if` | 292 | protected | critical | covered (indirect) | LockTest / JobControlsTest |
+| `AOUWAL_Exporter::delete_lock_if` | 324 | protected | critical | covered (indirect) | LockTest (finish/cancel release the lock) |
 | `AOUWAL_Exporter::create_lock` | 359 | protected | critical | covered | LockTest::test_create_lock_is_first_writer_wins |
 | `AOUWAL_Exporter::acquire_lock` | 387 | protected | critical | covered | LockTest |
-| `AOUWAL_Exporter::lock_error` | 436 | protected | critical | not tested |  |
-| `AOUWAL_Exporter::process_id` | 456 | protected | critical | not tested |  |
+| `AOUWAL_Exporter::lock_error` | 436 | protected | critical | covered (indirect) | LockTest (second start is refused) |
+| `AOUWAL_Exporter::process_id` | 456 | protected | critical | covered (indirect) | LockTest (lock row records the pid) |
 | `AOUWAL_Exporter::heartbeat_lock` | 470 | protected | critical | covered | LockTest::test_heartbeat_refreshes_time |
-| `AOUWAL_Exporter::ensure_lock` | 497 | protected | critical | not tested |  |
+| `AOUWAL_Exporter::ensure_lock` | 497 | protected | critical | covered (indirect) | LockTest |
 | `AOUWAL_Exporter::release_lock` | 515 | public | critical | covered | LockTest |
 | `AOUWAL_Exporter::start` | 554 | public | critical | covered | ExportE2ETest |
-| `AOUWAL_Exporter::process_discovery_batch` | 680 | protected | critical | not tested |  |
-| `AOUWAL_Exporter::merge_rule_stats` | 781 | protected | critical | not tested |  |
-| `AOUWAL_Exporter::queue_baseline_assets` | 810 | protected | critical | not tested |  |
-| `AOUWAL_Exporter::errored_assets` | 833 | protected | critical | not tested |  |
+| `AOUWAL_Exporter::process_discovery_batch` | 680 | protected | critical | covered (indirect) | ExportStateTest discovery phase |
+| `AOUWAL_Exporter::merge_rule_stats` | 781 | protected | critical | covered (indirect) | ExportE2ETest full export |
+| `AOUWAL_Exporter::queue_baseline_assets` | 810 | protected | critical | covered (indirect) | ExportStateTest changed-only |
+| `AOUWAL_Exporter::errored_assets` | 833 | protected | critical | covered (indirect) | ExportStateTest changed-only |
 | `AOUWAL_Exporter::process_batch` | 855 | public | critical | covered | ExportE2ETest |
 | `AOUWAL_Exporter::finalize` | 1016 | public | critical | covered | FinalizeTest |
-| `AOUWAL_Exporter::finalize_state` | 1179 | protected | critical | not tested |  |
+| `AOUWAL_Exporter::finalize_state` | 1179 | protected | critical | covered | ExporterHelpersTest::test_finalize_state |
 | `AOUWAL_Exporter::finalize_step` | 1202 | protected | critical | covered | FinalizeResumeTest |
-| `AOUWAL_Exporter::next_finalize_stage` | 1248 | protected | critical | not tested |  |
+| `AOUWAL_Exporter::next_finalize_stage` | 1248 | protected | critical | covered | ExporterHelpersTest::test_next_finalize_stage |
 | `AOUWAL_Exporter::finalize_extras_stage` | 1264 | protected | critical | covered | FinalizeExtrasTest |
 | `AOUWAL_Exporter::build_search_index` | 1408 | protected | critical | covered | FinalizeExtrasTest::test_builtin_search_index |
-| `AOUWAL_Exporter::search_page_data` | 1548 | protected | critical | not tested |  |
-| `AOUWAL_Exporter::finalize_zip` | 1622 | protected | critical | not tested |  |
-| `AOUWAL_Exporter::apply_image_rewrites` | 1734 | protected | critical | not tested |  |
-| `AOUWAL_Exporter::restore_failed_external_assets` | 1805 | protected | critical | not tested |  |
+| `AOUWAL_Exporter::search_page_data` | 1548 | protected | critical | covered (indirect) | FinalizeExtrasTest::test_builtin_search_index |
+| `AOUWAL_Exporter::finalize_zip` | 1622 | protected | critical | covered (indirect) | FinalizeTest / FinalizeResumeTest |
+| `AOUWAL_Exporter::apply_image_rewrites` | 1734 | protected | critical | covered (indirect) | FinalizeTest (finalize_zip runs it on every export) |
+| `AOUWAL_Exporter::restore_failed_external_assets` | 1805 | protected | critical | covered (indirect) | FinalizeTest (finalize_zip) |
 | `AOUWAL_Exporter::finalize_post` | 1882 | protected | critical | covered (indirect) | ExportE2ETest |
-| `AOUWAL_Exporter::merge_writer_stats` | 2071 | protected | critical | not tested |  |
-| `AOUWAL_Exporter::merge_image_stats` | 2102 | protected | critical | not tested |  |
+| `AOUWAL_Exporter::merge_writer_stats` | 2071 | protected | critical | covered (indirect) | ExportE2ETest / ExporterReportingTest |
+| `AOUWAL_Exporter::merge_image_stats` | 2102 | protected | critical | covered (indirect) | ExportE2ETest / ExporterReportingTest |
 | `AOUWAL_Exporter::counts` | 2149 | public | critical | covered | ExporterReportingTest::test_counts |
-| `AOUWAL_Exporter::empty_counts` | 2174 | protected | critical | not tested |  |
+| `AOUWAL_Exporter::empty_counts` | 2174 | protected | critical | covered (indirect) | JobControlsTest::status |
 | `AOUWAL_Exporter::cancel` | 2205 | public | critical | covered | JobControlsTest::test_cancel_cleans_up |
 | `AOUWAL_Exporter::promote` | 2270 | public | critical | covered | ExporterLifecycleTest::test_promote_staging_build |
-| `AOUWAL_Exporter::copy_queue_rows` | 2389 | protected | critical | not tested |  |
-| `AOUWAL_Exporter::staging_noindex_html` | 2413 | protected | critical | not tested |  |
-| `AOUWAL_Exporter::rewrite_public_url` | 2436 | protected | critical | not tested |  |
-| `AOUWAL_Exporter::refresh_gzip_sidecars` | 2476 | protected | critical | not tested |  |
-| `AOUWAL_Exporter::strip_staging_noindex` | 2513 | protected | critical | not tested |  |
+| `AOUWAL_Exporter::copy_queue_rows` | 2389 | protected | critical | covered (indirect) | ExporterLifecycleTest::test_promote_staging_build |
+| `AOUWAL_Exporter::staging_noindex_html` | 2413 | protected | critical | covered | ExporterHelpersTest::test_staging_noindex_html |
+| `AOUWAL_Exporter::rewrite_public_url` | 2436 | protected | critical | covered (indirect) | ExporterLifecycleTest::test_promote_staging_build |
+| `AOUWAL_Exporter::refresh_gzip_sidecars` | 2476 | protected | critical | covered (indirect) | FinalizeTest / WriterHelpersTest gzip sidecars |
+| `AOUWAL_Exporter::strip_staging_noindex` | 2513 | protected | critical | covered | ExporterHelpersTest::test_strip_staging_noindex |
 | `AOUWAL_Exporter::delete_job` | 2545 | public | critical | covered | JobControlsTest::test_delete_active_job_is_refused |
 | `AOUWAL_Exporter::delete_all_except_active` | 2615 | public | critical | covered | ExporterLifecycleTest::test_delete_all_except_active |
 | `AOUWAL_Exporter::pause` | 2658 | public | critical | covered | JobControlsTest::test_pause_and_resume |
 | `AOUWAL_Exporter::resume` | 2706 | public | critical | covered | JobControlsTest::test_pause_and_resume |
 | `AOUWAL_Exporter::retry_failed` | 2764 | public | critical | covered | ExporterLifecycleTest::test_retry_failed |
 | `AOUWAL_Exporter::health` | 2819 | public | critical | covered | ExporterReportingTest::test_health |
-| `AOUWAL_Exporter::failure_reason` | 2875 | protected | critical | not tested |  |
+| `AOUWAL_Exporter::failure_reason` | 2875 | protected | critical | covered (indirect) | ExporterReportingTest health reasons |
 | `AOUWAL_Exporter::status` | 2897 | public | critical | covered | ExporterReportingTest::test_status |
-| `AOUWAL_Exporter::is_stale` | 3015 | protected | critical | not tested |  |
-| `AOUWAL_Exporter::cleanup_output` | 3049 | protected | critical | not tested |  |
-| `AOUWAL_Exporter::is_inside_storage` | 3090 | protected | critical | not tested |  |
+| `AOUWAL_Exporter::is_stale` | 3015 | protected | critical | covered (indirect) | JobControlsTest (stale status flag) |
+| `AOUWAL_Exporter::cleanup_output` | 3049 | protected | critical | covered (indirect) | JobControlsTest::cancel |
+| `AOUWAL_Exporter::is_inside_storage` | 3090 | protected | critical | covered (indirect) | JobControlsTest::cancel |
 | `AOUWAL_Exporter::cleanup_orphans` | 3115 | protected | critical | covered | ExportStateTest::test_cleanup_orphans |
-| `AOUWAL_Exporter::delete_queue` | 3159 | protected | critical | not tested |  |
-| `AOUWAL_Exporter::last_processed_url` | 3173 | protected | critical | not tested |  |
-| `AOUWAL_Exporter::process_page_item` | 3215 | protected | critical | not tested |  |
-| `AOUWAL_Exporter::save_state` | 3290 | protected | critical | not tested |  |
+| `AOUWAL_Exporter::delete_queue` | 3159 | protected | critical | covered (indirect) | JobControlsTest::cancel |
+| `AOUWAL_Exporter::last_processed_url` | 3173 | protected | critical | covered (indirect) | JobControlsTest::cancel notice |
+| `AOUWAL_Exporter::process_page_item` | 3215 | protected | critical | covered (indirect) | ExportE2ETest full export |
+| `AOUWAL_Exporter::save_state` | 3290 | protected | critical | covered (indirect) | ExportStateTest |
 | `AOUWAL_Exporter::header_value` | 3314 | protected | critical | covered (indirect) | FinalizeTest / ExportE2ETest _headers output |
-| `AOUWAL_Exporter::write_failure` | 3336 | protected | critical | not tested |  |
-| `AOUWAL_Exporter::process_asset_item` | 3351 | protected | critical | not tested |  |
-| `AOUWAL_Exporter::insert_items` | 3408 | protected | critical | not tested |  |
-| `AOUWAL_Exporter::flush_insert` | 3450 | protected | critical | not tested |  |
-| `AOUWAL_Exporter::mark` | 3468 | protected | critical | not tested |  |
-| `AOUWAL_Exporter::save_job` | 3499 | protected | critical | not tested |  |
-| `AOUWAL_Exporter::save_job_safe` | 3575 | protected | critical | not tested |  |
-| `AOUWAL_Exporter::forget_jobs_cache` | 3608 | protected | critical | not tested |  |
-| `AOUWAL_Exporter::stopped_result` | 3619 | protected | critical | not tested |  |
+| `AOUWAL_Exporter::write_failure` | 3336 | protected | critical | covered (indirect) | ExporterReportingTest failed writes |
+| `AOUWAL_Exporter::process_asset_item` | 3351 | protected | critical | covered (indirect) | ExportE2ETest full export |
+| `AOUWAL_Exporter::insert_items` | 3408 | protected | critical | covered (indirect) | ExportE2ETest full export |
+| `AOUWAL_Exporter::flush_insert` | 3450 | protected | critical | covered (indirect) | ExportE2ETest full export |
+| `AOUWAL_Exporter::mark` | 3468 | protected | critical | covered (indirect) | ExportE2ETest full export |
+| `AOUWAL_Exporter::save_job` | 3499 | protected | critical | covered (indirect) | ExporterLifecycleTest / JobControlsTest |
+| `AOUWAL_Exporter::save_job_safe` | 3575 | protected | critical | covered (indirect) | ExporterLifecycleTest |
+| `AOUWAL_Exporter::forget_jobs_cache` | 3608 | protected | critical | covered (indirect) | JobControlsTest |
+| `AOUWAL_Exporter::stopped_result` | 3619 | protected | critical | covered (indirect) | JobControlsTest (paused/cancelled batch results) |
 | `AOUWAL_Exporter::record_deploy` | 3652 | public | critical | covered | ExporterReportingTest::test_record_results |
 | `AOUWAL_Exporter::record_verify` | 3688 | public | critical | covered | ExporterReportingTest::test_record_results |
 | `AOUWAL_Exporter::record_audit` | 3706 | public | critical | covered | ExporterReportingTest::test_record_results |
@@ -466,24 +466,24 @@ Status values: `covered` (automated test asserts the behavior), `partial` (some 
 | `AOUWAL_Exporter::restore` | 3768 | public static | critical | covered | ExporterLifecycleTest::test_restore_and_clear_active |
 | `AOUWAL_Exporter::clear_active` | 3799 | public static | critical | covered | ExporterLifecycleTest::test_restore_and_clear_active |
 | `AOUWAL_Exporter::latest_done_job` | 3813 | public static | critical | covered | ExporterPathsTest::test_latest_done_job |
-| `AOUWAL_Exporter::prune_old_jobs` | 3847 | protected | critical | not tested |  |
-| `AOUWAL_Exporter::is_non_html` | 3936 | protected | critical | not tested |  |
-| `AOUWAL_Exporter::rewrite_absolute_urls` | 3963 | protected | critical | not tested |  |
-| `AOUWAL_Exporter::inject_xml_comment` | 3979 | protected | critical | not tested |  |
+| `AOUWAL_Exporter::prune_old_jobs` | 3847 | protected | critical | covered (indirect) | ExporterLifecycleTest (start prunes old jobs) |
+| `AOUWAL_Exporter::is_non_html` | 3936 | protected | critical | covered | ExporterHelpersTest::test_is_non_html |
+| `AOUWAL_Exporter::rewrite_absolute_urls` | 3963 | protected | critical | covered (indirect) | ExportE2ETest full export |
+| `AOUWAL_Exporter::inject_xml_comment` | 3979 | protected | critical | covered | ExporterHelpersTest::test_inject_xml_comment |
 | `AOUWAL_Exporter::build_404` | 4005 | protected | critical | covered (indirect) | ExportE2ETest |
-| `AOUWAL_Exporter::fallback_404_html` | 4056 | protected | critical | not tested |  |
-| `AOUWAL_Exporter::add_404_noindex` | 4111 | protected | critical | not tested |  |
-| `AOUWAL_Exporter::add_404_base` | 4134 | protected | critical | not tested |  |
+| `AOUWAL_Exporter::fallback_404_html` | 4056 | protected | critical | covered | ExporterHelpersTest::test_fallback_404 |
+| `AOUWAL_Exporter::add_404_noindex` | 4111 | protected | critical | covered | ExporterHelpersTest::test_404_noindex |
+| `AOUWAL_Exporter::add_404_base` | 4134 | protected | critical | covered | ExporterHelpersTest::test_404_base |
 | `AOUWAL_Exporter::page_fingerprint` | 4173 | protected | critical | covered | ExportStateTest::test_page_fingerprint_ignores_markup |
-| `AOUWAL_Exporter::download_recursive` | 4186 | protected | critical | not tested |  |
+| `AOUWAL_Exporter::download_recursive` | 4186 | protected | critical | covered (indirect) | AssetProcessorTest CSS recursion |
 | `AOUWAL_Exporter::write_sitemap` | 4225 | protected | critical | covered | SitemapTest |
 | `AOUWAL_Exporter::sitemap_entry` | 4378 | protected | critical | covered (indirect) | SitemapTest exclusions and lastmod |
 | `AOUWAL_Exporter::sitemap_url_xml` | 4413 | protected | critical | covered (indirect) | SitemapTest |
 | `AOUWAL_Exporter::sitemap_urlset` | 4427 | protected | critical | covered (indirect) | SitemapTest |
 | `AOUWAL_Exporter::sitemap_lastmod` | 4445 | protected | critical | covered (indirect) | SitemapTest::test_lastmod_is_kept |
-| `AOUWAL_Exporter::delete_sitemap_children` | 4460 | protected | critical | not tested |  |
+| `AOUWAL_Exporter::delete_sitemap_children` | 4460 | protected | critical | covered | ExporterHelpersTest::test_delete_sitemap_children |
 | `AOUWAL_Exporter::sitemap_newest` | 4483 | protected | critical | covered (indirect) | SitemapTest |
-| `AOUWAL_Exporter::fingerprint_date` | 4509 | protected | critical | not tested |  |
+| `AOUWAL_Exporter::fingerprint_date` | 4509 | protected | critical | covered | ExporterHelpersTest::test_fingerprint_date |
 | `AOUWAL_Exporter::sitemap_date` | 4528 | protected | critical | covered (indirect) | SitemapTest |
 | `AOUWAL_Exporter::build_robots` | 4547 | protected | critical | covered (indirect) | ExportE2ETest |
 | `AOUWAL_Exporter::build_llms` | 4573 | protected | critical | covered (indirect) | ExportE2ETest |
@@ -495,13 +495,13 @@ Status values: `covered` (automated test asserts the behavior), `partial` (some 
 
 | Function | Line | Visibility | Risk | Status | Tests |
 |---|---:|---|---|---|---|
-| `AOUWAL_External_Assets::default_hosts` | 25 | public static | medium | not tested |  |
-| `AOUWAL_External_Assets::enabled` | 42 | public static | medium | not tested |  |
+| `AOUWAL_External_Assets::default_hosts` | 25 | public static | medium | covered | MediaUtilitiesTest::test_external_assets |
+| `AOUWAL_External_Assets::enabled` | 42 | public static | medium | covered | MediaUtilitiesTest::test_external_assets |
 | `AOUWAL_External_Assets::hosts` | 51 | public static | medium | covered | ExternalAssetsTest::test_custom_hosts |
 | `AOUWAL_External_Assets::normalize_host` | 80 | public static | medium | covered | ExternalAssetsTest::test_custom_hosts |
 | `AOUWAL_External_Assets::is_allowed` | 108 | public static | medium | covered | ExternalAssetsTest::test_allowlist |
 | `AOUWAL_External_Assets::filename` | 146 | public static | medium | covered (indirect) | ExternalAssetsTest::test_mirroring_rewrites_allowed_host |
-| `AOUWAL_External_Assets::defaults_text` | 183 | public static | medium | not tested |  |
+| `AOUWAL_External_Assets::defaults_text` | 183 | public static | medium | covered | MediaUtilitiesTest::test_external_assets |
 
 ### includes/class-html-processor.php
 
@@ -509,10 +509,10 @@ Status values: `covered` (automated test asserts the behavior), `partial` (some 
 |---|---:|---|---|---|---|
 | `AOUWAL_HTML_Processor::__construct` | 82 | public | high | covered | ExportEngineWiringTest::test_constructors |
 | `AOUWAL_HTML_Processor::process` | 95 | public | high | covered | HtmlProcessorTest |
-| `AOUWAL_HTML_Processor::add_static_search` | 158 | protected | high | not tested |  |
-| `AOUWAL_HTML_Processor::add_pagefind_search` | 217 | protected | high | not tested |  |
-| `AOUWAL_HTML_Processor::add_brand_comment` | 270 | protected | high | not tested |  |
-| `AOUWAL_HTML_Processor::add_footer_comment` | 305 | protected | high | not tested |  |
+| `AOUWAL_HTML_Processor::add_static_search` | 158 | protected | high | covered | HtmlSearchCreditTest::test_static_search |
+| `AOUWAL_HTML_Processor::add_pagefind_search` | 217 | protected | high | covered | HtmlSearchCreditTest::test_pagefind_search |
+| `AOUWAL_HTML_Processor::add_brand_comment` | 270 | protected | high | covered | HtmlSearchCreditTest::test_brand_comment |
+| `AOUWAL_HTML_Processor::add_footer_comment` | 305 | protected | high | covered | HtmlSearchCreditTest::test_footer_comment |
 | `AOUWAL_HTML_Processor::load` | 342 | protected | high | covered (indirect) | HtmlProcessorTest script and void cases |
 | `AOUWAL_HTML_Processor::protect_scripts` | 381 | protected | high | covered (indirect) | HtmlProcessorTest script-body cases |
 | `AOUWAL_HTML_Processor::restore_scripts` | 406 | protected | high | covered (indirect) | HtmlProcessorTest script-body cases |
@@ -536,20 +536,20 @@ Status values: `covered` (automated test asserts the behavior), `partial` (some 
 
 | Function | Line | Visibility | Risk | Status | Tests |
 |---|---:|---|---|---|---|
-| `AOUWAL_Image_Optimizer::reset_stats` | 52 | public static | medium | not tested |  |
-| `AOUWAL_Image_Optimizer::stats` | 69 | public static | medium | not tested |  |
+| `AOUWAL_Image_Optimizer::reset_stats` | 52 | public static | medium | covered | MediaUtilitiesTest::test_image_stats |
+| `AOUWAL_Image_Optimizer::stats` | 69 | public static | medium | covered | MediaUtilitiesTest::test_image_stats |
 | `AOUWAL_Image_Optimizer::mode` | 78 | public static | medium | covered | ImageOptimizerTest |
 | `AOUWAL_Image_Optimizer::quality` | 88 | public static | medium | covered | ImageOptimizerTest::test_clamps |
 | `AOUWAL_Image_Optimizer::max_bytes` | 97 | public static | medium | covered | ImageOptimizerTest::test_clamps |
 | `AOUWAL_Image_Optimizer::budget` | 106 | public static | medium | covered | ImageOptimizerTest::test_clamps |
-| `AOUWAL_Image_Optimizer::webp_supported` | 115 | public static | medium | not tested |  |
+| `AOUWAL_Image_Optimizer::webp_supported` | 115 | public static | medium | covered | MediaUtilitiesTest::test_image_stats |
 | `AOUWAL_Image_Optimizer::optimize` | 125 | public static | medium | covered | ImageOptimizerTest |
-| `AOUWAL_Image_Optimizer::compress` | 181 | protected static | medium | not tested |  |
-| `AOUWAL_Image_Optimizer::to_webp` | 222 | protected static | medium | not tested |  |
-| `AOUWAL_Image_Optimizer::converted` | 258 | protected static | medium | not tested |  |
-| `AOUWAL_Image_Optimizer::skip` | 275 | protected static | medium | not tested |  |
-| `AOUWAL_Image_Optimizer::over_budget` | 287 | protected static | medium | not tested |  |
-| `AOUWAL_Image_Optimizer::delete_file` | 314 | protected static | medium | not tested |  |
+| `AOUWAL_Image_Optimizer::compress` | 181 | protected static | medium | covered | MediaUtilitiesTest::test_compress |
+| `AOUWAL_Image_Optimizer::to_webp` | 222 | protected static | medium | covered | MediaUtilitiesTest::test_to_webp |
+| `AOUWAL_Image_Optimizer::converted` | 258 | protected static | medium | covered | MediaUtilitiesTest::test_image_counters |
+| `AOUWAL_Image_Optimizer::skip` | 275 | protected static | medium | covered | MediaUtilitiesTest::test_image_counters |
+| `AOUWAL_Image_Optimizer::over_budget` | 287 | protected static | medium | covered | MediaUtilitiesTest::test_over_budget |
+| `AOUWAL_Image_Optimizer::delete_file` | 314 | protected static | medium | covered | MediaUtilitiesTest::test_image_counters |
 
 ### includes/class-minifier.php
 
@@ -665,21 +665,21 @@ Status values: `covered` (automated test asserts the behavior), `partial` (some 
 
 | Function | Line | Visibility | Risk | Status | Tests |
 |---|---:|---|---|---|---|
-| `AOUWAL_REST_Target::setting` | 25 | protected static | critical | not tested |  |
+| `AOUWAL_REST_Target::setting` | 25 | protected static | critical | covered | DeployHelpersTest::test_rest_helpers |
 | `AOUWAL_REST_Target::configured` | 34 | public static | critical | covered | RestTargetConfigTest::test_configured |
 | `AOUWAL_REST_Target::summary` | 60 | public static | critical | covered | RestTargetConfigTest::test_summary |
 | `AOUWAL_REST_Target::test` | 70 | public static | critical | covered | OutboundTargetsTest::test_rest_refuses_unpinnable_transport |
 | `AOUWAL_REST_Target::deploy` | 109 | public static | critical | covered | RestDeployTest |
-| `AOUWAL_REST_Target::send` | 219 | protected static | critical | not tested |  |
-| `AOUWAL_REST_Target::pause` | 297 | protected static | critical | not tested |  |
-| `AOUWAL_REST_Target::headers` | 309 | protected static | critical | not tested |  |
-| `AOUWAL_REST_Target::secret` | 344 | protected static | critical | not tested |  |
-| `AOUWAL_REST_Target::is_success` | 355 | protected static | critical | not tested |  |
-| `AOUWAL_REST_Target::failure_message` | 367 | protected static | critical | not tested |  |
-| `AOUWAL_REST_Target::result` | 387 | protected static | critical | not tested |  |
-| `AOUWAL_REST_Target::memory_available` | 401 | protected static | critical | not tested |  |
-| `AOUWAL_REST_Target::manifest_json` | 422 | protected static | critical | not tested |  |
-| `AOUWAL_REST_Target::manifest_memory_error` | 517 | protected static | critical | not tested |  |
+| `AOUWAL_REST_Target::send` | 219 | protected static | critical | covered (indirect) | RestDeployTest::test_manifest_payload / test_bearer_auth |
+| `AOUWAL_REST_Target::pause` | 297 | protected static | critical | covered | DeployHelpersTest::test_rest_pause |
+| `AOUWAL_REST_Target::headers` | 309 | protected static | critical | covered | DeployHelpersTest::test_rest_headers |
+| `AOUWAL_REST_Target::secret` | 344 | protected static | critical | covered | DeployHelpersTest::test_rest_headers |
+| `AOUWAL_REST_Target::is_success` | 355 | protected static | critical | covered | DeployHelpersTest::test_rest_helpers |
+| `AOUWAL_REST_Target::failure_message` | 367 | protected static | critical | covered | DeployHelpersTest::test_rest_helpers |
+| `AOUWAL_REST_Target::result` | 387 | protected static | critical | covered | DeployHelpersTest::test_rest_helpers |
+| `AOUWAL_REST_Target::memory_available` | 401 | protected static | critical | covered | DeployHelpersTest::test_rest_helpers |
+| `AOUWAL_REST_Target::manifest_json` | 422 | protected static | critical | covered | DeployHelpersTest::test_rest_manifest |
+| `AOUWAL_REST_Target::manifest_memory_error` | 517 | protected static | critical | covered | DeployHelpersTest::test_rest_helpers |
 | `AOUWAL_REST_Target::custom_body` | 563 | protected static | critical | covered | RestDeployTest::test_custom_payload |
 | `AOUWAL_REST_Target::url_allowed` | 589 | public static | critical | covered | OutboundTargetsTest::test_rest_url_rules |
 | `AOUWAL_REST_Target::url_target` | 599 | protected static | critical | covered (indirect) | RestUrlTest |
@@ -697,12 +697,12 @@ Status values: `covered` (automated test asserts the behavior), `partial` (some 
 | `AOUWAL_Scheduler::sync` | 121 | public static | medium | covered | StateSchedulerTest::test_sync |
 | `AOUWAL_Scheduler::on_post_change` | 158 | public static | medium | covered | StateSchedulerTest::test_post_change |
 | `AOUWAL_Scheduler::on_delete` | 185 | public static | medium | covered | StateSchedulerTest::test_delete_and_clear |
-| `AOUWAL_Scheduler::queue_debounced` | 209 | protected static | medium | not tested |  |
-| `AOUWAL_Scheduler::run_recurring` | 221 | public static | medium | not tested |  |
-| `AOUWAL_Scheduler::run_debounced` | 233 | public static | medium | not tested |  |
-| `AOUWAL_Scheduler::run_export` | 250 | public static | medium | not tested |  |
+| `AOUWAL_Scheduler::queue_debounced` | 209 | protected static | medium | covered | SchedulerRunsTest::test_queue_debounced |
+| `AOUWAL_Scheduler::run_recurring` | 221 | public static | medium | covered | SchedulerRunsTest::test_run_recurring_mode_guard |
+| `AOUWAL_Scheduler::run_debounced` | 233 | public static | medium | covered | SchedulerRunsTest::test_run_debounced_mode_guard |
+| `AOUWAL_Scheduler::run_export` | 250 | public static | medium | covered | SchedulerRunsTest::test_run_export_locked / test_run_export_paused |
 | `AOUWAL_Scheduler::clear_events` | 313 | public static | medium | covered | StateSchedulerTest::test_delete_and_clear |
-| `AOUWAL_Scheduler::log` | 325 | protected static | medium | not tested |  |
+| `AOUWAL_Scheduler::log` | 325 | protected static | medium | covered | SchedulerRunsTest::test_log |
 
 ### includes/class-server-rules.php
 
@@ -767,26 +767,26 @@ Status values: `covered` (automated test asserts the behavior), `partial` (some 
 | `AOUWAL_URL_Discovery::discovery_tasks` | 129 | public | high | covered | DiscoveryTest::test_tasks |
 | `AOUWAL_URL_Discovery::discover_chunk` | 158 | public | high | covered | DiscoveryTest |
 | `AOUWAL_URL_Discovery::estimate_total` | 269 | public | high | covered | DiscoveryTest::test_estimate |
-| `AOUWAL_URL_Discovery::modified_times` | 309 | protected | high | not tested |  |
+| `AOUWAL_URL_Discovery::modified_times` | 309 | protected | high | covered (indirect) | DiscoveryTest chunk parity |
 | `AOUWAL_URL_Discovery::make_item` | 339 | protected | high | covered (indirect) | DiscoveryTest chunk parity |
 | `AOUWAL_URL_Discovery::always_urls` | 369 | protected | high | covered (indirect) | ExportE2ETest full export |
 | `AOUWAL_URL_Discovery::post_fingerprints` | 398 | protected | high | covered (indirect) | DiscoveryTest chunk parity |
 | `AOUWAL_URL_Discovery::archive_fingerprints` | 451 | protected | high | covered (indirect) | DiscoveryTest |
-| `AOUWAL_URL_Discovery::term_sums` | 548 | protected | high | not tested |  |
-| `AOUWAL_URL_Discovery::author_sums` | 579 | protected | high | not tested |  |
-| `AOUWAL_URL_Discovery::archive_parent` | 613 | protected | high | not tested |  |
-| `AOUWAL_URL_Discovery::get_post_ids` | 627 | protected | high | not tested |  |
-| `AOUWAL_URL_Discovery::discover_home_pagination` | 647 | protected | high | not tested |  |
-| `AOUWAL_URL_Discovery::paginate` | 680 | protected | high | not tested |  |
-| `AOUWAL_URL_Discovery::pagination_base` | 742 | protected | high | not tested |  |
-| `AOUWAL_URL_Discovery::date_counts` | 759 | protected | high | not tested |  |
-| `AOUWAL_URL_Discovery::discover_taxonomies` | 810 | protected | high | not tested |  |
-| `AOUWAL_URL_Discovery::discover_authors` | 841 | protected | high | not tested |  |
-| `AOUWAL_URL_Discovery::discover_dates` | 864 | protected | high | not tested |  |
-| `AOUWAL_URL_Discovery::discover_feeds` | 912 | protected | high | not tested |  |
-| `AOUWAL_URL_Discovery::normalize` | 964 | protected | high | not tested |  |
-| `AOUWAL_URL_Discovery::stats` | 983 | public | high | not tested |  |
-| `AOUWAL_URL_Discovery::is_allowed` | 993 | public | high | not tested |  |
+| `AOUWAL_URL_Discovery::term_sums` | 548 | protected | high | covered (indirect) | DiscoveryTest chunk parity |
+| `AOUWAL_URL_Discovery::author_sums` | 579 | protected | high | covered (indirect) | DiscoveryTest chunk parity |
+| `AOUWAL_URL_Discovery::archive_parent` | 613 | protected | high | covered (indirect) | DiscoveryTest chunk parity |
+| `AOUWAL_URL_Discovery::get_post_ids` | 627 | protected | high | covered (indirect) | DiscoveryTest / ExportEngineWiringTest::test_full_discovery |
+| `AOUWAL_URL_Discovery::discover_home_pagination` | 647 | protected | high | covered (indirect) | DiscoveryTest |
+| `AOUWAL_URL_Discovery::paginate` | 680 | protected | high | covered (indirect) | DiscoveryTest archive pagination |
+| `AOUWAL_URL_Discovery::pagination_base` | 742 | protected | high | covered (indirect) | DiscoveryTest archive pagination |
+| `AOUWAL_URL_Discovery::date_counts` | 759 | protected | high | covered (indirect) | DiscoveryTest date archives |
+| `AOUWAL_URL_Discovery::discover_taxonomies` | 810 | protected | high | covered (indirect) | DiscoveryTest |
+| `AOUWAL_URL_Discovery::discover_authors` | 841 | protected | high | covered (indirect) | DiscoveryTest |
+| `AOUWAL_URL_Discovery::discover_dates` | 864 | protected | high | covered (indirect) | DiscoveryTest date archives |
+| `AOUWAL_URL_Discovery::discover_feeds` | 912 | protected | high | covered (indirect) | DiscoveryTest feeds |
+| `AOUWAL_URL_Discovery::normalize` | 964 | protected | high | covered (indirect) | DiscoveryTest |
+| `AOUWAL_URL_Discovery::stats` | 983 | public | high | covered | MediaUtilitiesTest::test_discovery_stats |
+| `AOUWAL_URL_Discovery::is_allowed` | 993 | public | high | covered | MediaUtilitiesTest::test_discovery_stats |
 
 ### includes/class-url-rules.php
 
@@ -820,9 +820,9 @@ Status values: `covered` (automated test asserts the behavior), `partial` (some 
 | `AOUWAL_Webhooks::hints` | 52 | public static | critical | covered | WebhookConfigTest::test_events |
 | `AOUWAL_Webhooks::init` | 71 | public static | critical | covered | WebhookConfigTest::test_init |
 | `AOUWAL_Webhooks::all` | 87 | public static | critical | covered (indirect) | WebhookTest |
-| `AOUWAL_Webhooks::endpoints_for` | 98 | protected static | critical | not tested |  |
+| `AOUWAL_Webhooks::endpoints_for` | 98 | protected static | critical | covered | DeployHelpersTest::test_webhook_helpers |
 | `AOUWAL_Webhooks::queue` | 120 | public static | critical | covered | WebhookEventsTest |
-| `AOUWAL_Webhooks::payload` | 134 | protected static | critical | not tested |  |
+| `AOUWAL_Webhooks::payload` | 134 | protected static | critical | covered | DeployHelpersTest::test_webhook_helpers |
 | `AOUWAL_Webhooks::on_started` | 157 | public static | critical | covered | WebhookEventsTest::test_lifecycle_events |
 | `AOUWAL_Webhooks::on_finished` | 175 | public static | critical | covered | WebhookEventsTest::test_finished_completed |
 | `AOUWAL_Webhooks::on_skipped` | 197 | public static | critical | covered | WebhookEventsTest::test_lifecycle_events |
@@ -831,12 +831,12 @@ Status values: `covered` (automated test asserts the behavior), `partial` (some 
 | `AOUWAL_Webhooks::on_deploy` | 228 | public static | critical | covered | WebhookEventsTest::test_deploy_results |
 | `AOUWAL_Webhooks::on_rollback` | 253 | public static | critical | covered | WebhookEventsTest::test_lifecycle_events |
 | `AOUWAL_Webhooks::deliver` | 274 | public static | critical | covered | WebhookTest |
-| `AOUWAL_Webhooks::backoff` | 380 | protected static | critical | not tested |  |
-| `AOUWAL_Webhooks::record` | 397 | protected static | critical | not tested |  |
+| `AOUWAL_Webhooks::backoff` | 380 | protected static | critical | covered | DeployHelpersTest::test_webhook_backoff |
+| `AOUWAL_Webhooks::record` | 397 | protected static | critical | covered | DeployHelpersTest::test_webhook_helpers |
 | `AOUWAL_Webhooks::test` | 418 | public static | critical | covered | WebhookConfigTest::test_test_endpoint |
 | `AOUWAL_Webhooks::sanitize` | 521 | public static | critical | covered | WebhookConfigTest::test_sanitize |
-| `AOUWAL_Webhooks::url_allowed` | 598 | protected static | critical | not tested |  |
-| `AOUWAL_Webhooks::url_target` | 609 | protected static | critical | not tested |  |
+| `AOUWAL_Webhooks::url_allowed` | 598 | protected static | critical | covered | DeployHelpersTest::test_webhook_urls |
+| `AOUWAL_Webhooks::url_target` | 609 | protected static | critical | covered | DeployHelpersTest::test_webhook_urls |
 
 ### includes/class-woocommerce.php
 

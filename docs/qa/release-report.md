@@ -43,10 +43,10 @@ Branch protection is repository state and cannot be committed. The rule is activ
 | Suite | Tests | Assertions |
 |---|---|---|
 | Unit | 65 | 95 |
-| WordPress integration | 392 | 2166 |
+| WordPress integration | 441 | 2467 |
 | JavaScript | 14 | n/a |
 
-The function inventory lists 710 functions and methods: 559 covered, 0 partial, 17 manual and 134 not tested. The inventory file is `docs/qa/function-inventory.md`.
+The function inventory lists 710 functions and methods: 692 covered, 0 partial, 18 manual and 0 not tested. The inventory file is `docs/qa/function-inventory.md`.
 
 ## Covered workflows
 
@@ -64,7 +64,7 @@ The function inventory lists 710 functions and methods: 559 covered, 0 partial, 
 - REST deploy manifest/custom payloads, bearer auth and failure reporting; signed webhooks, retries and disabled endpoints.
 - Cloudflare and Netlify hashing, exclusions, content types and target gates, plus mocked upload diff/poll flows.
 - GitHub configuration gating, blob hashing, path prefix and commit template, plus a mocked new-branch, unchanged, prune and rate-limit flow.
-- Settings sanitization, diagnostics, writer helpers, Static mode purge hooks webhook event mapping/queueing, Generic REST target configuration crawler helpers, deployment tokens/account discovery, target registry/checks, writer path internals, account-discovery AJAX handlers crawler internals, Static mode helpers, network transport pinning, REST routes, inspector reports, filesystem/static bootstrap scheduler/state, provider checks, webhooks, redirects, server rules, URL rules, comment providers, environments, diagnostics, the admin shell, the CLI commands, brand/woocommerce utilities and Pagefind.
+- Settings sanitization, diagnostics, writer helpers, Static mode purge hooks webhook event mapping/queueing, Generic REST target configuration crawler helpers, deployment tokens/account discovery, target registry/checks, writer path internals, account-discovery AJAX handlers crawler internals, Static mode helpers, network transport pinning, REST routes, inspector reports, filesystem/static bootstrap scheduler/state, provider checks, webhooks, redirects, server rules, URL rules, comment providers, environments, diagnostics, the admin shell, the CLI commands, brand/woocommerce utilities, Pagefind, media helpers, exporter guards, scheduler runs and deployment rollback.
 - Network timeouts, delays, custom origin, TLS modes, credentials and CLI overrides; exporter counts, status, health reasons, download URL and recorded deploy/verify/audit results.
 - Full export and an unchanged changed-only run end to end.
 
@@ -86,7 +86,7 @@ Each needs a 2.4.0 changelog and upgrade-notice entry at release prep.
 
 ## Gaps and known limitations
 
-- 134 functions and methods have no automated test yet; 17 are manual-only header/redirect paths. Most are internals reached through covered flows, getters and render helpers; the inventory names each one.
+- Every function and method is mapped. 18 are manual-only header, redirect or live-provider paths. Most are internals reached through covered flows, getters and render helpers; the inventory names each one.
 - The provider flows are mocked; real accounts, rate limits and host firewalls are still exercised manually.
 - Large-site stress runs weekly (`stress-tests.yml`): 200 posts, 220 done, 0 errors, 2.07 s, 52 MB peak locally.
 - DNS-rebinding TOCTOU and the missing per-lookup DNS timeout remain documented limitations of the WordPress HTTP API.
@@ -98,6 +98,8 @@ Each needs a 2.4.0 changelog and upgrade-notice entry at release prep.
 - [ ] Browser: full export, pause from a second tab, resume, cancel with the last-URL notice.
 - [ ] Browser: Settings save keeps valid values and rejects an invalid custom header block.
 - [ ] Browser: Deploy tab shows masked tokens and a live test result.
+- [ ] Browser: every admin-post action redirects as intended (purge static cache, environment switch, promote, webhook save/delete/test, WooCommerce preset) and every download streams with the right content type (ZIP, per-URL report, compare report, audit report, preview).
+- [ ] GitHub re-push fallback rollback (a publication recorded without a stored tree) against a live repository.
 - [ ] Real deployment to the test GitHub, Cloudflare Pages and Netlify projects.
 - [ ] Export a site with more than 1,000 URLs and record memory, batch time and ZIP time.
 - [ ] Confirm Plugin Check and PHPCS on the exact SVN trunk tree.

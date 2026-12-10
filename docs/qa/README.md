@@ -111,7 +111,7 @@ npx jest
 
 `docs/qa/function-inventory.md` lists every PHP function and method with its file, line, visibility, risk, status and the test that covers it.
 
-`docs/qa/backlog.md` maps the remaining `not tested` entries into the ten feature groups used for planning, with priority, risk counts and a note when a protected helper is likely reached through an already-covered public flow. `docs/qa/backlog.csv` is the same mapping for tooling. Verify the indirect candidates before writing new tests; the group list is a plan, not a count of missing tests.
+`docs/qa/backlog.md` mapped the `not tested` entries into feature groups, with priority, risk counts and a note when a protected helper was reached through an already-covered public flow. `docs/qa/backlog.csv` holds the same mapping for tooling. Every entry is now closed: the group list is empty, 692 entries are covered by an automated test and 18 are manual browser or live-provider checks listed in `release-report.md`.
 
 ```bash
 composer inventory     # php tests/qa/generate-inventory.php
@@ -131,7 +131,7 @@ A `not tested` function is not necessarily unexercised: the inventory only marks
 
 ## Current baseline
 
-Totals at the latest QA commit: 65 unit tests, 392 WordPress integration tests and 14 JavaScript tests. The inventory reports 559 covered, 0 partial, 17 manual and 134 not tested of 710 functions and methods.
+Totals at the latest QA commit: 65 unit tests, 441 WordPress integration tests and 14 JavaScript tests. The inventory reports 692 covered, 0 partial, 18 manual and 0 not tested of 710 functions and methods.
 
 The suites cover, among other areas:
 
