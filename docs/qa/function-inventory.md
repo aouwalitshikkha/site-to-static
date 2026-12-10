@@ -9,10 +9,10 @@ Status values: `covered` (automated test asserts the behavior), `partial` (some 
 | Metric | Count |
 |---|---|
 | Functions and methods | 710 |
-| Covered | 213 |
+| Covered | 216 |
 | Partial | 0 |
 | Manual only | 0 |
-| Not tested | 497 |
+| Not tested | 494 |
 | Critical | 387 |
 | High | 195 |
 | Medium | 103 |
@@ -666,8 +666,8 @@ Status values: `covered` (automated test asserts the behavior), `partial` (some 
 | Function | Line | Visibility | Risk | Status | Tests |
 |---|---:|---|---|---|---|
 | `AOUWAL_REST_Target::setting` | 25 | protected static | critical | not tested |  |
-| `AOUWAL_REST_Target::configured` | 34 | public static | critical | not tested |  |
-| `AOUWAL_REST_Target::summary` | 60 | public static | critical | not tested |  |
+| `AOUWAL_REST_Target::configured` | 34 | public static | critical | covered | RestTargetConfigTest::test_configured |
+| `AOUWAL_REST_Target::summary` | 60 | public static | critical | covered | RestTargetConfigTest::test_summary |
 | `AOUWAL_REST_Target::test` | 70 | public static | critical | covered | OutboundTargetsTest::test_rest_refuses_unpinnable_transport |
 | `AOUWAL_REST_Target::deploy` | 109 | public static | critical | covered | RestDeployTest |
 | `AOUWAL_REST_Target::send` | 219 | protected static | critical | not tested |  |
@@ -683,7 +683,7 @@ Status values: `covered` (automated test asserts the behavior), `partial` (some 
 | `AOUWAL_REST_Target::custom_body` | 563 | protected static | critical | covered | RestDeployTest::test_custom_payload |
 | `AOUWAL_REST_Target::url_allowed` | 589 | public static | critical | covered | OutboundTargetsTest::test_rest_url_rules |
 | `AOUWAL_REST_Target::url_target` | 599 | protected static | critical | covered (indirect) | RestUrlTest |
-| `AOUWAL_REST_Target::sanitize` | 630 | public static | critical | not tested |  |
+| `AOUWAL_REST_Target::sanitize` | 630 | public static | critical | covered | RestTargetConfigTest::test_sanitize |
 
 ### includes/class-scheduler.php
 

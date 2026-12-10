@@ -922,6 +922,18 @@
 	"includes/class-webhooks.php:AOUWAL_Webhooks::on_rollback": {
 		"status": "covered",
 		"tests": "WebhookEventsTest::test_lifecycle_events"
+	},
+	"includes/class-rest-target.php:AOUWAL_REST_Target::configured": {
+		"status": "covered",
+		"tests": "RestTargetConfigTest::test_configured"
+	},
+	"includes/class-rest-target.php:AOUWAL_REST_Target::sanitize": {
+		"status": "covered",
+		"tests": "RestTargetConfigTest::test_sanitize"
+	},
+	"includes/class-rest-target.php:AOUWAL_REST_Target::summary": {
+		"status": "covered",
+		"tests": "RestTargetConfigTest::test_summary"
 	}
 }
 
