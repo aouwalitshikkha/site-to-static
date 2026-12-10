@@ -9,10 +9,10 @@ Status values: `covered` (automated test asserts the behavior), `partial` (some 
 | Metric | Count |
 |---|---|
 | Functions and methods | 710 |
-| Covered | 369 |
+| Covered | 397 |
 | Partial | 0 |
 | Manual only | 3 |
-| Not tested | 338 |
+| Not tested | 310 |
 | Critical | 387 |
 | High | 195 |
 | Medium | 103 |
@@ -197,14 +197,14 @@ Status values: `covered` (automated test asserts the behavior), `partial` (some 
 | `AOUWAL_Deploy::defaults` | 133 | public static | critical | covered | DeployStateTest::test_options |
 | `AOUWAL_Deploy::all` | 184 | public static | critical | covered | DeployStateTest::test_options |
 | `AOUWAL_Deploy::get` | 203 | public static | critical | covered | DeployStateTest::test_options |
-| `AOUWAL_Deploy::notice` | 215 | protected static | critical | not tested |  |
+| `AOUWAL_Deploy::notice` | 215 | protected static | critical | covered (indirect) | DeployConfigTest::test_github_sanitize |
 | `AOUWAL_Deploy::sanitize` | 232 | public static | critical | covered | DeployPublicationTest::test_github_sanitize |
-| `AOUWAL_Deploy::sanitize_github` | 267 | protected static | critical | not tested |  |
-| `AOUWAL_Deploy::sanitize_cloudflare` | 320 | protected static | critical | not tested |  |
-| `AOUWAL_Deploy::sanitize_netlify` | 371 | protected static | critical | not tested |  |
-| `AOUWAL_Deploy::sanitize_secret` | 398 | protected static | critical | not tested |  |
-| `AOUWAL_Deploy::sanitize_slug` | 444 | protected static | critical | not tested |  |
-| `AOUWAL_Deploy::sanitize_path` | 455 | protected static | critical | not tested |  |
+| `AOUWAL_Deploy::sanitize_github` | 267 | protected static | critical | covered (indirect) | DeployConfigTest::test_github_sanitize |
+| `AOUWAL_Deploy::sanitize_cloudflare` | 320 | protected static | critical | covered (indirect) | DeployConfigTest |
+| `AOUWAL_Deploy::sanitize_netlify` | 371 | protected static | critical | covered (indirect) | DeployConfigTest |
+| `AOUWAL_Deploy::sanitize_secret` | 398 | protected static | critical | covered (indirect) | DeployConfigTest::test_token_keep_and_clear |
+| `AOUWAL_Deploy::sanitize_slug` | 444 | protected static | critical | covered (indirect) | DeployConfigTest::test_github_sanitize |
+| `AOUWAL_Deploy::sanitize_path` | 455 | protected static | critical | covered (indirect) | DeployConfigTest::test_github_sanitize |
 | `AOUWAL_Deploy::has_token` | 476 | public static | critical | covered | DeployPublicationTest::test_token_keep_and_clear |
 | `AOUWAL_Deploy::token` | 488 | public static | critical | covered | DeployPublicationTest::test_token_keep_and_clear |
 | `AOUWAL_Deploy::github_configured` | 501 | public static | critical | covered | GithubDeployTest::test_configured |
@@ -218,8 +218,8 @@ Status values: `covered` (automated test asserts the behavior), `partial` (some 
 | `AOUWAL_Deploy::publication` | 610 | public static | critical | covered | DeployPublicationTest::test_publication_history |
 | `AOUWAL_Deploy::publication_job_ids` | 625 | public static | critical | covered | DeployStateTest::test_publication_job_ids |
 | `AOUWAL_Deploy::record_publications` | 646 | public static | critical | covered | DeployPublicationTest::test_publication_history |
-| `AOUWAL_Deploy::trim_publications` | 728 | protected static | critical | not tested |  |
-| `AOUWAL_Deploy::rollback` | 761 | public static | critical | not tested |  |
+| `AOUWAL_Deploy::trim_publications` | 728 | protected static | critical | covered (indirect) | DeployPublicationTest::test_publication_history |
+| `AOUWAL_Deploy::rollback` | 761 | public static | critical | covered (indirect) | AdminOperationsTest::test_rollback |
 | `AOUWAL_Deploy::rollback_github` | 810 | protected static | critical | not tested |  |
 | `AOUWAL_Deploy::rollback_tree` | 923 | protected static | critical | not tested |  |
 | `AOUWAL_Deploy::repush_export` | 990 | protected static | critical | not tested |  |
@@ -246,21 +246,21 @@ Status values: `covered` (automated test asserts the behavior), `partial` (some 
 | `AOUWAL_Deploy::auto_targets` | 1557 | public static | critical | covered | DeployConfigTest::test_enabled_and_auto_targets |
 | `AOUWAL_Deploy::auto_enabled` | 1572 | public static | critical | covered | DeployConfigTest::test_enabled_and_auto_targets |
 | `AOUWAL_Deploy::test_target` | 1588 | public static | critical | covered | DeployStateTest::test_unknown_target_test |
-| `AOUWAL_Deploy::lock_key` | 1637 | protected static | critical | not tested |  |
+| `AOUWAL_Deploy::lock_key` | 1637 | protected static | critical | covered (indirect) | DeployStateTest::test_deploying_state |
 | `AOUWAL_Deploy::is_deploying` | 1647 | public static | critical | covered | DeployStateTest::test_deploying_state |
-| `AOUWAL_Deploy::touch_lock` | 1661 | protected static | critical | not tested |  |
-| `AOUWAL_Deploy::deploy_job` | 1682 | public static | critical | not tested |  |
+| `AOUWAL_Deploy::touch_lock` | 1661 | protected static | critical | covered (indirect) | DeployFlowTest |
+| `AOUWAL_Deploy::deploy_job` | 1682 | public static | critical | covered | DeployStateTest::test_deploy_job_without_targets |
 | `AOUWAL_Deploy::last_results` | 1777 | public static | critical | covered | DeployStateTest::test_deploying_state |
-| `AOUWAL_Deploy::test_targets` | 1786 | public static | critical | not tested |  |
+| `AOUWAL_Deploy::test_targets` | 1786 | public static | critical | covered | DeployProviderTest::test_targets |
 | `AOUWAL_Deploy::github_account` | 1827 | public static | critical | covered | DeployAccountTest::test_github_account |
-| `AOUWAL_Deploy::github_repositories` | 1842 | protected static | critical | not tested |  |
-| `AOUWAL_Deploy::test_github` | 1912 | public static | critical | not tested |  |
-| `AOUWAL_Deploy::test_cloudflare` | 1988 | public static | critical | not tested |  |
+| `AOUWAL_Deploy::github_repositories` | 1842 | protected static | critical | covered (indirect) | DeployAccountTest::test_github_account |
+| `AOUWAL_Deploy::test_github` | 1912 | public static | critical | covered | DeployProviderTest::test_github |
+| `AOUWAL_Deploy::test_cloudflare` | 1988 | public static | critical | covered | DeployProviderTest::test_cloudflare_and_netlify |
 | `AOUWAL_Deploy::cloudflare_account` | 2038 | public static | critical | covered | DeployAccountTest::test_cloudflare_account |
-| `AOUWAL_Deploy::cloudflare_projects` | 2053 | protected static | critical | not tested |  |
-| `AOUWAL_Deploy::test_netlify` | 2131 | public static | critical | not tested |  |
+| `AOUWAL_Deploy::cloudflare_projects` | 2053 | protected static | critical | covered (indirect) | DeployAccountTest::test_cloudflare_account |
+| `AOUWAL_Deploy::test_netlify` | 2131 | public static | critical | covered | DeployProviderTest::test_cloudflare_and_netlify |
 | `AOUWAL_Deploy::netlify_account` | 2166 | public static | critical | covered | DeployAccountTest::test_netlify_account |
-| `AOUWAL_Deploy::netlify_sites` | 2181 | protected static | critical | not tested |  |
+| `AOUWAL_Deploy::netlify_sites` | 2181 | protected static | critical | covered (indirect) | DeployAccountTest::test_netlify_account |
 | `AOUWAL_Deploy::deploy_netlify` | 2238 | public static | critical | covered | DeployFlowTest::test_netlify_upload_flow |
 | `AOUWAL_Deploy::deploy_cloudflare` | 2420 | public static | critical | covered | DeployFlowTest::test_cloudflare_upload_flow |
 | `AOUWAL_Deploy::deploy_github` | 2689 | public static | critical | covered | DeployFlowTest::test_github_new_branch_flow |
@@ -277,13 +277,13 @@ Status values: `covered` (automated test asserts the behavior), `partial` (some 
 | `AOUWAL_Deploy::content_type` | 3433 | protected static | critical | covered | DeployScanTest::test_content_type |
 | `AOUWAL_Deploy::multipart_body` | 3475 | protected static | critical | not tested |  |
 | `AOUWAL_Deploy::encode_ref` | 3501 | protected static | critical | not tested |  |
-| `AOUWAL_Deploy::retry_request` | 3517 | protected static | critical | not tested |  |
+| `AOUWAL_Deploy::retry_request` | 3517 | protected static | critical | covered (indirect) | DeployFlowTest |
 | `AOUWAL_Deploy::is_rate_limited` | 3584 | protected static | critical | not tested |  |
 | `AOUWAL_Deploy::rate_limit_wait_ms` | 3610 | protected static | critical | not tested |  |
 | `AOUWAL_Deploy::rate_limit_until` | 3635 | protected static | critical | not tested |  |
-| `AOUWAL_Deploy::request` | 3657 | protected static | critical | not tested |  |
-| `AOUWAL_Deploy::error_status` | 3774 | protected static | critical | not tested |  |
-| `AOUWAL_Deploy::error_message` | 3788 | protected static | critical | not tested |  |
+| `AOUWAL_Deploy::request` | 3657 | protected static | critical | covered (indirect) | DeployFlowTest |
+| `AOUWAL_Deploy::error_status` | 3774 | protected static | critical | covered (indirect) | DeployProviderTest::test_github_write_failure |
+| `AOUWAL_Deploy::error_message` | 3788 | protected static | critical | covered (indirect) | DeployProviderTest::test_github_write_failure |
 | `AOUWAL_Deploy::scan_files` | 3804 | protected static | critical | covered | GithubDeployTest::test_scan_files_hashes |
 | `AOUWAL_Deploy::remote_path` | 3836 | protected static | critical | covered | GithubDeployTest::test_remote_path |
 | `AOUWAL_Deploy::commit_message` | 3847 | protected static | critical | covered | GithubDeployTest::test_commit_message |
@@ -816,9 +816,9 @@ Status values: `covered` (automated test asserts the behavior), `partial` (some 
 
 | Function | Line | Visibility | Risk | Status | Tests |
 |---|---:|---|---|---|---|
-| `AOUWAL_Webhooks::events` | 33 | public static | critical | not tested |  |
-| `AOUWAL_Webhooks::hints` | 52 | public static | critical | not tested |  |
-| `AOUWAL_Webhooks::init` | 71 | public static | critical | not tested |  |
+| `AOUWAL_Webhooks::events` | 33 | public static | critical | covered | WebhookConfigTest::test_events |
+| `AOUWAL_Webhooks::hints` | 52 | public static | critical | covered | WebhookConfigTest::test_events |
+| `AOUWAL_Webhooks::init` | 71 | public static | critical | covered | WebhookConfigTest::test_init |
 | `AOUWAL_Webhooks::all` | 87 | public static | critical | covered (indirect) | WebhookTest |
 | `AOUWAL_Webhooks::endpoints_for` | 98 | protected static | critical | not tested |  |
 | `AOUWAL_Webhooks::queue` | 120 | public static | critical | covered | WebhookEventsTest |
@@ -833,8 +833,8 @@ Status values: `covered` (automated test asserts the behavior), `partial` (some 
 | `AOUWAL_Webhooks::deliver` | 274 | public static | critical | covered | WebhookTest |
 | `AOUWAL_Webhooks::backoff` | 380 | protected static | critical | not tested |  |
 | `AOUWAL_Webhooks::record` | 397 | protected static | critical | not tested |  |
-| `AOUWAL_Webhooks::test` | 418 | public static | critical | not tested |  |
-| `AOUWAL_Webhooks::sanitize` | 521 | public static | critical | not tested |  |
+| `AOUWAL_Webhooks::test` | 418 | public static | critical | covered | WebhookConfigTest::test_test_endpoint |
+| `AOUWAL_Webhooks::sanitize` | 521 | public static | critical | covered | WebhookConfigTest::test_sanitize |
 | `AOUWAL_Webhooks::url_allowed` | 598 | protected static | critical | not tested |  |
 | `AOUWAL_Webhooks::url_target` | 609 | protected static | critical | not tested |  |
 

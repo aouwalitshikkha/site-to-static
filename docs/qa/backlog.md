@@ -11,7 +11,7 @@ Only `not tested` entries are listed. Covered entries are excluded to avoid dupl
 | 1 | Security and permissions | P0 | 3 | 2 |  | 0 | 0 | 2 |
 | 3 | Export engine | P0 | 43 | 8 | 23 | 12 | 0 | 29 |
 | 4 | Export state and recovery | P0 | 53 | 48 | 0 | 5 | 0 | 50 |
-| 5 | Deployment | P0 | 66 | 66 | 0 | 0 | 0 | 54 |
+| 5 | Deployment | P0 | 38 | 38 | 0 | 0 | 0 | 37 |
 | 6 | URL and content handling | P1 | 47 | 5 | 33 | 9 | 0 | 13 |
 | 7 | Admin settings | P1 | 63 | 2 | 47 | 14 | 0 | 3 |
 | 9 | Utilities and helpers | P2 | 37 | 0 | 0 | 17 | 20 | 0 |
@@ -154,15 +154,6 @@ Focus: Provider success/failure, credentials, publication and rollback.
 
 | Function | File | Line | Risk | Visibility | Coverage note |
 |---|---|---:|---|---|---|
-| `AOUWAL_Deploy::notice` | includes/class-deploy.php | 215 | critical | protected static | verify indirect coverage |
-| `AOUWAL_Deploy::sanitize_github` | includes/class-deploy.php | 267 | critical | protected static | verify indirect coverage |
-| `AOUWAL_Deploy::sanitize_cloudflare` | includes/class-deploy.php | 320 | critical | protected static | verify indirect coverage |
-| `AOUWAL_Deploy::sanitize_netlify` | includes/class-deploy.php | 371 | critical | protected static | verify indirect coverage |
-| `AOUWAL_Deploy::sanitize_secret` | includes/class-deploy.php | 398 | critical | protected static | verify indirect coverage |
-| `AOUWAL_Deploy::sanitize_slug` | includes/class-deploy.php | 444 | critical | protected static | verify indirect coverage |
-| `AOUWAL_Deploy::sanitize_path` | includes/class-deploy.php | 455 | critical | protected static | verify indirect coverage |
-| `AOUWAL_Deploy::trim_publications` | includes/class-deploy.php | 728 | critical | protected static | verify indirect coverage |
-| `AOUWAL_Deploy::rollback` | includes/class-deploy.php | 761 | critical | public static | explicit test needed |
 | `AOUWAL_Deploy::rollback_github` | includes/class-deploy.php | 810 | critical | protected static | verify indirect coverage |
 | `AOUWAL_Deploy::rollback_tree` | includes/class-deploy.php | 923 | critical | protected static | verify indirect coverage |
 | `AOUWAL_Deploy::repush_export` | includes/class-deploy.php | 990 | critical | protected static | verify indirect coverage |
@@ -171,16 +162,6 @@ Focus: Provider success/failure, credentials, publication and rollback.
 | `AOUWAL_Deploy::callable_for` | includes/class-deploy.php | 1161 | critical | protected static | verify indirect coverage |
 | `AOUWAL_Deploy::connection_unchanged` | includes/class-deploy.php | 1389 | critical | protected static | verify indirect coverage |
 | `AOUWAL_Deploy::guard_save` | includes/class-deploy.php | 1429 | critical | public static | explicit test needed |
-| `AOUWAL_Deploy::lock_key` | includes/class-deploy.php | 1637 | critical | protected static | verify indirect coverage |
-| `AOUWAL_Deploy::touch_lock` | includes/class-deploy.php | 1661 | critical | protected static | verify indirect coverage |
-| `AOUWAL_Deploy::deploy_job` | includes/class-deploy.php | 1682 | critical | public static | explicit test needed |
-| `AOUWAL_Deploy::test_targets` | includes/class-deploy.php | 1786 | critical | public static | explicit test needed |
-| `AOUWAL_Deploy::github_repositories` | includes/class-deploy.php | 1842 | critical | protected static | verify indirect coverage |
-| `AOUWAL_Deploy::test_github` | includes/class-deploy.php | 1912 | critical | public static | explicit test needed |
-| `AOUWAL_Deploy::test_cloudflare` | includes/class-deploy.php | 1988 | critical | public static | explicit test needed |
-| `AOUWAL_Deploy::cloudflare_projects` | includes/class-deploy.php | 2053 | critical | protected static | verify indirect coverage |
-| `AOUWAL_Deploy::test_netlify` | includes/class-deploy.php | 2131 | critical | public static | explicit test needed |
-| `AOUWAL_Deploy::netlify_sites` | includes/class-deploy.php | 2181 | critical | protected static | verify indirect coverage |
 | `AOUWAL_Deploy::repo_path` | includes/class-deploy.php | 3089 | critical | protected static | verify indirect coverage |
 | `AOUWAL_Deploy::repo_slug` | includes/class-deploy.php | 3098 | critical | protected static | verify indirect coverage |
 | `AOUWAL_Deploy::folder_tree` | includes/class-deploy.php | 3114 | critical | protected static | verify indirect coverage |
@@ -189,13 +170,9 @@ Focus: Provider success/failure, credentials, publication and rollback.
 | `AOUWAL_Deploy::netlify_error` | includes/class-deploy.php | 3337 | critical | protected static | verify indirect coverage |
 | `AOUWAL_Deploy::multipart_body` | includes/class-deploy.php | 3475 | critical | protected static | verify indirect coverage |
 | `AOUWAL_Deploy::encode_ref` | includes/class-deploy.php | 3501 | critical | protected static | verify indirect coverage |
-| `AOUWAL_Deploy::retry_request` | includes/class-deploy.php | 3517 | critical | protected static | verify indirect coverage |
 | `AOUWAL_Deploy::is_rate_limited` | includes/class-deploy.php | 3584 | critical | protected static | verify indirect coverage |
 | `AOUWAL_Deploy::rate_limit_wait_ms` | includes/class-deploy.php | 3610 | critical | protected static | verify indirect coverage |
 | `AOUWAL_Deploy::rate_limit_until` | includes/class-deploy.php | 3635 | critical | protected static | verify indirect coverage |
-| `AOUWAL_Deploy::request` | includes/class-deploy.php | 3657 | critical | protected static | verify indirect coverage |
-| `AOUWAL_Deploy::error_status` | includes/class-deploy.php | 3774 | critical | protected static | verify indirect coverage |
-| `AOUWAL_Deploy::error_message` | includes/class-deploy.php | 3788 | critical | protected static | verify indirect coverage |
 | `AOUWAL_Deploy::result` | includes/class-deploy.php | 3863 | critical | protected static | verify indirect coverage |
 | `AOUWAL_Deploy::fail_result` | includes/class-deploy.php | 3884 | critical | protected static | verify indirect coverage |
 | `AOUWAL_REST_Target::setting` | includes/class-rest-target.php | 25 | critical | protected static | verify indirect coverage |
@@ -209,15 +186,10 @@ Focus: Provider success/failure, credentials, publication and rollback.
 | `AOUWAL_REST_Target::memory_available` | includes/class-rest-target.php | 401 | critical | protected static | verify indirect coverage |
 | `AOUWAL_REST_Target::manifest_json` | includes/class-rest-target.php | 422 | critical | protected static | verify indirect coverage |
 | `AOUWAL_REST_Target::manifest_memory_error` | includes/class-rest-target.php | 517 | critical | protected static | verify indirect coverage |
-| `AOUWAL_Webhooks::events` | includes/class-webhooks.php | 33 | critical | public static | explicit test needed |
-| `AOUWAL_Webhooks::hints` | includes/class-webhooks.php | 52 | critical | public static | explicit test needed |
-| `AOUWAL_Webhooks::init` | includes/class-webhooks.php | 71 | critical | public static | explicit test needed |
 | `AOUWAL_Webhooks::endpoints_for` | includes/class-webhooks.php | 98 | critical | protected static | verify indirect coverage |
 | `AOUWAL_Webhooks::payload` | includes/class-webhooks.php | 134 | critical | protected static | verify indirect coverage |
 | `AOUWAL_Webhooks::backoff` | includes/class-webhooks.php | 380 | critical | protected static | verify indirect coverage |
 | `AOUWAL_Webhooks::record` | includes/class-webhooks.php | 397 | critical | protected static | verify indirect coverage |
-| `AOUWAL_Webhooks::test` | includes/class-webhooks.php | 418 | critical | public static | explicit test needed |
-| `AOUWAL_Webhooks::sanitize` | includes/class-webhooks.php | 521 | critical | public static | explicit test needed |
 | `AOUWAL_Webhooks::url_allowed` | includes/class-webhooks.php | 598 | critical | protected static | verify indirect coverage |
 | `AOUWAL_Webhooks::url_target` | includes/class-webhooks.php | 609 | critical | protected static | verify indirect coverage |
 

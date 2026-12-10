@@ -1578,6 +1578,118 @@
 	"includes/class-scheduler.php:AOUWAL_Scheduler::clear_events": {
 		"status": "covered",
 		"tests": "StateSchedulerTest::test_delete_and_clear"
+	},
+	"includes/class-deploy.php:AOUWAL_Deploy::test_github": {
+		"status": "covered",
+		"tests": "DeployProviderTest::test_github"
+	},
+	"includes/class-deploy.php:AOUWAL_Deploy::test_cloudflare": {
+		"status": "covered",
+		"tests": "DeployProviderTest::test_cloudflare_and_netlify"
+	},
+	"includes/class-deploy.php:AOUWAL_Deploy::test_netlify": {
+		"status": "covered",
+		"tests": "DeployProviderTest::test_cloudflare_and_netlify"
+	},
+	"includes/class-deploy.php:AOUWAL_Deploy::test_targets": {
+		"status": "covered",
+		"tests": "DeployProviderTest::test_targets"
+	},
+	"includes/class-webhooks.php:AOUWAL_Webhooks::events": {
+		"status": "covered",
+		"tests": "WebhookConfigTest::test_events"
+	},
+	"includes/class-webhooks.php:AOUWAL_Webhooks::hints": {
+		"status": "covered",
+		"tests": "WebhookConfigTest::test_events"
+	},
+	"includes/class-webhooks.php:AOUWAL_Webhooks::init": {
+		"status": "covered",
+		"tests": "WebhookConfigTest::test_init"
+	},
+	"includes/class-webhooks.php:AOUWAL_Webhooks::sanitize": {
+		"status": "covered",
+		"tests": "WebhookConfigTest::test_sanitize"
+	},
+	"includes/class-webhooks.php:AOUWAL_Webhooks::test": {
+		"status": "covered",
+		"tests": "WebhookConfigTest::test_test_endpoint"
+	},
+	"includes/class-deploy.php:AOUWAL_Deploy::sanitize_github": {
+		"status": "covered (indirect)",
+		"tests": "DeployConfigTest::test_github_sanitize"
+	},
+	"includes/class-deploy.php:AOUWAL_Deploy::sanitize_cloudflare": {
+		"status": "covered (indirect)",
+		"tests": "DeployConfigTest"
+	},
+	"includes/class-deploy.php:AOUWAL_Deploy::sanitize_netlify": {
+		"status": "covered (indirect)",
+		"tests": "DeployConfigTest"
+	},
+	"includes/class-deploy.php:AOUWAL_Deploy::sanitize_secret": {
+		"status": "covered (indirect)",
+		"tests": "DeployConfigTest::test_token_keep_and_clear"
+	},
+	"includes/class-deploy.php:AOUWAL_Deploy::sanitize_slug": {
+		"status": "covered (indirect)",
+		"tests": "DeployConfigTest::test_github_sanitize"
+	},
+	"includes/class-deploy.php:AOUWAL_Deploy::sanitize_path": {
+		"status": "covered (indirect)",
+		"tests": "DeployConfigTest::test_github_sanitize"
+	},
+	"includes/class-deploy.php:AOUWAL_Deploy::notice": {
+		"status": "covered (indirect)",
+		"tests": "DeployConfigTest::test_github_sanitize"
+	},
+	"includes/class-deploy.php:AOUWAL_Deploy::github_repositories": {
+		"status": "covered (indirect)",
+		"tests": "DeployAccountTest::test_github_account"
+	},
+	"includes/class-deploy.php:AOUWAL_Deploy::cloudflare_projects": {
+		"status": "covered (indirect)",
+		"tests": "DeployAccountTest::test_cloudflare_account"
+	},
+	"includes/class-deploy.php:AOUWAL_Deploy::netlify_sites": {
+		"status": "covered (indirect)",
+		"tests": "DeployAccountTest::test_netlify_account"
+	},
+	"includes/class-deploy.php:AOUWAL_Deploy::request": {
+		"status": "covered (indirect)",
+		"tests": "DeployFlowTest"
+	},
+	"includes/class-deploy.php:AOUWAL_Deploy::retry_request": {
+		"status": "covered (indirect)",
+		"tests": "DeployFlowTest"
+	},
+	"includes/class-deploy.php:AOUWAL_Deploy::error_status": {
+		"status": "covered (indirect)",
+		"tests": "DeployProviderTest::test_github_write_failure"
+	},
+	"includes/class-deploy.php:AOUWAL_Deploy::error_message": {
+		"status": "covered (indirect)",
+		"tests": "DeployProviderTest::test_github_write_failure"
+	},
+	"includes/class-deploy.php:AOUWAL_Deploy::trim_publications": {
+		"status": "covered (indirect)",
+		"tests": "DeployPublicationTest::test_publication_history"
+	},
+	"includes/class-deploy.php:AOUWAL_Deploy::deploy_job": {
+		"status": "covered",
+		"tests": "DeployStateTest::test_deploy_job_without_targets"
+	},
+	"includes/class-deploy.php:AOUWAL_Deploy::rollback": {
+		"status": "covered (indirect)",
+		"tests": "AdminOperationsTest::test_rollback"
+	},
+	"includes/class-deploy.php:AOUWAL_Deploy::lock_key": {
+		"status": "covered (indirect)",
+		"tests": "DeployStateTest::test_deploying_state"
+	},
+	"includes/class-deploy.php:AOUWAL_Deploy::touch_lock": {
+		"status": "covered (indirect)",
+		"tests": "DeployFlowTest"
 	}
 }
 
