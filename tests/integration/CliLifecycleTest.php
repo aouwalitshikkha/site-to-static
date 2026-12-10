@@ -23,6 +23,13 @@ class CliLifecycleTest extends IntegrationTestCase {
 	protected $status = 200;
 
 	/**
+	 * Cancel the running job on the next request.
+	 *
+	 * @var bool
+	 */
+	protected $cancel_next = false;
+
+	/**
 	 * Load WP-CLI, the command and deterministic settings.
 	 *
 	 * @return void
@@ -80,6 +87,15 @@ class CliLifecycleTest extends IntegrationTestCase {
 	 * @return array
 	 */
 	public function mock_http( $preempt, $args, $url ) {
+		if ( $this->cancel_next ) {
+			$this->cancel_next = false;
+			$exporter          = new AOUWAL_Exporter();
+			$state             = $exporter->status();
+			if ( ! empty( $state['job_id'] ) ) {
+				$exporter->cancel( (string) $state['job_id'] );
+			}
+		}
+
 		return array(
 			'headers'  => array( 'content-type' => 'text/html; charset=UTF-8' ),
 			'body'     => 200 === $this->status ? '<html><head><title>Page</title></head><body>ok</body></html>' : 'not found',
@@ -131,6 +147,29 @@ class CliLifecycleTest extends IntegrationTestCase {
 		}
 
 		$this->fail( 'The CLI did not halt with exit code 1 after a failed page.' );
+	}
+
+	/**
+	 * A cancel during the crawl makes the command exit 1.
+	 *
+	 * @return void
+	 */
+	public function test_cancel_exit_one() {
+		$this->cancel_next = true;
+		$cli               = new \AOUWAL_CLI();
+
+		try {
+			$cli->run( array(), array( 'batch' => 1 ) );
+		} catch ( \RuntimeException $e ) {
+			$this->assertSame( 1, (int) $e->getCode() );
+
+			$state = ( new AOUWAL_Exporter() )->status();
+			$this->assertSame( AOUWAL_Exporter::PHASE_CANCELLED, $state['phase'] );
+
+			return;
+		}
+
+		$this->fail( 'The CLI did not halt with exit code 1 after a cancel.' );
 	}
 
 	/**
