@@ -1038,6 +1038,114 @@
 	"includes/class-deploy.php:AOUWAL_Deploy::netlify_summary": {
 		"status": "covered",
 		"tests": "DeployConfigTest::test_summary"
+	},
+	"includes/class-exporter.php:AOUWAL_Exporter::table": {
+		"status": "covered",
+		"tests": "ExporterPathsTest::test_base_dir_and_storage"
+	},
+	"includes/class-exporter.php:AOUWAL_Exporter::mode": {
+		"status": "covered",
+		"tests": "ExporterPathsTest::test_mode"
+	},
+	"includes/class-exporter.php:AOUWAL_Exporter::base_dir": {
+		"status": "covered",
+		"tests": "ExporterPathsTest::test_base_dir_and_storage"
+	},
+	"includes/class-exporter.php:AOUWAL_Exporter::storage_dirs": {
+		"status": "covered",
+		"tests": "ExporterPathsTest::test_base_dir_and_storage"
+	},
+	"includes/class-exporter.php:AOUWAL_Exporter::latest_done_job": {
+		"status": "covered",
+		"tests": "ExporterPathsTest::test_latest_done_job"
+	},
+	"includes/class-deploy.php:AOUWAL_Deploy::option_name": {
+		"status": "covered",
+		"tests": "DeployStateTest::test_options"
+	},
+	"includes/class-deploy.php:AOUWAL_Deploy::defaults": {
+		"status": "covered",
+		"tests": "DeployStateTest::test_options"
+	},
+	"includes/class-deploy.php:AOUWAL_Deploy::all": {
+		"status": "covered",
+		"tests": "DeployStateTest::test_options"
+	},
+	"includes/class-deploy.php:AOUWAL_Deploy::get": {
+		"status": "covered",
+		"tests": "DeployStateTest::test_options"
+	},
+	"includes/class-deploy.php:AOUWAL_Deploy::publication_job_ids": {
+		"status": "covered",
+		"tests": "DeployStateTest::test_publication_job_ids"
+	},
+	"includes/class-deploy.php:AOUWAL_Deploy::summary": {
+		"status": "covered",
+		"tests": "DeployStateTest::test_summary"
+	},
+	"includes/class-deploy.php:AOUWAL_Deploy::fingerprint": {
+		"status": "covered",
+		"tests": "DeployStateTest::test_fingerprint"
+	},
+	"includes/class-deploy.php:AOUWAL_Deploy::is_deploying": {
+		"status": "covered",
+		"tests": "DeployStateTest::test_deploying_state"
+	},
+	"includes/class-deploy.php:AOUWAL_Deploy::last_results": {
+		"status": "covered",
+		"tests": "DeployStateTest::test_deploying_state"
+	},
+	"includes/class-deploy.php:AOUWAL_Deploy::test_target": {
+		"status": "covered",
+		"tests": "DeployStateTest::test_unknown_target_test"
+	},
+	"admin/class-admin.php:AOUWAL_Admin::ajax_deploy_github_account": {
+		"status": "covered",
+		"tests": "AdminDeployAccountTest::test_github_account_action"
+	},
+	"admin/class-admin.php:AOUWAL_Admin::ajax_deploy_cloudflare_account": {
+		"status": "covered",
+		"tests": "AdminDeployAccountTest::test_cloudflare_account_action"
+	},
+	"admin/class-admin.php:AOUWAL_Admin::ajax_deploy_netlify_account": {
+		"status": "covered",
+		"tests": "AdminDeployAccountTest::test_netlify_account_action"
+	},
+	"includes/class-writer.php:AOUWAL_Writer::strip_base": {
+		"status": "covered (indirect)",
+		"tests": "WriterInternalsTest"
+	},
+	"includes/class-writer.php:AOUWAL_Writer::rewrite_uploads_path": {
+		"status": "covered",
+		"tests": "WriterInternalsTest::test_rewrite_uploads_path"
+	},
+	"includes/class-writer.php:AOUWAL_Writer::clean_path": {
+		"status": "covered",
+		"tests": "WriterInternalsTest::test_clean_path"
+	},
+	"includes/class-writer.php:AOUWAL_Writer::looks_like_feed": {
+		"status": "covered",
+		"tests": "WriterInternalsTest::test_feed_detection"
+	},
+	"includes/class-writer.php:AOUWAL_Writer::file_extensions": {
+		"status": "covered",
+		"tests": "WriterInternalsTest::test_extensions"
+	},
+	"includes/class-writer.php:AOUWAL_Writer::is_html_path": {
+		"status": "covered",
+		"tests": "WriterInternalsTest::test_extensions"
+	},
+	"includes/class-writer.php:AOUWAL_Writer::is_gzip_extension": {
+		"status": "covered",
+		"tests": "WriterInternalsTest::test_extensions"
+	},
+	"includes/class-writer.php:AOUWAL_Writer::ensure_dir_for": {
+		"status": "covered",
+		"tests": "WriterInternalsTest::test_ensure_dir_and_filesystem"
+	},
+	"includes/class-writer.php:AOUWAL_Writer::filesystem_instance": {
+		"status": "covered",
+		"tests": "WriterInternalsTest::test_ensure_dir_and_filesystem"
 	}
 }
 

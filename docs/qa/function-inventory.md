@@ -9,10 +9,10 @@ Status values: `covered` (automated test asserts the behavior), `partial` (some 
 | Metric | Count |
 |---|---|
 | Functions and methods | 710 |
-| Covered | 241 |
+| Covered | 268 |
 | Partial | 0 |
 | Manual only | 0 |
-| Not tested | 469 |
+| Not tested | 442 |
 | Critical | 387 |
 | High | 195 |
 | Medium | 103 |
@@ -60,9 +60,9 @@ Status values: `covered` (automated test asserts the behavior), `partial` (some 
 | `AOUWAL_Admin::ajax_status` | 620 | public | critical | covered | AjaxGuardTest |
 | `AOUWAL_Admin::ajax_retry` | 635 | public | critical | covered | AjaxGuardTest::test_every_action_requires_capability |
 | `AOUWAL_Admin::posted_deploy_values` | 661 | protected | high | not tested |  |
-| `AOUWAL_Admin::ajax_deploy_github_account` | 682 | public | critical | not tested |  |
-| `AOUWAL_Admin::ajax_deploy_cloudflare_account` | 712 | public | critical | not tested |  |
-| `AOUWAL_Admin::ajax_deploy_netlify_account` | 739 | public | critical | not tested |  |
+| `AOUWAL_Admin::ajax_deploy_github_account` | 682 | public | critical | covered | AdminDeployAccountTest::test_github_account_action |
+| `AOUWAL_Admin::ajax_deploy_cloudflare_account` | 712 | public | critical | covered | AdminDeployAccountTest::test_cloudflare_account_action |
+| `AOUWAL_Admin::ajax_deploy_netlify_account` | 739 | public | critical | covered | AdminDeployAccountTest::test_netlify_account_action |
 | `AOUWAL_Admin::ajax_deploy_test` | 769 | public | critical | covered | AjaxGuardTest::test_every_action_requires_capability |
 | `AOUWAL_Admin::ajax_deploy_run` | 812 | public | critical | covered | AjaxGuardTest::test_every_action_requires_capability |
 | `AOUWAL_Admin::purge_static_cache` | 863 | public | high | not tested |  |
@@ -193,10 +193,10 @@ Status values: `covered` (automated test asserts the behavior), `partial` (some 
 
 | Function | Line | Visibility | Risk | Status | Tests |
 |---|---:|---|---|---|---|
-| `AOUWAL_Deploy::option_name` | 124 | public static | critical | not tested |  |
-| `AOUWAL_Deploy::defaults` | 133 | public static | critical | not tested |  |
-| `AOUWAL_Deploy::all` | 184 | public static | critical | not tested |  |
-| `AOUWAL_Deploy::get` | 203 | public static | critical | not tested |  |
+| `AOUWAL_Deploy::option_name` | 124 | public static | critical | covered | DeployStateTest::test_options |
+| `AOUWAL_Deploy::defaults` | 133 | public static | critical | covered | DeployStateTest::test_options |
+| `AOUWAL_Deploy::all` | 184 | public static | critical | covered | DeployStateTest::test_options |
+| `AOUWAL_Deploy::get` | 203 | public static | critical | covered | DeployStateTest::test_options |
 | `AOUWAL_Deploy::notice` | 215 | protected static | critical | not tested |  |
 | `AOUWAL_Deploy::sanitize` | 232 | public static | critical | covered | DeployPublicationTest::test_github_sanitize |
 | `AOUWAL_Deploy::sanitize_github` | 267 | protected static | critical | not tested |  |
@@ -216,7 +216,7 @@ Status values: `covered` (automated test asserts the behavior), `partial` (some 
 | `AOUWAL_Deploy::netlify_configured` | 567 | public static | critical | covered | DeployScanTest::test_netlify_gating |
 | `AOUWAL_Deploy::publications` | 577 | public static | critical | covered | DeployPublicationTest::test_publication_history |
 | `AOUWAL_Deploy::publication` | 610 | public static | critical | covered | DeployPublicationTest::test_publication_history |
-| `AOUWAL_Deploy::publication_job_ids` | 625 | public static | critical | not tested |  |
+| `AOUWAL_Deploy::publication_job_ids` | 625 | public static | critical | covered | DeployStateTest::test_publication_job_ids |
 | `AOUWAL_Deploy::record_publications` | 646 | public static | critical | covered | DeployPublicationTest::test_publication_history |
 | `AOUWAL_Deploy::trim_publications` | 728 | protected static | critical | not tested |  |
 | `AOUWAL_Deploy::rollback` | 761 | public static | critical | not tested |  |
@@ -229,13 +229,13 @@ Status values: `covered` (automated test asserts the behavior), `partial` (some 
 | `AOUWAL_Deploy::targets` | 1108 | public static | critical | covered | DeployConfigTest::test_registry |
 | `AOUWAL_Deploy::callable_for` | 1161 | protected static | critical | not tested |  |
 | `AOUWAL_Deploy::planned_targets` | 1178 | public static | critical | covered | DeployConfigTest::test_registry |
-| `AOUWAL_Deploy::summary` | 1213 | public static | critical | not tested |  |
+| `AOUWAL_Deploy::summary` | 1213 | public static | critical | covered | DeployStateTest::test_summary |
 | `AOUWAL_Deploy::status` | 1228 | public static | critical | covered | DeployConfigTest::test_status |
 | `AOUWAL_Deploy::checks` | 1280 | public static | critical | covered | DeployConfigTest::test_checks |
 | `AOUWAL_Deploy::check` | 1291 | public static | critical | covered | DeployConfigTest::test_checks |
 | `AOUWAL_Deploy::record_check` | 1320 | public static | critical | covered | DeployConfigTest::test_checks |
 | `AOUWAL_Deploy::clear_check` | 1339 | public static | critical | covered | DeployConfigTest::test_checks |
-| `AOUWAL_Deploy::fingerprint` | 1360 | public static | critical | not tested |  |
+| `AOUWAL_Deploy::fingerprint` | 1360 | public static | critical | covered | DeployStateTest::test_fingerprint |
 | `AOUWAL_Deploy::connection_unchanged` | 1389 | protected static | critical | not tested |  |
 | `AOUWAL_Deploy::guard_save` | 1429 | public static | critical | not tested |  |
 | `AOUWAL_Deploy::github_summary` | 1496 | public static | critical | covered | DeployConfigTest::test_summary |
@@ -245,12 +245,12 @@ Status values: `covered` (automated test asserts the behavior), `partial` (some 
 | `AOUWAL_Deploy::enabled_targets` | 1542 | public static | critical | covered | DeployConfigTest::test_enabled_and_auto_targets |
 | `AOUWAL_Deploy::auto_targets` | 1557 | public static | critical | covered | DeployConfigTest::test_enabled_and_auto_targets |
 | `AOUWAL_Deploy::auto_enabled` | 1572 | public static | critical | covered | DeployConfigTest::test_enabled_and_auto_targets |
-| `AOUWAL_Deploy::test_target` | 1588 | public static | critical | not tested |  |
+| `AOUWAL_Deploy::test_target` | 1588 | public static | critical | covered | DeployStateTest::test_unknown_target_test |
 | `AOUWAL_Deploy::lock_key` | 1637 | protected static | critical | not tested |  |
-| `AOUWAL_Deploy::is_deploying` | 1647 | public static | critical | not tested |  |
+| `AOUWAL_Deploy::is_deploying` | 1647 | public static | critical | covered | DeployStateTest::test_deploying_state |
 | `AOUWAL_Deploy::touch_lock` | 1661 | protected static | critical | not tested |  |
 | `AOUWAL_Deploy::deploy_job` | 1682 | public static | critical | not tested |  |
-| `AOUWAL_Deploy::last_results` | 1777 | public static | critical | not tested |  |
+| `AOUWAL_Deploy::last_results` | 1777 | public static | critical | covered | DeployStateTest::test_deploying_state |
 | `AOUWAL_Deploy::test_targets` | 1786 | public static | critical | not tested |  |
 | `AOUWAL_Deploy::github_account` | 1827 | public static | critical | covered | DeployAccountTest::test_github_account |
 | `AOUWAL_Deploy::github_repositories` | 1842 | protected static | critical | not tested |  |
@@ -387,10 +387,10 @@ Status values: `covered` (automated test asserts the behavior), `partial` (some 
 | Function | Line | Visibility | Risk | Status | Tests |
 |---|---:|---|---|---|---|
 | `AOUWAL_Exporter::__construct` | 95 | public | critical | not tested |  |
-| `AOUWAL_Exporter::table` | 104 | public | critical | not tested |  |
-| `AOUWAL_Exporter::mode` | 114 | public | critical | not tested |  |
-| `AOUWAL_Exporter::base_dir` | 128 | public static | critical | not tested |  |
-| `AOUWAL_Exporter::storage_dirs` | 160 | public static | critical | not tested |  |
+| `AOUWAL_Exporter::table` | 104 | public | critical | covered | ExporterPathsTest::test_base_dir_and_storage |
+| `AOUWAL_Exporter::mode` | 114 | public | critical | covered | ExporterPathsTest::test_mode |
+| `AOUWAL_Exporter::base_dir` | 128 | public static | critical | covered | ExporterPathsTest::test_base_dir_and_storage |
+| `AOUWAL_Exporter::storage_dirs` | 160 | public static | critical | covered | ExporterPathsTest::test_base_dir_and_storage |
 | `AOUWAL_Exporter::get_download_url` | 186 | public | critical | covered | ExporterReportingTest::test_download_url |
 | `AOUWAL_Exporter::protect_base_dir` | 210 | protected | critical | not tested |  |
 | `AOUWAL_Exporter::forget_lock_cache` | 248 | protected | critical | not tested |  |
@@ -465,7 +465,7 @@ Status values: `covered` (automated test asserts the behavior), `partial` (some 
 | `AOUWAL_Exporter::active_job` | 3733 | public static | critical | covered | ExporterLifecycleTest::test_restore_and_clear_active |
 | `AOUWAL_Exporter::restore` | 3768 | public static | critical | covered | ExporterLifecycleTest::test_restore_and_clear_active |
 | `AOUWAL_Exporter::clear_active` | 3799 | public static | critical | covered | ExporterLifecycleTest::test_restore_and_clear_active |
-| `AOUWAL_Exporter::latest_done_job` | 3813 | public static | critical | not tested |  |
+| `AOUWAL_Exporter::latest_done_job` | 3813 | public static | critical | covered | ExporterPathsTest::test_latest_done_job |
 | `AOUWAL_Exporter::prune_old_jobs` | 3847 | protected | critical | not tested |  |
 | `AOUWAL_Exporter::is_non_html` | 3936 | protected | critical | not tested |  |
 | `AOUWAL_Exporter::rewrite_absolute_urls` | 3963 | protected | critical | not tested |  |
@@ -860,24 +860,24 @@ Status values: `covered` (automated test asserts the behavior), `partial` (some 
 | `AOUWAL_Writer::is_internal_host` | 119 | public | critical | covered | WriterHelpersTest::test_internal_hosts |
 | `AOUWAL_Writer::is_internal_url` | 133 | public | critical | covered | WriterHelpersTest::test_internal_hosts |
 | `AOUWAL_Writer::strip_path_base` | 164 | public static | critical | covered | WriterHelpersTest::test_strip_path_base |
-| `AOUWAL_Writer::strip_base` | 192 | protected | critical | not tested |  |
-| `AOUWAL_Writer::rewrite_uploads_path` | 219 | protected | critical | not tested |  |
+| `AOUWAL_Writer::strip_base` | 192 | protected | critical | covered (indirect) | WriterInternalsTest |
+| `AOUWAL_Writer::rewrite_uploads_path` | 219 | protected | critical | covered | WriterInternalsTest::test_rewrite_uploads_path |
 | `AOUWAL_Writer::url_to_local_path` | 246 | public | critical | covered | WriterPathsTest::test_page_paths |
-| `AOUWAL_Writer::file_extensions` | 330 | protected | critical | not tested |  |
-| `AOUWAL_Writer::looks_like_feed` | 395 | protected | critical | not tested |  |
-| `AOUWAL_Writer::clean_path` | 414 | protected | critical | not tested |  |
+| `AOUWAL_Writer::file_extensions` | 330 | protected | critical | covered | WriterInternalsTest::test_extensions |
+| `AOUWAL_Writer::looks_like_feed` | 395 | protected | critical | covered | WriterInternalsTest::test_feed_detection |
+| `AOUWAL_Writer::clean_path` | 414 | protected | critical | covered | WriterInternalsTest::test_clean_path |
 | `AOUWAL_Writer::relative_href` | 441 | public | critical | covered (indirect) | WriterPathsTest::test_relative_href |
 | `AOUWAL_Writer::href` | 479 | public | critical | covered | WriterPathsTest::test_relative_href |
-| `AOUWAL_Writer::ensure_dir_for` | 500 | public | critical | not tested |  |
+| `AOUWAL_Writer::ensure_dir_for` | 500 | public | critical | covered | WriterInternalsTest::test_ensure_dir_and_filesystem |
 | `AOUWAL_Writer::gzip_available` | 513 | public static | critical | covered | WriterHelpersTest::test_stats_and_gzip_filter |
 | `AOUWAL_Writer::reset_stats` | 529 | public | critical | covered | WriterHelpersTest::test_stats_and_gzip_filter |
 | `AOUWAL_Writer::get_stats` | 543 | public | critical | covered | WriterHelpersTest::test_stats_and_gzip_filter |
-| `AOUWAL_Writer::is_html_path` | 553 | protected | critical | not tested |  |
-| `AOUWAL_Writer::is_gzip_extension` | 563 | protected | critical | not tested |  |
+| `AOUWAL_Writer::is_html_path` | 553 | protected | critical | covered | WriterInternalsTest::test_extensions |
+| `AOUWAL_Writer::is_gzip_extension` | 563 | protected | critical | covered | WriterInternalsTest::test_extensions |
 | `AOUWAL_Writer::write` | 582 | public | critical | covered | WriterPathsTest::test_write_and_gzip_sidecar |
 | `AOUWAL_Writer::is_within_output_dir` | 628 | protected | critical | covered (indirect) | WriterPathsTest::test_refuses_traversal_and_control_characters |
 | `AOUWAL_Writer::filesystem` | 681 | protected | critical | not tested |  |
-| `AOUWAL_Writer::filesystem_instance` | 693 | public static | critical | not tested |  |
+| `AOUWAL_Writer::filesystem_instance` | 693 | public static | critical | covered | WriterInternalsTest::test_ensure_dir_and_filesystem |
 | `AOUWAL_Writer::exists` | 716 | public | critical | covered | WriterHelpersTest::test_paths_and_exists |
 | `AOUWAL_Writer::copy_dir` | 731 | public | critical | covered | WriterHelpersTest::test_copy_dir |
 | `AOUWAL_Writer::copy_tree` | 765 | protected | critical | not tested |  |
