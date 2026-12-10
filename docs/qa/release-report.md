@@ -9,8 +9,8 @@ Template and current state for the QA branch. Copy this file into the release no
 | Branch | `feature/qa-harness` |
 | Plugin version | 2.3.0 plus the QA fixes listed below |
 | Report date | 2026-12-10 |
-| Tested commit | `224fe62` (PR head at the latest green QA run); replace with the release candidate SHA at release prep |
-| Latest QA run | [#48540001100](https://github.com/aouwalitshikkha/site-to-static/actions/runs/48540001100), 16/16 jobs successful. Later documentation-only commits do not change the tested code. |
+| Tested commit | `4f3bc14` (PR head at the latest green QA run); replace with the release candidate SHA at release prep |
+| Latest QA run | [#48541737743](https://github.com/aouwalitshikkha/site-to-static/actions/runs/48541737743), 16/16 jobs successful. Later documentation-only commits do not change the tested code. |
 | Merge status | Not merged; `main` stays at 2.3.0 until approval |
 
 ## Environment matrix
