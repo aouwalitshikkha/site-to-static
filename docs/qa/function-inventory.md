@@ -9,10 +9,10 @@ Status values: `covered` (automated test asserts the behavior), `partial` (some 
 | Metric | Count |
 |---|---|
 | Functions and methods | 710 |
-| Covered | 278 |
+| Covered | 283 |
 | Partial | 0 |
 | Manual only | 0 |
-| Not tested | 432 |
+| Not tested | 427 |
 | Critical | 387 |
 | High | 195 |
 | Medium | 103 |
@@ -735,7 +735,7 @@ Status values: `covered` (automated test asserts the behavior), `partial` (some 
 | Function | Line | Visibility | Risk | Status | Tests |
 |---|---:|---|---|---|---|
 | `AOUWAL_Static_Server::init` | 30 | public static | critical | not tested |  |
-| `AOUWAL_Static_Server::enabled` | 47 | public static | critical | not tested |  |
+| `AOUWAL_Static_Server::enabled` | 47 | public static | critical | covered | StaticServerHeadersTest::test_enabled |
 | `AOUWAL_Static_Server::ttl` | 56 | public static | critical | covered | StaticServerTest::test_ttl |
 | `AOUWAL_Static_Server::maybe_serve` | 66 | public static | critical | not tested |  |
 | `AOUWAL_Static_Server::should_bypass` | 134 | protected static | critical | covered | StaticServerTest::test_bypass_list |
@@ -746,11 +746,11 @@ Status values: `covered` (automated test asserts the behavior), `partial` (some 
 | `AOUWAL_Static_Server::serve_not_modified` | 311 | protected static | critical | not tested |  |
 | `AOUWAL_Static_Server::serve` | 342 | protected static | critical | not tested |  |
 | `AOUWAL_Static_Server::filter_api_headers` | 393 | protected static | critical | not tested |  |
-| `AOUWAL_Static_Server::split_link_header` | 428 | protected static | critical | not tested |  |
-| `AOUWAL_Static_Server::is_api_link` | 439 | protected static | critical | not tested |  |
-| `AOUWAL_Static_Server::mime_types` | 469 | protected static | critical | not tested |  |
+| `AOUWAL_Static_Server::split_link_header` | 428 | protected static | critical | covered | StaticServerHeadersTest::test_split_link_header |
+| `AOUWAL_Static_Server::is_api_link` | 439 | protected static | critical | covered | StaticServerHeadersTest::test_is_api_link |
+| `AOUWAL_Static_Server::mime_types` | 469 | protected static | critical | covered | StaticServerHeadersTest::test_mime_types |
 | `AOUWAL_Static_Server::compressed_variant` | 506 | protected static | critical | covered | StaticServerTest::test_compressed_variant |
-| `AOUWAL_Static_Server::stats` | 535 | public static | critical | not tested |  |
+| `AOUWAL_Static_Server::stats` | 535 | public static | critical | covered | StaticServerHeadersTest::test_stats |
 | `AOUWAL_Static_Server::schedule_refresh` | 581 | public static | critical | covered | StaticServerTest::test_schedule_refresh |
 | `AOUWAL_Static_Server::refresh` | 596 | public static | critical | not tested |  |
 | `AOUWAL_Static_Server::purge_cache` | 610 | public static | critical | covered | StaticServerTest::test_purge_cache |

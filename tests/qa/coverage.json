@@ -1198,6 +1198,26 @@
 	"includes/class-crawler.php:AOUWAL_Crawler::resolve_host": {
 		"status": "covered",
 		"tests": "CrawlerInternalsTest::test_hosts"
+	},
+	"includes/class-static-server.php:AOUWAL_Static_Server::enabled": {
+		"status": "covered",
+		"tests": "StaticServerHeadersTest::test_enabled"
+	},
+	"includes/class-static-server.php:AOUWAL_Static_Server::mime_types": {
+		"status": "covered",
+		"tests": "StaticServerHeadersTest::test_mime_types"
+	},
+	"includes/class-static-server.php:AOUWAL_Static_Server::split_link_header": {
+		"status": "covered",
+		"tests": "StaticServerHeadersTest::test_split_link_header"
+	},
+	"includes/class-static-server.php:AOUWAL_Static_Server::is_api_link": {
+		"status": "covered",
+		"tests": "StaticServerHeadersTest::test_is_api_link"
+	},
+	"includes/class-static-server.php:AOUWAL_Static_Server::stats": {
+		"status": "covered",
+		"tests": "StaticServerHeadersTest::test_stats"
 	}
 }
 
