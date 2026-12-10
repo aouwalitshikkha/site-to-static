@@ -2234,6 +2234,166 @@
 	"cli/class-cli.php:AOUWAL_CLI::default_job_id": {
 		"status": "covered",
 		"tests": "CliCommandsTest::test_default_job_id"
+	},
+	"aouwal-static-site-export.php:aouwal_asset_version": {
+		"status": "covered",
+		"tests": "UtilitiesTest::test_asset_version"
+	},
+	"aouwal-static-site-export.php:aouwal_job_items_schema": {
+		"status": "covered",
+		"tests": "UtilitiesTest::test_schemas"
+	},
+	"aouwal-static-site-export.php:aouwal_export_state_schema": {
+		"status": "covered",
+		"tests": "UtilitiesTest::test_schemas"
+	},
+	"aouwal-static-site-export.php:aouwal_migrate_job_table": {
+		"status": "covered",
+		"tests": "UtilitiesTest::test_migrate_job_table"
+	},
+	"includes/class-brand.php:AOUWAL_Brand::should_include": {
+		"status": "covered",
+		"tests": "UtilitiesTest::test_brand"
+	},
+	"includes/class-brand.php:AOUWAL_Brand::lines": {
+		"status": "covered",
+		"tests": "UtilitiesTest::test_brand"
+	},
+	"includes/class-brand.php:AOUWAL_Brand::html_comment": {
+		"status": "covered",
+		"tests": "UtilitiesTest::test_brand"
+	},
+	"includes/class-brand.php:AOUWAL_Brand::xml_comment": {
+		"status": "covered",
+		"tests": "UtilitiesTest::test_brand"
+	},
+	"includes/class-brand.php:AOUWAL_Brand::text_comment": {
+		"status": "covered",
+		"tests": "UtilitiesTest::test_brand"
+	},
+	"includes/class-brand.php:AOUWAL_Brand::footer_lines": {
+		"status": "covered",
+		"tests": "UtilitiesTest::test_brand"
+	},
+	"includes/class-brand.php:AOUWAL_Brand::html_footer_comment": {
+		"status": "covered",
+		"tests": "UtilitiesTest::test_brand"
+	},
+	"includes/class-brand.php:AOUWAL_Brand::css_comment": {
+		"status": "covered",
+		"tests": "UtilitiesTest::test_brand"
+	},
+	"includes/class-brand.php:AOUWAL_Brand::js_comment": {
+		"status": "covered",
+		"tests": "UtilitiesTest::test_brand"
+	},
+	"includes/class-woocommerce.php:AOUWAL_WooCommerce::init": {
+		"status": "covered",
+		"tests": "UtilitiesTest::test_woocommerce_init"
+	},
+	"includes/class-woocommerce.php:AOUWAL_WooCommerce::active": {
+		"status": "covered",
+		"tests": "UtilitiesTest::test_notice_output"
+	},
+	"includes/class-woocommerce.php:AOUWAL_WooCommerce::recommended": {
+		"status": "covered",
+		"tests": "UtilitiesTest::test_woocommerce"
+	},
+	"includes/class-woocommerce.php:AOUWAL_WooCommerce::applied": {
+		"status": "covered",
+		"tests": "UtilitiesTest::test_woocommerce"
+	},
+	"includes/class-woocommerce.php:AOUWAL_WooCommerce::apply": {
+		"status": "covered",
+		"tests": "UtilitiesTest::test_woocommerce"
+	},
+	"includes/class-woocommerce.php:AOUWAL_WooCommerce::admin_notice": {
+		"status": "covered",
+		"tests": "UtilitiesTest::test_notice_output"
+	},
+	"includes/class-woocommerce.php:AOUWAL_WooCommerce::handle_preset": {
+		"status": "manual",
+		"tests": "UtilitiesTest covers the capability guard; the success path redirects and exits"
+	},
+	"includes/class-pagefind.php:AOUWAL_Pagefind::enabled": {
+		"status": "covered",
+		"tests": "PagefindTest::test_settings"
+	},
+	"includes/class-pagefind.php:AOUWAL_Pagefind::binary": {
+		"status": "covered",
+		"tests": "PagefindTest::test_settings"
+	},
+	"includes/class-pagefind.php:AOUWAL_Pagefind::time_limit": {
+		"status": "covered",
+		"tests": "PagefindTest::test_settings"
+	},
+	"includes/class-pagefind.php:AOUWAL_Pagefind::available": {
+		"status": "covered",
+		"tests": "PagefindTest::test_available"
+	},
+	"includes/class-pagefind.php:AOUWAL_Pagefind::is_executable": {
+		"status": "covered (indirect)",
+		"tests": "PagefindTest::test_available"
+	},
+	"includes/class-pagefind.php:AOUWAL_Pagefind::process_available": {
+		"status": "covered",
+		"tests": "PagefindTest::test_paths"
+	},
+	"includes/class-pagefind.php:AOUWAL_Pagefind::build": {
+		"status": "covered",
+		"tests": "PagefindTest::test_build_without_binary (a real index build needs the binary)"
+	},
+	"includes/class-pagefind.php:AOUWAL_Pagefind::copy_html": {
+		"status": "covered",
+		"tests": "PagefindTest::test_copy_html"
+	},
+	"includes/class-pagefind.php:AOUWAL_Pagefind::replace_bundle": {
+		"status": "covered",
+		"tests": "PagefindTest::test_replace_bundle"
+	},
+	"includes/class-pagefind.php:AOUWAL_Pagefind::command": {
+		"status": "covered",
+		"tests": "PagefindTest::test_paths"
+	},
+	"includes/class-pagefind.php:AOUWAL_Pagefind::is_absolute": {
+		"status": "covered",
+		"tests": "PagefindTest::test_paths"
+	},
+	"includes/class-pagefind.php:AOUWAL_Pagefind::locate": {
+		"status": "covered",
+		"tests": "PagefindTest::test_paths"
+	},
+	"includes/class-pagefind.php:AOUWAL_Pagefind::strip_references": {
+		"status": "covered",
+		"tests": "PagefindTest::test_strip_references"
+	},
+	"includes/class-pagefind.php:AOUWAL_Pagefind::inject": {
+		"status": "covered",
+		"tests": "PagefindTest::test_inject"
+	},
+	"includes/class-pagefind.php:AOUWAL_Pagefind::html_files": {
+		"status": "covered",
+		"tests": "PagefindTest::test_html_files"
+	},
+	"includes/class-pagefind.php:AOUWAL_Pagefind::count_files": {
+		"status": "covered",
+		"tests": "PagefindTest::test_html_files"
+	},
+	"includes/class-pagefind.php:AOUWAL_Pagefind::delete_dir": {
+		"status": "covered (indirect)",
+		"tests": "PagefindTest::test_html_files"
+	},
+	"includes/class-rest-api.php:AOUWAL_REST_API::start_export": {
+		"status": "covered",
+		"tests": "RestApiTest::test_start_export"
+	},
+	"includes/class-network.php:AOUWAL_Network::value": {
+		"status": "covered (indirect)",
+		"tests": "NetworkTransportTest (set_overrides + timeout/delay)"
+	},
+	"includes/class-network.php:AOUWAL_Network::key": {
+		"status": "covered (indirect)",
+		"tests": "SecuritySecretsTest::test_encryption"
 	}
 }
 

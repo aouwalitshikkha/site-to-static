@@ -9,6 +9,7 @@ namespace Aouwal\Tests\Integration;
 
 use AOUWAL_Exporter;
 use AOUWAL_REST_API;
+use AOUWAL_Settings;
 use WP_REST_Request;
 use WP_REST_Response;
 
@@ -141,6 +142,39 @@ class RestApiTest extends IntegrationTestCase {
 		$pause->set_param( 'id', $done );
 		$result = AOUWAL_REST_API::export_action( $pause );
 		$this->assertWPError( $result );
+	}
+
+	/**
+	 * start_export creates a job, honors the mode override and refuses a
+	 * second concurrent run.
+	 *
+	 * @return void
+	 */
+	public function test_start_export() {
+		$request = new WP_REST_Request( 'POST', '/' . AOUWAL_REST_API::NS . '/export' );
+		$request->set_param( 'mode', 'changed' );
+
+		$response = AOUWAL_REST_API::start_export( $request );
+
+		$this->assertInstanceOf( WP_REST_Response::class, $response, is_wp_error( $response ) ? $response->get_error_message() : '' );
+		$this->assertSame( 202, $response->get_status() );
+
+		$data = $response->get_data();
+		$this->assertMatchesRegularExpression( '/^[a-f0-9]{20}$/', $data['job_id'] );
+		$this->assertSame( 'discover', $data['phase'] );
+		$this->assertArrayHasKey( 'counts', $data );
+		$this->assertStringContainsString( '/status', $data['status_url'] );
+		$this->assertStringContainsString( '/' . $data['job_id'] . '/batch', $data['batch_url'] );
+
+		$exporter = new AOUWAL_Exporter();
+		$job      = $exporter->get_job( $data['job_id'] );
+		$this->assertSame( 'changed', $job['mode'] );
+
+		$second = AOUWAL_REST_API::start_export( new WP_REST_Request( 'POST', '/' . AOUWAL_REST_API::NS . '/export' ) );
+		$this->assertWPError( $second );
+
+		$exporter->cancel( $data['job_id'] );
+		AOUWAL_Settings::set_runtime( array() );
 	}
 
 	/**

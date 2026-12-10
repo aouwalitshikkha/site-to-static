@@ -8,11 +8,9 @@ Only `not tested` entries are listed. Covered entries are excluded to avoid dupl
 
 | Group | Feature | Priority | Not tested | Critical | High | Medium | Low | Verify indirect |
 |---|---|---|---:|---:|---:|---:|---:|---:|
-| 1 | Security and permissions | P0 | 3 | 2 |  | 0 | 0 | 2 |
 | 3 | Export engine | P0 | 43 | 8 | 23 | 12 | 0 | 29 |
 | 4 | Export state and recovery | P0 | 53 | 48 | 0 | 5 | 0 | 50 |
 | 5 | Deployment | P0 | 38 | 38 | 0 | 0 | 0 | 37 |
-| 9 | Utilities and helpers | P2 | 37 | 0 | 0 | 17 | 20 | 0 |
 
 Group 8 has no function-level rows: compatibility is a CI matrix task. Group 10 lists CLI helpers; the rest of release work is the manual checklist plus the stress workflow.
 
@@ -24,16 +22,6 @@ Group 8 has no function-level rows: compatibility is a CI matrix task. Group 10 
 4. Group 4, export state and recovery.
 5. Group 5, deployment.
 6. Groups 6 to 10, content, admin, compatibility, utilities and release.
-
-## Group 1 - Security and permissions (P0)
-
-Focus: Nonce/capability, outbound URL policy, secret redaction, input validation.
-
-| Function | File | Line | Risk | Visibility | Coverage note |
-|---|---|---:|---|---|---|
-| `AOUWAL_Network::value` | includes/class-network.php | 57 | critical | protected static | verify indirect coverage |
-| `AOUWAL_Network::key` | includes/class-network.php | 732 | critical | protected static | verify indirect coverage |
-| `AOUWAL_REST_API::start_export` | includes/class-rest-api.php | 212 | high | public static | explicit test needed |
 
 ## Group 3 - Export engine (P0)
 
@@ -189,50 +177,6 @@ Focus: Provider success/failure, credentials, publication and rollback.
 | `AOUWAL_Webhooks::record` | includes/class-webhooks.php | 397 | critical | protected static | verify indirect coverage |
 | `AOUWAL_Webhooks::url_allowed` | includes/class-webhooks.php | 598 | critical | protected static | verify indirect coverage |
 | `AOUWAL_Webhooks::url_target` | includes/class-webhooks.php | 609 | critical | protected static | verify indirect coverage |
-
-## Group 9 - Utilities and helpers (P2)
-
-Focus: Formatting, small transformations, edge inputs.
-
-| Function | File | Line | Risk | Visibility | Coverage note |
-|---|---|---:|---|---|---|
-| `aouwal_asset_version` | aouwal-static-site-export.php | 37 | low | public | explicit test needed |
-| `aouwal_job_items_schema` | aouwal-static-site-export.php | 98 | low | public | explicit test needed |
-| `aouwal_export_state_schema` | aouwal-static-site-export.php | 132 | low | public | explicit test needed |
-| `aouwal_migrate_job_table` | aouwal-static-site-export.php | 221 | low | public | explicit test needed |
-| `AOUWAL_Brand::should_include` | includes/class-brand.php | 49 | low | public static | explicit test needed |
-| `AOUWAL_Brand::lines` | includes/class-brand.php | 58 | low | public static | explicit test needed |
-| `AOUWAL_Brand::html_comment` | includes/class-brand.php | 70 | low | public static | explicit test needed |
-| `AOUWAL_Brand::xml_comment` | includes/class-brand.php | 79 | low | public static | explicit test needed |
-| `AOUWAL_Brand::text_comment` | includes/class-brand.php | 88 | low | public static | explicit test needed |
-| `AOUWAL_Brand::footer_lines` | includes/class-brand.php | 98 | low | public static | explicit test needed |
-| `AOUWAL_Brand::html_footer_comment` | includes/class-brand.php | 110 | low | public static | explicit test needed |
-| `AOUWAL_Brand::css_comment` | includes/class-brand.php | 119 | low | public static | explicit test needed |
-| `AOUWAL_Brand::js_comment` | includes/class-brand.php | 128 | low | public static | explicit test needed |
-| `AOUWAL_WooCommerce::init` | includes/class-woocommerce.php | 23 | low | public static | explicit test needed |
-| `AOUWAL_WooCommerce::active` | includes/class-woocommerce.php | 33 | low | public static | explicit test needed |
-| `AOUWAL_WooCommerce::recommended` | includes/class-woocommerce.php | 42 | low | public static | explicit test needed |
-| `AOUWAL_WooCommerce::applied` | includes/class-woocommerce.php | 61 | low | public static | explicit test needed |
-| `AOUWAL_WooCommerce::apply` | includes/class-woocommerce.php | 83 | low | public static | explicit test needed |
-| `AOUWAL_WooCommerce::admin_notice` | includes/class-woocommerce.php | 111 | low | public static | explicit test needed |
-| `AOUWAL_WooCommerce::handle_preset` | includes/class-woocommerce.php | 156 | low | public static | explicit test needed |
-| `AOUWAL_Pagefind::enabled` | includes/class-pagefind.php | 42 | medium | public static | explicit test needed |
-| `AOUWAL_Pagefind::binary` | includes/class-pagefind.php | 51 | medium | public static | explicit test needed |
-| `AOUWAL_Pagefind::time_limit` | includes/class-pagefind.php | 61 | medium | public static | explicit test needed |
-| `AOUWAL_Pagefind::available` | includes/class-pagefind.php | 75 | medium | public static | explicit test needed |
-| `AOUWAL_Pagefind::is_executable` | includes/class-pagefind.php | 99 | medium | protected static | explicit test needed |
-| `AOUWAL_Pagefind::process_available` | includes/class-pagefind.php | 113 | medium | protected static | explicit test needed |
-| `AOUWAL_Pagefind::build` | includes/class-pagefind.php | 131 | medium | public static | explicit test needed |
-| `AOUWAL_Pagefind::copy_html` | includes/class-pagefind.php | 294 | medium | protected static | explicit test needed |
-| `AOUWAL_Pagefind::replace_bundle` | includes/class-pagefind.php | 320 | medium | protected static | explicit test needed |
-| `AOUWAL_Pagefind::command` | includes/class-pagefind.php | 357 | medium | protected static | explicit test needed |
-| `AOUWAL_Pagefind::is_absolute` | includes/class-pagefind.php | 378 | medium | protected static | explicit test needed |
-| `AOUWAL_Pagefind::locate` | includes/class-pagefind.php | 394 | medium | protected static | explicit test needed |
-| `AOUWAL_Pagefind::strip_references` | includes/class-pagefind.php | 439 | medium | public static | explicit test needed |
-| `AOUWAL_Pagefind::inject` | includes/class-pagefind.php | 486 | medium | public static | explicit test needed |
-| `AOUWAL_Pagefind::html_files` | includes/class-pagefind.php | 542 | medium | protected static | explicit test needed |
-| `AOUWAL_Pagefind::count_files` | includes/class-pagefind.php | 569 | medium | protected static | explicit test needed |
-| `AOUWAL_Pagefind::delete_dir` | includes/class-pagefind.php | 593 | medium | protected static | explicit test needed |
 
 ## Acceptance criteria per group
 

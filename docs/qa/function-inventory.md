@@ -9,10 +9,10 @@ Status values: `covered` (automated test asserts the behavior), `partial` (some 
 | Metric | Count |
 |---|---|
 | Functions and methods | 710 |
-| Covered | 520 |
+| Covered | 559 |
 | Partial | 0 |
-| Manual only | 16 |
-| Not tested | 174 |
+| Manual only | 17 |
+| Not tested | 134 |
 | Critical | 387 |
 | High | 195 |
 | Medium | 103 |
@@ -78,13 +78,13 @@ Status values: `covered` (automated test asserts the behavior), `partial` (some 
 
 | Function | Line | Visibility | Risk | Status | Tests |
 |---|---:|---|---|---|---|
-| `aouwal_asset_version` | 37 | public | low | not tested |  |
-| `aouwal_job_items_schema` | 98 | public | low | not tested |  |
-| `aouwal_export_state_schema` | 132 | public | low | not tested |  |
+| `aouwal_asset_version` | 37 | public | low | covered | UtilitiesTest::test_asset_version |
+| `aouwal_job_items_schema` | 98 | public | low | covered | UtilitiesTest::test_schemas |
+| `aouwal_export_state_schema` | 132 | public | low | covered | UtilitiesTest::test_schemas |
 | `aouwal_install_schema` | 160 | public | low | covered | ActivationTest::test_schema_tables_exist |
 | `aouwal_activate` | 172 | public | low | covered | ActivationTest::test_activation_sets_db_version |
 | `aouwal_maybe_upgrade` | 207 | public | low | covered | UpgradeTest::test_maybe_upgrade_installs_current_schema |
-| `aouwal_migrate_job_table` | 221 | public | low | not tested |  |
+| `aouwal_migrate_job_table` | 221 | public | low | covered | UtilitiesTest::test_migrate_job_table |
 | `aouwal_remove_legacy_data` | 247 | public | low | covered | UpgradeTest::test_legacy_options_are_removed |
 | `aouwal_deactivate` | 271 | public | low | covered | ActivationTest::test_deactivation_clears_scheduled_events |
 
@@ -138,15 +138,15 @@ Status values: `covered` (automated test asserts the behavior), `partial` (some 
 
 | Function | Line | Visibility | Risk | Status | Tests |
 |---|---:|---|---|---|---|
-| `AOUWAL_Brand::should_include` | 49 | public static | low | not tested |  |
-| `AOUWAL_Brand::lines` | 58 | public static | low | not tested |  |
-| `AOUWAL_Brand::html_comment` | 70 | public static | low | not tested |  |
-| `AOUWAL_Brand::xml_comment` | 79 | public static | low | not tested |  |
-| `AOUWAL_Brand::text_comment` | 88 | public static | low | not tested |  |
-| `AOUWAL_Brand::footer_lines` | 98 | public static | low | not tested |  |
-| `AOUWAL_Brand::html_footer_comment` | 110 | public static | low | not tested |  |
-| `AOUWAL_Brand::css_comment` | 119 | public static | low | not tested |  |
-| `AOUWAL_Brand::js_comment` | 128 | public static | low | not tested |  |
+| `AOUWAL_Brand::should_include` | 49 | public static | low | covered | UtilitiesTest::test_brand |
+| `AOUWAL_Brand::lines` | 58 | public static | low | covered | UtilitiesTest::test_brand |
+| `AOUWAL_Brand::html_comment` | 70 | public static | low | covered | UtilitiesTest::test_brand |
+| `AOUWAL_Brand::xml_comment` | 79 | public static | low | covered | UtilitiesTest::test_brand |
+| `AOUWAL_Brand::text_comment` | 88 | public static | low | covered | UtilitiesTest::test_brand |
+| `AOUWAL_Brand::footer_lines` | 98 | public static | low | covered | UtilitiesTest::test_brand |
+| `AOUWAL_Brand::html_footer_comment` | 110 | public static | low | covered | UtilitiesTest::test_brand |
+| `AOUWAL_Brand::css_comment` | 119 | public static | low | covered | UtilitiesTest::test_brand |
+| `AOUWAL_Brand::js_comment` | 128 | public static | low | covered | UtilitiesTest::test_brand |
 
 ### includes/class-comments.php
 
@@ -562,7 +562,7 @@ Status values: `covered` (automated test asserts the behavior), `partial` (some 
 | Function | Line | Visibility | Risk | Status | Tests |
 |---|---:|---|---|---|---|
 | `AOUWAL_Network::set_overrides` | 46 | public static | critical | covered | NetworkSettingsTest::test_overrides |
-| `AOUWAL_Network::value` | 57 | protected static | critical | not tested |  |
+| `AOUWAL_Network::value` | 57 | protected static | critical | covered (indirect) | NetworkTransportTest (set_overrides + timeout/delay) |
 | `AOUWAL_Network::timeout` | 72 | public static | critical | covered | NetworkSettingsTest::test_clamps |
 | `AOUWAL_Network::delay_ms` | 81 | public static | critical | covered | NetworkSettingsTest::test_clamps |
 | `AOUWAL_Network::retry_after_seconds` | 94 | public static | critical | covered | RetryAfterTest |
@@ -591,30 +591,30 @@ Status values: `covered` (automated test asserts the behavior), `partial` (some 
 | `AOUWAL_Network::resolve_target` | 636 | public static | critical | covered | OutboundTargetsTest |
 | `AOUWAL_Network::is_loopback_target` | 674 | public static | critical | covered | NetworkTransportTest::test_loopback_and_user |
 | `AOUWAL_Network::pin_curl` | 697 | public static | critical | covered | NetworkTransportTest::test_pin_curl |
-| `AOUWAL_Network::key` | 732 | protected static | critical | not tested |  |
+| `AOUWAL_Network::key` | 732 | protected static | critical | covered (indirect) | SecuritySecretsTest::test_encryption |
 
 ### includes/class-pagefind.php
 
 | Function | Line | Visibility | Risk | Status | Tests |
 |---|---:|---|---|---|---|
-| `AOUWAL_Pagefind::enabled` | 42 | public static | medium | not tested |  |
-| `AOUWAL_Pagefind::binary` | 51 | public static | medium | not tested |  |
-| `AOUWAL_Pagefind::time_limit` | 61 | public static | medium | not tested |  |
-| `AOUWAL_Pagefind::available` | 75 | public static | medium | not tested |  |
-| `AOUWAL_Pagefind::is_executable` | 99 | protected static | medium | not tested |  |
-| `AOUWAL_Pagefind::process_available` | 113 | protected static | medium | not tested |  |
-| `AOUWAL_Pagefind::build` | 131 | public static | medium | not tested |  |
-| `AOUWAL_Pagefind::copy_html` | 294 | protected static | medium | not tested |  |
-| `AOUWAL_Pagefind::replace_bundle` | 320 | protected static | medium | not tested |  |
-| `AOUWAL_Pagefind::command` | 357 | protected static | medium | not tested |  |
-| `AOUWAL_Pagefind::is_absolute` | 378 | protected static | medium | not tested |  |
-| `AOUWAL_Pagefind::locate` | 394 | protected static | medium | not tested |  |
+| `AOUWAL_Pagefind::enabled` | 42 | public static | medium | covered | PagefindTest::test_settings |
+| `AOUWAL_Pagefind::binary` | 51 | public static | medium | covered | PagefindTest::test_settings |
+| `AOUWAL_Pagefind::time_limit` | 61 | public static | medium | covered | PagefindTest::test_settings |
+| `AOUWAL_Pagefind::available` | 75 | public static | medium | covered | PagefindTest::test_available |
+| `AOUWAL_Pagefind::is_executable` | 99 | protected static | medium | covered (indirect) | PagefindTest::test_available |
+| `AOUWAL_Pagefind::process_available` | 113 | protected static | medium | covered | PagefindTest::test_paths |
+| `AOUWAL_Pagefind::build` | 131 | public static | medium | covered | PagefindTest::test_build_without_binary (a real index build needs the binary) |
+| `AOUWAL_Pagefind::copy_html` | 294 | protected static | medium | covered | PagefindTest::test_copy_html |
+| `AOUWAL_Pagefind::replace_bundle` | 320 | protected static | medium | covered | PagefindTest::test_replace_bundle |
+| `AOUWAL_Pagefind::command` | 357 | protected static | medium | covered | PagefindTest::test_paths |
+| `AOUWAL_Pagefind::is_absolute` | 378 | protected static | medium | covered | PagefindTest::test_paths |
+| `AOUWAL_Pagefind::locate` | 394 | protected static | medium | covered | PagefindTest::test_paths |
 | `AOUWAL_Pagefind::init_script` | 425 | public static | medium | covered | PagefindScriptTest |
-| `AOUWAL_Pagefind::strip_references` | 439 | public static | medium | not tested |  |
-| `AOUWAL_Pagefind::inject` | 486 | public static | medium | not tested |  |
-| `AOUWAL_Pagefind::html_files` | 542 | protected static | medium | not tested |  |
-| `AOUWAL_Pagefind::count_files` | 569 | protected static | medium | not tested |  |
-| `AOUWAL_Pagefind::delete_dir` | 593 | protected static | medium | not tested |  |
+| `AOUWAL_Pagefind::strip_references` | 439 | public static | medium | covered | PagefindTest::test_strip_references |
+| `AOUWAL_Pagefind::inject` | 486 | public static | medium | covered | PagefindTest::test_inject |
+| `AOUWAL_Pagefind::html_files` | 543 | protected static | medium | covered | PagefindTest::test_html_files |
+| `AOUWAL_Pagefind::count_files` | 570 | protected static | medium | covered | PagefindTest::test_html_files |
+| `AOUWAL_Pagefind::delete_dir` | 594 | protected static | medium | covered (indirect) | PagefindTest::test_html_files |
 
 ### includes/class-redirects.php
 
@@ -650,7 +650,7 @@ Status values: `covered` (automated test asserts the behavior), `partial` (some 
 | `AOUWAL_REST_API::register` | 37 | public static | high | covered | RestApiTest::test_routes |
 | `AOUWAL_REST_API::can_manage` | 192 | public static | high | covered | AjaxGuardTest::test_rest_routes_require_capability |
 | `AOUWAL_REST_API::validate_job_id` | 202 | public static | high | covered | RestApiTest::test_validate_job_id |
-| `AOUWAL_REST_API::start_export` | 212 | public static | high | not tested |  |
+| `AOUWAL_REST_API::start_export` | 212 | public static | high | covered | RestApiTest::test_start_export |
 | `AOUWAL_REST_API::status` | 243 | public static | high | covered | RestApiTest::test_status_and_exports |
 | `AOUWAL_REST_API::batch` | 255 | public static | high | covered | RestApiTest::test_error_paths |
 | `AOUWAL_REST_API::export_action` | 298 | public static | high | covered | RestApiTest::test_error_paths |
@@ -842,13 +842,13 @@ Status values: `covered` (automated test asserts the behavior), `partial` (some 
 
 | Function | Line | Visibility | Risk | Status | Tests |
 |---|---:|---|---|---|---|
-| `AOUWAL_WooCommerce::init` | 23 | public static | low | not tested |  |
-| `AOUWAL_WooCommerce::active` | 33 | public static | low | not tested |  |
-| `AOUWAL_WooCommerce::recommended` | 42 | public static | low | not tested |  |
-| `AOUWAL_WooCommerce::applied` | 61 | public static | low | not tested |  |
-| `AOUWAL_WooCommerce::apply` | 83 | public static | low | not tested |  |
-| `AOUWAL_WooCommerce::admin_notice` | 111 | public static | low | not tested |  |
-| `AOUWAL_WooCommerce::handle_preset` | 156 | public static | low | not tested |  |
+| `AOUWAL_WooCommerce::init` | 23 | public static | low | covered | UtilitiesTest::test_woocommerce_init |
+| `AOUWAL_WooCommerce::active` | 33 | public static | low | covered | UtilitiesTest::test_notice_output |
+| `AOUWAL_WooCommerce::recommended` | 42 | public static | low | covered | UtilitiesTest::test_woocommerce |
+| `AOUWAL_WooCommerce::applied` | 61 | public static | low | covered | UtilitiesTest::test_woocommerce |
+| `AOUWAL_WooCommerce::apply` | 83 | public static | low | covered | UtilitiesTest::test_woocommerce |
+| `AOUWAL_WooCommerce::admin_notice` | 111 | public static | low | covered | UtilitiesTest::test_notice_output |
+| `AOUWAL_WooCommerce::handle_preset` | 156 | public static | low | manual | UtilitiesTest covers the capability guard; the success path redirects and exits |
 
 ### includes/class-writer.php
 
