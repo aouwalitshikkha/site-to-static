@@ -12,7 +12,6 @@ Only `not tested` entries are listed. Covered entries are excluded to avoid dupl
 | 3 | Export engine | P0 | 43 | 8 | 23 | 12 | 0 | 29 |
 | 4 | Export state and recovery | P0 | 53 | 48 | 0 | 5 | 0 | 50 |
 | 5 | Deployment | P0 | 38 | 38 | 0 | 0 | 0 | 37 |
-| 6 | URL and content handling | P1 | 47 | 5 | 33 | 9 | 0 | 13 |
 | 7 | Admin settings | P1 | 63 | 2 | 47 | 14 | 0 | 3 |
 | 9 | Utilities and helpers | P2 | 37 | 0 | 0 | 17 | 20 | 0 |
 | 10 | Release and regression | P0 | 26 | 0 | 26 | 0 | 0 | 0 |
@@ -192,60 +191,6 @@ Focus: Provider success/failure, credentials, publication and rollback.
 | `AOUWAL_Webhooks::record` | includes/class-webhooks.php | 397 | critical | protected static | verify indirect coverage |
 | `AOUWAL_Webhooks::url_allowed` | includes/class-webhooks.php | 598 | critical | protected static | verify indirect coverage |
 | `AOUWAL_Webhooks::url_target` | includes/class-webhooks.php | 609 | critical | protected static | verify indirect coverage |
-
-## Group 6 - URL and content handling (P1)
-
-Focus: Canonicals, redirects, feeds, sitemap split, comments, output files.
-
-| Function | File | Line | Risk | Visibility | Coverage note |
-|---|---|---:|---|---|---|
-| `AOUWAL_Exporter::header_value` | includes/class-exporter.php | 3314 | critical | protected | verify indirect coverage |
-| `AOUWAL_Exporter::sitemap_newest` | includes/class-exporter.php | 4483 | critical | protected | verify indirect coverage |
-| `AOUWAL_Exporter::sitemap_date` | includes/class-exporter.php | 4528 | critical | protected | verify indirect coverage |
-| `AOUWAL_Exporter::llms_url_key` | includes/class-exporter.php | 4752 | critical | protected | verify indirect coverage |
-| `AOUWAL_Exporter::build_redirects` | includes/class-exporter.php | 4775 | critical | protected | verify indirect coverage |
-| `AOUWAL_Redirects::available` | includes/class-redirects.php | 35 | high | public static | explicit test needed |
-| `AOUWAL_Redirects::items` | includes/class-redirects.php | 54 | high | public static | explicit test needed |
-| `AOUWAL_Redirects::skip` | includes/class-redirects.php | 113 | high | protected static | verify indirect coverage |
-| `AOUWAL_Redirects::skipped` | includes/class-redirects.php | 128 | high | public static | explicit test needed |
-| `AOUWAL_Redirects::summary` | includes/class-redirects.php | 139 | high | public static | explicit test needed |
-| `AOUWAL_Redirects::count` | includes/class-redirects.php | 155 | high | public static | explicit test needed |
-| `AOUWAL_Redirects::cloudflare_lines` | includes/class-redirects.php | 164 | high | public static | explicit test needed |
-| `AOUWAL_Redirects::apache_lines` | includes/class-redirects.php | 193 | high | public static | explicit test needed |
-| `AOUWAL_Redirects::nginx_lines` | includes/class-redirects.php | 219 | high | public static | explicit test needed |
-| `AOUWAL_Redirects::custom_rules` | includes/class-redirects.php | 240 | high | public static | explicit test needed |
-| `AOUWAL_Redirects::old_slug_rules` | includes/class-redirects.php | 275 | high | public static | explicit test needed |
-| `AOUWAL_Redirects::groups` | includes/class-redirects.php | 335 | high | public static | explicit test needed |
-| `AOUWAL_Redirects::normalize` | includes/class-redirects.php | 576 | high | protected static | verify indirect coverage |
-| `AOUWAL_Redirects::strip_base` | includes/class-redirects.php | 653 | high | protected static | verify indirect coverage |
-| `AOUWAL_Redirects::site_host` | includes/class-redirects.php | 675 | high | protected static | verify indirect coverage |
-| `AOUWAL_Server_Rules::base_path` | includes/class-server-rules.php | 25 | high | public static | explicit test needed |
-| `AOUWAL_Server_Rules::error_document` | includes/class-server-rules.php | 38 | high | public static | explicit test needed |
-| `AOUWAL_Server_Rules::apache` | includes/class-server-rules.php | 48 | high | public static | explicit test needed |
-| `AOUWAL_Server_Rules::nginx` | includes/class-server-rules.php | 113 | high | public static | explicit test needed |
-| `AOUWAL_URL_Rules::__construct` | includes/class-url-rules.php | 64 | high | public | explicit test needed |
-| `AOUWAL_URL_Rules::effective_text` | includes/class-url-rules.php | 77 | high | public static | explicit test needed |
-| `AOUWAL_URL_Rules::legacy_text` | includes/class-url-rules.php | 89 | high | public static | explicit test needed |
-| `AOUWAL_URL_Rules::sanitize_text` | includes/class-url-rules.php | 133 | high | public static | explicit test needed |
-| `AOUWAL_URL_Rules::parse_line` | includes/class-url-rules.php | 208 | high | protected static | explicit test needed |
-| `AOUWAL_URL_Rules::regex_valid` | includes/class-url-rules.php | 239 | high | protected static | explicit test needed |
-| `AOUWAL_URL_Rules::reset_stats` | includes/class-url-rules.php | 256 | high | public | explicit test needed |
-| `AOUWAL_URL_Rules::matches` | includes/class-url-rules.php | 369 | high | protected static | explicit test needed |
-| `AOUWAL_URL_Rules::normalize_exact` | includes/class-url-rules.php | 419 | high | protected static | explicit test needed |
-| `AOUWAL_URL_Rules::normalize_prefix` | includes/class-url-rules.php | 436 | high | protected static | explicit test needed |
-| `AOUWAL_URL_Rules::glob_to_regex` | includes/class-url-rules.php | 453 | high | protected static | explicit test needed |
-| `AOUWAL_URL_Rules::query_matches` | includes/class-url-rules.php | 469 | high | protected static | explicit test needed |
-| `AOUWAL_URL_Rules::host_matches` | includes/class-url-rules.php | 506 | high | protected static | explicit test needed |
-| `AOUWAL_URL_Rules::summary_text` | includes/class-url-rules.php | 527 | high | public static | explicit test needed |
-| `AOUWAL_Comments::providers` | includes/class-comments.php | 29 | medium | public static | explicit test needed |
-| `AOUWAL_Comments::provider` | includes/class-comments.php | 38 | medium | public static | explicit test needed |
-| `AOUWAL_Comments::configured` | includes/class-comments.php | 49 | medium | public static | explicit test needed |
-| `AOUWAL_Comments::applies` | includes/class-comments.php | 75 | medium | protected static | verify indirect coverage |
-| `AOUWAL_Comments::mark` | includes/class-comments.php | 110 | medium | public static | explicit test needed |
-| `AOUWAL_Comments::render` | includes/class-comments.php | 159 | medium | public static | explicit test needed |
-| `AOUWAL_Comments::markup` | includes/class-comments.php | 173 | medium | protected static | verify indirect coverage |
-| `AOUWAL_Comments::loader` | includes/class-comments.php | 248 | medium | protected static | verify indirect coverage |
-| `AOUWAL_Comments::mapping` | includes/class-comments.php | 268 | medium | protected static | verify indirect coverage |
 
 ## Group 7 - Admin settings (P1)
 

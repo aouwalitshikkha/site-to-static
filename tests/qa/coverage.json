@@ -1690,6 +1690,194 @@
 	"includes/class-deploy.php:AOUWAL_Deploy::touch_lock": {
 		"status": "covered (indirect)",
 		"tests": "DeployFlowTest"
+	},
+	"includes/class-exporter.php:AOUWAL_Exporter::header_value": {
+		"status": "covered (indirect)",
+		"tests": "FinalizeTest / ExportE2ETest _headers output"
+	},
+	"includes/class-exporter.php:AOUWAL_Exporter::sitemap_newest": {
+		"status": "covered (indirect)",
+		"tests": "SitemapTest"
+	},
+	"includes/class-exporter.php:AOUWAL_Exporter::sitemap_date": {
+		"status": "covered (indirect)",
+		"tests": "SitemapTest"
+	},
+	"includes/class-exporter.php:AOUWAL_Exporter::llms_url_key": {
+		"status": "covered (indirect)",
+		"tests": "FinalizeTest::llms.txt output"
+	},
+	"includes/class-exporter.php:AOUWAL_Exporter::build_redirects": {
+		"status": "covered (indirect)",
+		"tests": "FinalizeTest redirect file output"
+	},
+	"includes/class-redirects.php:AOUWAL_Redirects::available": {
+		"status": "covered",
+		"tests": "ContentConfigTest::test_redirect_import_empty"
+	},
+	"includes/class-redirects.php:AOUWAL_Redirects::items": {
+		"status": "covered",
+		"tests": "ContentConfigTest::test_redirect_import_empty"
+	},
+	"includes/class-redirects.php:AOUWAL_Redirects::skip": {
+		"status": "covered (indirect)",
+		"tests": "RedirectsTest::test_generated_output"
+	},
+	"includes/class-redirects.php:AOUWAL_Redirects::skipped": {
+		"status": "covered",
+		"tests": "ContentConfigTest::test_redirect_import_empty"
+	},
+	"includes/class-redirects.php:AOUWAL_Redirects::summary": {
+		"status": "covered",
+		"tests": "ContentConfigTest::test_redirect_import_empty"
+	},
+	"includes/class-redirects.php:AOUWAL_Redirects::count": {
+		"status": "covered",
+		"tests": "ContentConfigTest::test_redirect_import_empty"
+	},
+	"includes/class-redirects.php:AOUWAL_Redirects::cloudflare_lines": {
+		"status": "covered",
+		"tests": "ContentConfigTest::test_redirect_import_empty"
+	},
+	"includes/class-redirects.php:AOUWAL_Redirects::apache_lines": {
+		"status": "covered",
+		"tests": "ContentConfigTest::test_redirect_import_empty"
+	},
+	"includes/class-redirects.php:AOUWAL_Redirects::nginx_lines": {
+		"status": "covered",
+		"tests": "ContentConfigTest::test_redirect_import_empty"
+	},
+	"includes/class-redirects.php:AOUWAL_Redirects::custom_rules": {
+		"status": "covered",
+		"tests": "ContentConfigTest::test_custom_groups"
+	},
+	"includes/class-redirects.php:AOUWAL_Redirects::old_slug_rules": {
+		"status": "covered (indirect)",
+		"tests": "ContentConfigTest::test_custom_groups (disabled early return)"
+	},
+	"includes/class-redirects.php:AOUWAL_Redirects::groups": {
+		"status": "covered",
+		"tests": "ContentConfigTest::test_custom_groups"
+	},
+	"includes/class-redirects.php:AOUWAL_Redirects::normalize": {
+		"status": "covered (indirect)",
+		"tests": "RedirectsTest::test_normalize_manual"
+	},
+	"includes/class-redirects.php:AOUWAL_Redirects::strip_base": {
+		"status": "covered (indirect)",
+		"tests": "RedirectsTest::test_normalize_manual"
+	},
+	"includes/class-redirects.php:AOUWAL_Redirects::site_host": {
+		"status": "covered (indirect)",
+		"tests": "RedirectsTest::test_normalize_manual"
+	},
+	"includes/class-server-rules.php:AOUWAL_Server_Rules::base_path": {
+		"status": "covered",
+		"tests": "ContentConfigTest::test_server_rules"
+	},
+	"includes/class-server-rules.php:AOUWAL_Server_Rules::error_document": {
+		"status": "covered",
+		"tests": "ContentConfigTest::test_server_rules"
+	},
+	"includes/class-server-rules.php:AOUWAL_Server_Rules::apache": {
+		"status": "covered",
+		"tests": "ContentConfigTest::test_server_rules"
+	},
+	"includes/class-server-rules.php:AOUWAL_Server_Rules::nginx": {
+		"status": "covered",
+		"tests": "ContentConfigTest::test_server_rules"
+	},
+	"includes/class-url-rules.php:AOUWAL_URL_Rules::__construct": {
+		"status": "covered",
+		"tests": "ContentConfigTest::test_rules_stats"
+	},
+	"includes/class-url-rules.php:AOUWAL_URL_Rules::effective_text": {
+		"status": "covered",
+		"tests": "ContentConfigTest::test_legacy_and_effective_text"
+	},
+	"includes/class-url-rules.php:AOUWAL_URL_Rules::legacy_text": {
+		"status": "covered",
+		"tests": "ContentConfigTest::test_legacy_and_effective_text"
+	},
+	"includes/class-url-rules.php:AOUWAL_URL_Rules::sanitize_text": {
+		"status": "covered",
+		"tests": "ContentConfigTest::test_sanitize_text"
+	},
+	"includes/class-url-rules.php:AOUWAL_URL_Rules::parse_line": {
+		"status": "covered (indirect)",
+		"tests": "UrlRulesTest::test_parse_skips_invalid_lines"
+	},
+	"includes/class-url-rules.php:AOUWAL_URL_Rules::regex_valid": {
+		"status": "covered (indirect)",
+		"tests": "UrlRulesTest::test_invalid_regex_is_ignored"
+	},
+	"includes/class-url-rules.php:AOUWAL_URL_Rules::reset_stats": {
+		"status": "covered",
+		"tests": "ContentConfigTest::test_rules_stats"
+	},
+	"includes/class-url-rules.php:AOUWAL_URL_Rules::matches": {
+		"status": "covered (indirect)",
+		"tests": "UrlRulesTest::test_rule_types"
+	},
+	"includes/class-url-rules.php:AOUWAL_URL_Rules::normalize_exact": {
+		"status": "covered (indirect)",
+		"tests": "UrlRulesTest::test_exact_and_prefix"
+	},
+	"includes/class-url-rules.php:AOUWAL_URL_Rules::normalize_prefix": {
+		"status": "covered (indirect)",
+		"tests": "UrlRulesTest::test_exact_and_prefix"
+	},
+	"includes/class-url-rules.php:AOUWAL_URL_Rules::glob_to_regex": {
+		"status": "covered (indirect)",
+		"tests": "UrlRulesTest::test_rule_types"
+	},
+	"includes/class-url-rules.php:AOUWAL_URL_Rules::query_matches": {
+		"status": "covered (indirect)",
+		"tests": "UrlRulesTest::test_rule_types"
+	},
+	"includes/class-url-rules.php:AOUWAL_URL_Rules::host_matches": {
+		"status": "covered (indirect)",
+		"tests": "UrlRulesTest::test_rule_types"
+	},
+	"includes/class-url-rules.php:AOUWAL_URL_Rules::summary_text": {
+		"status": "covered",
+		"tests": "ContentConfigTest::test_rules_stats"
+	},
+	"includes/class-comments.php:AOUWAL_Comments::providers": {
+		"status": "covered",
+		"tests": "CommentsConfigTest::test_providers"
+	},
+	"includes/class-comments.php:AOUWAL_Comments::provider": {
+		"status": "covered",
+		"tests": "CommentsConfigTest::test_providers"
+	},
+	"includes/class-comments.php:AOUWAL_Comments::configured": {
+		"status": "covered",
+		"tests": "CommentsConfigTest::test_configured"
+	},
+	"includes/class-comments.php:AOUWAL_Comments::applies": {
+		"status": "covered (indirect)",
+		"tests": "CommentsConfigTest::test_skips_non_singular"
+	},
+	"includes/class-comments.php:AOUWAL_Comments::mark": {
+		"status": "covered",
+		"tests": "CommentsConfigTest::test_mark_and_render"
+	},
+	"includes/class-comments.php:AOUWAL_Comments::render": {
+		"status": "covered",
+		"tests": "CommentsConfigTest::test_mark_and_render"
+	},
+	"includes/class-comments.php:AOUWAL_Comments::markup": {
+		"status": "covered (indirect)",
+		"tests": "CommentsConfigTest::test_mark_and_render"
+	},
+	"includes/class-comments.php:AOUWAL_Comments::loader": {
+		"status": "covered (indirect)",
+		"tests": "CommentsConfigTest::test_mark_and_render"
+	},
+	"includes/class-comments.php:AOUWAL_Comments::mapping": {
+		"status": "covered (indirect)",
+		"tests": "CommentsConfigTest::test_mark_and_render (giscus/utterances defaults not asserted)"
 	}
 }
 

@@ -9,10 +9,10 @@ Status values: `covered` (automated test asserts the behavior), `partial` (some 
 | Metric | Count |
 |---|---|
 | Functions and methods | 710 |
-| Covered | 397 |
+| Covered | 444 |
 | Partial | 0 |
 | Manual only | 3 |
-| Not tested | 310 |
+| Not tested | 263 |
 | Critical | 387 |
 | High | 195 |
 | Medium | 103 |
@@ -152,15 +152,15 @@ Status values: `covered` (automated test asserts the behavior), `partial` (some 
 
 | Function | Line | Visibility | Risk | Status | Tests |
 |---|---:|---|---|---|---|
-| `AOUWAL_Comments::providers` | 29 | public static | medium | not tested |  |
-| `AOUWAL_Comments::provider` | 38 | public static | medium | not tested |  |
-| `AOUWAL_Comments::configured` | 49 | public static | medium | not tested |  |
-| `AOUWAL_Comments::applies` | 75 | protected static | medium | not tested |  |
-| `AOUWAL_Comments::mark` | 110 | public static | medium | not tested |  |
-| `AOUWAL_Comments::render` | 159 | public static | medium | not tested |  |
-| `AOUWAL_Comments::markup` | 173 | protected static | medium | not tested |  |
-| `AOUWAL_Comments::loader` | 248 | protected static | medium | not tested |  |
-| `AOUWAL_Comments::mapping` | 268 | protected static | medium | not tested |  |
+| `AOUWAL_Comments::providers` | 29 | public static | medium | covered | CommentsConfigTest::test_providers |
+| `AOUWAL_Comments::provider` | 38 | public static | medium | covered | CommentsConfigTest::test_providers |
+| `AOUWAL_Comments::configured` | 49 | public static | medium | covered | CommentsConfigTest::test_configured |
+| `AOUWAL_Comments::applies` | 75 | protected static | medium | covered (indirect) | CommentsConfigTest::test_skips_non_singular |
+| `AOUWAL_Comments::mark` | 110 | public static | medium | covered | CommentsConfigTest::test_mark_and_render |
+| `AOUWAL_Comments::render` | 159 | public static | medium | covered | CommentsConfigTest::test_mark_and_render |
+| `AOUWAL_Comments::markup` | 173 | protected static | medium | covered (indirect) | CommentsConfigTest::test_mark_and_render |
+| `AOUWAL_Comments::loader` | 248 | protected static | medium | covered (indirect) | CommentsConfigTest::test_mark_and_render |
+| `AOUWAL_Comments::mapping` | 268 | protected static | medium | covered (indirect) | CommentsConfigTest::test_mark_and_render (giscus/utterances defaults not asserted) |
 
 ### includes/class-crawler.php
 
@@ -448,7 +448,7 @@ Status values: `covered` (automated test asserts the behavior), `partial` (some 
 | `AOUWAL_Exporter::last_processed_url` | 3173 | protected | critical | not tested |  |
 | `AOUWAL_Exporter::process_page_item` | 3215 | protected | critical | not tested |  |
 | `AOUWAL_Exporter::save_state` | 3290 | protected | critical | not tested |  |
-| `AOUWAL_Exporter::header_value` | 3314 | protected | critical | not tested |  |
+| `AOUWAL_Exporter::header_value` | 3314 | protected | critical | covered (indirect) | FinalizeTest / ExportE2ETest _headers output |
 | `AOUWAL_Exporter::write_failure` | 3336 | protected | critical | not tested |  |
 | `AOUWAL_Exporter::process_asset_item` | 3351 | protected | critical | not tested |  |
 | `AOUWAL_Exporter::insert_items` | 3408 | protected | critical | not tested |  |
@@ -482,13 +482,13 @@ Status values: `covered` (automated test asserts the behavior), `partial` (some 
 | `AOUWAL_Exporter::sitemap_urlset` | 4427 | protected | critical | covered (indirect) | SitemapTest |
 | `AOUWAL_Exporter::sitemap_lastmod` | 4445 | protected | critical | covered (indirect) | SitemapTest::test_lastmod_is_kept |
 | `AOUWAL_Exporter::delete_sitemap_children` | 4460 | protected | critical | not tested |  |
-| `AOUWAL_Exporter::sitemap_newest` | 4483 | protected | critical | not tested |  |
+| `AOUWAL_Exporter::sitemap_newest` | 4483 | protected | critical | covered (indirect) | SitemapTest |
 | `AOUWAL_Exporter::fingerprint_date` | 4509 | protected | critical | not tested |  |
-| `AOUWAL_Exporter::sitemap_date` | 4528 | protected | critical | not tested |  |
+| `AOUWAL_Exporter::sitemap_date` | 4528 | protected | critical | covered (indirect) | SitemapTest |
 | `AOUWAL_Exporter::build_robots` | 4547 | protected | critical | covered (indirect) | ExportE2ETest |
 | `AOUWAL_Exporter::build_llms` | 4573 | protected | critical | covered (indirect) | ExportE2ETest |
-| `AOUWAL_Exporter::llms_url_key` | 4752 | protected | critical | not tested |  |
-| `AOUWAL_Exporter::build_redirects` | 4775 | protected | critical | not tested |  |
+| `AOUWAL_Exporter::llms_url_key` | 4752 | protected | critical | covered (indirect) | FinalizeTest::llms.txt output |
+| `AOUWAL_Exporter::build_redirects` | 4775 | protected | critical | covered (indirect) | FinalizeTest redirect file output |
 | `AOUWAL_Exporter::build_headers` | 4813 | protected | critical | covered (indirect) | FinalizeExtrasTest::test_headers_and_htaccess |
 
 ### includes/class-external-assets.php
@@ -620,27 +620,27 @@ Status values: `covered` (automated test asserts the behavior), `partial` (some 
 
 | Function | Line | Visibility | Risk | Status | Tests |
 |---|---:|---|---|---|---|
-| `AOUWAL_Redirects::available` | 35 | public static | high | not tested |  |
-| `AOUWAL_Redirects::items` | 54 | public static | high | not tested |  |
-| `AOUWAL_Redirects::skip` | 113 | protected static | high | not tested |  |
-| `AOUWAL_Redirects::skipped` | 128 | public static | high | not tested |  |
-| `AOUWAL_Redirects::summary` | 139 | public static | high | not tested |  |
-| `AOUWAL_Redirects::count` | 155 | public static | high | not tested |  |
-| `AOUWAL_Redirects::cloudflare_lines` | 164 | public static | high | not tested |  |
-| `AOUWAL_Redirects::apache_lines` | 193 | public static | high | not tested |  |
-| `AOUWAL_Redirects::nginx_lines` | 219 | public static | high | not tested |  |
-| `AOUWAL_Redirects::custom_rules` | 240 | public static | high | not tested |  |
-| `AOUWAL_Redirects::old_slug_rules` | 275 | public static | high | not tested |  |
-| `AOUWAL_Redirects::groups` | 335 | public static | high | not tested |  |
+| `AOUWAL_Redirects::available` | 35 | public static | high | covered | ContentConfigTest::test_redirect_import_empty |
+| `AOUWAL_Redirects::items` | 54 | public static | high | covered | ContentConfigTest::test_redirect_import_empty |
+| `AOUWAL_Redirects::skip` | 113 | protected static | high | covered (indirect) | RedirectsTest::test_generated_output |
+| `AOUWAL_Redirects::skipped` | 128 | public static | high | covered | ContentConfigTest::test_redirect_import_empty |
+| `AOUWAL_Redirects::summary` | 139 | public static | high | covered | ContentConfigTest::test_redirect_import_empty |
+| `AOUWAL_Redirects::count` | 155 | public static | high | covered | ContentConfigTest::test_redirect_import_empty |
+| `AOUWAL_Redirects::cloudflare_lines` | 164 | public static | high | covered | ContentConfigTest::test_redirect_import_empty |
+| `AOUWAL_Redirects::apache_lines` | 193 | public static | high | covered | ContentConfigTest::test_redirect_import_empty |
+| `AOUWAL_Redirects::nginx_lines` | 219 | public static | high | covered | ContentConfigTest::test_redirect_import_empty |
+| `AOUWAL_Redirects::custom_rules` | 240 | public static | high | covered | ContentConfigTest::test_custom_groups |
+| `AOUWAL_Redirects::old_slug_rules` | 275 | public static | high | covered (indirect) | ContentConfigTest::test_custom_groups (disabled early return) |
+| `AOUWAL_Redirects::groups` | 335 | public static | high | covered | ContentConfigTest::test_custom_groups |
 | `AOUWAL_Redirects::cloudflare_extra_lines` | 367 | public static | high | covered | RedirectsTest::test_generated_output |
 | `AOUWAL_Redirects::apache_extra_lines` | 397 | public static | high | covered | RedirectsTest::test_generated_output |
 | `AOUWAL_Redirects::nginx_extra_lines` | 425 | public static | high | covered | RedirectsTest::test_generated_output |
 | `AOUWAL_Redirects::apache_rule` | 449 | protected static | high | covered (indirect) | RedirectsTest::test_apache_rule |
 | `AOUWAL_Redirects::sanitize_text` | 467 | public static | high | covered | RedirectsTest::test_sanitize_text |
 | `AOUWAL_Redirects::normalize_manual` | 526 | protected static | high | covered (indirect) | RedirectsTest::test_normalize_manual |
-| `AOUWAL_Redirects::normalize` | 576 | protected static | high | not tested |  |
-| `AOUWAL_Redirects::strip_base` | 653 | protected static | high | not tested |  |
-| `AOUWAL_Redirects::site_host` | 675 | protected static | high | not tested |  |
+| `AOUWAL_Redirects::normalize` | 576 | protected static | high | covered (indirect) | RedirectsTest::test_normalize_manual |
+| `AOUWAL_Redirects::strip_base` | 653 | protected static | high | covered (indirect) | RedirectsTest::test_normalize_manual |
+| `AOUWAL_Redirects::site_host` | 675 | protected static | high | covered (indirect) | RedirectsTest::test_normalize_manual |
 
 ### includes/class-rest-api.php
 
@@ -708,10 +708,10 @@ Status values: `covered` (automated test asserts the behavior), `partial` (some 
 
 | Function | Line | Visibility | Risk | Status | Tests |
 |---|---:|---|---|---|---|
-| `AOUWAL_Server_Rules::base_path` | 25 | public static | high | not tested |  |
-| `AOUWAL_Server_Rules::error_document` | 38 | public static | high | not tested |  |
-| `AOUWAL_Server_Rules::apache` | 48 | public static | high | not tested |  |
-| `AOUWAL_Server_Rules::nginx` | 113 | public static | high | not tested |  |
+| `AOUWAL_Server_Rules::base_path` | 25 | public static | high | covered | ContentConfigTest::test_server_rules |
+| `AOUWAL_Server_Rules::error_document` | 38 | public static | high | covered | ContentConfigTest::test_server_rules |
+| `AOUWAL_Server_Rules::apache` | 48 | public static | high | covered | ContentConfigTest::test_server_rules |
+| `AOUWAL_Server_Rules::nginx` | 113 | public static | high | covered | ContentConfigTest::test_server_rules |
 
 ### includes/class-settings.php
 
@@ -792,25 +792,25 @@ Status values: `covered` (automated test asserts the behavior), `partial` (some 
 
 | Function | Line | Visibility | Risk | Status | Tests |
 |---|---:|---|---|---|---|
-| `AOUWAL_URL_Rules::__construct` | 64 | public | high | not tested |  |
-| `AOUWAL_URL_Rules::effective_text` | 77 | public static | high | not tested |  |
-| `AOUWAL_URL_Rules::legacy_text` | 89 | public static | high | not tested |  |
-| `AOUWAL_URL_Rules::sanitize_text` | 133 | public static | high | not tested |  |
+| `AOUWAL_URL_Rules::__construct` | 64 | public | high | covered | ContentConfigTest::test_rules_stats |
+| `AOUWAL_URL_Rules::effective_text` | 77 | public static | high | covered | ContentConfigTest::test_legacy_and_effective_text |
+| `AOUWAL_URL_Rules::legacy_text` | 89 | public static | high | covered | ContentConfigTest::test_legacy_and_effective_text |
+| `AOUWAL_URL_Rules::sanitize_text` | 133 | public static | high | covered | ContentConfigTest::test_sanitize_text |
 | `AOUWAL_URL_Rules::parse` | 187 | public static | high | covered | UrlRulesTest::test_parse_skips_invalid_lines |
-| `AOUWAL_URL_Rules::parse_line` | 208 | protected static | high | not tested |  |
-| `AOUWAL_URL_Rules::regex_valid` | 239 | protected static | high | not tested |  |
-| `AOUWAL_URL_Rules::reset_stats` | 256 | public | high | not tested |  |
+| `AOUWAL_URL_Rules::parse_line` | 208 | protected static | high | covered (indirect) | UrlRulesTest::test_parse_skips_invalid_lines |
+| `AOUWAL_URL_Rules::regex_valid` | 239 | protected static | high | covered (indirect) | UrlRulesTest::test_invalid_regex_is_ignored |
+| `AOUWAL_URL_Rules::reset_stats` | 256 | public | high | covered | ContentConfigTest::test_rules_stats |
 | `AOUWAL_URL_Rules::stats` | 270 | public | high | covered | UrlRulesTest::test_counters |
 | `AOUWAL_URL_Rules::is_allowed` | 280 | public | high | covered | UrlRulesTest |
 | `AOUWAL_URL_Rules::evaluate` | 301 | public | high | covered | UrlRulesTest |
 | `AOUWAL_URL_Rules::relative_path` | 334 | public static | high | covered (indirect) | UrlRulesTest |
-| `AOUWAL_URL_Rules::matches` | 369 | protected static | high | not tested |  |
-| `AOUWAL_URL_Rules::normalize_exact` | 419 | protected static | high | not tested |  |
-| `AOUWAL_URL_Rules::normalize_prefix` | 436 | protected static | high | not tested |  |
-| `AOUWAL_URL_Rules::glob_to_regex` | 453 | protected static | high | not tested |  |
-| `AOUWAL_URL_Rules::query_matches` | 469 | protected static | high | not tested |  |
-| `AOUWAL_URL_Rules::host_matches` | 506 | protected static | high | not tested |  |
-| `AOUWAL_URL_Rules::summary_text` | 527 | public static | high | not tested |  |
+| `AOUWAL_URL_Rules::matches` | 369 | protected static | high | covered (indirect) | UrlRulesTest::test_rule_types |
+| `AOUWAL_URL_Rules::normalize_exact` | 419 | protected static | high | covered (indirect) | UrlRulesTest::test_exact_and_prefix |
+| `AOUWAL_URL_Rules::normalize_prefix` | 436 | protected static | high | covered (indirect) | UrlRulesTest::test_exact_and_prefix |
+| `AOUWAL_URL_Rules::glob_to_regex` | 453 | protected static | high | covered (indirect) | UrlRulesTest::test_rule_types |
+| `AOUWAL_URL_Rules::query_matches` | 469 | protected static | high | covered (indirect) | UrlRulesTest::test_rule_types |
+| `AOUWAL_URL_Rules::host_matches` | 506 | protected static | high | covered (indirect) | UrlRulesTest::test_rule_types |
+| `AOUWAL_URL_Rules::summary_text` | 527 | public static | high | covered | ContentConfigTest::test_rules_stats |
 
 ### includes/class-webhooks.php
 
