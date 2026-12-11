@@ -9,8 +9,8 @@ Template and current state for the QA branch. Copy this file into the release no
 | Branch | `feature/qa-harness` |
 | Plugin version | 2.3.0 plus the QA fixes listed below |
 | Report date | 2026-12-10 |
-| Tested commit | `0ab5082` (PR head at the latest green QA run); replace with the release candidate SHA at release prep |
-| Latest QA run | [#48567636294](https://github.com/aouwalitshikkha/site-to-static/actions/runs/48567636294), 16/16 jobs successful. Later documentation-only commits do not change the tested code. |
+| Tested commit | `7c648ab` (PR head at the latest green QA run); replace with the release candidate SHA at release prep |
+| Latest QA run | [#48798226011](https://github.com/aouwalitshikkha/site-to-static/actions/runs/48798226011), 17/17 jobs successful (includes the coverage-reference job that rebuilds the JavaScript AST inventory and verifies execution). Later documentation-only commits do not change the tested code. |
 | Merge status | Not merged; `main` stays at 2.3.0 until approval |
 
 ## Environment matrix
@@ -22,7 +22,7 @@ Template and current state for the QA branch. Copy this file into the release no
 | Plugin Check | Current wp.org checks | 0 errors / 0 warnings |
 | Unit tests | PHP 7.4, 8.0, 8.2, 8.4 | Run in CI |
 | Integration tests | PHP 7.4, 8.2, 8.4; WordPress 6.0 and latest; MySQL 8 | Run in CI (6.0 with 8.2/8.4 excluded, because WordPress 6.0 predates PHP 8.2) |
-| JavaScript | Node 20; ESLint 10.16; Jest 30.5 + jsdom | Run in CI; `npm audit` reports 0 vulnerabilities |
+| JavaScript | Node 20; ESLint 10.16 over `admin/assets`, `assets` and `tests/js`; Jest 30.5 + jsdom | Run in CI; `npm audit` reports 0 vulnerabilities |
 | Browser | Chrome on `localhost/w` | Manual checks recorded below |
 | Deployments | Mocked HTTP for REST, webhooks, GitHub, Cloudflare Pages and Netlify | Provider flows run against mock endpoints, not live accounts |
 | Pull request gate | `.github/workflows/qa.yml` | One `QA gate` status check aggregates lint, PHPCS, Plugin Check, unit, integration and JavaScript; required by the `main QA gate` ruleset since 2026-12-08 |
@@ -46,7 +46,7 @@ Branch protection is repository state and cannot be committed. The rule is activ
 | WordPress integration | 447 | 2504 |
 | JavaScript | 80 | n/a |
 
-The inventory lists 937 entries: 710 PHP functions and methods plus 227 JavaScript functions, arrow functions, anonymous callbacks, event handlers and ready callbacks, parsed from the AST with `@babel/parser`. 915 are covered (510 PHP direct, 182 PHP indirect, 137 JavaScript direct, 86 JavaScript indirect), 22 are manual and 0 are untested. The inventory file is `docs/qa/function-inventory.md`. Every covered entry names a specific PHP test method or a JavaScript `it()` block, and every named JavaScript function and handler must also be executed by the Jest suite: the generator reads the Istanbul `coverage-final.json` and fails when a mapped function is never called. Anonymous callbacks inherit their nearest named parent, which must itself be executed. The generator indexes both test suites, requires each referenced test to contain an assertion, rejects class-only or file-only references, rejects a coverage key that no longer matches the source, rejects duplicate keys (json_decode() silently keeps the last) and refuses invalid JSON. It exits non-zero on any failure; the `qa_docs` job also fails when the committed inventory is out of date.
+The inventory lists 937 entries: 710 PHP functions and methods plus 227 JavaScript functions, arrow functions, anonymous callbacks, event handlers and ready callbacks, parsed from the AST with `@babel/parser`. 915 are covered (510 PHP direct, 182 PHP indirect, 137 JavaScript direct, 86 JavaScript indirect), 22 are manual and 0 are untested. The inventory file is `docs/qa/function-inventory.md`. Every covered entry names a specific PHP test method or a JavaScript `it()` block, and every named JavaScript function and handler must also be executed by the Jest suite: the generator reads the Istanbul `coverage-final.json` and fails when a mapped function is never called. Anonymous callbacks inherit their nearest named parent, which must itself be executed. A resolved reference proves the test exists, asserts something and executes the function; it does not prove that the assertion targets that function's specific behaviour, so the critical functions are reviewed by hand during release review. The generator indexes both test suites, requires each referenced test to contain an assertion, rejects class-only or file-only references, rejects a coverage key that no longer matches the source, rejects duplicate keys (json_decode() silently keeps the last) and refuses invalid JSON. It exits non-zero on any failure; the `qa_docs` job also fails when the committed inventory is out of date.
 
 ## Covered workflows
 
@@ -88,6 +88,17 @@ The inventory lists 937 entries: 710 PHP functions and methods plus 227 JavaScri
 | A test aliased a global WooCommerce class, leaking `active() === true` into later tests, and the option cache survived a rolled-back row | The alias test runs in a separate process and `set_up()` clears the option and `alloptions` caches |
 
 Each needs a 2.4.0 changelog and upgrade-notice entry at release prep.
+
+## Release package validation
+
+The release candidate tree is verified before any SVN commit:
+
+- `git -c core.autocrlf=false archive --format=zip HEAD` produces the candidate. The archive contains 64 entries, no dotfiles and no development files: `.github/`, `phpcs.xml.dist`, `AGENTS.md`, `agent.md` and `changelog.md` are `export-ignore`d; `README.md` mirrors `readme.txt` and is shipped.
+- Version consistency: header `Version: 2.3.0`, `AOUWAL_VERSION` `2.3.0` and `readme.txt` `Stable tag: 2.3.0`.
+- Plugin Check on the exact extracted tree: 0 errors, 0 warnings.
+- PHPCS (WordPress + WordPress-Extra) on the exact extracted tree: 0 errors, 0 warnings, 45 files.
+- Export smoke test: the extracted tree is installed in `C:\xampp\htdocs\w\wp-content\plugins\aouwal-static-site-export` and `wp aouwal-static-export run --batch=1` runs the real command. Result: success, exit 0, no warnings; the ZIP has 399 entries and 144 HTML pages (2.0 MB). Home, about, 404, CSS and JS served from the copied output all return 200; `noindex` appears only in `404.html`.
+- Publishing to WordPress.org SVN (`svn commit trunk`, then a server-side tag) remains a manual step with the credentials in `D:\wp-to-html\secrets` (outside the repository).
 
 ## Gaps and known limitations
 

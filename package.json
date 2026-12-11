@@ -4,7 +4,7 @@
 	"private": true,
 	"description": "JavaScript lint and tests for the admin export script. Not shipped in the plugin ZIP.",
 	"scripts": {
-		"lint:js": "eslint admin/assets tests/js",
+		"lint:js": "eslint admin/assets assets tests/js",
 		"test:js": "jest"
 	},
 	"devDependencies": {

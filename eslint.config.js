@@ -4,7 +4,7 @@ const globals = require( 'globals' );
 module.exports = [
 	js.configs.recommended,
 	{
-		files: [ 'admin/assets/**/*.js', 'tests/js/**/*.js' ],
+		files: [ 'admin/assets/**/*.js', 'assets/**/*.js', 'tests/js/**/*.js' ],
 		languageOptions: {
 			ecmaVersion: 2020,
 			sourceType: 'script',

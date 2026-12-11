@@ -1,4 +1,3 @@
-/* global AOUWAL_SEARCH */
 /**
  * Offline static search.
  *

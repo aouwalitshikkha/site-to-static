@@ -254,7 +254,7 @@ jobs:
 
       - name: Run ESLint
         if: matrix.check == 'ESLint'
-        run: npx eslint admin/assets tests/js --max-warnings=0
+        run: npx eslint admin/assets assets tests/js --max-warnings=0
 
       - name: Run Jest
         if: matrix.check == 'Jest'

@@ -1159,17 +1159,17 @@ Parsed from `admin/assets` and `assets` with `@babel/parser`: every named functi
 
 | Handler | Line | Kind | Risk | Status | Tests |
 |---|---:|---|---|---|---|
-| `iife` | 8 | function | medium | covered | search.test.js::builds the search controls and loads the index on focus |
-| `load` | 25 | function | medium | covered | search.test.js::builds the search controls and loads the index on focus |
-| `callback:load#1` | 30 | anonymous callback | medium | covered (indirect) | search.test.js::builds the search controls and loads the index on focus |
-| `callback:load#2` | 36 | anonymous callback | medium | covered (indirect) | search.test.js::builds the search controls and loads the index on focus |
-| `callback:load#3` | 40 | anonymous callback | medium | covered (indirect) | search.test.js::builds the search controls and loads the index on focus |
-| `score` | 47 | function | medium | covered | search.test.js::ranks title matches above body matches |
-| `linkFor` | 68 | function | medium | covered | search.test.js::renders matches with links and excerpts |
-| `render` | 73 | function | medium | covered | search.test.js::renders matches with links and excerpts |
-| `callback:render#1` | 98 | anonymous callback | medium | covered (indirect) | search.test.js::renders matches with links and excerpts |
-| `callback:render#2` | 111 | anonymous callback | medium | covered (indirect) | search.test.js::renders matches with links and excerpts |
-| `callback:iife#1` | 128 | anonymous callback | medium | covered (indirect) | search.test.js::builds the search controls and loads the index on focus |
-| `run` | 149 | function | medium | covered | search.test.js::renders matches with links and excerpts |
-| `callback:run#1` | 156 | anonymous callback | medium | covered (indirect) | search.test.js::renders matches with links and excerpts |
-| `listen:input:input` | 161 | function | medium | covered | search.test.js::renders matches with links and excerpts |
+| `iife` | 7 | function | medium | covered | search.test.js::builds the search controls and loads the index on focus |
+| `load` | 24 | function | medium | covered | search.test.js::builds the search controls and loads the index on focus |
+| `callback:load#1` | 29 | anonymous callback | medium | covered (indirect) | search.test.js::builds the search controls and loads the index on focus |
+| `callback:load#2` | 35 | anonymous callback | medium | covered (indirect) | search.test.js::builds the search controls and loads the index on focus |
+| `callback:load#3` | 39 | anonymous callback | medium | covered (indirect) | search.test.js::builds the search controls and loads the index on focus |
+| `score` | 46 | function | medium | covered | search.test.js::ranks title matches above body matches |
+| `linkFor` | 67 | function | medium | covered | search.test.js::renders matches with links and excerpts |
+| `render` | 72 | function | medium | covered | search.test.js::renders matches with links and excerpts |
+| `callback:render#1` | 97 | anonymous callback | medium | covered (indirect) | search.test.js::renders matches with links and excerpts |
+| `callback:render#2` | 110 | anonymous callback | medium | covered (indirect) | search.test.js::renders matches with links and excerpts |
+| `callback:iife#1` | 127 | anonymous callback | medium | covered (indirect) | search.test.js::builds the search controls and loads the index on focus |
+| `run` | 148 | function | medium | covered | search.test.js::renders matches with links and excerpts |
+| `callback:run#1` | 155 | anonymous callback | medium | covered (indirect) | search.test.js::renders matches with links and excerpts |
+| `listen:input:input` | 160 | function | medium | covered | search.test.js::renders matches with links and excerpts |
