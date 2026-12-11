@@ -429,85 +429,85 @@ Every reference is resolved at generation time. PHP: the test class must exist, 
 | `AOUWAL_Exporter::errored_assets` | 833 | protected | critical | covered (indirect) | ExportE2ETest::test_full_then_changed_only |
 | `AOUWAL_Exporter::process_batch` | 855 | public | critical | covered | ExportE2ETest::test_full_then_changed_only |
 | `AOUWAL_Exporter::finalize` | 1016 | public | critical | covered | FinalizeTest::test_finalize_reaches_done |
-| `AOUWAL_Exporter::finalize_state` | 1179 | protected | critical | covered | ExporterHelpersTest::test_finalize_state |
-| `AOUWAL_Exporter::finalize_step` | 1202 | protected | critical | covered | FinalizeResumeTest::test_finalize_resumes_across_requests |
-| `AOUWAL_Exporter::next_finalize_stage` | 1248 | protected | critical | covered | ExporterHelpersTest::test_next_finalize_stage |
-| `AOUWAL_Exporter::finalize_extras_stage` | 1264 | protected | critical | covered | FinalizeExtrasTest::test_headers_and_htaccess |
-| `AOUWAL_Exporter::build_search_index` | 1408 | protected | critical | covered | FinalizeExtrasTest::test_builtin_search_index |
-| `AOUWAL_Exporter::search_page_data` | 1548 | protected | critical | covered (indirect) | FinalizeExtrasTest::test_builtin_search_index |
-| `AOUWAL_Exporter::finalize_zip` | 1622 | protected | critical | covered (indirect) | FinalizeTest::test_finalize_reaches_done |
-| `AOUWAL_Exporter::apply_image_rewrites` | 1734 | protected | critical | covered (indirect) | FinalizeTest::test_finalize_reaches_done |
-| `AOUWAL_Exporter::restore_failed_external_assets` | 1805 | protected | critical | covered (indirect) | FinalizeTest::test_finalize_reaches_done |
-| `AOUWAL_Exporter::finalize_post` | 1882 | protected | critical | covered (indirect) | ExportE2ETest::test_full_then_changed_only |
-| `AOUWAL_Exporter::merge_writer_stats` | 2071 | protected | critical | covered (indirect) | ExporterReportingTest::test_counts |
-| `AOUWAL_Exporter::merge_image_stats` | 2102 | protected | critical | covered (indirect) | ExporterReportingTest::test_counts |
-| `AOUWAL_Exporter::counts` | 2149 | public | critical | covered | ExporterReportingTest::test_counts |
-| `AOUWAL_Exporter::empty_counts` | 2174 | protected | critical | covered (indirect) | JobControlsTest::test_pause_and_resume |
-| `AOUWAL_Exporter::cancel` | 2205 | public | critical | covered | JobControlsTest::test_cancel_cleans_up |
-| `AOUWAL_Exporter::promote` | 2270 | public | critical | covered | ExporterLifecycleTest::test_promote_staging_build |
-| `AOUWAL_Exporter::copy_queue_rows` | 2389 | protected | critical | covered (indirect) | ExporterLifecycleTest::test_promote_staging_build |
-| `AOUWAL_Exporter::staging_noindex_html` | 2413 | protected | critical | covered | ExporterHelpersTest::test_staging_noindex_html |
-| `AOUWAL_Exporter::rewrite_public_url` | 2436 | protected | critical | covered (indirect) | ExporterLifecycleTest::test_promote_staging_build |
-| `AOUWAL_Exporter::refresh_gzip_sidecars` | 2476 | protected | critical | covered (indirect) | FinalizeTest::test_finalize_reaches_done |
-| `AOUWAL_Exporter::strip_staging_noindex` | 2513 | protected | critical | covered | ExporterHelpersTest::test_strip_staging_noindex |
-| `AOUWAL_Exporter::delete_job` | 2545 | public | critical | covered | JobControlsTest::test_delete_active_job_is_refused |
-| `AOUWAL_Exporter::delete_all_except_active` | 2615 | public | critical | covered | ExporterLifecycleTest::test_delete_all_except_active |
-| `AOUWAL_Exporter::pause` | 2658 | public | critical | covered | JobControlsTest::test_pause_and_resume |
-| `AOUWAL_Exporter::resume` | 2706 | public | critical | covered | JobControlsTest::test_pause_and_resume |
-| `AOUWAL_Exporter::retry_failed` | 2764 | public | critical | covered | ExporterLifecycleTest::test_retry_failed |
-| `AOUWAL_Exporter::health` | 2819 | public | critical | covered | ExporterReportingTest::test_health |
-| `AOUWAL_Exporter::failure_reason` | 2875 | protected | critical | covered (indirect) | ExporterReportingTest::test_health |
-| `AOUWAL_Exporter::status` | 2897 | public | critical | covered | ExporterReportingTest::test_status |
-| `AOUWAL_Exporter::is_stale` | 3015 | protected | critical | covered (indirect) | ExporterReportingTest::test_status |
-| `AOUWAL_Exporter::cleanup_output` | 3049 | protected | critical | covered (indirect) | JobControlsTest::test_cancel_cleans_up |
-| `AOUWAL_Exporter::is_inside_storage` | 3090 | protected | critical | covered (indirect) | JobControlsTest::test_cancel_cleans_up |
-| `AOUWAL_Exporter::cleanup_orphans` | 3115 | protected | critical | covered | ExportStateTest::test_cleanup_orphans |
-| `AOUWAL_Exporter::delete_queue` | 3159 | protected | critical | covered (indirect) | JobControlsTest::test_cancel_cleans_up |
-| `AOUWAL_Exporter::last_processed_url` | 3173 | protected | critical | covered (indirect) | JobControlsTest::test_cancel_cleans_up |
-| `AOUWAL_Exporter::process_page_item` | 3215 | protected | critical | covered (indirect) | ExportE2ETest::test_full_then_changed_only |
-| `AOUWAL_Exporter::save_state` | 3290 | protected | critical | covered (indirect) | ExportStateTest::test_save_get_list_delete |
-| `AOUWAL_Exporter::header_value` | 3314 | protected | critical | covered (indirect) | FinalizeExtrasTest::test_headers_and_htaccess |
-| `AOUWAL_Exporter::write_failure` | 3336 | protected | critical | covered (indirect) | ExporterHelpersTest::test_write_failure |
-| `AOUWAL_Exporter::process_asset_item` | 3351 | protected | critical | covered (indirect) | ExportE2ETest::test_full_then_changed_only |
-| `AOUWAL_Exporter::insert_items` | 3408 | protected | critical | covered (indirect) | ExportE2ETest::test_full_then_changed_only |
-| `AOUWAL_Exporter::flush_insert` | 3450 | protected | critical | covered (indirect) | ExportE2ETest::test_full_then_changed_only |
-| `AOUWAL_Exporter::mark` | 3468 | protected | critical | covered (indirect) | ExportE2ETest::test_full_then_changed_only |
-| `AOUWAL_Exporter::save_job` | 3499 | protected | critical | covered (indirect) | ExporterLifecycleTest::test_retry_failed |
-| `AOUWAL_Exporter::save_job_safe` | 3575 | protected | critical | covered (indirect) | ExporterLifecycleTest::test_retry_refusals |
-| `AOUWAL_Exporter::forget_jobs_cache` | 3608 | protected | critical | covered (indirect) | JobControlsTest::test_pause_and_resume |
-| `AOUWAL_Exporter::stopped_result` | 3619 | protected | critical | covered (indirect) | JobControlsTest::test_pause_and_resume |
-| `AOUWAL_Exporter::record_deploy` | 3652 | public | critical | covered | ExporterReportingTest::test_record_results |
-| `AOUWAL_Exporter::record_verify` | 3688 | public | critical | covered | ExporterReportingTest::test_record_results |
-| `AOUWAL_Exporter::record_audit` | 3706 | public | critical | covered | ExporterReportingTest::test_record_results |
-| `AOUWAL_Exporter::get_job` | 3723 | public | critical | covered (indirect) | JobControlsTest::test_pause_and_resume |
-| `AOUWAL_Exporter::active_job` | 3733 | public static | critical | covered | ExporterLifecycleTest::test_restore_and_clear_active |
-| `AOUWAL_Exporter::restore` | 3768 | public static | critical | covered | ExporterLifecycleTest::test_restore_and_clear_active |
-| `AOUWAL_Exporter::clear_active` | 3799 | public static | critical | covered | ExporterLifecycleTest::test_restore_and_clear_active |
-| `AOUWAL_Exporter::latest_done_job` | 3813 | public static | critical | covered | ExporterPathsTest::test_latest_done_job |
-| `AOUWAL_Exporter::prune_old_jobs` | 3847 | protected | critical | covered (indirect) | ExporterLifecycleTest::test_delete_all_except_active |
-| `AOUWAL_Exporter::is_non_html` | 3936 | protected | critical | covered | ExporterHelpersTest::test_is_non_html |
-| `AOUWAL_Exporter::rewrite_absolute_urls` | 3963 | protected | critical | covered (indirect) | ExportE2ETest::test_full_then_changed_only |
-| `AOUWAL_Exporter::inject_xml_comment` | 3979 | protected | critical | covered | ExporterHelpersTest::test_inject_xml_comment |
-| `AOUWAL_Exporter::build_404` | 4005 | protected | critical | covered (indirect) | ExportE2ETest::test_full_then_changed_only |
-| `AOUWAL_Exporter::fallback_404_html` | 4056 | protected | critical | covered | ExporterHelpersTest::test_fallback_404 |
-| `AOUWAL_Exporter::add_404_noindex` | 4111 | protected | critical | covered | ExporterHelpersTest::test_404_noindex |
-| `AOUWAL_Exporter::add_404_base` | 4134 | protected | critical | covered | ExporterHelpersTest::test_404_base |
-| `AOUWAL_Exporter::page_fingerprint` | 4173 | protected | critical | covered | ExportStateTest::test_page_fingerprint_ignores_markup |
-| `AOUWAL_Exporter::download_recursive` | 4186 | protected | critical | covered (indirect) | AssetProcessorTest::test_css_is_rewritten |
-| `AOUWAL_Exporter::write_sitemap` | 4225 | protected | critical | covered | SitemapTest::test_splits_and_indexes |
-| `AOUWAL_Exporter::sitemap_entry` | 4378 | protected | critical | covered (indirect) | SitemapTest::test_lastmod_is_kept |
-| `AOUWAL_Exporter::sitemap_url_xml` | 4413 | protected | critical | covered (indirect) | SitemapTest::test_splits_and_indexes |
-| `AOUWAL_Exporter::sitemap_urlset` | 4427 | protected | critical | covered (indirect) | SitemapTest::test_splits_and_indexes |
-| `AOUWAL_Exporter::sitemap_lastmod` | 4445 | protected | critical | covered (indirect) | SitemapTest::test_lastmod_is_kept |
-| `AOUWAL_Exporter::delete_sitemap_children` | 4460 | protected | critical | covered | ExporterHelpersTest::test_delete_sitemap_children |
-| `AOUWAL_Exporter::sitemap_newest` | 4483 | protected | critical | covered (indirect) | SitemapTest::test_lastmod_is_kept |
-| `AOUWAL_Exporter::fingerprint_date` | 4509 | protected | critical | covered | ExporterHelpersTest::test_fingerprint_date |
-| `AOUWAL_Exporter::sitemap_date` | 4528 | protected | critical | covered (indirect) | SitemapTest::test_lastmod_is_kept |
-| `AOUWAL_Exporter::build_robots` | 4547 | protected | critical | covered (indirect) | ExportE2ETest::test_full_then_changed_only |
-| `AOUWAL_Exporter::build_llms` | 4573 | protected | critical | covered (indirect) | FinalizeTest::test_finalize_reaches_done |
-| `AOUWAL_Exporter::llms_url_key` | 4752 | protected | critical | covered (indirect) | FinalizeTest::test_finalize_reaches_done |
-| `AOUWAL_Exporter::build_redirects` | 4775 | protected | critical | covered (indirect) | FinalizeExtrasTest::test_redirects |
-| `AOUWAL_Exporter::build_headers` | 4813 | protected | critical | covered (indirect) | FinalizeExtrasTest::test_headers_and_htaccess |
+| `AOUWAL_Exporter::finalize_state` | 1206 | protected | critical | covered | ExporterHelpersTest::test_finalize_state |
+| `AOUWAL_Exporter::finalize_step` | 1229 | protected | critical | covered | FinalizeResumeTest::test_finalize_resumes_across_requests |
+| `AOUWAL_Exporter::next_finalize_stage` | 1275 | protected | critical | covered | ExporterHelpersTest::test_next_finalize_stage |
+| `AOUWAL_Exporter::finalize_extras_stage` | 1291 | protected | critical | covered | FinalizeExtrasTest::test_headers_and_htaccess |
+| `AOUWAL_Exporter::build_search_index` | 1435 | protected | critical | covered | FinalizeExtrasTest::test_builtin_search_index |
+| `AOUWAL_Exporter::search_page_data` | 1575 | protected | critical | covered (indirect) | FinalizeExtrasTest::test_builtin_search_index |
+| `AOUWAL_Exporter::finalize_zip` | 1649 | protected | critical | covered (indirect) | FinalizeTest::test_finalize_reaches_done |
+| `AOUWAL_Exporter::apply_image_rewrites` | 1761 | protected | critical | covered (indirect) | FinalizeTest::test_finalize_reaches_done |
+| `AOUWAL_Exporter::restore_failed_external_assets` | 1832 | protected | critical | covered (indirect) | FinalizeTest::test_finalize_reaches_done |
+| `AOUWAL_Exporter::finalize_post` | 1909 | protected | critical | covered (indirect) | ExportE2ETest::test_full_then_changed_only |
+| `AOUWAL_Exporter::merge_writer_stats` | 2098 | protected | critical | covered (indirect) | ExporterReportingTest::test_counts |
+| `AOUWAL_Exporter::merge_image_stats` | 2129 | protected | critical | covered (indirect) | ExporterReportingTest::test_counts |
+| `AOUWAL_Exporter::counts` | 2176 | public | critical | covered | ExporterReportingTest::test_counts |
+| `AOUWAL_Exporter::empty_counts` | 2201 | protected | critical | covered (indirect) | JobControlsTest::test_pause_and_resume |
+| `AOUWAL_Exporter::cancel` | 2232 | public | critical | covered | JobControlsTest::test_cancel_cleans_up |
+| `AOUWAL_Exporter::promote` | 2297 | public | critical | covered | ExporterLifecycleTest::test_promote_staging_build |
+| `AOUWAL_Exporter::copy_queue_rows` | 2416 | protected | critical | covered (indirect) | ExporterLifecycleTest::test_promote_staging_build |
+| `AOUWAL_Exporter::staging_noindex_html` | 2440 | protected | critical | covered | ExporterHelpersTest::test_staging_noindex_html |
+| `AOUWAL_Exporter::rewrite_public_url` | 2463 | protected | critical | covered (indirect) | ExporterLifecycleTest::test_promote_staging_build |
+| `AOUWAL_Exporter::refresh_gzip_sidecars` | 2503 | protected | critical | covered (indirect) | FinalizeTest::test_finalize_reaches_done |
+| `AOUWAL_Exporter::strip_staging_noindex` | 2540 | protected | critical | covered | ExporterHelpersTest::test_strip_staging_noindex |
+| `AOUWAL_Exporter::delete_job` | 2572 | public | critical | covered | JobControlsTest::test_delete_active_job_is_refused |
+| `AOUWAL_Exporter::delete_all_except_active` | 2642 | public | critical | covered | ExporterLifecycleTest::test_delete_all_except_active |
+| `AOUWAL_Exporter::pause` | 2685 | public | critical | covered | JobControlsTest::test_pause_and_resume |
+| `AOUWAL_Exporter::resume` | 2733 | public | critical | covered | JobControlsTest::test_pause_and_resume |
+| `AOUWAL_Exporter::retry_failed` | 2791 | public | critical | covered | ExporterLifecycleTest::test_retry_failed |
+| `AOUWAL_Exporter::health` | 2846 | public | critical | covered | ExporterReportingTest::test_health |
+| `AOUWAL_Exporter::failure_reason` | 2902 | protected | critical | covered (indirect) | ExporterReportingTest::test_health |
+| `AOUWAL_Exporter::status` | 2924 | public | critical | covered | ExporterReportingTest::test_status |
+| `AOUWAL_Exporter::is_stale` | 3042 | protected | critical | covered (indirect) | ExporterReportingTest::test_status |
+| `AOUWAL_Exporter::cleanup_output` | 3076 | protected | critical | covered (indirect) | JobControlsTest::test_cancel_cleans_up |
+| `AOUWAL_Exporter::is_inside_storage` | 3117 | protected | critical | covered (indirect) | JobControlsTest::test_cancel_cleans_up |
+| `AOUWAL_Exporter::cleanup_orphans` | 3142 | protected | critical | covered | ExportStateTest::test_cleanup_orphans |
+| `AOUWAL_Exporter::delete_queue` | 3186 | protected | critical | covered (indirect) | JobControlsTest::test_cancel_cleans_up |
+| `AOUWAL_Exporter::last_processed_url` | 3200 | protected | critical | covered (indirect) | JobControlsTest::test_cancel_cleans_up |
+| `AOUWAL_Exporter::process_page_item` | 3242 | protected | critical | covered (indirect) | ExportE2ETest::test_full_then_changed_only |
+| `AOUWAL_Exporter::save_state` | 3317 | protected | critical | covered (indirect) | ExportStateTest::test_save_get_list_delete |
+| `AOUWAL_Exporter::header_value` | 3341 | protected | critical | covered (indirect) | FinalizeExtrasTest::test_headers_and_htaccess |
+| `AOUWAL_Exporter::write_failure` | 3363 | protected | critical | covered (indirect) | ExporterHelpersTest::test_write_failure |
+| `AOUWAL_Exporter::process_asset_item` | 3378 | protected | critical | covered (indirect) | ExportE2ETest::test_full_then_changed_only |
+| `AOUWAL_Exporter::insert_items` | 3435 | protected | critical | covered (indirect) | ExportE2ETest::test_full_then_changed_only |
+| `AOUWAL_Exporter::flush_insert` | 3477 | protected | critical | covered (indirect) | ExportE2ETest::test_full_then_changed_only |
+| `AOUWAL_Exporter::mark` | 3495 | protected | critical | covered (indirect) | ExportE2ETest::test_full_then_changed_only |
+| `AOUWAL_Exporter::save_job` | 3526 | protected | critical | covered (indirect) | ExporterLifecycleTest::test_retry_failed |
+| `AOUWAL_Exporter::save_job_safe` | 3602 | protected | critical | covered (indirect) | ExporterLifecycleTest::test_retry_refusals |
+| `AOUWAL_Exporter::forget_jobs_cache` | 3642 | protected | critical | covered (indirect) | JobControlsTest::test_pause_and_resume |
+| `AOUWAL_Exporter::stopped_result` | 3653 | protected | critical | covered (indirect) | JobControlsTest::test_pause_and_resume |
+| `AOUWAL_Exporter::record_deploy` | 3686 | public | critical | covered | ExporterReportingTest::test_record_results |
+| `AOUWAL_Exporter::record_verify` | 3722 | public | critical | covered | ExporterReportingTest::test_record_results |
+| `AOUWAL_Exporter::record_audit` | 3740 | public | critical | covered | ExporterReportingTest::test_record_results |
+| `AOUWAL_Exporter::get_job` | 3757 | public | critical | covered (indirect) | JobControlsTest::test_pause_and_resume |
+| `AOUWAL_Exporter::active_job` | 3767 | public static | critical | covered | ExporterLifecycleTest::test_restore_and_clear_active |
+| `AOUWAL_Exporter::restore` | 3802 | public static | critical | covered | ExporterLifecycleTest::test_restore_and_clear_active |
+| `AOUWAL_Exporter::clear_active` | 3833 | public static | critical | covered | ExporterLifecycleTest::test_restore_and_clear_active |
+| `AOUWAL_Exporter::latest_done_job` | 3847 | public static | critical | covered | ExporterPathsTest::test_latest_done_job |
+| `AOUWAL_Exporter::prune_old_jobs` | 3881 | protected | critical | covered (indirect) | ExporterLifecycleTest::test_delete_all_except_active |
+| `AOUWAL_Exporter::is_non_html` | 3970 | protected | critical | covered | ExporterHelpersTest::test_is_non_html |
+| `AOUWAL_Exporter::rewrite_absolute_urls` | 3997 | protected | critical | covered (indirect) | ExportE2ETest::test_full_then_changed_only |
+| `AOUWAL_Exporter::inject_xml_comment` | 4013 | protected | critical | covered | ExporterHelpersTest::test_inject_xml_comment |
+| `AOUWAL_Exporter::build_404` | 4039 | protected | critical | covered (indirect) | ExportE2ETest::test_full_then_changed_only |
+| `AOUWAL_Exporter::fallback_404_html` | 4090 | protected | critical | covered | ExporterHelpersTest::test_fallback_404 |
+| `AOUWAL_Exporter::add_404_noindex` | 4145 | protected | critical | covered | ExporterHelpersTest::test_404_noindex |
+| `AOUWAL_Exporter::add_404_base` | 4168 | protected | critical | covered | ExporterHelpersTest::test_404_base |
+| `AOUWAL_Exporter::page_fingerprint` | 4207 | protected | critical | covered | ExportStateTest::test_page_fingerprint_ignores_markup |
+| `AOUWAL_Exporter::download_recursive` | 4220 | protected | critical | covered (indirect) | AssetProcessorTest::test_css_is_rewritten |
+| `AOUWAL_Exporter::write_sitemap` | 4259 | protected | critical | covered | SitemapTest::test_splits_and_indexes |
+| `AOUWAL_Exporter::sitemap_entry` | 4412 | protected | critical | covered (indirect) | SitemapTest::test_lastmod_is_kept |
+| `AOUWAL_Exporter::sitemap_url_xml` | 4447 | protected | critical | covered (indirect) | SitemapTest::test_splits_and_indexes |
+| `AOUWAL_Exporter::sitemap_urlset` | 4461 | protected | critical | covered (indirect) | SitemapTest::test_splits_and_indexes |
+| `AOUWAL_Exporter::sitemap_lastmod` | 4479 | protected | critical | covered (indirect) | SitemapTest::test_lastmod_is_kept |
+| `AOUWAL_Exporter::delete_sitemap_children` | 4494 | protected | critical | covered | ExporterHelpersTest::test_delete_sitemap_children |
+| `AOUWAL_Exporter::sitemap_newest` | 4517 | protected | critical | covered (indirect) | SitemapTest::test_lastmod_is_kept |
+| `AOUWAL_Exporter::fingerprint_date` | 4543 | protected | critical | covered | ExporterHelpersTest::test_fingerprint_date |
+| `AOUWAL_Exporter::sitemap_date` | 4562 | protected | critical | covered (indirect) | SitemapTest::test_lastmod_is_kept |
+| `AOUWAL_Exporter::build_robots` | 4581 | protected | critical | covered (indirect) | ExportE2ETest::test_full_then_changed_only |
+| `AOUWAL_Exporter::build_llms` | 4607 | protected | critical | covered (indirect) | FinalizeTest::test_finalize_reaches_done |
+| `AOUWAL_Exporter::llms_url_key` | 4786 | protected | critical | covered (indirect) | FinalizeTest::test_finalize_reaches_done |
+| `AOUWAL_Exporter::build_redirects` | 4809 | protected | critical | covered (indirect) | FinalizeExtrasTest::test_redirects |
+| `AOUWAL_Exporter::build_headers` | 4847 | protected | critical | covered (indirect) | FinalizeExtrasTest::test_headers_and_htaccess |
 
 ### includes/class-external-assets.php
 
