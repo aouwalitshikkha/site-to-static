@@ -990,16 +990,28 @@ class AOUWAL_Export_Inspector {
 			$path = ( '.' === $dir ? '' : $dir . '/' ) . $path;
 		}
 
-		// Normalise "." and ".." before matching, so "./" and "about/../"
-		// resolve to a real exported file instead of a false broken link.
-		$path = '/' . ltrim( $path, '/' );
-		$path = (string) preg_replace( '~/\./~', '/', $path );
-		while ( preg_match( '~/[^/]+/\.\.(?=/|$)~', $path ) ) {
-			$path = (string) preg_replace( '~/[^/]+/\.\.(?=/|$)~', '', $path );
+		// Resolve "." and ".." one segment at a time. A single preg_replace
+		// pass matches "/10/.." and then "../.." in the same string, so
+		// "blog/page/10/../../../sample-page/" lost one level too many and
+		// paginated archive links were reported as broken.
+		$trailing = '/' === substr( $path, -1 );
+		$stack    = array();
+		foreach ( explode( '/', $path ) as $segment ) {
+			if ( '' === $segment || '.' === $segment ) {
+				continue;
+			}
+			if ( '..' === $segment ) {
+				array_pop( $stack );
+				continue;
+			}
+			$stack[] = $segment;
 		}
-		$path = (string) preg_replace( '~/\.\.(/|$)~', '/', $path );
-		$path = ltrim( $path, '/' );
 
-		return '' === $path ? 'index.html' : $path;
+		$path = implode( '/', $stack );
+		if ( '' === $path ) {
+			return 'index.html';
+		}
+
+		return $trailing ? $path . '/' : $path;
 	}
 }

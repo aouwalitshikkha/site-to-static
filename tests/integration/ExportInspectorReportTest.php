@@ -86,6 +86,47 @@ class ExportInspectorReportTest extends IntegrationTestCase {
 	}
 
 	/**
+	 * Paginated archive links resolve against the real directory depth.
+	 *
+	 * A single regex pass over "blog/page/10/../../../sample-page/" used to
+	 * consume two parent segments, so every paginated archive reported
+	 * broken links that were not broken.
+	 *
+	 * @return void
+	 */
+	public function test_health_resolves_parent_segments_once() {
+		$dir = $this->job['output_dir'];
+		wp_mkdir_p( $dir . '/blog/page/10' );
+		wp_mkdir_p( $dir . '/sample-page' );
+		file_put_contents( $dir . '/sample-page/index.html', '<html><body>sample</body></html>' );
+		file_put_contents( $dir . '/blog/index.html', '<html><body>blog</body></html>' );
+		file_put_contents(
+			$dir . '/blog/page/10/index.html',
+			'<html><body>'
+			. '<a href="../../../sample-page/">ok</a>'
+			. '<a href="../../../about.html">ok</a>'
+			. '<a href="../../">ok</a>'
+			. '<a href="../../../missing/">broken</a>'
+			. '<a href="./">ok</a>'
+			. '</body></html>'
+		);
+
+		$health = AOUWAL_Export_Inspector::health( $this->job['id'] );
+		$rows   = array_values(
+			array_filter(
+				(array) $health['issues'],
+				static function ( $issue ) {
+					return 'blog/page/10/index.html' === $issue['path'];
+				}
+			)
+		);
+
+		$this->assertCount( 1, $rows );
+		$this->assertSame( 'broken_link', $rows[0]['type'] );
+		$this->assertStringContainsString( 'missing/', $rows[0]['message'] );
+	}
+
+	/**
 	 * Integrity and health return readable arrays for a finished job.
 	 *
 	 * @return void

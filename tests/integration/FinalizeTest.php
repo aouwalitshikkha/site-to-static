@@ -78,4 +78,44 @@ class FinalizeTest extends IntegrationTestCase {
 		$this->assertTrue( ! empty( $res['cancelled'] ) );
 		$this->assertFileDoesNotExist( $job['zip_path'] );
 	}
+
+	/**
+	 * A job whose post stage completed but whose phase stayed finalize is
+	 * repaired instead of being polled forever.
+	 *
+	 * A second finalize request reads the row before the post stage writes
+	 * PHASE_DONE, then saves its own phase back. post_done stays true, so the
+	 * next request used to break out of the loop without marking the job done.
+	 *
+	 * @return void
+	 */
+	public function test_finalize_repairs_completed_post_stage() {
+		$id  = str_repeat( '7', 20 );
+		$job = $this->make_job(
+			$id,
+			AOUWAL_Exporter::PHASE_FINALIZE,
+			array(
+				'finalize' => array(
+					'stage'     => 'post',
+					'started'   => true,
+					'post_done' => true,
+					'zip_ready' => true,
+					'notices'   => array(),
+					'failed'    => array(),
+				),
+			)
+		);
+		$this->add_item( $id, home_url( '/' ), 'done' );
+		update_option( 'aouwal_export_lock', array( 'job_id' => $id, 'time' => time(), 'pid' => 0 ) );
+
+		$ex  = new AOUWAL_Exporter();
+		$res = $ex->finalize( $id );
+
+		$this->assertIsArray( $res );
+		$this->assertTrue( ! empty( $res['done'] ), wp_json_encode( $res ) );
+
+		$final = $ex->get_job( $id );
+		$this->assertSame( AOUWAL_Exporter::PHASE_DONE, $final['phase'] );
+		$this->assertArrayHasKey( 'zip', $res );
+	}
 }

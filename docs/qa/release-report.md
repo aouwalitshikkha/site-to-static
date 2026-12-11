@@ -97,6 +97,37 @@ Each needs a 2.4.0 changelog and upgrade-notice entry at release prep.
 - PHP 8.6: PHPCompatibility with `testVersion 7.4-8.6` reports 0 errors and 0 warnings, and the lint matrix adds PHP 8.6. Runtime integration on PHP 8.6 is not part of the CI matrix yet.
 - Field-guide areas reviewed: client-side media processing affects the Media Library upload path, not the export's asset optimizer; the plugin registers no block editor components, abilities or Interactivity API directives; its REST routes are plugin-owned and do not extend core revision, comment or CORS behaviour; the admin menu keeps a Dashicons icon, so core's inline SVG change does not affect it.
 
+## Browser validation (11 December 2026)
+
+Run in Chrome against the local test site (`C:\xampp\htdocs\w`, WordPress 7.2, PHP 8.0.30, WooCommerce and Elementor active) with the release tree installed as `aouwal-static-site-export`. Every result below was observed in the browser, not inferred.
+
+| Check | Result |
+|---|---|
+| Start a full export | `Start static export` → confirm dialog → progress panel, `Discovering URLs…`, then `Processing`, Start disabled, Pause and Cancel shown |
+| Monitor progress | Phase, processed, total and errors update per batch; total grows from 147 to 188 while assets are queued |
+| Pause | `Pause export` → `Export paused.`, Resume and Cancel shown, Start stays disabled |
+| Reload during export | After a reload the paused job is restored as paused (Resume and Cancel), never auto-resumed; the restore needs the status AJAX round trip, so it appears a moment after load |
+| Resume | `Resume export` continues from 10 to 200 processed and finishes with `Export complete.` |
+| Cancel | `Cancel export` → `Export cancelled.`, `Export cancelled after http://localhost/w/post-4923/ (15 of 164 items processed).`, Start re-enabled, no output directory and no ZIP left for that job |
+| Retry | `Retry failed (N)` appears for a job with failures (`Crawl health: 200 exported, 0 skipped, 1 failed`), re-runs only the failed row and rebuilds the ZIP in place; the one deliberately broken URL keeps failing because it is a 404 |
+| Verify | `Integrity check passed. 143 pages, 206 files` in the inspect panel |
+| Audit | `Audit found issues. 144 pages, 206 files` with the issue table; 293 rows, all genuine for this fixture site (291 × an empty author name emitting `href="../author/"`, 1 × an excluded WooCommerce page, 1 × a shop feed) |
+| Restore | `Restore` on an older finished export → `Restored snapshot`, the ACTIVE row moves, `Use newest export` returns to the newest job |
+| Settings save | `Save Changes` → `Settings saved.` toast (a `role="status"` live region that dismisses itself); values persist after reload |
+| Settings invalid input | An invalid custom `_headers` block is rejected with an inline, dismissible error and the previous value is kept; an invalid uploads path (`. . /` and spaces) falls back to `uploads` |
+| Settings search | Typing a term keeps only the matching sections visible and opens them |
+| Deploy target screen | Targets are off by default; GitHub shows username plus `type="password"` token, placeholder `Saved`, a clear checkbox only when a token exists, and never renders the stored value (the encrypted `s1` ciphertext is not in the HTML) |
+| Deploy connection failure | `Check connection` with an invalid token reports `GitHub rejected the access token: Bad credentials.` in a live region with no token in the response or the DOM |
+| Diagnostics | `Run checks` → `9 passed, 1 warnings, 0 failed` (loopback `HTTP 200 in 1940 ms`, permalinks, export folder, zip/DOM/mbstring, 512M memory, 120 s, batch advice, WooCommerce warning) |
+| Log tab | Shows the captured export log lines for the current session job |
+
+Findings from this pass:
+
+1. **Fixed:** the audit link resolver consumed two parent segments in one regex pass, so a paginated archive link such as `blog/page/10/../../../sample-page/` resolved to `blog/page/sample-page/` and reported a broken link. It now resolves one segment at a time (`includes/class-export-inspector.php`, regression test `ExportInspectorReportTest::test_health_resolves_parent_segments_once`). On the real export the false positives fell from 1,488 to 293, all genuine.
+2. **Fixed:** a job could stall for good in the `post` finalize stage. When two finalize requests overlap, the slower one can save its stale `finalize` phase after the faster one wrote `done`; `post_done` stays true, so every later request broke out of the loop without marking the job done and the UI spun on `Packaging export…`. `finalize()` now repairs a finished post stage to `done`, and `save_job_safe()` refuses to move a done job back into `finalize` (regression test `FinalizeTest::test_finalize_repairs_completed_post_stage`). Reproduced live with Retry and confirmed repaired by polling the same job to `done` with a 399-entry ZIP.
+3. **Open (cosmetic):** the history table is rendered at page load, so a run that finishes while the screen is open still shows its earlier row (`PAUSED`, 10 done) until the page is reloaded. The stored job and the status endpoint are correct.
+4. **By design:** a cancelled job lists `0 done` because cancel deletes the queue rows; the notice keeps the last processed URL and the processed count.
+
 ## Release package validation
 
 The release candidate tree is verified before any SVN commit:
@@ -115,7 +146,7 @@ The release candidate tree is verified before any SVN commit:
 - Large-site stress runs weekly (`stress-tests.yml`): 200 posts, 220 done, 0 errors, 2.07 s, 52 MB peak locally.
 - DNS-rebinding TOCTOU and the missing per-lookup DNS timeout remain documented limitations of the WordPress HTTP API.
 - Real deployment accounts, host firewalls and provider rate limits are not exercised in CI.
-- Browser checks are manual: Export start/pause/resume/cancel, Settings save and the Deploy tab.
+- Browser checks are manual: the export lifecycle, Settings save and validation, and the Deploy tab are recorded in "Browser validation" above; the manual table rows that need static-mode headers, admin-post redirects, downloads/preview and a rollback push are still open.
 
 ## Test isolation and repeatability
 
@@ -137,9 +168,9 @@ All 22 manual-only inventory entries (18 PHP, 4 JavaScript) are covered by these
 | `AOUWAL_Deploy::repush_export` | Create a publication without a stored tree, then roll it back against a test repository | A forward commit restores the old export; files outside the export folder are left in place; the message says the old export was pushed again |
 | `operations.js` preview scroll sync (`setupSync`, its iframe load and scroll handlers) | Open Compare > Preview with two exports, tick Sync scroll and scroll one frame | The other frame follows; no console error; the overlay toggle still works |
 
-- [ ] Browser: full export, pause from a second tab, resume, cancel with the last-URL notice.
-- [ ] Browser: Settings save keeps valid values and rejects an invalid custom header block.
-- [ ] Browser: Deploy tab shows masked tokens and a live test result.
+- [x] Browser: full export, pause from a second tab, resume, cancel with the last-URL notice.
+- [x] Browser: Settings save keeps valid values and rejects an invalid custom header block.
+- [x] Browser: Deploy tab shows masked tokens and a live test result (an invalid token reports `Bad credentials`).
 - [ ] Complete every row of the manual table above.
 - [ ] Real deployment to the test GitHub, Cloudflare Pages and Netlify projects.
 - [ ] Export a site with more than 1,000 URLs and record memory, batch time and ZIP time.
