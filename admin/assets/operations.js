@@ -248,7 +248,7 @@
 	function runPreview() {
 		var jobA = $( '#aouwal-compare-a' ).val();
 		var jobB = $( '#aouwal-compare-b' ).val();
-		var path = $.trim( $( '#aouwal-page-path' ).val() );
+		var path = String( $( '#aouwal-page-path' ).val() || '' ).trim();
 		if ( ! jobA || ! jobB || ! path ) {
 			panel( text( 'preview_missing', 'Choose a page to preview.' ), 'notice-warning' );
 			return;

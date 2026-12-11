@@ -89,6 +89,14 @@ The inventory lists 937 entries: 710 PHP functions and methods plus 227 JavaScri
 
 Each needs a 2.4.0 changelog and upgrade-notice entry at release prep.
 
+## WordPress 7.2 readiness
+
+- Tested on WordPress 7.2: the local site runs 7.2 (`wp core version` 7.2), the release-tree export above ran on it, and the CI `latest` integration matrix (WordPress 7.2) passes.
+- `readme.txt` already declares `Tested up to: 7.2`; the live directory listing updates when the next release is published.
+- jQuery 4 preparation (WordPress 7.2 ships jQuery Migrate 3.6): the admin scripts no longer use `jQuery.isArray` or `jQuery.trim`, both removed in jQuery 4, and there is no `$.bind`, `$.delegate`, `$.parseJSON` or shorthand event API.
+- PHP 8.6: PHPCompatibility with `testVersion 7.4-8.6` reports 0 errors and 0 warnings, and the lint matrix adds PHP 8.6. Runtime integration on PHP 8.6 is not part of the CI matrix yet.
+- Field-guide areas reviewed: client-side media processing affects the Media Library upload path, not the export's asset optimizer; the plugin registers no block editor components, abilities or Interactivity API directives; its REST routes are plugin-owned and do not extend core revision, comment or CORS behaviour; the admin menu keeps a Dashicons icon, so core's inline SVG change does not affect it.
+
 ## Release package validation
 
 The release candidate tree is verified before any SVN commit:

@@ -27,7 +27,7 @@
 		if ( ! lines ) {
 			return;
 		}
-		if ( ! $.isArray( lines ) ) {
+		if ( ! Array.isArray( lines ) ) {
 			lines = [ lines ];
 		}
 		var clean = lines.filter( function ( line ) {
