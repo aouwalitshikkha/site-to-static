@@ -40,19 +40,17 @@ class ExporterPathsTest extends IntegrationTestCase {
 		$this->assertContains( untrailingslashit( $default ), AOUWAL_Exporter::storage_dirs() );
 
 		$custom = get_temp_dir() . 'aouwal-export-custom-' . wp_generate_password( 6, false, false );
-		add_filter(
-			'aouwal_export_dir',
-			static function () use ( $custom ) {
-				return $custom . '/';
-			}
-		);
+		$filter = static function () use ( $custom ) {
+			return $custom . '/';
+		};
+		add_filter( 'aouwal_export_dir', $filter );
 
 		$this->assertSame( untrailingslashit( $custom ), AOUWAL_Exporter::base_dir() );
 		$dirs = AOUWAL_Exporter::storage_dirs();
 		$this->assertContains( untrailingslashit( $custom ), $dirs );
 		$this->assertContains( untrailingslashit( $default ), $dirs );
 
-		remove_all_filters( 'aouwal_export_dir' );
+		remove_filter( 'aouwal_export_dir', $filter );
 
 		$exporter = new AOUWAL_Exporter();
 		$this->assertSame( $wpdb->prefix . 'aouwal_job_items', $exporter->table() );

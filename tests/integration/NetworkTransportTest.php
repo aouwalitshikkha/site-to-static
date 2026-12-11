@@ -15,14 +15,41 @@ use AOUWAL_Network;
 class NetworkTransportTest extends IntegrationTestCase {
 
 	/**
-	 * Clear the transport filter.
+	 * The transport filter added by this test, if any.
+	 *
+	 * @var callable|null
+	 */
+	protected $transport_filter = null;
+
+	/**
+	 * Remove only the filter this test installed.
 	 *
 	 * @return void
 	 */
 	public function tear_down() {
-		remove_all_filters( 'http_api_transports' );
+		if ( null !== $this->transport_filter ) {
+			remove_filter( 'http_api_transports', $this->transport_filter );
+			$this->transport_filter = null;
+		}
 		AOUWAL_Network::set_overrides( array() );
 		parent::tear_down();
+	}
+
+	/**
+	 * Force the streams transport for the current test.
+	 *
+	 * @return void
+	 */
+	protected function force_streams() {
+		if ( version_compare( (string) get_bloginfo( 'version' ), '6.4', '>=' ) ) {
+			$this->setExpectedDeprecated( 'http_api_transports' );
+		}
+
+		$this->transport_filter = static function () {
+			return array( 'streams' );
+		};
+
+		add_filter( 'http_api_transports', $this->transport_filter );
 	}
 
 	/**
@@ -68,15 +95,7 @@ class NetworkTransportTest extends IntegrationTestCase {
 		$this->assertNotSame( '', $selected );
 		$this->assertSame( AOUWAL_Network::transport_can_pin( $args, $url ), 'WP_Http_Curl' === $selected );
 
-		if ( version_compare( (string) get_bloginfo( 'version' ), '6.4', '>=' ) ) {
-			$this->setExpectedDeprecated( 'http_api_transports' );
-		}
-		add_filter(
-			'http_api_transports',
-			static function () {
-				return array( 'streams' );
-			}
-		);
+		$this->force_streams();
 
 		$this->assertSame( 'WP_Http_Streams', AOUWAL_Network::selected_transport( $args, $url ) );
 		$this->assertFalse( AOUWAL_Network::transport_can_pin( $args, $url ) );

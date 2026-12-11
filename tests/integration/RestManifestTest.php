@@ -93,11 +93,14 @@ class RestManifestTest extends IntegrationTestCase {
 			$this->markTestSkipped( 'A real memory_limit is configured; the unlimited fallback does not run.' );
 		}
 
-		add_filter( 'aouwal_manifest_unlimited_memory_budget', static function () { return 512; } );
+		$budget = static function () {
+			return 512;
+		};
+		add_filter( 'aouwal_manifest_unlimited_memory_budget', $budget );
 
 		$error = $this->static_call( 'manifest_memory_error', array( 1 * MB_IN_BYTES, 0, 0 ) );
 
-		remove_all_filters( 'aouwal_manifest_unlimited_memory_budget' );
+		remove_filter( 'aouwal_manifest_unlimited_memory_budget', $budget );
 
 		$this->assertWPError( $error );
 		$this->assertSame( 'aouwal_rest_manifest_memory', $error->get_error_code() );

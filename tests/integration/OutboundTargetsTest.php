@@ -25,6 +25,13 @@ class OutboundTargetsTest extends IntegrationTestCase {
 	protected $requests = array();
 
 	/**
+	 * The transport filter added by this test, if any.
+	 *
+	 * @var callable|null
+	 */
+	protected $transport_filter = null;
+
+	/**
 	 * Register the HTTP mock and force the streams transport.
 	 *
 	 * @return void
@@ -37,13 +44,16 @@ class OutboundTargetsTest extends IntegrationTestCase {
 	}
 
 	/**
-	 * Remove the mock and the transport filter.
+	 * Remove the mock and only the transport filter this test installed.
 	 *
 	 * @return void
 	 */
 	public function tear_down() {
 		remove_filter( 'pre_http_request', array( $this, 'mock_http' ), 10 );
-		remove_all_filters( 'http_api_transports' );
+		if ( null !== $this->transport_filter ) {
+			remove_filter( 'http_api_transports', $this->transport_filter );
+			$this->transport_filter = null;
+		}
 		parent::tear_down();
 	}
 
@@ -86,12 +96,12 @@ class OutboundTargetsTest extends IntegrationTestCase {
 			$this->setExpectedDeprecated( 'http_api_transports' );
 		}
 
-		add_filter(
-			'http_api_transports',
-			static function () {
+		if ( null === $this->transport_filter ) {
+			$this->transport_filter = static function () {
 				return array( 'streams' );
-			}
-		);
+			};
+			add_filter( 'http_api_transports', $this->transport_filter );
+		}
 	}
 
 	/**

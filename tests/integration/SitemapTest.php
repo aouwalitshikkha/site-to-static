@@ -71,9 +71,12 @@ class SitemapTest extends IntegrationTestCase {
 			$this->add_page( $id, home_url( '/p/' . $i . '/' ) );
 		}
 
-		add_filter( 'aouwal_sitemap_max_urls', static function () { return 3; } );
+		$max_urls = static function () {
+			return 3;
+		};
+		add_filter( 'aouwal_sitemap_max_urls', $max_urls );
 		$result = $this->write( $id, $job );
-		remove_all_filters( 'aouwal_sitemap_max_urls' );
+		remove_filter( 'aouwal_sitemap_max_urls', $max_urls );
 
 		$this->assertIsArray( $result );
 		$this->assertTrue( $result['index'] );
@@ -126,9 +129,12 @@ class SitemapTest extends IntegrationTestCase {
 			$this->add_page( $id, home_url( '/long/' . $i . '/' ) );
 		}
 
-		add_filter( 'aouwal_sitemap_max_bytes', static function () { return 1024; } );
+		$max_bytes = static function () {
+			return 1024;
+		};
+		add_filter( 'aouwal_sitemap_max_bytes', $max_bytes );
 		$result = $this->write( $id, $job );
-		remove_all_filters( 'aouwal_sitemap_max_bytes' );
+		remove_filter( 'aouwal_sitemap_max_bytes', $max_bytes );
 
 		$this->assertIsArray( $result );
 		$this->assertTrue( $result['index'] );

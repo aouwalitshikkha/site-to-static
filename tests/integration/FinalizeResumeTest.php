@@ -15,6 +15,13 @@ use AOUWAL_Exporter;
 class FinalizeResumeTest extends IntegrationTestCase {
 
 	/**
+	 * The chunk filter added by this test.
+	 *
+	 * @var callable|null
+	 */
+	protected $chunk_filter = null;
+
+	/**
 	 * Deterministic output settings.
 	 *
 	 * @return void
@@ -34,21 +41,23 @@ class FinalizeResumeTest extends IntegrationTestCase {
 			)
 		);
 
-		add_filter(
-			'aouwal_zip_chunk_limit',
-			static function () {
-				return 1;
-			}
-		);
+		$this->chunk_filter = static function () {
+			return 1;
+		};
+
+		add_filter( 'aouwal_zip_chunk_limit', $this->chunk_filter );
 	}
 
 	/**
-	 * Remove the filter.
+	 * Remove only the filter this test installed.
 	 *
 	 * @return void
 	 */
 	public function tear_down() {
-		remove_all_filters( 'aouwal_zip_chunk_limit' );
+		if ( null !== $this->chunk_filter ) {
+			remove_filter( 'aouwal_zip_chunk_limit', $this->chunk_filter );
+			$this->chunk_filter = null;
+		}
 		parent::tear_down();
 	}
 
