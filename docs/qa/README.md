@@ -104,7 +104,7 @@ JavaScript checks need Node 20:
 
 ```bash
 npm ci
-npx eslint admin/assets tests/js --max-warnings=0
+npx eslint admin/assets assets tests/js --max-warnings=0
 npx jest
 ```
 
