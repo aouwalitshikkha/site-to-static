@@ -55,7 +55,7 @@ The function inventory lists 710 functions and methods: 692 covered (510 direct,
 - Discovery tasks, chunk parity, category pagination and ordered URL rules.
 - Crawler retries, asset size cap, conditional GET and a redirect to a metadata address refused.
 - Asset download, CSS rewrite, 404 failure and 304 keep.
-- Writer paths, traversal refusal, gzip sidecars, ZIP manifest and verification.
+- Writer paths, traversal refusal, gzip sidecars, ZIP manifest and verification, and a symlink inside the export left out of the manifest and the archive.
 - Shipped JavaScript encoding guard (mojibake and BOM), export inspector preview containment (traversal, absolute paths, NUL and symlinks), plus CLI pre-flight, success, page-failure, cancellation and ZIP-packaging-failure exit codes and redirect text/rule normalization.
 - Admin operations restore/latest, verify, audit, compare and deploy rollback, plus Cloudflare, Apache and nginx redirect output including wildcards.
 - HTML rewriting: relative links, script protection, void elements, comment/feed/API stripping.
@@ -81,6 +81,7 @@ The function inventory lists 710 functions and methods: 692 covered (510 direct,
 | `is_within_output_dir()` followed a symlink out of the output root | Nearest existing path resolved with `realpath()` and contained |
 | `AOUWAL_External_Assets::is_allowed()` compared the subdomain suffix with `.` instead of `.` + host | Suffix comparison fixed so allowlisted subdomains match |
 | `AOUWAL_Pagefind::inject()` ran the relative `pagefind/…` paths through `esc_url()`, which rewrote them to `http://pagefind/…` | URLs come from `AOUWAL_Writer::href()`, so the widget loads at any folder depth and follows the `url_style` setting |
+| ZIP packaging followed a symlink inside the export and stored the target file bytes, so a link could publish a file outside the export | `manifest()`, `zip_chunk()` and `zip_dir()` skip symlinks and the test asserts the entry and its content are absent |
 | The writer followed a symlink out of the output root | The nearest existing path is resolved with `realpath()` and must stay inside the real root |
 
 Each needs a 2.4.0 changelog and upgrade-notice entry at release prep.

@@ -144,8 +144,6 @@ class ExporterLifecycleTest extends IntegrationTestCase {
 		$this->assertFileExists( $promoted['output_dir'] . '/index.html' );
 		$this->assertFileExists( $promoted['output_dir'] . '/about.html' );
 		$this->assertFileExists( $promoted['zip_path'] );
-
-		@unlink( $promoted['zip_path'] );
 	}
 
 	/**

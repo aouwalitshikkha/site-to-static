@@ -100,8 +100,15 @@ class WriterPathsTest extends IntegrationTestCase {
 	 * @return void
 	 */
 	public function test_refuses_traversal_and_control_characters() {
-		$writer  = $this->writer( 'traversal' );
-		$outside = dirname( $this->writer_dir ) . '/escape-' . wp_generate_password( 8, false, false ) . '.html';
+		// The writer lives in a subfolder so "../<name>" stays inside a folder
+		// the test registers for cleanup; a failed assertion leaves nothing in
+		// the shared temporary directory.
+		$case         = get_temp_dir() . 'aouwal-writer-traversal-' . wp_generate_password( 6, false, false );
+		$this->dirs[] = $case;
+		wp_mkdir_p( $case . '/site' );
+
+		$writer  = new AOUWAL_Writer( $case . '/site' );
+		$outside = $case . '/escape-' . wp_generate_password( 8, false, false ) . '.html';
 
 		$this->assertFalse( $writer->write( '../' . basename( $outside ), 'x' ) );
 		$this->assertFileDoesNotExist( $outside );
@@ -112,7 +119,6 @@ class WriterPathsTest extends IntegrationTestCase {
 		file_put_contents( $outside, 'keep' );
 		$this->assertFalse( $writer->delete_local( '../' . basename( $outside ) ) );
 		$this->assertFileExists( $outside );
-		unlink( $outside );
 	}
 
 	/**

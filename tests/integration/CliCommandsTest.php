@@ -115,7 +115,11 @@ class CliCommandsTest extends IntegrationTestCase {
 	 * @return void
 	 */
 	public function test_summary() {
-		$zip = wp_tempnam( 'summary' );
+		$dir          = trailingslashit( get_temp_dir() ) . 'aouwal-cli-summary-' . wp_generate_password( 8, false );
+		wp_mkdir_p( $dir );
+		$this->dirs[] = $dir;
+
+		$zip = $dir . '/summary.zip';
 		file_put_contents( $zip, 'zipbytes' );
 
 		$job = array(
@@ -137,8 +141,6 @@ class CliCommandsTest extends IntegrationTestCase {
 		$this->assertSame( 8, $summary['bytes'] );
 		$this->assertSame( array( 'html_in' => 2 ), $summary['stats'] );
 		$this->assertSame( array(), $summary['deploy'] );
-
-		unlink( $zip );
 	}
 
 	/**

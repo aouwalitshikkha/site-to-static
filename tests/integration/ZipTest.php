@@ -18,19 +18,23 @@ class ZipTest extends IntegrationTestCase {
 	/**
 	 * Build a small export tree and return its path.
 	 *
+	 * The whole parent folder is registered for cleanup, so archives and
+	 * manifests written next to the tree are removed even when an assertion
+	 * fails before the explicit unlink calls.
+	 *
 	 * @param string $name Test name.
 	 * @return string
 	 */
 	protected function tree( $name ) {
-		$dir          = get_temp_dir() . 'aouwal-zip-' . $name . '-' . wp_generate_password( 6, false, false );
-		$this->dirs[] = $dir;
-		wp_mkdir_p( $dir . '/sub' );
-		wp_mkdir_p( $dir . '/empty' );
-		file_put_contents( $dir . '/index.html', '<html>home</html>' );
-		file_put_contents( $dir . '/sub/app.css', 'body{}' );
-		file_put_contents( $dir . '/sub/app.js', 'var a=1;' );
+		$root         = get_temp_dir() . 'aouwal-zip-' . $name . '-' . wp_generate_password( 6, false, false );
+		$this->dirs[] = $root;
+		wp_mkdir_p( $root . '/site/sub' );
+		wp_mkdir_p( $root . '/site/empty' );
+		file_put_contents( $root . '/site/index.html', '<html>home</html>' );
+		file_put_contents( $root . '/site/sub/app.css', 'body{}' );
+		file_put_contents( $root . '/site/sub/app.js', 'var a=1;' );
 
-		return $dir;
+		return $root . '/site';
 	}
 
 	/**
@@ -72,7 +76,6 @@ class ZipTest extends IntegrationTestCase {
 
 		$zip->delete_manifest( $manifest );
 		$this->assertFileDoesNotExist( $manifest );
-		unlink( $zip_path );
 	}
 
 	/**
@@ -103,7 +106,8 @@ class ZipTest extends IntegrationTestCase {
 	}
 
 	/**
-	 * Archive entry names stay relative even when the tree contains a symlink.
+	 * Archive entry names stay relative, and a symlink to an outside file is
+	 * left out of both the manifest and the archive.
 	 *
 	 * @return void
 	 */
@@ -128,16 +132,12 @@ class ZipTest extends IntegrationTestCase {
 		$this->assertIsArray( $result );
 
 		$lines = array_filter( array_map( 'trim', (array) file( $manifest ) ) );
-		$found = false;
 		foreach ( $lines as $line ) {
 			$this->assertStringNotContainsString( '..', $line );
 			$this->assertStringStartsNotWith( '/', $line );
 			$this->assertDoesNotMatchRegularExpression( '/^[A-Za-z]:/', $line );
-			if ( 'linked.txt' === $line ) {
-				$found = true;
-			}
 		}
-		$this->assertTrue( $found );
+		$this->assertNotContains( 'linked.txt', $lines, 'A symlink is left out of the manifest.' );
 
 		$zip->zip_dir( $source, $zip_path );
 		$archive = new ZipArchive();
@@ -147,13 +147,15 @@ class ZipTest extends IntegrationTestCase {
 			$this->assertStringNotContainsString( '..', $name );
 			$this->assertStringStartsNotWith( '/', $name );
 			$this->assertDoesNotMatchRegularExpression( '/^[A-Za-z]:/', $name );
+			$this->assertNotSame( 'secret', $archive->getFromName( $name ), 'The outside file content must not be packaged as ' . $name . '.' );
 		}
-		$this->assertNotFalse( $archive->locateName( 'linked.txt' ) );
+		$this->assertFalse( $archive->locateName( 'linked.txt' ), 'The symlink entry is not packaged.' );
 		$archive->close();
 
-		@unlink( $source . '/linked.txt' );
+		// The link target is untouched, so nothing was copied or moved.
+		$this->assertSame( 'secret', (string) file_get_contents( $outside . '/secret.txt' ) );
+
 		$zip->delete_manifest( $manifest );
-		unlink( $zip_path );
 	}
 
 	/**
@@ -177,6 +179,5 @@ class ZipTest extends IntegrationTestCase {
 		$this->assertTrue( true === $archive->open( $zip_path ) );
 		$this->assertSame( 'var a=1;', $archive->getFromName( 'sub/app.js' ) );
 		$archive->close();
-		unlink( $zip_path );
 	}
 }

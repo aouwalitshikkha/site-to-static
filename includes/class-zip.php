@@ -60,6 +60,13 @@ class AOUWAL_Zip {
 		}
 
 		foreach ( $iterator as $item ) {
+			// A symlink can point outside the export (an uploads shortcut, a
+			// mounted file). Packing it would publish a file the site does not
+			// own, so it is left out of the manifest and the archive.
+			if ( $item->isLink() ) {
+				continue;
+			}
+
 			$pathname = $item->getPathname();
 			$relative = str_replace( '\\', '/', substr( $pathname, strlen( $source_dir ) + 1 ) );
 			if ( $item->isDir() ) {
@@ -175,7 +182,7 @@ class AOUWAL_Zip {
 				}
 			} else {
 				$pathname = $source . '/' . $relative;
-				if ( is_file( $pathname ) && false === $zip->locateName( $relative ) ) {
+				if ( is_file( $pathname ) && ! is_link( $pathname ) && false === $zip->locateName( $relative ) ) {
 					if ( $zip->addFile( $pathname, $relative ) ) {
 						++$added;
 					}
@@ -277,6 +284,12 @@ class AOUWAL_Zip {
 		);
 
 		foreach ( $iterator as $item ) {
+			// Symlinks are skipped for the same reason as in manifest(): they
+			// can resolve to a file outside the export folder.
+			if ( $item->isLink() ) {
+				continue;
+			}
+
 			$pathname = $item->getPathname();
 			$relative = str_replace( '\\', '/', substr( $pathname, strlen( $source_dir ) + 1 ) );
 
