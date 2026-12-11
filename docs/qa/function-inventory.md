@@ -4,7 +4,7 @@ Generated from the plugin source by `php tests/qa/generate-inventory.php`. Do no
 
 Status values: `covered` (a named test method asserts the behavior directly), `covered (indirect)` (the behavior is executed by a named test method that asserts the surrounding flow), `partial` (some branches or failure paths are untested), `manual` (documented manual check only), `not tested`.
 
-Every reference is resolved at generation time: the test class must exist, a `Class::method` reference must name an existing test method, and that method must contain an assertion. Critical entries must name a specific method; a class name alone is not enough. A failed resolution fails the inventory check.
+Every reference is resolved at generation time: the test class must exist, a `Class::method` reference must name an existing test method, and that method must contain an assertion. Every covered entry must name a specific method; a class name alone is not enough. A failed resolution fails the inventory check.
 
 ## Summary
 
@@ -104,7 +104,7 @@ Every reference is resolved at generation time: the test class must exist, a `Cl
 
 | Function | Line | Visibility | Risk | Status | Tests |
 |---|---:|---|---|---|---|
-| `AOUWAL_CLI::run` | 92 | public | high | covered | CliExitCodesTest, CliLifecycleTest |
+| `AOUWAL_CLI::run` | 92 | public | high | covered | CliLifecycleTest::test_success_exit_zero |
 | `AOUWAL_CLI::retry` | 255 | public | high | covered | CliCommandsTest::test_retry_and_resume |
 | `AOUWAL_CLI::run_batches` | 282 | protected | high | covered (indirect) | CliLifecycleTest::test_success_exit_zero |
 | `AOUWAL_CLI::finish_human` | 396 | protected | high | covered (indirect) | CliLifecycleTest::test_success_exit_zero / test_failed_export_exit_one |
@@ -137,7 +137,7 @@ Every reference is resolved at generation time: the test class must exist, a `Cl
 | Function | Line | Visibility | Risk | Status | Tests |
 |---|---:|---|---|---|---|
 | `AOUWAL_Asset_Processor::__construct` | 35 | public | high | covered | ExportEngineWiringTest::test_constructors |
-| `AOUWAL_Asset_Processor::process` | 48 | public | high | covered | AssetProcessorTest |
+| `AOUWAL_Asset_Processor::process` | 48 | public | high | covered | AssetProcessorTest::test_css_is_rewritten |
 | `AOUWAL_Asset_Processor::is_manifest` | 138 | protected | high | covered | MediaUtilitiesTest::test_is_manifest |
 | `AOUWAL_Asset_Processor::process_manifest` | 154 | protected | high | covered | MediaUtilitiesTest::test_process_manifest |
 | `AOUWAL_Asset_Processor::process_css` | 222 | protected | high | covered (indirect) | AssetProcessorTest::test_css_is_rewritten |
@@ -308,7 +308,7 @@ Every reference is resolved at generation time: the test class must exist, a `Cl
 |---|---:|---|---|---|---|
 | `AOUWAL_Diagnostics::init` | 33 | public static | medium | covered | DiagnosticsBranchesTest::test_site_health |
 | `AOUWAL_Diagnostics::site_status_tests` | 43 | public static | medium | covered | DiagnosticsBranchesTest::test_site_health |
-| `AOUWAL_Diagnostics::run` | 59 | public static | medium | covered | DiagnosticsTest |
+| `AOUWAL_Diagnostics::run` | 59 | public static | medium | covered | DiagnosticsTest::test_run_reports_sections |
 | `AOUWAL_Diagnostics::cached` | 78 | public static | medium | covered | DiagnosticsTest::test_cache |
 | `AOUWAL_Diagnostics::run_and_cache` | 88 | public static | medium | covered | DiagnosticsTest::test_cache |
 | `AOUWAL_Diagnostics::row` | 109 | protected static | medium | covered | DiagnosticsBranchesTest::test_row_and_local_host |
@@ -370,7 +370,7 @@ Every reference is resolved at generation time: the test class must exist, a `Cl
 | `AOUWAL_Export_Inspector::rewrite_html` | 797 | public static | medium | covered | ExportInspectorReportTest::test_rewrite_html |
 | `AOUWAL_Export_Inspector::preview_attribute` | 861 | protected static | medium | covered (indirect) | ExportInspectorReportTest::test_rewrite_html |
 | `AOUWAL_Export_Inspector::rewrite_css` | 885 | public static | medium | covered | ExportInspectorReportTest::test_rewrite_css |
-| `AOUWAL_Export_Inspector::preview_file` | 919 | public static | medium | covered | ExportInspectorTest |
+| `AOUWAL_Export_Inspector::preview_file` | 919 | public static | medium | covered | ExportInspectorTest::test_preview_file_inside |
 | `AOUWAL_Export_Inspector::read_file` | 950 | protected static | medium | covered | ExportInspectorReportTest::test_read_file |
 | `AOUWAL_Export_Inspector::resolve` | 966 | protected static | medium | covered (indirect) | ExportInspectorReportTest::test_rewrite_html |
 
@@ -520,29 +520,29 @@ Every reference is resolved at generation time: the test class must exist, a `Cl
 | Function | Line | Visibility | Risk | Status | Tests |
 |---|---:|---|---|---|---|
 | `AOUWAL_HTML_Processor::__construct` | 82 | public | high | covered | ExportEngineWiringTest::test_constructors |
-| `AOUWAL_HTML_Processor::process` | 95 | public | high | covered | HtmlProcessorTest |
+| `AOUWAL_HTML_Processor::process` | 95 | public | high | covered | HtmlProcessorTest::test_internal_link_is_relative |
 | `AOUWAL_HTML_Processor::add_static_search` | 158 | protected | high | covered | HtmlSearchCreditTest::test_static_search |
 | `AOUWAL_HTML_Processor::add_pagefind_search` | 217 | protected | high | covered | HtmlSearchCreditTest::test_pagefind_search |
 | `AOUWAL_HTML_Processor::add_brand_comment` | 270 | protected | high | covered | HtmlSearchCreditTest::test_brand_comment |
 | `AOUWAL_HTML_Processor::add_footer_comment` | 305 | protected | high | covered | HtmlSearchCreditTest::test_footer_comment |
-| `AOUWAL_HTML_Processor::load` | 342 | protected | high | covered (indirect) | HtmlProcessorTest script and void cases |
-| `AOUWAL_HTML_Processor::protect_scripts` | 381 | protected | high | covered (indirect) | HtmlProcessorTest script-body cases |
-| `AOUWAL_HTML_Processor::restore_scripts` | 406 | protected | high | covered (indirect) | HtmlProcessorTest script-body cases |
-| `AOUWAL_HTML_Processor::normalise_void_elements` | 426 | protected | high | covered (indirect) | HtmlProcessorTest void-element cases |
-| `AOUWAL_HTML_Processor::strip_void_end_tags` | 462 | protected | high | covered (indirect) | HtmlProcessorTest void-element cases |
-| `AOUWAL_HTML_Processor::remove_dynamic` | 486 | protected | high | covered (indirect) | HtmlProcessorTest comment-stripping cases |
-| `AOUWAL_HTML_Processor::unwrap_wp_json_anchors` | 613 | protected | high | covered (indirect) | HtmlProcessorTest API-link cases |
-| `AOUWAL_HTML_Processor::strip_disabled_archive_links` | 648 | protected | high | covered (indirect) | HtmlProcessorTest feed/date-link cases |
+| `AOUWAL_HTML_Processor::load` | 342 | protected | high | covered (indirect) | HtmlProcessorTest::test_void_elements_stay_void |
+| `AOUWAL_HTML_Processor::protect_scripts` | 381 | protected | high | covered (indirect) | HtmlProcessorTest::test_script_body_is_protected |
+| `AOUWAL_HTML_Processor::restore_scripts` | 406 | protected | high | covered (indirect) | HtmlProcessorTest::test_script_body_is_protected |
+| `AOUWAL_HTML_Processor::normalise_void_elements` | 426 | protected | high | covered (indirect) | HtmlProcessorTest::test_void_elements_stay_void |
+| `AOUWAL_HTML_Processor::strip_void_end_tags` | 462 | protected | high | covered (indirect) | HtmlProcessorTest::test_void_elements_stay_void |
+| `AOUWAL_HTML_Processor::remove_dynamic` | 486 | protected | high | covered (indirect) | HtmlProcessorTest::test_comment_area_is_stripped |
+| `AOUWAL_HTML_Processor::unwrap_wp_json_anchors` | 613 | protected | high | covered (indirect) | HtmlProcessorTest::test_api_links_are_stripped |
+| `AOUWAL_HTML_Processor::strip_disabled_archive_links` | 648 | protected | high | covered (indirect) | HtmlProcessorTest::test_feed_links_are_stripped_when_disabled |
 | `AOUWAL_HTML_Processor::strip_disabled_feed_links` | 727 | protected | high | covered | HtmlProcessorTest::test_feed_links_are_stripped_when_disabled |
-| `AOUWAL_HTML_Processor::is_feed_url` | 781 | protected | high | covered (indirect) | HtmlProcessorTest feed-link cases |
-| `AOUWAL_HTML_Processor::rewrite_urls` | 824 | protected | high | covered (indirect) | HtmlProcessorTest link-rewrite cases |
-| `AOUWAL_HTML_Processor::process_url` | 904 | protected | high | covered (indirect) | HtmlProcessorTest link-rewrite cases |
-| `AOUWAL_HTML_Processor::classify` | 981 | protected | high | covered (indirect) | HtmlProcessorTest link-rewrite cases |
-| `AOUWAL_HTML_Processor::rewrite_srcset` | 1032 | protected | high | covered (indirect) | HtmlProcessorTest srcset cases |
-| `AOUWAL_HTML_Processor::rewrite_css_urls` | 1083 | protected | high | covered (indirect) | HtmlProcessorTest style cases |
-| `AOUWAL_HTML_Processor::strip_query` | 1121 | protected | high | covered (indirect) | HtmlProcessorTest link-rewrite cases |
-| `AOUWAL_HTML_Processor::resolve_url` | 1142 | protected | high | covered (indirect) | HtmlProcessorTest link-rewrite cases |
-| `AOUWAL_HTML_Processor::normalize_path` | 1186 | protected | high | covered (indirect) | HtmlProcessorTest link-rewrite cases |
+| `AOUWAL_HTML_Processor::is_feed_url` | 781 | protected | high | covered (indirect) | HtmlProcessorTest::test_feed_links_are_stripped_when_disabled |
+| `AOUWAL_HTML_Processor::rewrite_urls` | 824 | protected | high | covered (indirect) | HtmlProcessorTest::test_internal_link_is_relative |
+| `AOUWAL_HTML_Processor::process_url` | 904 | protected | high | covered (indirect) | HtmlProcessorTest::test_internal_link_is_relative |
+| `AOUWAL_HTML_Processor::classify` | 981 | protected | high | covered (indirect) | HtmlProcessorTest::test_internal_link_is_relative |
+| `AOUWAL_HTML_Processor::rewrite_srcset` | 1032 | protected | high | covered (indirect) | HtmlProcessorTest::test_srcset_style_and_query_are_rewritten |
+| `AOUWAL_HTML_Processor::rewrite_css_urls` | 1083 | protected | high | covered (indirect) | HtmlProcessorTest::test_srcset_style_and_query_are_rewritten |
+| `AOUWAL_HTML_Processor::strip_query` | 1121 | protected | high | covered (indirect) | HtmlProcessorTest::test_srcset_style_and_query_are_rewritten |
+| `AOUWAL_HTML_Processor::resolve_url` | 1142 | protected | high | covered (indirect) | HtmlProcessorTest::test_external_link_is_kept |
+| `AOUWAL_HTML_Processor::normalize_path` | 1186 | protected | high | covered (indirect) | HtmlProcessorTest::test_nested_page_link_prefix |
 
 ### includes/class-image-optimizer.php
 
@@ -550,12 +550,12 @@ Every reference is resolved at generation time: the test class must exist, a `Cl
 |---|---:|---|---|---|---|
 | `AOUWAL_Image_Optimizer::reset_stats` | 52 | public static | medium | covered | MediaUtilitiesTest::test_image_stats |
 | `AOUWAL_Image_Optimizer::stats` | 69 | public static | medium | covered | MediaUtilitiesTest::test_image_stats |
-| `AOUWAL_Image_Optimizer::mode` | 78 | public static | medium | covered | ImageOptimizerTest |
+| `AOUWAL_Image_Optimizer::mode` | 78 | public static | medium | covered | ImageOptimizerTest::test_mode_off |
 | `AOUWAL_Image_Optimizer::quality` | 88 | public static | medium | covered | ImageOptimizerTest::test_clamps |
 | `AOUWAL_Image_Optimizer::max_bytes` | 97 | public static | medium | covered | ImageOptimizerTest::test_clamps |
 | `AOUWAL_Image_Optimizer::budget` | 106 | public static | medium | covered | ImageOptimizerTest::test_clamps |
 | `AOUWAL_Image_Optimizer::webp_supported` | 115 | public static | medium | covered | MediaUtilitiesTest::test_image_stats |
-| `AOUWAL_Image_Optimizer::optimize` | 125 | public static | medium | covered | ImageOptimizerTest |
+| `AOUWAL_Image_Optimizer::optimize` | 125 | public static | medium | covered | ImageOptimizerTest::test_mode_off |
 | `AOUWAL_Image_Optimizer::compress` | 181 | protected static | medium | covered | MediaUtilitiesTest::test_compress |
 | `AOUWAL_Image_Optimizer::to_webp` | 222 | protected static | medium | covered | MediaUtilitiesTest::test_to_webp |
 | `AOUWAL_Image_Optimizer::converted` | 258 | protected static | medium | covered | MediaUtilitiesTest::test_image_counters |
@@ -567,7 +567,7 @@ Every reference is resolved at generation time: the test class must exist, a `Cl
 
 | Function | Line | Visibility | Risk | Status | Tests |
 |---|---:|---|---|---|---|
-| `AOUWAL_Minifier::html` | 25 | public static | medium | covered | MinifierTest |
+| `AOUWAL_Minifier::html` | 25 | public static | medium | covered | MinifierTest::test_collapses_gaps_between_tags |
 
 ### includes/class-network.php
 
@@ -621,7 +621,7 @@ Every reference is resolved at generation time: the test class must exist, a `Cl
 | `AOUWAL_Pagefind::command` | 357 | protected static | medium | covered | PagefindTest::test_paths |
 | `AOUWAL_Pagefind::is_absolute` | 378 | protected static | medium | covered | PagefindTest::test_paths |
 | `AOUWAL_Pagefind::locate` | 394 | protected static | medium | covered | PagefindTest::test_paths |
-| `AOUWAL_Pagefind::init_script` | 425 | public static | medium | covered | PagefindScriptTest |
+| `AOUWAL_Pagefind::init_script` | 425 | public static | medium | covered | PagefindScriptTest::test_init_script_contract |
 | `AOUWAL_Pagefind::strip_references` | 439 | public static | medium | covered | PagefindTest::test_strip_references |
 | `AOUWAL_Pagefind::inject` | 486 | public static | medium | covered | PagefindTest::test_inject |
 | `AOUWAL_Pagefind::html_files` | 543 | protected static | medium | covered | PagefindTest::test_html_files |
@@ -701,7 +701,7 @@ Every reference is resolved at generation time: the test class must exist, a `Cl
 
 | Function | Line | Visibility | Risk | Status | Tests |
 |---|---:|---|---|---|---|
-| `AOUWAL_Scheduler::init` | 52 | public static | medium | covered (indirect) | StateSchedulerTest hook registration |
+| `AOUWAL_Scheduler::init` | 52 | public static | medium | covered (indirect) | StateSchedulerTest::test_init_registers_hooks |
 | `AOUWAL_Scheduler::mode` | 66 | public static | medium | covered | StateSchedulerTest::test_schedule_settings |
 | `AOUWAL_Scheduler::interval_seconds` | 76 | public static | medium | covered | StateSchedulerTest::test_schedule_settings |
 | `AOUWAL_Scheduler::custom_schedule_key` | 90 | public static | medium | covered | StateSchedulerTest::test_schedule_settings |
@@ -730,13 +730,13 @@ Every reference is resolved at generation time: the test class must exist, a `Cl
 | Function | Line | Visibility | Risk | Status | Tests |
 |---|---:|---|---|---|---|
 | `AOUWAL_Settings::set_runtime` | 38 | public static | high | covered | EnvironmentSettingsTest::test_runtime_overrides |
-| `AOUWAL_Settings::defaults` | 47 | public static | high | covered (indirect) | SettingsSanitizeTest |
+| `AOUWAL_Settings::defaults` | 47 | public static | high | covered (indirect) | SettingsSanitizeTest::test_empty_input_defaults |
 | `AOUWAL_Settings::all` | 132 | public static | high | covered | EnvironmentSettingsTest::test_settings_accessors |
-| `AOUWAL_Settings::get` | 149 | public static | high | covered (indirect) | ActivationTest, WriterPathsTest |
+| `AOUWAL_Settings::get` | 149 | public static | high | covered (indirect) | ActivationTest::test_default_settings |
 | `AOUWAL_Settings::search_engine` | 165 | public static | high | covered | EnvironmentSettingsTest::test_settings_accessors |
 | `AOUWAL_Settings::uploads_target` | 183 | public static | high | covered | EnvironmentSettingsTest::test_settings_accessors |
-| `AOUWAL_Settings::notice` | 208 | protected static | high | covered (indirect) | SettingsSanitizeTest invalid-value cases |
-| `AOUWAL_Settings::sanitize` | 220 | public static | high | covered | SettingsSanitizeTest |
+| `AOUWAL_Settings::notice` | 208 | protected static | high | covered (indirect) | SettingsSanitizeTest::test_uploads_path |
+| `AOUWAL_Settings::sanitize` | 220 | public static | high | covered | SettingsSanitizeTest::test_booleans |
 | `AOUWAL_Settings::sanitize_custom_headers` | 471 | protected static | high | covered (indirect) | SettingsSanitizeTest::test_custom_headers |
 | `AOUWAL_Settings::additional_urls` | 524 | public static | high | covered | EnvironmentSettingsTest::test_line_lists |
 | `AOUWAL_Settings::exclude_urls` | 533 | public static | high | covered | EnvironmentSettingsTest::test_line_lists |
@@ -777,26 +777,26 @@ Every reference is resolved at generation time: the test class must exist, a `Cl
 | `AOUWAL_URL_Discovery::discover` | 34 | public | high | covered | ExportEngineWiringTest::test_full_discovery |
 | `AOUWAL_URL_Discovery::discover_items` | 99 | public | high | covered | DiscoveryTest::test_posts_chunk_parity |
 | `AOUWAL_URL_Discovery::discovery_tasks` | 129 | public | high | covered | DiscoveryTest::test_tasks |
-| `AOUWAL_URL_Discovery::discover_chunk` | 158 | public | high | covered | DiscoveryTest |
+| `AOUWAL_URL_Discovery::discover_chunk` | 158 | public | high | covered | DiscoveryTest::test_posts_chunk_parity |
 | `AOUWAL_URL_Discovery::estimate_total` | 269 | public | high | covered | DiscoveryTest::test_estimate |
-| `AOUWAL_URL_Discovery::modified_times` | 309 | protected | high | covered (indirect) | DiscoveryTest chunk parity |
-| `AOUWAL_URL_Discovery::make_item` | 339 | protected | high | covered (indirect) | DiscoveryTest chunk parity |
-| `AOUWAL_URL_Discovery::always_urls` | 369 | protected | high | covered (indirect) | ExportE2ETest full export |
-| `AOUWAL_URL_Discovery::post_fingerprints` | 398 | protected | high | covered (indirect) | DiscoveryTest chunk parity |
-| `AOUWAL_URL_Discovery::archive_fingerprints` | 451 | protected | high | covered (indirect) | DiscoveryTest |
-| `AOUWAL_URL_Discovery::term_sums` | 548 | protected | high | covered (indirect) | DiscoveryTest chunk parity |
-| `AOUWAL_URL_Discovery::author_sums` | 579 | protected | high | covered (indirect) | DiscoveryTest chunk parity |
-| `AOUWAL_URL_Discovery::archive_parent` | 613 | protected | high | covered (indirect) | DiscoveryTest chunk parity |
+| `AOUWAL_URL_Discovery::modified_times` | 309 | protected | high | covered (indirect) | DiscoveryTest::test_posts_chunk_parity |
+| `AOUWAL_URL_Discovery::make_item` | 339 | protected | high | covered (indirect) | DiscoveryTest::test_posts_chunk_parity |
+| `AOUWAL_URL_Discovery::always_urls` | 369 | protected | high | covered (indirect) | DiscoveryTest::test_date_archives_and_home_pagination |
+| `AOUWAL_URL_Discovery::post_fingerprints` | 398 | protected | high | covered (indirect) | DiscoveryTest::test_posts_chunk_parity |
+| `AOUWAL_URL_Discovery::archive_fingerprints` | 451 | protected | high | covered (indirect) | DiscoveryTest::test_archive_pagination |
+| `AOUWAL_URL_Discovery::term_sums` | 548 | protected | high | covered (indirect) | DiscoveryTest::test_archive_pagination |
+| `AOUWAL_URL_Discovery::author_sums` | 579 | protected | high | covered (indirect) | DiscoveryTest::test_archive_pagination |
+| `AOUWAL_URL_Discovery::archive_parent` | 613 | protected | high | covered (indirect) | DiscoveryTest::test_archive_pagination |
 | `AOUWAL_URL_Discovery::get_post_ids` | 627 | protected | high | covered (indirect) | DiscoveryTest / ExportEngineWiringTest::test_full_discovery |
-| `AOUWAL_URL_Discovery::discover_home_pagination` | 647 | protected | high | covered (indirect) | DiscoveryTest |
-| `AOUWAL_URL_Discovery::paginate` | 680 | protected | high | covered (indirect) | DiscoveryTest archive pagination |
-| `AOUWAL_URL_Discovery::pagination_base` | 742 | protected | high | covered (indirect) | DiscoveryTest archive pagination |
-| `AOUWAL_URL_Discovery::date_counts` | 759 | protected | high | covered (indirect) | DiscoveryTest date archives |
-| `AOUWAL_URL_Discovery::discover_taxonomies` | 810 | protected | high | covered (indirect) | DiscoveryTest |
-| `AOUWAL_URL_Discovery::discover_authors` | 841 | protected | high | covered (indirect) | DiscoveryTest |
-| `AOUWAL_URL_Discovery::discover_dates` | 864 | protected | high | covered (indirect) | DiscoveryTest date archives |
-| `AOUWAL_URL_Discovery::discover_feeds` | 912 | protected | high | covered (indirect) | DiscoveryTest feeds |
-| `AOUWAL_URL_Discovery::normalize` | 964 | protected | high | covered (indirect) | DiscoveryTest |
+| `AOUWAL_URL_Discovery::discover_home_pagination` | 647 | protected | high | covered (indirect) | DiscoveryTest::test_date_archives_and_home_pagination |
+| `AOUWAL_URL_Discovery::paginate` | 680 | protected | high | covered (indirect) | DiscoveryTest::test_archive_pagination |
+| `AOUWAL_URL_Discovery::pagination_base` | 742 | protected | high | covered (indirect) | DiscoveryTest::test_archive_pagination |
+| `AOUWAL_URL_Discovery::date_counts` | 759 | protected | high | covered (indirect) | DiscoveryTest::test_date_archives_and_home_pagination |
+| `AOUWAL_URL_Discovery::discover_taxonomies` | 810 | protected | high | covered (indirect) | DiscoveryTest::test_archive_pagination |
+| `AOUWAL_URL_Discovery::discover_authors` | 841 | protected | high | covered (indirect) | DiscoveryTest::test_archive_pagination |
+| `AOUWAL_URL_Discovery::discover_dates` | 864 | protected | high | covered (indirect) | DiscoveryTest::test_date_archives_and_home_pagination |
+| `AOUWAL_URL_Discovery::discover_feeds` | 912 | protected | high | covered (indirect) | DiscoveryTest::test_archive_pagination |
+| `AOUWAL_URL_Discovery::normalize` | 964 | protected | high | covered (indirect) | DiscoveryTest::test_posts_chunk_parity |
 | `AOUWAL_URL_Discovery::stats` | 983 | public | high | covered | MediaUtilitiesTest::test_discovery_stats |
 | `AOUWAL_URL_Discovery::is_allowed` | 993 | public | high | covered | MediaUtilitiesTest::test_discovery_stats |
 
@@ -813,9 +813,9 @@ Every reference is resolved at generation time: the test class must exist, a `Cl
 | `AOUWAL_URL_Rules::regex_valid` | 239 | protected static | high | covered (indirect) | UrlRulesTest::test_invalid_regex_is_ignored |
 | `AOUWAL_URL_Rules::reset_stats` | 256 | public | high | covered | ContentConfigTest::test_rules_stats |
 | `AOUWAL_URL_Rules::stats` | 270 | public | high | covered | UrlRulesTest::test_counters |
-| `AOUWAL_URL_Rules::is_allowed` | 280 | public | high | covered | UrlRulesTest |
-| `AOUWAL_URL_Rules::evaluate` | 301 | public | high | covered | UrlRulesTest |
-| `AOUWAL_URL_Rules::relative_path` | 334 | public static | high | covered (indirect) | UrlRulesTest |
+| `AOUWAL_URL_Rules::is_allowed` | 280 | public | high | covered | UrlRulesTest::test_exact_and_prefix |
+| `AOUWAL_URL_Rules::evaluate` | 301 | public | high | covered | UrlRulesTest::test_rule_types |
+| `AOUWAL_URL_Rules::relative_path` | 334 | public static | high | covered (indirect) | UrlRulesTest::test_rule_types |
 | `AOUWAL_URL_Rules::matches` | 369 | protected static | high | covered (indirect) | UrlRulesTest::test_rule_types |
 | `AOUWAL_URL_Rules::normalize_exact` | 419 | protected static | high | covered (indirect) | UrlRulesTest::test_exact_and_prefix |
 | `AOUWAL_URL_Rules::normalize_prefix` | 436 | protected static | high | covered (indirect) | UrlRulesTest::test_exact_and_prefix |
@@ -901,8 +901,8 @@ Every reference is resolved at generation time: the test class must exist, a `Cl
 |---|---:|---|---|---|---|
 | `AOUWAL_Zip::available` | 20 | public static | critical | covered | FilesystemBootstrapTest::test_zip_helpers |
 | `AOUWAL_Zip::manifest` | 34 | public | critical | covered | ZipTest::test_manifest_chunks_and_verify |
-| `AOUWAL_Zip::zip_chunk` | 98 | public | critical | covered | ZipTest::test_manifest_chunks_and_verify |
-| `AOUWAL_Zip::verify` | 207 | public | critical | covered | ZipTest::test_manifest_chunks_and_verify |
-| `AOUWAL_Zip::delete_manifest` | 226 | public | critical | covered | ZipTest::test_manifest_chunks_and_verify |
-| `AOUWAL_Zip::zip_dir` | 250 | public | critical | covered | ZipTest::test_zip_dir |
-| `AOUWAL_Zip::delete_partial_zip` | 328 | protected | critical | covered | FilesystemBootstrapTest::test_zip_helpers |
+| `AOUWAL_Zip::zip_chunk` | 105 | public | critical | covered | ZipTest::test_manifest_chunks_and_verify |
+| `AOUWAL_Zip::verify` | 214 | public | critical | covered | ZipTest::test_manifest_chunks_and_verify |
+| `AOUWAL_Zip::delete_manifest` | 233 | public | critical | covered | ZipTest::test_manifest_chunks_and_verify |
+| `AOUWAL_Zip::zip_dir` | 257 | public | critical | covered | ZipTest::test_zip_dir |
+| `AOUWAL_Zip::delete_partial_zip` | 341 | protected | critical | covered | FilesystemBootstrapTest::test_zip_helpers |

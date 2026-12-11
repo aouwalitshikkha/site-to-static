@@ -22,7 +22,7 @@ Template and current state for the QA branch. Copy this file into the release no
 | Plugin Check | Current wp.org checks | 0 errors / 0 warnings |
 | Unit tests | PHP 7.4, 8.0, 8.2, 8.4 | Run in CI |
 | Integration tests | PHP 7.4, 8.2, 8.4; WordPress 6.0 and latest; MySQL 8 | Run in CI (6.0 with 8.2/8.4 excluded, because WordPress 6.0 predates PHP 8.2) |
-| JavaScript | Node 20; ESLint 9; Jest + jsdom | Run in CI |
+| JavaScript | Node 20; ESLint 10.16; Jest 30.5 + jsdom | Run in CI; `npm audit` reports 0 vulnerabilities |
 | Browser | Chrome on `localhost/w` | Manual checks recorded below |
 | Deployments | Mocked HTTP for REST, webhooks, GitHub, Cloudflare Pages and Netlify | Provider flows run against mock endpoints, not live accounts |
 | Pull request gate | `.github/workflows/qa.yml` | One `QA gate` status check aggregates lint, PHPCS, Plugin Check, unit, integration and JavaScript; required by the `main QA gate` ruleset since 2026-12-08 |
@@ -33,7 +33,7 @@ All CI jobs live in one workflow so the repository needs exactly one required st
 
 - Workflow: `.github/workflows/qa.yml`.
 - Required check name: **`QA gate`**.
-- The gate fails when any of `lint`, `phpcs`, `plugin-check`, `unit`, `integration` or `javascript` is not successful.
+- The gate fails when any of `lint`, `phpcs`, `plugin-check`, `unit`, `integration`, `qa_docs` or `javascript` is not successful.
 - The workflow also runs on `push` and `merge_group`; the weekly stress workflow stays separate.
 
 Branch protection is repository state and cannot be committed. The rule is active on `main` as the `main QA gate` ruleset with no bypass actors: required status check `QA gate`, strict (up to date). Direct pushes by write-access users still bypass required checks, so release verification stays local before a push. The exact settings are in `docs/qa/README.md`.
@@ -43,10 +43,10 @@ Branch protection is repository state and cannot be committed. The rule is activ
 | Suite | Tests | Assertions |
 |---|---|---|
 | Unit | 65 | 95 |
-| WordPress integration | 444 | 2490 |
-| JavaScript | 14 | n/a |
+| WordPress integration | 447 | 2504 |
+| JavaScript | 63 | n/a |
 
-The function inventory lists 710 functions and methods: 692 covered (510 direct, 182 indirect), 0 partial, 18 manual and 0 not tested. The inventory file is `docs/qa/function-inventory.md`. The generator resolves every coverage reference against the test files and exits non-zero on an unknown class or method, an assertion-free test, a class-only reference for a critical method, or a stale coverage key; the `qa_docs` job also fails when the committed inventory is out of date.
+The function inventory lists 710 functions and methods: 692 covered (510 direct, 182 indirect), 0 partial, 18 manual and 0 not tested. The inventory file is `docs/qa/function-inventory.md`. Every covered entry names a specific test method. The generator indexes every test class and method, resolves each reference, requires the method to contain an assertion, rejects a class-only reference for any covered entry, and rejects a coverage key that no longer matches the source. It exits non-zero on any failure and the `qa_docs` job also fails when the committed inventory is out of date.
 
 ## Covered workflows
 
@@ -58,6 +58,7 @@ The function inventory lists 710 functions and methods: 692 covered (510 direct,
 - Writer paths, traversal refusal, gzip sidecars, ZIP manifest and verification, and a symlink inside the export left out of the manifest and the archive.
 - Shipped JavaScript encoding guard (mojibake and BOM), export inspector preview containment (traversal, absolute paths, NUL and symlinks), plus CLI pre-flight, success, page-failure, cancellation and ZIP-packaging-failure exit codes and redirect text/rule normalization.
 - Admin operations restore/latest, verify, audit, compare and deploy rollback, plus Cloudflare, Apache and nginx redirect output including wildcards.
+- JavaScript behavior: deploy connection tests and account discovery (repos, projects, sites), connection-field save locking, prune gating, deploy runs and copy buttons; operations restore/verify/audit/compare/delete/rollback, page list, preview and AJAX failures; URL rule tester success/failure/double-submit/Enter; toasts, flash messages, dirty-state warning, accordions and conditional settings panels.
 - HTML rewriting: relative links, script protection, void elements, comment/feed/API stripping.
 - Sitemap split, exclusions, byte cap and lastmod.
 - Static mode ETag, 304, gzip variants, generated files and TTL.
@@ -83,6 +84,8 @@ The function inventory lists 710 functions and methods: 692 covered (510 direct,
 | `AOUWAL_Pagefind::inject()` ran the relative `pagefind/…` paths through `esc_url()`, which rewrote them to `http://pagefind/…` | URLs come from `AOUWAL_Writer::href()`, so the widget loads at any folder depth and follows the `url_style` setting |
 | ZIP packaging followed a symlink inside the export and stored the target file bytes, so a link could publish a file outside the export | `manifest()`, `zip_chunk()` and `zip_dir()` skip symlinks and the test asserts the entry and its content are absent |
 | The writer followed a symlink out of the output root | The nearest existing path is resolved with `realpath()` and must stay inside the real root |
+| `operations.js` `panel("", type)` created no notice element, so the verify and audit panels never showed their pass/fail sentence or status class | The notice is created even with an empty message; the JS tests assert the sentence and `notice-success`/`notice-warning` |
+| A test aliased a global WooCommerce class, leaking `active() === true` into later tests, and the option cache survived a rolled-back row | The alias test runs in a separate process and `set_up()` clears the option and `alloptions` caches |
 
 Each needs a 2.4.0 changelog and upgrade-notice entry at release prep.
 
@@ -95,13 +98,29 @@ Each needs a 2.4.0 changelog and upgrade-notice entry at release prep.
 - Real deployment accounts, host firewalls and provider rate limits are not exercised in CI.
 - Browser checks are manual: Export start/pause/resume/cancel, Settings save and the Deploy tab.
 
+## Test isolation and repeatability
+
+The integration suite is run in the default order and with four random seeds (12345, 98765, 42 and 7); all 447 tests pass in every order. After each run the shared temporary directory contains no `aouwal-*` folders and no leftover ZIP or manifest files, and the export storage holds only its protection files.
+
+- `IntegrationTestCase::set_up()` deletes the plugin options and also clears their individual cache entries plus `alloptions`/`notoptions`, because `delete_option()` returns early when the row was already rolled back and would otherwise leave the previous value in the object cache.
+- Test files register every temporary folder they create in `$this->dirs`, so `tear_down()` removes archives and manifests even when an assertion fails first.
+- Tests that need a global class definition (the WooCommerce notice) run in a separate process so the class alias cannot leak into another test.
+
 ## Manual checks before release
+
+All 18 manual-only inventory entries are covered by these procedures. Owner: maintainer performing the release.
+
+| Manual entry | Procedure | Acceptance |
+|---|---|---|
+| `AOUWAL_Static_Server::serve`, `serve_not_modified`, `filter_api_headers` | Load a static page logged out, then again with `If-None-Match`, and inspect the response headers | `text/html; charset=UTF-8`; `304` on the second request; `Content-Encoding: gzip` when accepted; no `X-Pingback` or API `Link`; preload, feed, canonical and hreflang `Link` entries kept |
+| Seven admin-post redirects (`purge_static_cache`, `switch_environment`, `promote_export`, `save_webhooks`, `delete_webhook`, `test_webhook`, WooCommerce `handle_preset`) | Trigger each form action in wp-admin | `302` to the expected tab with the expected notice; no PHP notice or warning; settings persist |
+| Six download/preview endpoints (`download_zip`, `download_report`, `download_compare_report`, `download_audit_report`, `preview_export`, `send_download`) | Click each link from the Export, Compare and Deploy screens | ZIP downloads as `application/zip`; reports as CSV/JSON attachments; preview renders HTML/CSS with the correct content type |
+| `AOUWAL_Deploy::repush_export` | Create a publication without a stored tree, then roll it back against a test repository | A forward commit restores the old export; files outside the export folder are left in place; the message says the old export was pushed again |
 
 - [ ] Browser: full export, pause from a second tab, resume, cancel with the last-URL notice.
 - [ ] Browser: Settings save keeps valid values and rejects an invalid custom header block.
 - [ ] Browser: Deploy tab shows masked tokens and a live test result.
-- [ ] Browser: every admin-post action redirects as intended (purge static cache, environment switch, promote, webhook save/delete/test, WooCommerce preset) and every download streams with the right content type (ZIP, per-URL report, compare report, audit report, preview).
-- [ ] GitHub re-push fallback rollback (a publication recorded without a stored tree) against a live repository.
+- [ ] Complete every row of the manual table above.
 - [ ] Real deployment to the test GitHub, Cloudflare Pages and Netlify projects.
 - [ ] Export a site with more than 1,000 URLs and record memory, batch time and ZIP time.
 - [ ] Confirm Plugin Check and PHPCS on the exact SVN trunk tree.

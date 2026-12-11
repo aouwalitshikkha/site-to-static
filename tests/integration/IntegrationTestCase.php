@@ -35,7 +35,14 @@ abstract class IntegrationTestCase extends WP_UnitTestCase {
 
 		foreach ( array( 'aouwal_settings', 'aouwal_jobs', 'aouwal_deploy', 'aouwal_export_lock', 'aouwal_export_baseline', 'aouwal_active_job' ) as $option ) {
 			delete_option( $option );
+			// delete_option() returns early when the row is already gone (the
+			// previous test's transaction rolled it back), which leaves the
+			// alloptions cache holding the previous value. Clear both keys so a
+			// random test order cannot leak settings between tests.
+			wp_cache_delete( $option, 'options' );
 		}
+		wp_cache_delete( 'alloptions', 'options' );
+		wp_cache_delete( 'notoptions', 'options' );
 
 		global $wpdb;
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Test cleanup on the plugin tables.

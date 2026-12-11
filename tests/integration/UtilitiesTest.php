@@ -204,6 +204,13 @@ class UtilitiesTest extends IntegrationTestCase {
 	/**
 	 * The notice links to the preset, and the result flag shows a success.
 	 *
+	 * Runs in its own process: the test defines a global WooCommerce class
+	 * alias to make active() true, and a class definition cannot be undone, so
+	 * it must not leak into the other tests.
+	 *
+	 * @runInSeparateProcess
+	 * @preserveGlobalState disabled
+	 *
 	 * @return void
 	 */
 	public function test_notice_output() {

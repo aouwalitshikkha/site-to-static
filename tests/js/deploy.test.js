@@ -1,0 +1,498 @@
+/**
+ * Deploy tab: connection tests, account discovery, project/site pickers,
+ * deployment runs and the copy buttons.
+ */
+
+const fs = require( 'fs' );
+const path = require( 'path' );
+const $ = require( 'jquery' );
+
+const source = fs.readFileSync(
+	path.join( __dirname, '..', '..', 'admin', 'assets', 'deploy.js' ),
+	'utf8'
+);
+
+const i18n = {
+	testing: 'Testing connection…',
+	tested: 'Connected.',
+	testFail: 'The connection test failed.',
+	locked: 'Run Test connection to enable saving.',
+	error: 'The request did not reach the server.',
+	enabled: 'Enabled',
+	off: 'Off',
+	noRepos: 'No repository found for this token.',
+	accountOk: 'Connected as @%s.',
+	reposFound: '%s repositories loaded.',
+	checking: 'Checking your GitHub account…',
+	failed: 'Failed.',
+	noProjects: 'No Pages project found for this token.',
+	cfOk: 'Connected to %s.',
+	projectsFound: '%s projects loaded.',
+	checkingCf: 'Checking your Cloudflare account…',
+	useList: 'Choose from the list',
+	typeName: 'Type the project name instead',
+	noSites: 'No Netlify site found for this token.',
+	sitesFound: '%s sites loaded.',
+	checkingNf: 'Checking your Netlify account…',
+	siteIdNeeded: 'Enter the Site ID or the full domain.',
+	deploying: 'Deploying…',
+	confirm: 'Deploy now?',
+	deployed: 'Deployed.',
+	copied: 'Copied',
+};
+
+let toast = jest.fn();
+let formSubmit = jest.fn();
+
+/**
+ * Build the deploy tab shell.
+ *
+ * @param {string} extra Extra markup.
+ * @param {Object} attrs Attributes for the GitHub repository select.
+ * @return {void}
+ */
+function fixture( extra = '', attrs = {} ) {
+	const current = attrs.current ? ` data-current="${ attrs.current }"` : '';
+
+	document.body.innerHTML =
+		'<section id="github-section">' +
+		'<form class="aouwal-deploy-target-form" data-target="github" data-has-token="1">' +
+		'<input class="aouwal-connection-field" id="aouwal_github_owner" />' +
+		'<select class="aouwal-connection-field" id="aouwal_github_repo"' + current + '>' +
+		'<option value="repo" data-owner="owner" data-branch="main">owner/repo</option></select>' +
+		'<input class="aouwal-connection-field" id="aouwal_github_branch" />' +
+		'<input id="aouwal_github_path" />' +
+		'<input type="checkbox" id="aouwal_github_prune" />' +
+		'<input type="checkbox" id="aouwal_github_enabled" />' +
+		'<input id="aouwal_github_repo_manual" hidden disabled />' +
+		'<div class="aouwal-deploy-test-result"></div>' +
+		'<button class="aouwal-deploy-test-target" data-target="github" type="button"></button>' +
+		'</form></section>' +
+		'<div id="aouwal-github-repo-card" hidden></div>' +
+		'<div class="aouwal-github-account-result"></div>' +
+		'<button class="aouwal-deploy-github-check" type="button"></button>' +
+		'<span id="aouwal-github-check-spinner"></span>' +
+		'<div id="aouwal-github-progress" hidden><div id="aouwal-github-progress-bar"></div><span id="aouwal-github-progress-label"></span></div>' +
+		'<div id="aouwal_cloudflare_project" data-current=""></div>' +
+		'<input id="aouwal_cloudflare_project_manual" hidden disabled />' +
+		'<button class="aouwal-cloudflare-project-toggle" type="button"></button>' +
+		'<div class="aouwal-cloudflare-account-result"></div>' +
+		'<button class="aouwal-deploy-cloudflare-check" type="button"></button>' +
+		'<span id="aouwal-cloudflare-check-spinner"></span>' +
+		'<div id="aouwal-cloudflare-step-two" hidden></div>' +
+		'<div id="aouwal-cloudflare-progress" hidden><div id="aouwal-cloudflare-progress-bar"></div><span id="aouwal-cloudflare-progress-label"></span></div>' +
+		'<select id="aouwal_netlify_site_id"></select>' +
+		'<input id="aouwal_netlify_site_manual" />' +
+		'<div class="aouwal-netlify-account-result"></div>' +
+		'<button class="aouwal-deploy-netlify-check" type="button"></button>' +
+		'<span id="aouwal-netlify-check-spinner"></span>' +
+		'<div id="aouwal-netlify-step-two" hidden></div>' +
+		'<div id="aouwal-netlify-progress" hidden><div id="aouwal-netlify-progress-bar"></div><span id="aouwal-netlify-progress-label"></span></div>' +
+		'<div id="aouwal-deploy-result"></div>' +
+		'<span id="aouwal-deploy-spinner"></span>' +
+		'<button id="aouwal-deploy-save" type="button"></button>' +
+		'<span id="aouwal-deploy-save-hint"></span>' +
+		'<span id="aouwal-deploy-status"></span>' +
+		'<div id="aouwal-overview-deploy-panel" hidden></div>' +
+		'<button class="aouwal-overview-deploy-toggle" type="button"></button>' +
+		extra;
+}
+
+/**
+ * Load the script with a mocked $.post.
+ *
+ * @param {Function} respond Called with ( data, callIndex ); return a response or undefined.
+ * @return {Array} Posted payloads.
+ */
+function load( respond ) {
+	const calls = [];
+
+	$.post = jest.fn( ( url, data ) => {
+		const index = calls.length;
+		calls.push( data );
+
+		const chain = {
+			done: ( callback ) => {
+				const response = respond ? respond( data, index ) : undefined;
+				if ( undefined !== response ) {
+					callback( response );
+				}
+				return chain;
+			},
+			fail: ( callback ) => {
+				if ( respond && respond.fail ) {
+					callback();
+				}
+				return chain;
+			},
+			always: ( callback ) => {
+				if ( callback ) {
+					callback();
+				}
+				return chain;
+			},
+		};
+
+		return chain;
+	} );
+
+	window.confirm = jest.fn( () => true );
+	window.AOUWAL_DEPLOY = { ajaxUrl: '/wp-admin/admin-ajax.php', nonce: 'nonce', activeTarget: 'github', i18n };
+	window.AOUWAL_UI = { toast };
+
+	const factory = new Function( 'jQuery', 'window', 'document', source );
+	factory( $, window, document );
+
+	return calls;
+}
+
+/**
+ * Wait for jQuery ready handlers.
+ *
+ * @return {Promise<void>} Resolves after the current task queue.
+ */
+function ready() {
+	return new Promise( ( resolve ) => setTimeout( resolve, 30 ) );
+}
+
+/**
+ * Find a posted action.
+ *
+ * @param {Array}  calls  Posted payloads.
+ * @param {string} action Action name.
+ * @return {Object|undefined} Payload.
+ */
+function posted( calls, action ) {
+	return calls.find( ( call ) => action === call.action );
+}
+
+describe( 'deploy.js', () => {
+	beforeEach( () => {
+		toast = jest.fn();
+		formSubmit = jest.fn();
+		HTMLFormElement.prototype.submit = formSubmit;
+	} );
+
+	afterEach( () => {
+		$( document ).off();
+		document.body.innerHTML = '';
+		delete window.AOUWAL_DEPLOY;
+		delete window.AOUWAL_UI;
+	} );
+
+	it( 'locks saving when a connection value changes', async () => {
+		fixture();
+		load( () => undefined );
+		await ready();
+
+		$( '#aouwal_github_owner' ).val( 'other' ).trigger( 'input' );
+
+		expect( $( '#aouwal-deploy-save' ).prop( 'disabled' ) ).toBe( true );
+		expect( $( '#aouwal-deploy-save-hint' ).text() ).toBe( i18n.locked );
+	} );
+
+	it( 'follows the enabled checkbox in the status pill', async () => {
+		fixture();
+		load( () => undefined );
+		await ready();
+
+		const enabled = document.getElementById( 'aouwal_github_enabled' );
+		enabled.checked = true;
+		$( enabled ).trigger( 'change' );
+
+		expect( $( '#aouwal-deploy-status' ).text() ).toBe( i18n.enabled );
+		expect( $( '#aouwal-deploy-status' ).attr( 'class' ) ).toContain( 'is-on' );
+
+		enabled.checked = false;
+		$( enabled ).trigger( 'change' );
+
+		expect( $( '#aouwal-deploy-status' ).text() ).toBe( i18n.off );
+	} );
+
+	it( 'tests the target, unlocks saving and updates the status', async () => {
+		fixture();
+		const calls = load( () => ( {
+			success: true,
+			data: {
+				results: [ { ok: true, message: 'Read and write access verified.' } ],
+				status: { label: 'Enabled', state: 'on' },
+			},
+		} ) );
+		await ready();
+
+		$( '.aouwal-deploy-test-target' ).trigger( 'click' );
+
+		const payload = posted( calls, 'aouwal_deploy_test' );
+		expect( payload ).toBeDefined();
+		expect( payload.target ).toBe( 'github' );
+		expect( payload.nonce ).toBe( 'nonce' );
+		expect( typeof payload.form ).toBe( 'string' );
+
+		expect( $( '.aouwal-deploy-test-result' ).text() ).toBe( 'Read and write access verified.' );
+		expect( $( '.aouwal-deploy-test-result' ).attr( 'class' ) ).toContain( 'is-success' );
+		expect( $( '#aouwal-deploy-save' ).prop( 'disabled' ) ).toBe( false );
+		expect( $( '#aouwal-deploy-status' ).text() ).toBe( 'Enabled' );
+		expect( $( '.aouwal-deploy-test-target' ).prop( 'disabled' ) ).toBe( false );
+	} );
+
+	it( 'keeps saving locked when the connection test fails', async () => {
+		fixture();
+		load( () => ( {
+			success: true,
+			data: { results: [ { ok: false, message: 'Bad credentials' } ] },
+		} ) );
+		await ready();
+
+		$( '.aouwal-deploy-test-target' ).trigger( 'click' );
+
+		expect( $( '.aouwal-deploy-test-result' ).text() ).toBe( 'Bad credentials' );
+		expect( $( '.aouwal-deploy-test-result' ).attr( 'class' ) ).toContain( 'is-error' );
+		expect( $( '#aouwal-deploy-save' ).prop( 'disabled' ) ).toBe( true );
+		expect( $( '#aouwal-deploy-save-hint' ).text() ).toBe( i18n.testFail );
+	} );
+
+	it( 'reports a transport failure from the connection test', async () => {
+		fixture();
+		load( () => undefined );
+		$.post = jest.fn( () => {
+			const chain = {
+				done: () => chain,
+				fail: ( callback ) => {
+					callback();
+					return chain;
+				},
+				always: ( callback ) => {
+					callback();
+					return chain;
+				},
+			};
+			return chain;
+		} );
+		await ready();
+
+		$( '.aouwal-deploy-test-target' ).trigger( 'click' );
+
+		expect( $( '.aouwal-deploy-test-result' ).text() ).toBe( i18n.error );
+		expect( $( '.aouwal-deploy-test-result' ).attr( 'class' ) ).toContain( 'is-error' );
+		expect( $( '.aouwal-deploy-test-target' ).prop( 'disabled' ) ).toBe( false );
+	} );
+
+	it( 'loads the repositories, verifies the selection and saves it', async () => {
+		fixture();
+		const calls = load( ( data ) => {
+			if ( 'aouwal_deploy_github_account' === data.action ) {
+				return {
+					success: true,
+					data: {
+						login: 'me',
+						repos: [
+							{ full_name: 'other/one', private: false, default_branch: 'main', can_push: true },
+							{ full_name: 'me/two', private: true, default_branch: 'dev', can_push: true },
+						],
+					},
+				};
+			}
+			return {
+				success: true,
+				data: { results: [ { ok: true, message: 'Connected.' } ], status: { label: 'Enabled', state: 'on' } },
+			};
+		} );
+		await ready();
+
+		$( '.aouwal-deploy-github-check' ).trigger( 'click' );
+
+		const options = Array.from( document.querySelectorAll( '#aouwal_github_repo option' ) ).map( ( option ) => option.value );
+		expect( options ).toEqual( [ 'two', 'one' ] );
+		expect( $( '#aouwal_github_repo' ).val() ).toBe( 'two' );
+		expect( $( '#aouwal_github_owner' ).val() ).toBe( 'me' );
+		expect( $( '#aouwal_github_branch' ).val() ).toBe( 'dev' );
+		expect( document.querySelector( '#aouwal_github_repo option' ).textContent ).toContain( 'private' );
+		expect( $( '#aouwal-github-repo-card' ).prop( 'hidden' ) ).toBe( false );
+		expect( $( '.aouwal-github-account-result' ).text() ).toContain( 'Connected as @me.' );
+		expect( posted( calls, 'aouwal_deploy_test' ) ).toBeDefined();
+		expect( formSubmit ).toHaveBeenCalled();
+	} );
+
+	it( 'reports a refused GitHub account check', async () => {
+		fixture();
+		load( () => ( { success: false, data: { message: 'Bad credentials' } } ) );
+		await ready();
+
+		$( '.aouwal-deploy-github-check' ).trigger( 'click' );
+
+		expect( $( '.aouwal-github-account-result' ).text() ).toBe( 'Bad credentials' );
+		expect( $( '.aouwal-github-account-result' ).attr( 'class' ) ).toContain( 'is-error' );
+		expect( $( '.aouwal-deploy-github-check' ).prop( 'disabled' ) ).toBe( false );
+	} );
+
+	it( 'keeps a stored repository the token can no longer see', async () => {
+		fixture( '', { current: 'gone/repo' } );
+		load( ( data ) => ( 'aouwal_deploy_github_account' === data.action
+			? { success: true, data: { login: 'me', repos: [ { full_name: 'me/visible', default_branch: 'main' } ] } }
+			: undefined ) );
+		await ready();
+
+		$( '.aouwal-deploy-github-check' ).trigger( 'click' );
+
+		const options = Array.from( document.querySelectorAll( '#aouwal_github_repo option' ) );
+		expect( options[ 0 ].value ).toBe( 'gone/repo' );
+		expect( options[ 0 ].textContent ).toContain( 'not in this account' );
+		expect( $( '#aouwal_github_repo' ).val() ).toBe( 'gone/repo' );
+	} );
+
+	it( 'syncs the owner and branch when another repository is selected', async () => {
+		fixture(
+			'',
+			{ current: 'repo' }
+		);
+		document.getElementById( 'aouwal_github_repo' ).innerHTML =
+			'<option value="repo" data-owner="owner" data-branch="main">owner/repo</option>' +
+			'<option value="other" data-owner="team" data-branch="release">team/other</option>';
+
+		const calls = load( () => ( {
+			success: true,
+			data: { results: [ { ok: true, message: 'ok' } ] },
+		} ) );
+		await ready();
+
+		$( '#aouwal_github_repo' ).val( 'other' ).trigger( 'change' );
+
+		expect( $( '#aouwal_github_owner' ).val() ).toBe( 'team' );
+		expect( $( '#aouwal_github_branch' ).val() ).toBe( 'release' );
+		expect( posted( calls, 'aouwal_deploy_test' ) ).toBeDefined();
+	} );
+
+	it( 'only enables pruning inside a repository folder', async () => {
+		fixture();
+		load( () => undefined );
+		await ready();
+
+		expect( $( '#aouwal_github_prune' ).prop( 'disabled' ) ).toBe( true );
+
+		$( '#aouwal_github_path' ).val( 'docs/site' ).trigger( 'input' );
+		expect( $( '#aouwal_github_prune' ).prop( 'disabled' ) ).toBe( false );
+
+		$( '#aouwal_github_path' ).val( '  ' ).trigger( 'input' );
+		expect( $( '#aouwal_github_prune' ).prop( 'disabled' ) ).toBe( true );
+	} );
+
+	it( 'fills the Cloudflare projects and opens step two', async () => {
+		fixture();
+		load( ( data ) => ( 'aouwal_deploy_cloudflare_account' === data.action
+			? { success: true, data: { account: 'acc', projects: [ { name: 'proj' }, { name: 'git-proj', git: true } ] } }
+			: undefined ) );
+		await ready();
+
+		$( '.aouwal-deploy-cloudflare-check' ).trigger( 'click' );
+
+		const options = Array.from( document.querySelectorAll( '#aouwal_cloudflare_project option' ) ).map( ( option ) => option.value );
+		expect( options ).toEqual( [ 'proj', 'git-proj' ] );
+		expect( document.querySelectorAll( '#aouwal_cloudflare_project option' )[ 1 ].textContent ).toContain( 'connected to Git' );
+		expect( $( '#aouwal-cloudflare-step-two' ).prop( 'hidden' ) ).toBe( false );
+		expect( $( '.aouwal-cloudflare-account-result' ).text() ).toContain( 'Connected to acc.' );
+	} );
+
+	it( 'switches the Cloudflare project field to manual entry and back', async () => {
+		fixture();
+		load( () => undefined );
+		await ready();
+
+		const select = () => $( '#aouwal_cloudflare_project' );
+		const manual = () => $( '#aouwal_cloudflare_project_manual' );
+
+		$( '.aouwal-cloudflare-project-toggle' ).trigger( 'click' );
+
+		expect( manual().prop( 'hidden' ) ).toBe( false );
+		expect( select().prop( 'hidden' ) ).toBe( true );
+		expect( select().prop( 'disabled' ) ).toBe( true );
+
+		manual().val( 'custom-project' );
+		$( '.aouwal-cloudflare-project-toggle' ).trigger( 'click' );
+
+		expect( select().prop( 'hidden' ) ).toBe( false );
+		expect( select().val() ).toBe( 'custom-project' );
+		expect( manual().prop( 'hidden' ) ).toBe( true );
+	} );
+
+	it( 'rejects a bare Netlify site name', async () => {
+		fixture();
+		load( () => undefined );
+		await ready();
+
+		$( '#aouwal_netlify_site_manual' ).val( 'my-site' ).trigger( 'change' );
+
+		expect( $( '.aouwal-deploy-test-result' ).text() ).toContain( 'Enter the Site ID or the full domain' );
+		expect( $( '.aouwal-deploy-test-result' ).attr( 'class' ) ).toContain( 'is-error' );
+		expect( $( '#aouwal-deploy-save' ).prop( 'disabled' ) ).toBe( true );
+	} );
+
+	it( 'deploys the finished export after confirmation', async () => {
+		fixture( '<button class="aouwal-deploy-target" data-job="job-1" data-target="github" type="button">Deploy to GitHub</button>' );
+		const calls = load( () => ( {
+			success: true,
+			data: {
+				results: [ { ok: true, message: 'Deployment complete.' } ],
+				status: { label: 'Enabled', state: 'on' },
+			},
+		} ) );
+		await ready();
+
+		$( '.aouwal-deploy-target' ).trigger( 'click' );
+
+		expect( window.confirm ).toHaveBeenCalledWith( 'Deploy to GitHub now?' );
+		expect( posted( calls, 'aouwal_deploy_run' ) ).toEqual( {
+			action: 'aouwal_deploy_run',
+			nonce: 'nonce',
+			job_id: 'job-1',
+			target: 'github',
+		} );
+		expect( $( '#aouwal-deploy-result' ).text() ).toContain( 'Deployment complete.' );
+		expect( $( '#aouwal-deploy-result .notice' ).attr( 'class' ) ).toContain( 'notice-success' );
+		expect( $( '#aouwal-deploy-spinner' ).attr( 'class' ) || '' ).not.toContain( 'is-active' );
+	} );
+
+	it( 'reports a refused deployment', async () => {
+		fixture( '<button class="aouwal-deploy-target" data-job="job-2" data-target="netlify" type="button">Deploy to Netlify</button>' );
+		load( () => ( { success: false, data: { message: 'The token was rejected.' } } ) );
+		await ready();
+
+		$( '.aouwal-deploy-target' ).trigger( 'click' );
+
+		expect( $( '#aouwal-deploy-result' ).text() ).toBe( 'The token was rejected.' );
+		expect( $( '#aouwal-deploy-result .notice' ).attr( 'class' ) ).toContain( 'notice-error' );
+	} );
+
+	it( 'copies server rules and confirms with a toast', async () => {
+		fixture(
+			'<textarea id="nginx-rules">try_files $uri $uri/ =404;</textarea>' +
+				'<button class="aouwal-copy" data-target="nginx-rules" type="button">Copy</button>'
+		);
+
+		const writeText = jest.fn().mockResolvedValue( undefined );
+		Object.defineProperty( navigator, 'clipboard', { value: { writeText }, configurable: true } );
+
+		load( () => undefined );
+		await ready();
+
+		$( '.aouwal-copy' ).trigger( 'click' );
+		await Promise.resolve();
+
+		expect( writeText ).toHaveBeenCalledWith( 'try_files $uri $uri/ =404;' );
+		expect( $( '.aouwal-copy' ).text() ).toBe( i18n.copied );
+		expect( toast ).toHaveBeenCalledWith( i18n.copied, 'success', 2500 );
+	} );
+
+	it( 'toggles the overview deploy panel', async () => {
+		fixture();
+		load( () => undefined );
+		await ready();
+
+		const panel = $( '#aouwal-overview-deploy-panel' );
+		expect( panel.prop( 'hidden' ) ).toBe( true );
+
+		$( '.aouwal-overview-deploy-toggle' ).trigger( 'click' );
+
+		expect( panel.prop( 'hidden' ) ).toBe( false );
+		expect( $( '.aouwal-overview-deploy-toggle' ).attr( 'aria-expanded' ) ).toBe( 'true' );
+	} );
+} );

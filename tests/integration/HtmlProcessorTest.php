@@ -112,6 +112,29 @@ class HtmlProcessorTest extends IntegrationTestCase {
 	}
 
 	/**
+	 * srcset, inline CSS URLs and query strings are rewritten; the fragment
+	 * survives and the query string is dropped.
+	 *
+	 * @return void
+	 */
+	public function test_srcset_style_and_query_are_rewritten() {
+		$out = $this->transform(
+			'<html><head><style>body{background:url("' . esc_url( home_url( '/img/bg.png' ) ) . '")}</style></head>'
+			. '<body><img src="' . esc_url( home_url( '/img/a.png' ) ) . '" srcset="'
+			. esc_url( home_url( '/img/a.png' ) ) . ' 1x, ' . esc_url( home_url( '/img/b.png' ) ) . ' 2x">'
+			. '<a href="' . esc_url( home_url( '/post/' ) ) . '?utm=1#frag">Link</a></body></html>'
+		);
+
+		$this->assertStringContainsString( 'src="img/a.png"', $out );
+		$this->assertStringContainsString( 'img/a.png 1x', $out );
+		$this->assertStringContainsString( 'img/b.png 2x', $out );
+		$this->assertStringContainsString( 'img/bg.png', $out );
+		$this->assertStringContainsString( 'href="post/#frag"', $out );
+		$this->assertStringNotContainsString( 'utm=1', $out );
+		$this->assertStringNotContainsString( (string) wp_parse_url( home_url( '/' ), PHP_URL_HOST ), $out );
+	}
+
+	/**
 	 * Feed links are removed when include_feeds is off.
 	 *
 	 * @return void

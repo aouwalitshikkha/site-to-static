@@ -133,4 +133,33 @@ class DiscoveryTest extends IntegrationTestCase {
 
 		$this->assertGreaterThanOrEqual( 2, ( new AOUWAL_URL_Discovery() )->estimate_total() );
 	}
+
+	/**
+	 * Date archives, their counts and home pagination are discovered.
+	 *
+	 * @return void
+	 */
+	public function test_date_archives_and_home_pagination() {
+		update_option(
+			'aouwal_settings',
+			array(
+				'post_types'          => array( 'post' ),
+				'include_attachments' => 0,
+				'include_taxonomies'  => 0,
+				'include_authors'     => 0,
+				'include_dates'       => 1,
+				'include_feeds'       => 0,
+			)
+		);
+		update_option( 'posts_per_page', 1 );
+		update_option( 'show_on_front', 'posts' );
+
+		self::factory()->post->create( array( 'post_status' => 'publish' ) );
+		self::factory()->post->create( array( 'post_status' => 'publish' ) );
+
+		$urls = ( new AOUWAL_URL_Discovery() )->discover();
+
+		$this->assertNotEmpty( preg_grep( '~/page/2/?$~', $urls ), wp_json_encode( $urls ) );
+		$this->assertNotEmpty( preg_grep( '~/\d{4}/\d{2}/?$~', $urls ), wp_json_encode( $urls ) );
+	}
 }

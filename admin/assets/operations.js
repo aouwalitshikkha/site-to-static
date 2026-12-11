@@ -46,9 +46,15 @@
 			return;
 		}
 		$panel.removeAttr( 'hidden' ).empty();
+
+		// The notice is created even without a message: renderVerify() and
+		// renderAudit() write the pass/fail sentence into it afterwards.
+		var $notice = $( '<div class="notice ' + ( type || 'notice-info' ) + '"><p></p></div>' );
 		if ( html ) {
-			$panel.append( $( '<div class="notice ' + ( type || 'notice-info' ) + '"><p></p></div>' ).find( 'p' ).text( html ).end() );
+			$notice.find( 'p' ).text( html );
 		}
+		$panel.append( $notice );
+
 		return $panel;
 	}
 

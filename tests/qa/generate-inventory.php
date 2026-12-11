@@ -8,8 +8,8 @@
  *
  * Every declared test reference is resolved against the real test files:
  * the class must exist, a "Class::method" reference must name an existing
- * test method, that method must contain an assertion, and a critical entry
- * must name a specific method when its coverage is indirect. A coverage key
+ * test method, and that method must contain an assertion. Every covered entry
+ * must name a specific method, never only a class. A coverage key
  * that no longer matches a source function is stale and fails the check too.
  * The script exits 1 when anything fails to resolve, so CI cannot report a
  * coverage figure that the test suite does not support.
@@ -280,10 +280,10 @@ foreach ( $entries as $entry ) {
 		continue;
 	}
 
-	if ( 'critical' === $entry['risk'] && 0 === $specific ) {
+	if ( 0 === $specific ) {
 		$problems[] = array(
 			'entry'   => $label,
-			'message' => 'critical entry must name a specific test method, not only a class',
+			'message' => 'must name a specific test method, not only a class',
 		);
 	}
 }
@@ -329,7 +329,7 @@ $lines[] = 'Generated from the plugin source by `php tests/qa/generate-inventory
 $lines[] = '';
 $lines[] = 'Status values: `covered` (a named test method asserts the behavior directly), `covered (indirect)` (the behavior is executed by a named test method that asserts the surrounding flow), `partial` (some branches or failure paths are untested), `manual` (documented manual check only), `not tested`.';
 $lines[] = '';
-$lines[] = 'Every reference is resolved at generation time: the test class must exist, a `Class::method` reference must name an existing test method, and that method must contain an assertion. Critical entries must name a specific method; a class name alone is not enough. A failed resolution fails the inventory check.';
+$lines[] = 'Every reference is resolved at generation time: the test class must exist, a `Class::method` reference must name an existing test method, and that method must contain an assertion. Every covered entry must name a specific method; a class name alone is not enough. A failed resolution fails the inventory check.';
 $lines[] = '';
 $lines[] = '## Summary';
 $lines[] = '';

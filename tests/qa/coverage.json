@@ -41,11 +41,11 @@
 	},
 	"includes/class-minifier.php:AOUWAL_Minifier::html": {
 		"status": "covered",
-		"tests": "MinifierTest"
+		"tests": "MinifierTest::test_collapses_gaps_between_tags"
 	},
 	"includes/class-pagefind.php:AOUWAL_Pagefind::init_script": {
 		"status": "covered",
-		"tests": "PagefindScriptTest"
+		"tests": "PagefindScriptTest::test_init_script_contract"
 	},
 	"aouwal-static-site-export.php:aouwal_install_schema": {
 		"status": "covered",
@@ -65,7 +65,7 @@
 	},
 	"includes/class-settings.php:AOUWAL_Settings::get": {
 		"status": "covered (indirect)",
-		"tests": "ActivationTest, WriterPathsTest"
+		"tests": "ActivationTest::test_default_settings"
 	},
 	"includes/class-exporter.php:AOUWAL_Exporter::acquire_lock": {
 		"status": "covered",
@@ -181,11 +181,11 @@
 	},
 	"includes/class-html-processor.php:AOUWAL_HTML_Processor::process": {
 		"status": "covered",
-		"tests": "HtmlProcessorTest"
+		"tests": "HtmlProcessorTest::test_internal_link_is_relative"
 	},
 	"includes/class-html-processor.php:AOUWAL_HTML_Processor::load": {
 		"status": "covered (indirect)",
-		"tests": "HtmlProcessorTest script and void cases"
+		"tests": "HtmlProcessorTest::test_void_elements_stay_void"
 	},
 	"includes/class-html-processor.php:AOUWAL_HTML_Processor::strip_disabled_feed_links": {
 		"status": "covered",
@@ -261,7 +261,7 @@
 	},
 	"includes/class-asset-processor.php:AOUWAL_Asset_Processor::process": {
 		"status": "covered",
-		"tests": "AssetProcessorTest"
+		"tests": "AssetProcessorTest::test_css_is_rewritten"
 	},
 	"includes/class-asset-processor.php:AOUWAL_Asset_Processor::process_css": {
 		"status": "covered (indirect)",
@@ -293,11 +293,11 @@
 	},
 	"includes/class-url-rules.php:AOUWAL_URL_Rules::evaluate": {
 		"status": "covered",
-		"tests": "UrlRulesTest"
+		"tests": "UrlRulesTest::test_rule_types"
 	},
 	"includes/class-url-rules.php:AOUWAL_URL_Rules::is_allowed": {
 		"status": "covered",
-		"tests": "UrlRulesTest"
+		"tests": "UrlRulesTest::test_exact_and_prefix"
 	},
 	"includes/class-url-rules.php:AOUWAL_URL_Rules::stats": {
 		"status": "covered",
@@ -305,7 +305,7 @@
 	},
 	"includes/class-url-rules.php:AOUWAL_URL_Rules::relative_path": {
 		"status": "covered (indirect)",
-		"tests": "UrlRulesTest"
+		"tests": "UrlRulesTest::test_rule_types"
 	},
 	"includes/class-static-server.php:AOUWAL_Static_Server::etag": {
 		"status": "covered",
@@ -345,7 +345,7 @@
 	},
 	"includes/class-url-discovery.php:AOUWAL_URL_Discovery::discover_chunk": {
 		"status": "covered",
-		"tests": "DiscoveryTest"
+		"tests": "DiscoveryTest::test_posts_chunk_parity"
 	},
 	"includes/class-url-discovery.php:AOUWAL_URL_Discovery::discover_items": {
 		"status": "covered",
@@ -373,11 +373,11 @@
 	},
 	"includes/class-settings.php:AOUWAL_Settings::sanitize": {
 		"status": "covered",
-		"tests": "SettingsSanitizeTest"
+		"tests": "SettingsSanitizeTest::test_booleans"
 	},
 	"includes/class-settings.php:AOUWAL_Settings::defaults": {
 		"status": "covered (indirect)",
-		"tests": "SettingsSanitizeTest"
+		"tests": "SettingsSanitizeTest::test_empty_input_defaults"
 	},
 	"includes/class-settings.php:AOUWAL_Settings::sanitize_custom_headers": {
 		"status": "covered (indirect)",
@@ -425,7 +425,7 @@
 	},
 	"includes/class-diagnostics.php:AOUWAL_Diagnostics::run": {
 		"status": "covered",
-		"tests": "DiagnosticsTest"
+		"tests": "DiagnosticsTest::test_run_reports_sections"
 	},
 	"includes/class-diagnostics.php:AOUWAL_Diagnostics::run_and_cache": {
 		"status": "covered",
@@ -489,11 +489,11 @@
 	},
 	"includes/class-image-optimizer.php:AOUWAL_Image_Optimizer::mode": {
 		"status": "covered",
-		"tests": "ImageOptimizerTest"
+		"tests": "ImageOptimizerTest::test_mode_off"
 	},
 	"includes/class-image-optimizer.php:AOUWAL_Image_Optimizer::optimize": {
 		"status": "covered",
-		"tests": "ImageOptimizerTest"
+		"tests": "ImageOptimizerTest::test_mode_off"
 	},
 	"includes/class-image-optimizer.php:AOUWAL_Image_Optimizer::quality": {
 		"status": "covered",
@@ -709,7 +709,7 @@
 	},
 	"includes/class-export-inspector.php:AOUWAL_Export_Inspector::preview_file": {
 		"status": "covered",
-		"tests": "ExportInspectorTest"
+		"tests": "ExportInspectorTest::test_preview_file_inside"
 	},
 	"includes/class-export-inspector.php:AOUWAL_Export_Inspector::preview_url": {
 		"status": "covered",
@@ -721,7 +721,7 @@
 	},
 	"cli/class-cli.php:AOUWAL_CLI::run": {
 		"status": "covered",
-		"tests": "CliExitCodesTest, CliLifecycleTest"
+		"tests": "CliLifecycleTest::test_success_exit_zero"
 	},
 	"includes/class-redirects.php:AOUWAL_Redirects::sanitize_text": {
 		"status": "covered",
@@ -1441,67 +1441,67 @@
 	},
 	"includes/class-html-processor.php:AOUWAL_HTML_Processor::protect_scripts": {
 		"status": "covered (indirect)",
-		"tests": "HtmlProcessorTest script-body cases"
+		"tests": "HtmlProcessorTest::test_script_body_is_protected"
 	},
 	"includes/class-html-processor.php:AOUWAL_HTML_Processor::restore_scripts": {
 		"status": "covered (indirect)",
-		"tests": "HtmlProcessorTest script-body cases"
+		"tests": "HtmlProcessorTest::test_script_body_is_protected"
 	},
 	"includes/class-html-processor.php:AOUWAL_HTML_Processor::normalise_void_elements": {
 		"status": "covered (indirect)",
-		"tests": "HtmlProcessorTest void-element cases"
+		"tests": "HtmlProcessorTest::test_void_elements_stay_void"
 	},
 	"includes/class-html-processor.php:AOUWAL_HTML_Processor::strip_void_end_tags": {
 		"status": "covered (indirect)",
-		"tests": "HtmlProcessorTest void-element cases"
+		"tests": "HtmlProcessorTest::test_void_elements_stay_void"
 	},
 	"includes/class-html-processor.php:AOUWAL_HTML_Processor::remove_dynamic": {
 		"status": "covered (indirect)",
-		"tests": "HtmlProcessorTest comment-stripping cases"
+		"tests": "HtmlProcessorTest::test_comment_area_is_stripped"
 	},
 	"includes/class-html-processor.php:AOUWAL_HTML_Processor::unwrap_wp_json_anchors": {
 		"status": "covered (indirect)",
-		"tests": "HtmlProcessorTest API-link cases"
+		"tests": "HtmlProcessorTest::test_api_links_are_stripped"
 	},
 	"includes/class-html-processor.php:AOUWAL_HTML_Processor::strip_disabled_archive_links": {
 		"status": "covered (indirect)",
-		"tests": "HtmlProcessorTest feed/date-link cases"
+		"tests": "HtmlProcessorTest::test_feed_links_are_stripped_when_disabled"
 	},
 	"includes/class-html-processor.php:AOUWAL_HTML_Processor::is_feed_url": {
 		"status": "covered (indirect)",
-		"tests": "HtmlProcessorTest feed-link cases"
+		"tests": "HtmlProcessorTest::test_feed_links_are_stripped_when_disabled"
 	},
 	"includes/class-html-processor.php:AOUWAL_HTML_Processor::rewrite_urls": {
 		"status": "covered (indirect)",
-		"tests": "HtmlProcessorTest link-rewrite cases"
+		"tests": "HtmlProcessorTest::test_internal_link_is_relative"
 	},
 	"includes/class-html-processor.php:AOUWAL_HTML_Processor::process_url": {
 		"status": "covered (indirect)",
-		"tests": "HtmlProcessorTest link-rewrite cases"
+		"tests": "HtmlProcessorTest::test_internal_link_is_relative"
 	},
 	"includes/class-html-processor.php:AOUWAL_HTML_Processor::classify": {
 		"status": "covered (indirect)",
-		"tests": "HtmlProcessorTest link-rewrite cases"
+		"tests": "HtmlProcessorTest::test_internal_link_is_relative"
 	},
 	"includes/class-html-processor.php:AOUWAL_HTML_Processor::rewrite_srcset": {
 		"status": "covered (indirect)",
-		"tests": "HtmlProcessorTest srcset cases"
+		"tests": "HtmlProcessorTest::test_srcset_style_and_query_are_rewritten"
 	},
 	"includes/class-html-processor.php:AOUWAL_HTML_Processor::rewrite_css_urls": {
 		"status": "covered (indirect)",
-		"tests": "HtmlProcessorTest style cases"
+		"tests": "HtmlProcessorTest::test_srcset_style_and_query_are_rewritten"
 	},
 	"includes/class-html-processor.php:AOUWAL_HTML_Processor::strip_query": {
 		"status": "covered (indirect)",
-		"tests": "HtmlProcessorTest link-rewrite cases"
+		"tests": "HtmlProcessorTest::test_srcset_style_and_query_are_rewritten"
 	},
 	"includes/class-html-processor.php:AOUWAL_HTML_Processor::resolve_url": {
 		"status": "covered (indirect)",
-		"tests": "HtmlProcessorTest link-rewrite cases"
+		"tests": "HtmlProcessorTest::test_external_link_is_kept"
 	},
 	"includes/class-html-processor.php:AOUWAL_HTML_Processor::normalize_path": {
 		"status": "covered (indirect)",
-		"tests": "HtmlProcessorTest link-rewrite cases"
+		"tests": "HtmlProcessorTest::test_nested_page_link_prefix"
 	},
 	"includes/class-url-discovery.php:AOUWAL_URL_Discovery::__construct": {
 		"status": "covered",
@@ -1513,19 +1513,19 @@
 	},
 	"includes/class-url-discovery.php:AOUWAL_URL_Discovery::make_item": {
 		"status": "covered (indirect)",
-		"tests": "DiscoveryTest chunk parity"
+		"tests": "DiscoveryTest::test_posts_chunk_parity"
 	},
 	"includes/class-url-discovery.php:AOUWAL_URL_Discovery::always_urls": {
 		"status": "covered (indirect)",
-		"tests": "ExportE2ETest full export"
+		"tests": "DiscoveryTest::test_date_archives_and_home_pagination"
 	},
 	"includes/class-url-discovery.php:AOUWAL_URL_Discovery::post_fingerprints": {
 		"status": "covered (indirect)",
-		"tests": "DiscoveryTest chunk parity"
+		"tests": "DiscoveryTest::test_posts_chunk_parity"
 	},
 	"includes/class-url-discovery.php:AOUWAL_URL_Discovery::archive_fingerprints": {
 		"status": "covered (indirect)",
-		"tests": "DiscoveryTest"
+		"tests": "DiscoveryTest::test_archive_pagination"
 	},
 	"includes/class-crawler.php:AOUWAL_Crawler::retry_delay_ms": {
 		"status": "covered",
@@ -1545,7 +1545,7 @@
 	},
 	"includes/class-scheduler.php:AOUWAL_Scheduler::init": {
 		"status": "covered (indirect)",
-		"tests": "StateSchedulerTest hook registration"
+		"tests": "StateSchedulerTest::test_init_registers_hooks"
 	},
 	"includes/class-scheduler.php:AOUWAL_Scheduler::mode": {
 		"status": "covered",
@@ -2061,7 +2061,7 @@
 	},
 	"includes/class-settings.php:AOUWAL_Settings::notice": {
 		"status": "covered (indirect)",
-		"tests": "SettingsSanitizeTest invalid-value cases"
+		"tests": "SettingsSanitizeTest::test_uploads_path"
 	},
 	"includes/class-settings.php:AOUWAL_Settings::additional_urls": {
 		"status": "covered",
@@ -2457,19 +2457,19 @@
 	},
 	"includes/class-url-discovery.php:AOUWAL_URL_Discovery::modified_times": {
 		"status": "covered (indirect)",
-		"tests": "DiscoveryTest chunk parity"
+		"tests": "DiscoveryTest::test_posts_chunk_parity"
 	},
 	"includes/class-url-discovery.php:AOUWAL_URL_Discovery::term_sums": {
 		"status": "covered (indirect)",
-		"tests": "DiscoveryTest chunk parity"
+		"tests": "DiscoveryTest::test_archive_pagination"
 	},
 	"includes/class-url-discovery.php:AOUWAL_URL_Discovery::author_sums": {
 		"status": "covered (indirect)",
-		"tests": "DiscoveryTest chunk parity"
+		"tests": "DiscoveryTest::test_archive_pagination"
 	},
 	"includes/class-url-discovery.php:AOUWAL_URL_Discovery::archive_parent": {
 		"status": "covered (indirect)",
-		"tests": "DiscoveryTest chunk parity"
+		"tests": "DiscoveryTest::test_archive_pagination"
 	},
 	"includes/class-url-discovery.php:AOUWAL_URL_Discovery::get_post_ids": {
 		"status": "covered (indirect)",
@@ -2477,39 +2477,39 @@
 	},
 	"includes/class-url-discovery.php:AOUWAL_URL_Discovery::discover_home_pagination": {
 		"status": "covered (indirect)",
-		"tests": "DiscoveryTest"
+		"tests": "DiscoveryTest::test_date_archives_and_home_pagination"
 	},
 	"includes/class-url-discovery.php:AOUWAL_URL_Discovery::paginate": {
 		"status": "covered (indirect)",
-		"tests": "DiscoveryTest archive pagination"
+		"tests": "DiscoveryTest::test_archive_pagination"
 	},
 	"includes/class-url-discovery.php:AOUWAL_URL_Discovery::pagination_base": {
 		"status": "covered (indirect)",
-		"tests": "DiscoveryTest archive pagination"
+		"tests": "DiscoveryTest::test_archive_pagination"
 	},
 	"includes/class-url-discovery.php:AOUWAL_URL_Discovery::date_counts": {
 		"status": "covered (indirect)",
-		"tests": "DiscoveryTest date archives"
+		"tests": "DiscoveryTest::test_date_archives_and_home_pagination"
 	},
 	"includes/class-url-discovery.php:AOUWAL_URL_Discovery::discover_taxonomies": {
 		"status": "covered (indirect)",
-		"tests": "DiscoveryTest"
+		"tests": "DiscoveryTest::test_archive_pagination"
 	},
 	"includes/class-url-discovery.php:AOUWAL_URL_Discovery::discover_authors": {
 		"status": "covered (indirect)",
-		"tests": "DiscoveryTest"
+		"tests": "DiscoveryTest::test_archive_pagination"
 	},
 	"includes/class-url-discovery.php:AOUWAL_URL_Discovery::discover_dates": {
 		"status": "covered (indirect)",
-		"tests": "DiscoveryTest date archives"
+		"tests": "DiscoveryTest::test_date_archives_and_home_pagination"
 	},
 	"includes/class-url-discovery.php:AOUWAL_URL_Discovery::discover_feeds": {
 		"status": "covered (indirect)",
-		"tests": "DiscoveryTest feeds"
+		"tests": "DiscoveryTest::test_archive_pagination"
 	},
 	"includes/class-url-discovery.php:AOUWAL_URL_Discovery::normalize": {
 		"status": "covered (indirect)",
-		"tests": "DiscoveryTest"
+		"tests": "DiscoveryTest::test_posts_chunk_parity"
 	},
 	"includes/class-url-discovery.php:AOUWAL_URL_Discovery::stats": {
 		"status": "covered",

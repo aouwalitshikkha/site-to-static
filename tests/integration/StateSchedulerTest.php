@@ -72,6 +72,21 @@ class StateSchedulerTest extends IntegrationTestCase {
 	}
 
 	/**
+	 * init() registers the cron and post hooks.
+	 *
+	 * @return void
+	 */
+	public function test_init_registers_hooks() {
+		AOUWAL_Scheduler::init();
+
+		$this->assertNotFalse( has_action( 'init', array( 'AOUWAL_Scheduler', 'sync' ) ) );
+		$this->assertNotFalse( has_action( 'transition_post_status', array( 'AOUWAL_Scheduler', 'on_post_change' ) ) );
+		$this->assertNotFalse( has_action( 'before_delete_post', array( 'AOUWAL_Scheduler', 'on_delete' ) ) );
+		$this->assertNotFalse( has_action( AOUWAL_Scheduler::RECURRING_HOOK, array( 'AOUWAL_Scheduler', 'run_recurring' ) ) );
+		$this->assertNotFalse( has_action( AOUWAL_Scheduler::DEBOUNCE_HOOK, array( 'AOUWAL_Scheduler', 'run_debounced' ) ) );
+	}
+
+	/**
 	 * sync creates the recurring event for fixed and custom modes.
 	 *
 	 * @return void
