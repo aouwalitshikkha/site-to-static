@@ -43,10 +43,10 @@ Branch protection is repository state and cannot be committed. The rule is activ
 | Suite | Tests | Assertions |
 |---|---|---|
 | Unit | 65 | 95 |
-| WordPress integration | 441 | 2467 |
+| WordPress integration | 444 | 2490 |
 | JavaScript | 14 | n/a |
 
-The function inventory lists 710 functions and methods: 692 covered, 0 partial, 18 manual and 0 not tested. The inventory file is `docs/qa/function-inventory.md`.
+The function inventory lists 710 functions and methods: 692 covered (510 direct, 182 indirect), 0 partial, 18 manual and 0 not tested. The inventory file is `docs/qa/function-inventory.md`. The generator resolves every coverage reference against the test files and exits non-zero on an unknown class or method, an assertion-free test, a class-only reference for a critical method, or a stale coverage key; the `qa_docs` job also fails when the committed inventory is out of date.
 
 ## Covered workflows
 

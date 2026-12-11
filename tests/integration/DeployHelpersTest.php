@@ -418,6 +418,55 @@ class DeployHelpersTest extends IntegrationTestCase {
 	}
 
 	/**
+	 * sanitize() normalizes the Cloudflare and Netlify scopes.
+	 *
+	 * @return void
+	 */
+	public function test_deploy_sanitize_targets() {
+		update_option( AOUWAL_Deploy::OPTION, array(), false );
+
+		$account = '0123456789abcdef0123456789abcdef';
+		$cf      = AOUWAL_Deploy::sanitize(
+			array(
+				'_scope'                => 'cloudflare',
+				'cloudflare_enabled'    => 1,
+				'cloudflare_on_export'  => 1,
+				'cloudflare_account_id' => ' 0123456789ABCDEF 0123456789abcdef ',
+				'cloudflare_project'    => ' My Project ',
+				'cloudflare_zone_id'    => 'not-a-zone',
+				'cloudflare_token'      => 'cf-token',
+			)
+		);
+
+		$this->assertSame( 1, $cf['cloudflare_enabled'] );
+		$this->assertSame( 1, $cf['cloudflare_on_export'] );
+		$this->assertSame( $account, $cf['cloudflare_account_id'] );
+		$this->assertSame( 'myproject', $cf['cloudflare_project'], 'The project is slugified.' );
+		$this->assertSame( '', $cf['cloudflare_zone_id'] );
+		$this->assertNotSame( 'cf-token', $cf['cloudflare_token'] );
+		$this->assertSame( 'cf-token', AOUWAL_Network::decrypt( (string) $cf['cloudflare_token'] ) );
+		update_option( AOUWAL_Deploy::OPTION, $cf, false );
+
+		$nf = AOUWAL_Deploy::sanitize(
+			array(
+				'_scope'           => 'netlify',
+				'netlify_enabled'  => 1,
+				'netlify_site_id'  => ' site/one ',
+				'netlify_token'    => 'nf-token',
+			)
+		);
+
+		$this->assertSame( 1, $nf['netlify_enabled'] );
+		$this->assertSame( 'siteone', $nf['netlify_site_id'] );
+		$this->assertNotSame( 'nf-token', $nf['netlify_token'] );
+		$this->assertSame( 'nf-token', AOUWAL_Network::decrypt( (string) $nf['netlify_token'] ) );
+
+		// The other target's stored values survive a scoped save.
+		$this->assertSame( $account, $nf['cloudflare_account_id'] );
+		$this->assertSame( 'myproject', $nf['cloudflare_project'] );
+	}
+
+	/**
 	 * Webhook endpoints, payload and delivery records.
 	 *
 	 * @return void

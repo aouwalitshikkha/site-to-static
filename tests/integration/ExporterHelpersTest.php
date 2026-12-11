@@ -336,6 +336,36 @@ class ExporterHelpersTest extends IntegrationTestCase {
 	}
 
 	/**
+	 * write_failure() marks the row errored and names the local path.
+	 *
+	 * @return void
+	 */
+	public function test_write_failure() {
+		global $wpdb;
+
+		$job_id  = str_repeat( 'd', 20 );
+		$this->make_job( $job_id, AOUWAL_Exporter::PHASE_CRAWL );
+		$item_id = $this->add_item( $job_id, home_url( '/write-fail/' ) );
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Test fixture on the plugin table.
+		$item = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$wpdb->prefix}aouwal_job_items WHERE id = %d", $item_id ) );
+		$this->assertNotNull( $item );
+		$item->local_path = 'write-fail/index.html';
+
+		$line = $this->call( new AOUWAL_Exporter(), 'write_failure', array( $item, 500, 3 ) );
+
+		$this->assertStringContainsString( '[error]', $line );
+		$this->assertStringContainsString( 'Could not write write-fail/index.html', $line );
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Test assertion on the plugin table.
+		$row = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$wpdb->prefix}aouwal_job_items WHERE id = %d", $item_id ) );
+		$this->assertSame( 'error', $row->status );
+		$this->assertSame( 500, (int) $row->http_status );
+		$this->assertSame( 3, (int) $row->attempts );
+		$this->assertStringContainsString( 'Could not write', (string) $row->message );
+	}
+
+	/**
 	 * The changed-only signature includes templates, menus and widgets.
 	 *
 	 * @return void

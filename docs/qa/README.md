@@ -13,6 +13,7 @@ This directory tracks the test strategy, the function inventory and the coverage
 | `plugin-check` | WordPress.org Plugin Check |
 | `unit` | PHPUnit unit suite on PHP 7.4, 8.0, 8.2 and 8.4 |
 | `integration` | WordPress integration suite on WordPress 6.0/latest and PHP 7.4/8.2/8.4 with MySQL 8 (6.0 with 8.2/8.4 excluded, because WordPress 6.0 predates PHP 8.2 support) |
+| `qa_docs` | Resolves every `tests/qa/coverage.json` reference against the real test files, fails on an unknown class or method, an assertion-free method or a stale coverage key, and fails when `docs/qa/function-inventory.md` is not committed |
 | `javascript` | ESLint and Jest on Node 20 |
 | `qa-gate` | Aggregates the jobs above; this is the only required status check |
 
@@ -131,7 +132,7 @@ A `not tested` function is not necessarily unexercised: the inventory only marks
 
 ## Current baseline
 
-Totals at the latest QA commit: 65 unit tests, 441 WordPress integration tests and 14 JavaScript tests. The inventory reports 692 covered, 0 partial, 18 manual and 0 not tested of 710 functions and methods.
+Totals at the latest QA commit: 65 unit tests, 444 WordPress integration tests and 14 JavaScript tests. The inventory reports 692 covered (510 direct, 182 indirect), 0 partial, 18 manual and 0 not tested of 710 functions and methods. Every reference is resolved against the real test files by the `qa_docs` job, so a mapped test that no longer exists fails the gate.
 
 The suites cover, among other areas:
 

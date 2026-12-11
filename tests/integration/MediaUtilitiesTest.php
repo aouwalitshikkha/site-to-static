@@ -312,7 +312,8 @@ class MediaUtilitiesTest extends IntegrationTestCase {
 	 * to_webp() writes the sibling and skips an up-to-date one.
 	 *
 	 * @return void
-	 */	public function test_to_webp() {
+	 */
+	public function test_to_webp() {
 		AOUWAL_Image_Optimizer::reset_stats();
 
 		$path = $this->file( 'photo.png', str_repeat( 'a', 400 ) );

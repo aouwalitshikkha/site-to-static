@@ -5,27 +5,27 @@
 	},
 	"includes/class-network.php:AOUWAL_Network::normalize_ip": {
 		"status": "covered (indirect)",
-		"tests": "NetworkIpTest mapped-address cases"
+		"tests": "NetworkIpTest::test_is_allowed_ip (mapped-address cases)"
 	},
 	"includes/class-network.php:AOUWAL_Network::is_metadata_ip": {
 		"status": "covered (indirect)",
-		"tests": "NetworkIpTest metadata cases"
+		"tests": "NetworkIpTest::test_is_allowed_ip (metadata cases)"
 	},
 	"includes/class-network.php:AOUWAL_Network::is_loopback_ip": {
 		"status": "covered (indirect)",
-		"tests": "NetworkIpTest loopback cases"
+		"tests": "NetworkIpTest::test_is_allowed_ip (loopback cases)"
 	},
 	"includes/class-network.php:AOUWAL_Network::retry_after_seconds": {
 		"status": "covered",
-		"tests": "RetryAfterTest"
+		"tests": "RetryAfterTest::test_delta_seconds"
 	},
 	"includes/class-network.php:AOUWAL_Network::is_retry_after": {
 		"status": "covered",
-		"tests": "RetryAfterTest"
+		"tests": "RetryAfterTest::test_delta_seconds"
 	},
 	"includes/class-network.php:AOUWAL_Network::retry_after_timestamp": {
 		"status": "covered (indirect)",
-		"tests": "RetryAfterTest"
+		"tests": "RetryAfterTest::test_future_date"
 	},
 	"includes/class-network.php:AOUWAL_Network::sanitize_origin": {
 		"status": "covered",
@@ -37,7 +37,7 @@
 	},
 	"includes/class-rest-target.php:AOUWAL_REST_Target::url_target": {
 		"status": "covered (indirect)",
-		"tests": "RestUrlTest"
+		"tests": "RestUrlTest::test_url_allowed"
 	},
 	"includes/class-minifier.php:AOUWAL_Minifier::html": {
 		"status": "covered",
@@ -69,7 +69,7 @@
 	},
 	"includes/class-exporter.php:AOUWAL_Exporter::acquire_lock": {
 		"status": "covered",
-		"tests": "LockTest"
+		"tests": "LockTest::test_acquire_and_release"
 	},
 	"includes/class-exporter.php:AOUWAL_Exporter::heartbeat_lock": {
 		"status": "covered",
@@ -77,11 +77,11 @@
 	},
 	"includes/class-exporter.php:AOUWAL_Exporter::release_lock": {
 		"status": "covered",
-		"tests": "LockTest"
+		"tests": "LockTest::test_acquire_and_release"
 	},
 	"includes/class-exporter.php:AOUWAL_Exporter::lock_info": {
 		"status": "covered (indirect)",
-		"tests": "LockTest"
+		"tests": "LockTest::test_acquire_and_release"
 	},
 	"includes/class-exporter.php:AOUWAL_Exporter::create_lock": {
 		"status": "covered (indirect)",
@@ -105,7 +105,7 @@
 	},
 	"includes/class-exporter.php:AOUWAL_Exporter::get_job": {
 		"status": "covered (indirect)",
-		"tests": "JobControlsTest"
+		"tests": "JobControlsTest::test_pause_and_resume"
 	},
 	"includes/class-writer.php:AOUWAL_Writer::url_to_local_path": {
 		"status": "covered",
@@ -137,11 +137,11 @@
 	},
 	"includes/class-static-server.php:AOUWAL_Static_Server::request_relative_path": {
 		"status": "covered",
-		"tests": "StaticServerPathsTest"
+		"tests": "StaticServerPathsTest::test_request_relative_path"
 	},
 	"admin/class-admin.php:AOUWAL_Admin::ajax_status": {
 		"status": "covered",
-		"tests": "AjaxGuardTest"
+		"tests": "AjaxGuardTest::test_status_works_for_admin"
 	},
 	"admin/class-admin.php:AOUWAL_Admin::ajax_start": {
 		"status": "covered",
@@ -153,7 +153,7 @@
 	},
 	"includes/class-exporter.php:AOUWAL_Exporter::finalize": {
 		"status": "covered",
-		"tests": "FinalizeTest"
+		"tests": "FinalizeTest::test_finalize_reaches_done"
 	},
 	"includes/class-exporter.php:AOUWAL_Exporter::create_lock": {
 		"status": "covered",
@@ -193,7 +193,7 @@
 	},
 	"includes/class-export-state.php:AOUWAL_Export_State::signature": {
 		"status": "covered",
-		"tests": "ExportStateTest signature cases"
+		"tests": "ExportStateTest::test_signature_is_stable"
 	},
 	"aouwal-static-site-export.php:aouwal_maybe_upgrade": {
 		"status": "covered",
@@ -237,11 +237,11 @@
 	},
 	"includes/class-crawler.php:AOUWAL_Crawler::fetch_with_retry": {
 		"status": "covered",
-		"tests": "CrawlerTest"
+		"tests": "CrawlerTest::test_retries_transient_status"
 	},
 	"includes/class-crawler.php:AOUWAL_Crawler::fetch": {
 		"status": "covered (indirect)",
-		"tests": "CrawlerTest redirect case"
+		"tests": "CrawlerTest::test_redirect_to_metadata_is_blocked"
 	},
 	"includes/class-crawler.php:AOUWAL_Crawler::is_url_allowed_for_fetch": {
 		"status": "covered",
@@ -269,19 +269,19 @@
 	},
 	"includes/class-exporter.php:AOUWAL_Exporter::write_sitemap": {
 		"status": "covered",
-		"tests": "SitemapTest"
+		"tests": "SitemapTest::test_splits_and_indexes"
 	},
 	"includes/class-exporter.php:AOUWAL_Exporter::sitemap_entry": {
 		"status": "covered (indirect)",
-		"tests": "SitemapTest exclusions and lastmod"
+		"tests": "SitemapTest::test_lastmod_is_kept"
 	},
 	"includes/class-exporter.php:AOUWAL_Exporter::sitemap_urlset": {
 		"status": "covered (indirect)",
-		"tests": "SitemapTest"
+		"tests": "SitemapTest::test_splits_and_indexes"
 	},
 	"includes/class-exporter.php:AOUWAL_Exporter::sitemap_url_xml": {
 		"status": "covered (indirect)",
-		"tests": "SitemapTest"
+		"tests": "SitemapTest::test_splits_and_indexes"
 	},
 	"includes/class-exporter.php:AOUWAL_Exporter::sitemap_lastmod": {
 		"status": "covered (indirect)",
@@ -329,7 +329,7 @@
 	},
 	"includes/class-exporter.php:AOUWAL_Exporter::finalize_extras_stage": {
 		"status": "covered",
-		"tests": "FinalizeExtrasTest"
+		"tests": "FinalizeExtrasTest::test_headers_and_htaccess"
 	},
 	"includes/class-exporter.php:AOUWAL_Exporter::build_headers": {
 		"status": "covered (indirect)",
@@ -357,7 +357,7 @@
 	},
 	"includes/class-rest-target.php:AOUWAL_REST_Target::deploy": {
 		"status": "covered",
-		"tests": "RestDeployTest"
+		"tests": "RestDeployTest::test_manifest_payload"
 	},
 	"includes/class-rest-target.php:AOUWAL_REST_Target::custom_body": {
 		"status": "covered",
@@ -365,11 +365,11 @@
 	},
 	"includes/class-webhooks.php:AOUWAL_Webhooks::deliver": {
 		"status": "covered",
-		"tests": "WebhookTest"
+		"tests": "WebhookTest::test_delivery"
 	},
 	"includes/class-webhooks.php:AOUWAL_Webhooks::all": {
 		"status": "covered (indirect)",
-		"tests": "WebhookTest"
+		"tests": "WebhookTest::test_delivery"
 	},
 	"includes/class-settings.php:AOUWAL_Settings::sanitize": {
 		"status": "covered",
@@ -437,27 +437,27 @@
 	},
 	"includes/class-exporter.php:AOUWAL_Exporter::start": {
 		"status": "covered",
-		"tests": "ExportE2ETest"
+		"tests": "ExportE2ETest::test_full_then_changed_only"
 	},
 	"includes/class-exporter.php:AOUWAL_Exporter::process_batch": {
 		"status": "covered",
-		"tests": "ExportE2ETest"
+		"tests": "ExportE2ETest::test_full_then_changed_only"
 	},
 	"includes/class-exporter.php:AOUWAL_Exporter::finalize_post": {
 		"status": "covered (indirect)",
-		"tests": "ExportE2ETest"
+		"tests": "ExportE2ETest::test_full_then_changed_only"
 	},
 	"includes/class-exporter.php:AOUWAL_Exporter::build_404": {
 		"status": "covered (indirect)",
-		"tests": "ExportE2ETest"
+		"tests": "ExportE2ETest::test_full_then_changed_only"
 	},
 	"includes/class-exporter.php:AOUWAL_Exporter::build_robots": {
 		"status": "covered (indirect)",
-		"tests": "ExportE2ETest"
+		"tests": "ExportE2ETest::test_full_then_changed_only"
 	},
 	"includes/class-exporter.php:AOUWAL_Exporter::build_llms": {
 		"status": "covered (indirect)",
-		"tests": "ExportE2ETest"
+		"tests": "FinalizeTest::test_finalize_reaches_done"
 	},
 	"includes/class-network.php:AOUWAL_Network::encrypt": {
 		"status": "covered",
@@ -469,7 +469,7 @@
 	},
 	"includes/class-network.php:AOUWAL_Network::resolve_target": {
 		"status": "covered",
-		"tests": "OutboundTargetsTest"
+		"tests": "OutboundTargetsTest::test_public_https_resolves"
 	},
 	"includes/class-external-assets.php:AOUWAL_External_Assets::hosts": {
 		"status": "covered",
@@ -541,7 +541,7 @@
 	},
 	"includes/class-exporter.php:AOUWAL_Exporter::finalize_step": {
 		"status": "covered",
-		"tests": "FinalizeResumeTest"
+		"tests": "FinalizeResumeTest::test_finalize_resumes_across_requests"
 	},
 	"includes/class-deploy.php:AOUWAL_Deploy::deploy_github": {
 		"status": "covered",
@@ -557,11 +557,11 @@
 	},
 	"includes/class-deploy.php:AOUWAL_Deploy::cloudflare_request": {
 		"status": "covered (indirect)",
-		"tests": "DeployFlowTest"
+		"tests": "DeployFlowTest::test_cloudflare_upload_flow"
 	},
 	"includes/class-deploy.php:AOUWAL_Deploy::netlify_request": {
 		"status": "covered (indirect)",
-		"tests": "DeployFlowTest"
+		"tests": "DeployFlowTest::test_netlify_upload_flow"
 	},
 	"includes/class-rest-api.php:AOUWAL_REST_API::can_manage": {
 		"status": "covered",
@@ -569,27 +569,27 @@
 	},
 	"admin/class-admin.php:AOUWAL_Admin::ajax_batch": {
 		"status": "covered",
-		"tests": "AdminExportFlowTest"
+		"tests": "AdminExportFlowTest::test_ajax_export_loop"
 	},
 	"admin/class-admin.php:AOUWAL_Admin::ajax_finalize": {
 		"status": "covered",
-		"tests": "AdminExportFlowTest"
+		"tests": "AdminExportFlowTest::test_ajax_export_loop"
 	},
 	"admin/class-admin.php:AOUWAL_Admin::ajax_pause": {
 		"status": "covered",
-		"tests": "AjaxGuardTest::test_every_action_requires_capability"
+		"tests": "AjaxGuardTest::test_every_ajax_action_requires_capability"
 	},
 	"admin/class-admin.php:AOUWAL_Admin::ajax_resume": {
 		"status": "covered",
-		"tests": "AjaxGuardTest::test_every_action_requires_capability"
+		"tests": "AjaxGuardTest::test_every_ajax_action_requires_capability"
 	},
 	"admin/class-admin.php:AOUWAL_Admin::ajax_cancel": {
 		"status": "covered",
-		"tests": "AjaxGuardTest::test_every_action_requires_capability"
+		"tests": "AjaxGuardTest::test_every_ajax_action_requires_capability"
 	},
 	"admin/class-admin.php:AOUWAL_Admin::ajax_retry": {
 		"status": "covered",
-		"tests": "AjaxGuardTest::test_every_action_requires_capability"
+		"tests": "AjaxGuardTest::test_every_ajax_action_requires_capability"
 	},
 	"includes/class-exporter.php:AOUWAL_Exporter::retry_failed": {
 		"status": "covered",
@@ -645,15 +645,15 @@
 	},
 	"admin/class-admin.php:AOUWAL_Admin::ajax_test_url_rules": {
 		"status": "covered",
-		"tests": "AjaxGuardTest::test_every_action_requires_capability"
+		"tests": "AjaxGuardTest::test_every_ajax_action_requires_capability"
 	},
 	"admin/class-admin.php:AOUWAL_Admin::ajax_deploy_test": {
 		"status": "covered",
-		"tests": "AjaxGuardTest::test_every_action_requires_capability"
+		"tests": "AjaxGuardTest::test_every_ajax_action_requires_capability"
 	},
 	"admin/class-admin.php:AOUWAL_Admin::ajax_deploy_run": {
 		"status": "covered",
-		"tests": "AjaxGuardTest::test_every_action_requires_capability"
+		"tests": "AjaxGuardTest::test_every_ajax_action_requires_capability"
 	},
 	"includes/class-exporter.php:AOUWAL_Exporter::retry_failed": {
 		"status": "covered",
@@ -893,7 +893,7 @@
 	},
 	"includes/class-webhooks.php:AOUWAL_Webhooks::queue": {
 		"status": "covered",
-		"tests": "WebhookEventsTest"
+		"tests": "WebhookEventsTest::test_finished_completed"
 	},
 	"includes/class-webhooks.php:AOUWAL_Webhooks::on_started": {
 		"status": "covered",
@@ -1113,7 +1113,7 @@
 	},
 	"includes/class-writer.php:AOUWAL_Writer::strip_base": {
 		"status": "covered (indirect)",
-		"tests": "WriterInternalsTest"
+		"tests": "WriterInternalsTest::test_clean_path"
 	},
 	"includes/class-writer.php:AOUWAL_Writer::rewrite_uploads_path": {
 		"status": "covered",
@@ -1529,7 +1529,7 @@
 	},
 	"includes/class-crawler.php:AOUWAL_Crawler::retry_delay_ms": {
 		"status": "covered",
-		"tests": "RetryBackoffTest"
+		"tests": "RetryBackoffTest::test_backoff_doubles"
 	},
 	"includes/class-exporter.php:AOUWAL_Exporter::__construct": {
 		"status": "covered",
@@ -1617,31 +1617,31 @@
 	},
 	"includes/class-deploy.php:AOUWAL_Deploy::sanitize_github": {
 		"status": "covered (indirect)",
-		"tests": "DeployConfigTest::test_github_sanitize"
+		"tests": "DeployPublicationTest::test_github_sanitize"
 	},
 	"includes/class-deploy.php:AOUWAL_Deploy::sanitize_cloudflare": {
 		"status": "covered (indirect)",
-		"tests": "DeployConfigTest"
+		"tests": "DeployHelpersTest::test_deploy_sanitize_targets"
 	},
 	"includes/class-deploy.php:AOUWAL_Deploy::sanitize_netlify": {
 		"status": "covered (indirect)",
-		"tests": "DeployConfigTest"
+		"tests": "DeployHelpersTest::test_deploy_sanitize_targets"
 	},
 	"includes/class-deploy.php:AOUWAL_Deploy::sanitize_secret": {
 		"status": "covered (indirect)",
-		"tests": "DeployConfigTest::test_token_keep_and_clear"
+		"tests": "DeployPublicationTest::test_token_keep_and_clear"
 	},
 	"includes/class-deploy.php:AOUWAL_Deploy::sanitize_slug": {
 		"status": "covered (indirect)",
-		"tests": "DeployConfigTest::test_github_sanitize"
+		"tests": "DeployPublicationTest::test_github_sanitize"
 	},
 	"includes/class-deploy.php:AOUWAL_Deploy::sanitize_path": {
 		"status": "covered (indirect)",
-		"tests": "DeployConfigTest::test_github_sanitize"
+		"tests": "DeployPublicationTest::test_github_sanitize"
 	},
 	"includes/class-deploy.php:AOUWAL_Deploy::notice": {
 		"status": "covered (indirect)",
-		"tests": "DeployConfigTest::test_github_sanitize"
+		"tests": "DeployPublicationTest::test_token_keep_and_clear"
 	},
 	"includes/class-deploy.php:AOUWAL_Deploy::github_repositories": {
 		"status": "covered (indirect)",
@@ -1657,11 +1657,11 @@
 	},
 	"includes/class-deploy.php:AOUWAL_Deploy::request": {
 		"status": "covered (indirect)",
-		"tests": "DeployFlowTest"
+		"tests": "DeployFlowTest::test_github_unchanged_flow"
 	},
 	"includes/class-deploy.php:AOUWAL_Deploy::retry_request": {
 		"status": "covered (indirect)",
-		"tests": "DeployFlowTest"
+		"tests": "DeployFlowTest::test_github_rate_limit"
 	},
 	"includes/class-deploy.php:AOUWAL_Deploy::error_status": {
 		"status": "covered (indirect)",
@@ -1689,27 +1689,27 @@
 	},
 	"includes/class-deploy.php:AOUWAL_Deploy::touch_lock": {
 		"status": "covered (indirect)",
-		"tests": "DeployFlowTest"
+		"tests": "DeployFlowTest::test_cloudflare_upload_flow"
 	},
 	"includes/class-exporter.php:AOUWAL_Exporter::header_value": {
 		"status": "covered (indirect)",
-		"tests": "FinalizeTest / ExportE2ETest _headers output"
+		"tests": "FinalizeExtrasTest::test_headers_and_htaccess"
 	},
 	"includes/class-exporter.php:AOUWAL_Exporter::sitemap_newest": {
 		"status": "covered (indirect)",
-		"tests": "SitemapTest"
+		"tests": "SitemapTest::test_lastmod_is_kept"
 	},
 	"includes/class-exporter.php:AOUWAL_Exporter::sitemap_date": {
 		"status": "covered (indirect)",
-		"tests": "SitemapTest"
+		"tests": "SitemapTest::test_lastmod_is_kept"
 	},
 	"includes/class-exporter.php:AOUWAL_Exporter::llms_url_key": {
 		"status": "covered (indirect)",
-		"tests": "FinalizeTest::llms.txt output"
+		"tests": "FinalizeTest::test_finalize_reaches_done"
 	},
 	"includes/class-exporter.php:AOUWAL_Exporter::build_redirects": {
 		"status": "covered (indirect)",
-		"tests": "FinalizeTest redirect file output"
+		"tests": "FinalizeExtrasTest::test_redirects"
 	},
 	"includes/class-redirects.php:AOUWAL_Redirects::available": {
 		"status": "covered",
@@ -2389,7 +2389,7 @@
 	},
 	"includes/class-network.php:AOUWAL_Network::value": {
 		"status": "covered (indirect)",
-		"tests": "NetworkTransportTest (set_overrides + timeout/delay)"
+		"tests": "NetworkSettingsTest::test_overrides"
 	},
 	"includes/class-network.php:AOUWAL_Network::key": {
 		"status": "covered (indirect)",
@@ -2397,11 +2397,11 @@
 	},
 	"includes/class-crawler.php:AOUWAL_Crawler::throttle": {
 		"status": "covered (indirect)",
-		"tests": "NetworkTransportTest (measured request delay)"
+		"tests": "CrawlerInternalsTest::test_throttle_delays_requests"
 	},
 	"includes/class-exporter.php:AOUWAL_Exporter::apply_image_rewrites": {
 		"status": "covered (indirect)",
-		"tests": "FinalizeTest (finalize_zip runs it on every export)"
+		"tests": "FinalizeTest::test_finalize_reaches_done"
 	},
 	"includes/class-exporter.php:AOUWAL_Exporter::rewrite_public_url": {
 		"status": "covered (indirect)",
@@ -2409,23 +2409,23 @@
 	},
 	"includes/class-exporter.php:AOUWAL_Exporter::refresh_gzip_sidecars": {
 		"status": "covered (indirect)",
-		"tests": "FinalizeTest / WriterHelpersTest gzip sidecars"
+		"tests": "FinalizeTest::test_finalize_reaches_done"
 	},
 	"includes/class-exporter.php:AOUWAL_Exporter::process_page_item": {
 		"status": "covered (indirect)",
-		"tests": "ExportE2ETest full export"
+		"tests": "ExportE2ETest::test_full_then_changed_only"
 	},
 	"includes/class-exporter.php:AOUWAL_Exporter::process_asset_item": {
 		"status": "covered (indirect)",
-		"tests": "ExportE2ETest full export"
+		"tests": "ExportE2ETest::test_full_then_changed_only"
 	},
 	"includes/class-exporter.php:AOUWAL_Exporter::rewrite_absolute_urls": {
 		"status": "covered (indirect)",
-		"tests": "ExportE2ETest full export"
+		"tests": "ExportE2ETest::test_full_then_changed_only"
 	},
 	"includes/class-exporter.php:AOUWAL_Exporter::download_recursive": {
 		"status": "covered (indirect)",
-		"tests": "AssetProcessorTest CSS recursion"
+		"tests": "AssetProcessorTest::test_css_is_rewritten"
 	},
 	"includes/class-asset-processor.php:AOUWAL_Asset_Processor::is_manifest": {
 		"status": "covered",
@@ -2569,47 +2569,47 @@
 	},
 	"includes/class-exporter.php:AOUWAL_Exporter::protect_base_dir": {
 		"status": "covered (indirect)",
-		"tests": "ExporterLifecycleTest start (output dir creation)"
+		"tests": "ExporterLifecycleTest::test_retry_failed"
 	},
 	"includes/class-exporter.php:AOUWAL_Exporter::forget_lock_cache": {
 		"status": "covered (indirect)",
-		"tests": "LockTest"
+		"tests": "LockTest::test_stale_lock_is_taken_over"
 	},
 	"includes/class-exporter.php:AOUWAL_Exporter::update_lock_if": {
 		"status": "covered (indirect)",
-		"tests": "LockTest / JobControlsTest"
+		"tests": "LockTest::test_heartbeat_refreshes_time"
 	},
 	"includes/class-exporter.php:AOUWAL_Exporter::delete_lock_if": {
 		"status": "covered (indirect)",
-		"tests": "LockTest (finish/cancel release the lock)"
+		"tests": "LockTest::test_release_other_job_is_refused"
 	},
 	"includes/class-exporter.php:AOUWAL_Exporter::lock_error": {
 		"status": "covered (indirect)",
-		"tests": "LockTest (second start is refused)"
+		"tests": "LockTest::test_second_job_is_refused"
 	},
 	"includes/class-exporter.php:AOUWAL_Exporter::process_id": {
 		"status": "covered (indirect)",
-		"tests": "LockTest (lock row records the pid)"
+		"tests": "LockTest::test_acquire_and_release"
 	},
 	"includes/class-exporter.php:AOUWAL_Exporter::ensure_lock": {
 		"status": "covered (indirect)",
-		"tests": "LockTest"
+		"tests": "LockTest::test_same_job_reacquires"
 	},
 	"includes/class-exporter.php:AOUWAL_Exporter::process_discovery_batch": {
 		"status": "covered (indirect)",
-		"tests": "ExportStateTest discovery phase"
+		"tests": "ExportE2ETest::test_full_then_changed_only"
 	},
 	"includes/class-exporter.php:AOUWAL_Exporter::merge_rule_stats": {
 		"status": "covered (indirect)",
-		"tests": "ExportE2ETest full export"
+		"tests": "ExportE2ETest::test_full_then_changed_only"
 	},
 	"includes/class-exporter.php:AOUWAL_Exporter::queue_baseline_assets": {
 		"status": "covered (indirect)",
-		"tests": "ExportStateTest changed-only"
+		"tests": "ExportE2ETest::test_full_then_changed_only"
 	},
 	"includes/class-exporter.php:AOUWAL_Exporter::errored_assets": {
 		"status": "covered (indirect)",
-		"tests": "ExportStateTest changed-only"
+		"tests": "ExportE2ETest::test_full_then_changed_only"
 	},
 	"includes/class-exporter.php:AOUWAL_Exporter::finalize_state": {
 		"status": "covered",
@@ -2625,23 +2625,23 @@
 	},
 	"includes/class-exporter.php:AOUWAL_Exporter::finalize_zip": {
 		"status": "covered (indirect)",
-		"tests": "FinalizeTest / FinalizeResumeTest"
+		"tests": "FinalizeTest::test_finalize_reaches_done"
 	},
 	"includes/class-exporter.php:AOUWAL_Exporter::restore_failed_external_assets": {
 		"status": "covered (indirect)",
-		"tests": "FinalizeTest (finalize_zip)"
+		"tests": "FinalizeTest::test_finalize_reaches_done"
 	},
 	"includes/class-exporter.php:AOUWAL_Exporter::merge_writer_stats": {
 		"status": "covered (indirect)",
-		"tests": "ExportE2ETest / ExporterReportingTest"
+		"tests": "ExporterReportingTest::test_counts"
 	},
 	"includes/class-exporter.php:AOUWAL_Exporter::merge_image_stats": {
 		"status": "covered (indirect)",
-		"tests": "ExportE2ETest / ExporterReportingTest"
+		"tests": "ExporterReportingTest::test_counts"
 	},
 	"includes/class-exporter.php:AOUWAL_Exporter::empty_counts": {
 		"status": "covered (indirect)",
-		"tests": "JobControlsTest::status"
+		"tests": "JobControlsTest::test_pause_and_resume"
 	},
 	"includes/class-exporter.php:AOUWAL_Exporter::copy_queue_rows": {
 		"status": "covered (indirect)",
@@ -2657,67 +2657,67 @@
 	},
 	"includes/class-exporter.php:AOUWAL_Exporter::failure_reason": {
 		"status": "covered (indirect)",
-		"tests": "ExporterReportingTest health reasons"
+		"tests": "ExporterReportingTest::test_health"
 	},
 	"includes/class-exporter.php:AOUWAL_Exporter::is_stale": {
 		"status": "covered (indirect)",
-		"tests": "JobControlsTest (stale status flag)"
+		"tests": "ExporterReportingTest::test_status"
 	},
 	"includes/class-exporter.php:AOUWAL_Exporter::cleanup_output": {
 		"status": "covered (indirect)",
-		"tests": "JobControlsTest::cancel"
+		"tests": "JobControlsTest::test_cancel_cleans_up"
 	},
 	"includes/class-exporter.php:AOUWAL_Exporter::is_inside_storage": {
 		"status": "covered (indirect)",
-		"tests": "JobControlsTest::cancel"
+		"tests": "JobControlsTest::test_cancel_cleans_up"
 	},
 	"includes/class-exporter.php:AOUWAL_Exporter::delete_queue": {
 		"status": "covered (indirect)",
-		"tests": "JobControlsTest::cancel"
+		"tests": "JobControlsTest::test_cancel_cleans_up"
 	},
 	"includes/class-exporter.php:AOUWAL_Exporter::last_processed_url": {
 		"status": "covered (indirect)",
-		"tests": "JobControlsTest::cancel notice"
+		"tests": "JobControlsTest::test_cancel_cleans_up"
 	},
 	"includes/class-exporter.php:AOUWAL_Exporter::save_state": {
 		"status": "covered (indirect)",
-		"tests": "ExportStateTest"
+		"tests": "ExportStateTest::test_save_get_list_delete"
 	},
 	"includes/class-exporter.php:AOUWAL_Exporter::write_failure": {
 		"status": "covered (indirect)",
-		"tests": "ExporterReportingTest failed writes"
+		"tests": "ExporterHelpersTest::test_write_failure"
 	},
 	"includes/class-exporter.php:AOUWAL_Exporter::insert_items": {
 		"status": "covered (indirect)",
-		"tests": "ExportE2ETest full export"
+		"tests": "ExportE2ETest::test_full_then_changed_only"
 	},
 	"includes/class-exporter.php:AOUWAL_Exporter::flush_insert": {
 		"status": "covered (indirect)",
-		"tests": "ExportE2ETest full export"
+		"tests": "ExportE2ETest::test_full_then_changed_only"
 	},
 	"includes/class-exporter.php:AOUWAL_Exporter::mark": {
 		"status": "covered (indirect)",
-		"tests": "ExportE2ETest full export"
+		"tests": "ExportE2ETest::test_full_then_changed_only"
 	},
 	"includes/class-exporter.php:AOUWAL_Exporter::save_job": {
 		"status": "covered (indirect)",
-		"tests": "ExporterLifecycleTest / JobControlsTest"
+		"tests": "ExporterLifecycleTest::test_retry_failed"
 	},
 	"includes/class-exporter.php:AOUWAL_Exporter::save_job_safe": {
 		"status": "covered (indirect)",
-		"tests": "ExporterLifecycleTest"
+		"tests": "ExporterLifecycleTest::test_retry_refusals"
 	},
 	"includes/class-exporter.php:AOUWAL_Exporter::forget_jobs_cache": {
 		"status": "covered (indirect)",
-		"tests": "JobControlsTest"
+		"tests": "JobControlsTest::test_pause_and_resume"
 	},
 	"includes/class-exporter.php:AOUWAL_Exporter::stopped_result": {
 		"status": "covered (indirect)",
-		"tests": "JobControlsTest (paused/cancelled batch results)"
+		"tests": "JobControlsTest::test_pause_and_resume"
 	},
 	"includes/class-exporter.php:AOUWAL_Exporter::prune_old_jobs": {
 		"status": "covered (indirect)",
-		"tests": "ExporterLifecycleTest (start prunes old jobs)"
+		"tests": "ExporterLifecycleTest::test_delete_all_except_active"
 	},
 	"includes/class-exporter.php:AOUWAL_Exporter::is_non_html": {
 		"status": "covered",
@@ -2829,7 +2829,7 @@
 	},
 	"includes/class-deploy.php:AOUWAL_Deploy::cloudflare_error": {
 		"status": "covered (indirect)",
-		"tests": "DeployFlowTest cloudflare flows"
+		"tests": "DeployFlowTest::test_cloudflare_upload_flow"
 	},
 	"includes/class-deploy.php:AOUWAL_Deploy::netlify_error": {
 		"status": "covered (indirect)",
@@ -2869,7 +2869,7 @@
 	},
 	"includes/class-rest-target.php:AOUWAL_REST_Target::send": {
 		"status": "covered (indirect)",
-		"tests": "RestDeployTest::test_manifest_payload / test_bearer_auth"
+		"tests": "RestDeployTest::test_manifest_payload"
 	},
 	"includes/class-rest-target.php:AOUWAL_REST_Target::pause": {
 		"status": "covered",

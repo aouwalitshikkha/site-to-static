@@ -199,6 +199,27 @@ jobs:
       - name: Run integration tests
         run: vendor/bin/phpunit -c phpunit-integration.xml.dist --colors=always
 
+  qa_docs:
+    name: Coverage references
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out the plugin
+        uses: actions/checkout@v4
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          coverage: none
+          tools: none
+
+      - name: Validate every coverage reference
+        run: php tests/qa/generate-inventory.php
+
+      - name: The inventory must be committed
+        run: git diff --exit-code -- docs/qa/function-inventory.md
+
   javascript:
     name: JavaScript ${{ matrix.check }}
     runs-on: ubuntu-latest
@@ -234,6 +255,7 @@ jobs:
       - plugin_check
       - unit
       - integration
+      - qa_docs
       - javascript
     if: always()
 
@@ -247,6 +269,7 @@ jobs:
             "${{ needs.plugin_check.result }}" \
             "${{ needs.unit.result }}" \
             "${{ needs.integration.result }}" \
+            "${{ needs.qa_docs.result }}" \
             "${{ needs.javascript.result }}"; do
             if [ "$result" != "success" ]; then
               failed=1

@@ -6,6 +6,14 @@
  * line, class, visibility, risk level and test status. Test statuses come from
  * tests/qa/coverage.json, keyed by "file:Class::method" or "file:function".
  *
+ * Every declared test reference is resolved against the real test files:
+ * the class must exist, a "Class::method" reference must name an existing
+ * test method, that method must contain an assertion, and a critical entry
+ * must name a specific method when its coverage is indirect. A coverage key
+ * that no longer matches a source function is stale and fails the check too.
+ * The script exits 1 when anything fails to resolve, so CI cannot report a
+ * coverage figure that the test suite does not support.
+ *
  * Usage: php tests/qa/generate-inventory.php
  *
  * @package Aouwal_Static_Export
@@ -160,6 +168,7 @@ foreach ( $files as $file ) {
 		$tests  = isset( $coverage[ $key ]['tests'] ) ? (string) $coverage[ $key ]['tests'] : '';
 
 		$entries[] = array(
+			'key'        => $key,
 			'file'       => $relative,
 			'identifier' => $identifier,
 			'line'       => (int) $token[2],
@@ -182,19 +191,128 @@ usort(
 	}
 );
 
+/*
+ * Resolve every declared reference against the real test files.
+ */
+$test_index = collect_test_index( $root );
+$problems   = array();
+
+$source_keys = array();
+foreach ( $entries as $entry ) {
+	$source_keys[ $entry['key'] ] = true;
+
+	$status = (string) $entry['status'];
+	$label  = $entry['file'] . ': ' . $entry['identifier'];
+
+	if ( 0 === strpos( $status, 'manual' ) ) {
+		if ( '' === trim( (string) $entry['tests'] ) ) {
+			$problems[] = array(
+				'entry'   => $label,
+				'message' => 'manual coverage needs a reason naming the manual check',
+			);
+		}
+		continue;
+	}
+
+	if ( 0 !== strpos( $status, 'covered' ) ) {
+		continue;
+	}
+
+	$references = extract_references( (string) $entry['tests'] );
+	$resolved   = array();
+	$specific   = 0;
+
+	foreach ( $references as $reference ) {
+		$class  = $reference['class'];
+		$method = $reference['method'];
+
+		if ( ! isset( $test_index[ $class ] ) ) {
+			$problems[] = array(
+				'entry'   => $label,
+				'message' => 'unknown test class "' . $class . '"',
+			);
+			continue;
+		}
+
+		$test = $test_index[ $class ];
+
+		if ( '' !== $method ) {
+			if ( ! isset( $test['methods'][ $method ] ) ) {
+				$problems[] = array(
+					'entry'   => $label,
+					'message' => 'unknown test method "' . $class . '::' . $method . '"',
+				);
+				continue;
+			}
+			if ( empty( $test['methods'][ $method ]['asserts'] ) ) {
+				$problems[] = array(
+					'entry'   => $label,
+					'message' => '"' . $class . '::' . $method . '" contains no assertion',
+				);
+				continue;
+			}
+			++$specific;
+			$resolved[] = $class . '::' . $method;
+			continue;
+		}
+
+		$asserting = 0;
+		foreach ( $test['methods'] as $info ) {
+			if ( ! empty( $info['asserts'] ) ) {
+				++$asserting;
+			}
+		}
+		if ( 0 === $asserting ) {
+			$problems[] = array(
+				'entry'   => $label,
+				'message' => 'test class "' . $class . '" has no asserting test method',
+			);
+			continue;
+		}
+		$resolved[] = $class;
+	}
+
+	if ( empty( $resolved ) ) {
+		$problems[] = array(
+			'entry'   => $label,
+			'message' => 'no test reference could be resolved from "' . $entry['tests'] . '"',
+		);
+		continue;
+	}
+
+	if ( 'critical' === $entry['risk'] && 0 === $specific ) {
+		$problems[] = array(
+			'entry'   => $label,
+			'message' => 'critical entry must name a specific test method, not only a class',
+		);
+	}
+}
+
+foreach ( array_keys( $coverage ) as $key ) {
+	if ( ! isset( $source_keys[ (string) $key ] ) ) {
+		$problems[] = array(
+			'entry'   => (string) $key,
+			'message' => 'coverage entry no longer matches any function in the source',
+		);
+	}
+}
+
 $summary = array(
-	'total'   => count( $entries ),
-	'covered' => 0,
-	'partial' => 0,
-	'manual'  => 0,
-	'none'    => 0,
+	'total'    => count( $entries ),
+	'direct'   => 0,
+	'indirect' => 0,
+	'partial'  => 0,
+	'manual'   => 0,
+	'none'     => 0,
 );
 $by_risk = array( 'critical' => 0, 'high' => 0, 'medium' => 0, 'low' => 0 );
 
 foreach ( $entries as $entry ) {
 	++$by_risk[ $entry['risk'] ];
-	if ( 0 === strpos( $entry['status'], 'covered' ) ) {
-		++$summary['covered'];
+	if ( 'covered' === $entry['status'] ) {
+		++$summary['direct'];
+	} elseif ( 0 === strpos( $entry['status'], 'covered' ) ) {
+		++$summary['indirect'];
 	} elseif ( 0 === strpos( $entry['status'], 'partial' ) ) {
 		++$summary['partial'];
 	} elseif ( 0 === strpos( $entry['status'], 'manual' ) ) {
@@ -209,14 +327,17 @@ $lines[] = '# Function and method inventory';
 $lines[] = '';
 $lines[] = 'Generated from the plugin source by `php tests/qa/generate-inventory.php`. Do not edit by hand. Regenerate after adding, removing or materially changing a function, then update `tests/qa/coverage.json`.';
 $lines[] = '';
-$lines[] = 'Status values: `covered` (automated test asserts the behavior), `partial` (some branches or failure paths are untested), `manual` (documented manual check only), `not tested`.';
+$lines[] = 'Status values: `covered` (a named test method asserts the behavior directly), `covered (indirect)` (the behavior is executed by a named test method that asserts the surrounding flow), `partial` (some branches or failure paths are untested), `manual` (documented manual check only), `not tested`.';
+$lines[] = '';
+$lines[] = 'Every reference is resolved at generation time: the test class must exist, a `Class::method` reference must name an existing test method, and that method must contain an assertion. Critical entries must name a specific method; a class name alone is not enough. A failed resolution fails the inventory check.';
 $lines[] = '';
 $lines[] = '## Summary';
 $lines[] = '';
 $lines[] = '| Metric | Count |';
 $lines[] = '|---|---|';
 $lines[] = '| Functions and methods | ' . $summary['total'] . ' |';
-$lines[] = '| Covered | ' . $summary['covered'] . ' |';
+$lines[] = '| Covered, direct | ' . $summary['direct'] . ' |';
+$lines[] = '| Covered, indirect | ' . $summary['indirect'] . ' |';
 $lines[] = '| Partial | ' . $summary['partial'] . ' |';
 $lines[] = '| Manual only | ' . $summary['manual'] . ' |';
 $lines[] = '| Not tested | ' . $summary['none'] . ' |';
@@ -225,6 +346,25 @@ $lines[] = '| High | ' . $by_risk['high'] . ' |';
 $lines[] = '| Medium | ' . $by_risk['medium'] . ' |';
 $lines[] = '| Low | ' . $by_risk['low'] . ' |';
 $lines[] = '';
+$lines[] = '## Reference validation';
+$lines[] = '';
+$lines[] = '| Metric | Count |';
+$lines[] = '|---|---|';
+$lines[] = '| Test classes found | ' . count( $test_index ) . ' |';
+$lines[] = '| Coverage entries declared | ' . count( $coverage ) . ' |';
+$lines[] = '| Unresolved references | ' . count( $problems ) . ' |';
+$lines[] = '| Result | ' . ( empty( $problems ) ? 'PASS' : 'FAIL' ) . ' |';
+$lines[] = '';
+
+if ( ! empty( $problems ) ) {
+	$lines[] = 'The following references must be fixed before the inventory is accepted:';
+	$lines[] = '';
+	foreach ( $problems as $problem ) {
+		$lines[] = '- `' . $problem['entry'] . '`: ' . $problem['message'];
+	}
+	$lines[] = '';
+}
+
 $lines[] = '## Entries';
 $lines[] = '';
 
@@ -246,6 +386,159 @@ foreach ( $entries as $entry ) {
 file_put_contents( dirname( __DIR__, 2 ) . '/docs/qa/function-inventory.md', implode( "\n", $lines ) . "\n" );
 
 echo 'Wrote docs/qa/function-inventory.md: ' . $summary['total'] . " entries\n";
+echo 'Coverage: ' . $summary['direct'] . ' direct, ' . $summary['indirect'] . ' indirect, ' . $summary['manual'] . ' manual, ' . $summary['none'] . " not tested\n";
+echo 'References: ' . count( $test_index ) . ' test classes, ' . count( $problems ) . " unresolved\n";
+
+if ( ! empty( $problems ) ) {
+	foreach ( $problems as $problem ) {
+		fwrite( STDERR, 'FAIL ' . $problem['entry'] . ': ' . $problem['message'] . "\n" );
+	}
+	exit( 1 );
+}
+
+exit( 0 );
+
+/**
+ * Index every test class and its test methods.
+ *
+ * A class is any "class X extends ..." in tests/integration or tests/unit.
+ * A method is any function beginning with "test_"; its body is scanned for an
+ * assertion call, so a class name alone cannot pass as coverage.
+ *
+ * @param string $root Plugin root.
+ * @return array<string,array{file:string,methods:array<string,array{line:int,asserts:bool}>}>
+ */
+function collect_test_index( $root ) {
+	$index = array();
+	$dirs  = array( 'tests/integration', 'tests/unit' );
+
+	foreach ( $dirs as $dir ) {
+		$path = $root . '/' . $dir;
+		if ( ! is_dir( $path ) ) {
+			continue;
+		}
+		$iterator = new RecursiveIteratorIterator(
+			new RecursiveDirectoryIterator( $path, FilesystemIterator::SKIP_DOTS )
+		);
+		foreach ( $iterator as $file ) {
+			if ( ! $file->isFile() || 'php' !== strtolower( $file->getExtension() ) ) {
+				continue;
+			}
+			$relative = wp_relative( wp_normalize( $file->getPathname() ), $root );
+			$source   = (string) file_get_contents( $file->getPathname() );
+
+			$classes = array();
+			if ( preg_match_all( '/^\s*(?:final\s+|abstract\s+)?class\s+([A-Za-z0-9_]+)\s+extends\b/m', $source, $matches, PREG_OFFSET_CAPTURE ) ) {
+				foreach ( $matches[1] as $match ) {
+					$classes[] = array(
+						'name'   => $match[0],
+						'offset' => $match[1],
+					);
+				}
+			}
+			if ( empty( $classes ) ) {
+				continue;
+			}
+
+			$methods = array();
+			if ( preg_match_all( '/^\s*(?:final\s+|abstract\s+)?(?:public\s+|protected\s+|private\s+)?(?:static\s+)?function\s+(test_[A-Za-z0-9_]+)\s*\(/m', $source, $matches, PREG_OFFSET_CAPTURE ) ) {
+				foreach ( $matches[1] as $position => $match ) {
+					$offset = (int) $match[1];
+					$owner  = '';
+					foreach ( $classes as $class ) {
+						if ( $class['offset'] <= $offset ) {
+							$owner = $class['name'];
+						}
+					}
+					if ( '' === $owner ) {
+						continue;
+					}
+					$body = method_body( $source, (int) $matches[0][ $position ][1] );
+					$methods[ $owner ][ $match[0] ] = array(
+						'line'    => 1 + substr_count( substr( $source, 0, $offset ), "\n" ),
+						'asserts' => has_assertion( $body ),
+					);
+				}
+			}
+
+			foreach ( $classes as $class ) {
+				$classes_index[ $class['name'] ] = array(
+					'file'    => $relative,
+					'methods' => isset( $methods[ $class['name'] ] ) ? $methods[ $class['name'] ] : array(),
+				);
+			}
+		}
+	}
+
+	return $classes_index;
+}
+
+/**
+ * Extract a function body by matching braces from the signature.
+ *
+ * @param string $source Source.
+ * @param int    $offset Offset of the function keyword.
+ * @return string
+ */
+function method_body( $source, $offset ) {
+	$start = strpos( $source, '{', $offset );
+	if ( false === $start ) {
+		return '';
+	}
+
+	$depth = 0;
+	$length = strlen( $source );
+	for ( $i = $start; $i < $length; $i++ ) {
+		if ( '{' === $source[ $i ] ) {
+			++$depth;
+			continue;
+		}
+		if ( '}' === $source[ $i ] ) {
+			--$depth;
+			if ( 0 === $depth ) {
+				return substr( $source, $start, $i - $start + 1 );
+			}
+		}
+	}
+
+	return substr( $source, $start );
+}
+
+/**
+ * Whether a test body contains an assertion.
+ *
+ * acceptHeader() and similar helpers are not assertions; the call must start
+ * with "assert", "expectException" or be PHPUnit's "fail()".
+ *
+ * @param string $body Method body.
+ * @return bool
+ */
+function has_assertion( $body ) {
+	return (bool) preg_match( '/(?:->|::)?\b(assert[A-Za-z0-9_]*|expectException[A-Za-z]*|fail)\s*\(/', $body );
+}
+
+/**
+ * Declared test references in a coverage note.
+ *
+ * Recognises "ClassTest" and "ClassTest::test_method". Any other prose is
+ * ignored; the caller fails when nothing resolves.
+ *
+ * @param string $text Coverage note.
+ * @return array<int,array{class:string,method:string}>
+ */
+function extract_references( $text ) {
+	$references = array();
+	if ( preg_match_all( '/\b([A-Z][A-Za-z0-9_]*Test)(?:::(test_[A-Za-z0-9_]+))?/', (string) $text, $matches, PREG_SET_ORDER ) ) {
+		foreach ( $matches as $match ) {
+			$references[] = array(
+				'class'  => $match[1],
+				'method' => isset( $match[2] ) ? $match[2] : '',
+			);
+		}
+	}
+
+	return $references;
+}
 
 /**
  * Normalize a path to forward slashes.

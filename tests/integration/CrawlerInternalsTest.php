@@ -102,4 +102,25 @@ class CrawlerInternalsTest extends IntegrationTestCase {
 
 		$this->assertSame( array( '127.0.0.1' ), $this->crawler_call( $crawler, 'resolve_host', array( '127.0.0.1' ) ) );
 	}
+
+	/**
+	 * throttle() sleeps between requests for the configured delay only.
+	 *
+	 * @return void
+	 */
+	public function test_throttle_delays_requests() {
+		$crawler = new AOUWAL_Crawler();
+
+		update_option( 'aouwal_settings', array( 'request_delay' => 0 ) );
+		$this->crawler_call( $crawler, 'throttle', array() );
+		$start = microtime( true );
+		$this->crawler_call( $crawler, 'throttle', array() );
+		$this->assertLessThan( 0.2, microtime( true ) - $start, 'No delay means no sleep.' );
+
+		update_option( 'aouwal_settings', array( 'request_delay' => 300 ) );
+		$this->crawler_call( $crawler, 'throttle', array() );
+		$start = microtime( true );
+		$this->crawler_call( $crawler, 'throttle', array() );
+		$this->assertGreaterThanOrEqual( 0.25, microtime( true ) - $start, 'A 300 ms delay is observed between requests.' );
+	}
 }
