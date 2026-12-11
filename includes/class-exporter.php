@@ -1143,6 +1143,10 @@ class AOUWAL_Exporter {
 					$job['heartbeat'] = time();
 					$this->save_job_safe( $job_id, $job );
 				}
+				// The request that ran the post stage released the lock itself.
+				// Releasing again is idempotent and clears the case where the
+				// stale phase save also kept the lock alive.
+				$this->release_lock( $job_id );
 				break;
 			}
 			if ( self::PHASE_DONE === $job['phase'] ) {

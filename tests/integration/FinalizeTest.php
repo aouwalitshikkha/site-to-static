@@ -117,5 +117,6 @@ class FinalizeTest extends IntegrationTestCase {
 		$final = $ex->get_job( $id );
 		$this->assertSame( AOUWAL_Exporter::PHASE_DONE, $final['phase'] );
 		$this->assertArrayHasKey( 'zip', $res );
+		$this->assertNull( $ex->lock_info() );
 	}
 }
