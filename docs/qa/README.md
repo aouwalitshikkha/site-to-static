@@ -132,7 +132,7 @@ A `not tested` function is not necessarily unexercised: the inventory only marks
 
 ## Current baseline
 
-Totals at the latest QA commit: 65 unit tests, 447 WordPress integration tests and 71 JavaScript tests. The inventory reports 842 entries (710 PHP, 132 JavaScript): 821 covered (510 PHP direct, 182 PHP indirect, 129 JavaScript), 0 partial, 21 manual and 0 not tested. Every reference is resolved against the real test files by the `qa_docs` job, so a mapped test that no longer exists fails the gate.
+Totals at the latest QA commit: 65 unit tests, 447 WordPress integration tests and 80 JavaScript tests. The inventory reports 937 entries (710 PHP, 227 JavaScript): 915 covered (510 PHP direct, 182 PHP indirect, 137 JavaScript direct, 86 JavaScript indirect), 0 partial, 22 manual and 0 not tested. Every reference is resolved against the real test files by the `qa_docs` job, so a mapped test that no longer exists fails the gate.
 
 The suites cover, among other areas:
 

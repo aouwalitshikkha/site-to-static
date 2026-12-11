@@ -2,13 +2,7 @@
  * URL rules tester behavior.
  */
 
-const fs = require( 'fs' );
 const path = require( 'path' );
-
-const source = fs.readFileSync(
-	path.join( __dirname, '..', '..', 'admin', 'assets', 'rules.js' ),
-	'utf8'
-);
 
 const i18n = {
 	testing: 'Testing rules...',
@@ -41,8 +35,13 @@ function load( { url = '', rules = '', config = true } = {} ) {
 		: undefined;
 
 	const fetchMock = jest.fn();
-	const factory = new Function( 'window', 'document', 'fetch', source );
-	factory( window, document, fetchMock );
+
+	// Requiring the script lets Istanbul record the executed functions.
+	global.fetch = fetchMock;
+	global.AOUWAL_RULES = window.AOUWAL_RULES;
+
+	jest.resetModules();
+	require( path.join( __dirname, '..', '..', 'admin', 'assets', 'rules.js' ) );
 
 	return fetchMock;
 }
@@ -74,9 +73,12 @@ describe( 'rules.js', () => {
 	it( 'does nothing when the page has no rules tester', () => {
 		document.body.innerHTML = '';
 		window.AOUWAL_RULES = { ajaxUrl: '/x', nonce: 'n', i18n };
-		const factory = new Function( 'window', 'document', 'fetch', source );
+		global.AOUWAL_RULES = window.AOUWAL_RULES;
+		global.fetch = jest.fn();
 
-		expect( () => factory( window, document, jest.fn() ) ).not.toThrow();
+		jest.resetModules();
+
+		expect( () => require( path.join( __dirname, '..', '..', 'admin', 'assets', 'rules.js' ) ) ).not.toThrow();
 	} );
 
 	it( 'asks for a URL before sending a request', () => {

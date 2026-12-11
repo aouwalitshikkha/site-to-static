@@ -3,14 +3,8 @@
  * conditional settings panels.
  */
 
-const fs = require( 'fs' );
 const path = require( 'path' );
 const $ = require( 'jquery' );
-
-const source = fs.readFileSync(
-	path.join( __dirname, '..', '..', 'admin', 'assets', 'ui.js' ),
-	'utf8'
-);
 
 /**
  * Load the script with a fresh DOM and configuration.
@@ -28,8 +22,10 @@ function load( html = '' ) {
 		collapseAll: 'Collapse all',
 	};
 
-	const factory = new Function( 'jQuery', 'window', 'document', source );
-	factory( $, window, document );
+	// Requiring the script lets Istanbul record the executed functions.
+	global.jQuery = $;
+	jest.resetModules();
+	require( path.join( __dirname, '..', '..', 'admin', 'assets', 'ui.js' ) );
 }
 
 /**

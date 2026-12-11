@@ -4,7 +4,7 @@ Generated from the plugin PHP and JavaScript sources by `php tests/qa/generate-i
 
 Status values: `covered` (a named test method asserts the behavior directly), `covered (indirect)` (the behavior is executed by a named test method that asserts the surrounding flow), `partial` (some branches or failure paths are untested), `manual` (documented manual check only), `not tested`.
 
-Every reference is resolved at generation time. PHP: the test class must exist, a `Class::method` reference must name an existing test method, and that method must contain an assertion. JavaScript: the reference must name an existing `it()` in a `tests/js` file and that block must contain an `expect()`. Every covered entry must name a specific test; a class or file name alone is not enough. A failed resolution fails the inventory check, and duplicate coverage keys are rejected.
+Every reference is resolved at generation time. PHP: the test class must exist, a `Class::method` reference must name an existing test method, and that method must contain an assertion. JavaScript: the inventory comes from an AST parse (`tests/qa/js-inventory.js`), the reference must name an existing `it()` in a `tests/js` file, that block must contain an `expect()`, and every named function or handler must also be executed in the Istanbul coverage run. Anonymous callbacks inherit their nearest named parent. Every covered entry must name a specific test; a class or file name alone is not enough. A failed resolution fails the inventory check, and duplicate coverage keys are rejected.
 
 ## Summary
 
@@ -20,10 +20,10 @@ Every reference is resolved at generation time. PHP: the test class must exist, 
 | High | 195 |
 | Medium | 103 |
 | Low | 25 |
-| JavaScript functions and handlers | 132 |
-| JavaScript covered, direct | 129 |
-| JavaScript covered, indirect | 0 |
-| JavaScript manual only | 3 |
+| JavaScript functions and handlers | 227 |
+| JavaScript covered, direct | 137 |
+| JavaScript covered, indirect | 86 |
+| JavaScript manual only | 4 |
 | JavaScript not tested | 0 |
 
 ## Reference validation
@@ -31,8 +31,8 @@ Every reference is resolved at generation time. PHP: the test class must exist, 
 | Metric | Count |
 |---|---|
 | PHP test classes found | 94 |
-| JavaScript test files found | 6 |
-| Coverage entries declared | 842 |
+| JavaScript test files found | 7 |
+| Coverage entries declared | 850 |
 | Unresolved references | 0 |
 | Result | PASS |
 
@@ -915,15 +915,17 @@ Every reference is resolved at generation time. PHP: the test class must exist, 
 
 ## JavaScript functions and handlers
 
-Every named function, function expression, event registration and ready callback in `admin/assets` is listed. Inline scripts in admin templates are scanned when present.
+Parsed from `admin/assets` and `assets` with `@babel/parser`: every named function, function expression, arrow function, anonymous callback, event registration and ready callback is listed. Named functions and handlers must be executed by the Jest coverage run; a callback without its own entry inherits the nearest named parent.
 
 ### admin/assets/deploy.js
 
 | Handler | Line | Kind | Risk | Status | Tests |
 |---|---:|---|---|---|---|
+| `iife` | 2 | function | high | covered | deploy.test.js::locks saving when a connection value changes |
 | `fmt` | 8 | function | high | covered | deploy.test.js::loads the repositories, verifies the selection and saves it |
 | `show` | 12 | function | high | covered | deploy.test.js::tests the target, unlocks saving and updates the status |
 | `showResults` | 24 | function | high | covered | deploy.test.js::deploys the finished export after confirmation |
+| `callback:showResults#1` | 27 | anonymous callback | high | covered (indirect) | deploy.test.js::deploys the finished export after confirmation |
 | `busy` | 38 | function | high | covered | deploy.test.js::deploys the finished export after confirmation |
 | `lockSave` | 43 | function | high | covered | deploy.test.js::locks saving when a connection value changes |
 | `setStatus` | 50 | function | high | covered | deploy.test.js::tests the target, unlocks saving and updates the status |
@@ -934,55 +936,87 @@ Every named function, function expression, event registration and ready callback
 | `repoSelect` | 87 | function | high | covered | deploy.test.js::loads the repositories, verifies the selection and saves it |
 | `syncRepoFields` | 92 | function | high | covered | deploy.test.js::syncs the owner and branch when another repository is selected |
 | `fillRepos` | 114 | function | high | covered | deploy.test.js::keeps a stored repository the token can no longer see |
+| `callback:fillRepos#1` | 131 | anonymous callback | high | covered (indirect) | deploy.test.js::keeps a stored repository the token can no longer see |
+| `callback:fillRepos#2` | 139 | anonymous callback | high | covered (indirect) | deploy.test.js::keeps a stored repository the token can no longer see |
 | `testBox` | 185 | function | high | covered | deploy.test.js::tests the target, unlocks saving and updates the status |
 | `runTest` | 197 | function | high | covered | deploy.test.js::tests the target, unlocks saving and updates the status |
+| `callback:runTest#1` | 219 | anonymous callback | high | covered (indirect) | deploy.test.js::tests the target, unlocks saving and updates the status |
+| `callback:runTest#2` | 241 | anonymous callback | high | covered (indirect) | deploy.test.js::tests the target, unlocks saving and updates the status |
+| `callback:runTest#3` | 246 | anonymous callback | high | covered (indirect) | deploy.test.js::tests the target, unlocks saving and updates the status |
 | `verifyRepo` | 254 | function | high | covered | deploy.test.js::loads the repositories, verifies the selection and saves it |
+| `callback:verifyRepo#1` | 260 | anonymous callback | high | covered (indirect) | deploy.test.js::loads the repositories, verifies the selection and saves it |
 | `autoSave` | 275 | function | high | covered | deploy.test.js::loads the repositories, verifies the selection and saves it |
 | `hasStepTwo` | 285 | function | high | covered | deploy.test.js::loads the repositories, verifies the selection and saves it |
 | `revealCredentials` | 290 | function | high | covered | deploy.test.js::reveals the credential fields for each provider |
-| `ready` | 296 | ready callback | high | covered | deploy.test.js::locks saving when a connection value changes |
-| `on:change:form.aouwal-deploy-target-form input[type="checkbox"][id$="_enabled"]` | 297 | event handler | high | covered | deploy.test.js::follows the enabled checkbox in the status pill |
-| `on:input change:form.aouwal-deploy-target-form .aouwal-connection-field` | 311 | event handler | high | covered | deploy.test.js::locks saving when a connection value changes |
-| `on:click:.aouwal-deploy-test-target` | 315 | event handler | high | covered | deploy.test.js::tests the target, unlocks saving and updates the status |
-| `on:click:.aouwal-deploy-github-check` | 320 | event handler | high | covered | deploy.test.js::loads the repositories, verifies the selection and saves it |
-| `on:change:#aouwal_github_repo` | 374 | event handler | high | covered | deploy.test.js::syncs the owner and branch when another repository is selected |
-| `on:change:#aouwal_github_branch` | 380 | event handler | high | covered | deploy.test.js::syncs the owner and branch when another repository is selected |
-| `on:click:.aouwal-github-change-credentials` | 387 | event handler | high | covered | deploy.test.js::reveals the credential fields for each provider |
+| `ready` | 296 | function | high | covered | deploy.test.js::locks saving when a connection value changes |
+| `on:change:form.aouwal-deploy-target-form input[type="checkbox"][id$="_enabled"]` | 297 | function | high | covered | deploy.test.js::follows the enabled checkbox in the status pill |
+| `on:input change:form.aouwal-deploy-target-form .aouwal-connection-field` | 311 | function | high | covered | deploy.test.js::locks saving when a connection value changes |
+| `on:click:.aouwal-deploy-test-target` | 315 | function | high | covered | deploy.test.js::tests the target, unlocks saving and updates the status |
+| `on:click:.aouwal-deploy-github-check` | 320 | function | high | covered | deploy.test.js::loads the repositories, verifies the selection and saves it |
+| `callback:on:click:.aouwal-deploy-github-check#1` | 334 | anonymous callback | high | covered (indirect) | deploy.test.js::loads the repositories, verifies the selection and saves it |
+| `callback:on:click:.aouwal-deploy-github-check#2` | 364 | anonymous callback | high | covered (indirect) | deploy.test.js::loads the repositories, verifies the selection and saves it |
+| `callback:on:click:.aouwal-deploy-github-check#3` | 367 | anonymous callback | high | covered (indirect) | deploy.test.js::loads the repositories, verifies the selection and saves it |
+| `on:change:#aouwal_github_repo` | 374 | function | high | covered | deploy.test.js::syncs the owner and branch when another repository is selected |
+| `on:change:#aouwal_github_branch` | 380 | function | high | covered | deploy.test.js::syncs the owner and branch when another repository is selected |
+| `on:click:.aouwal-github-change-credentials` | 387 | function | high | covered | deploy.test.js::reveals the credential fields for each provider |
 | `syncPrune` | 395 | function | high | covered | deploy.test.js::only enables pruning inside a repository folder |
-| `on:input change:#aouwal_github_path` | 404 | event handler | high | covered | deploy.test.js::only enables pruning inside a repository folder |
 | `cfSelect` | 409 | function | high | covered | deploy.test.js::fills the Cloudflare projects and opens step two |
 | `cfProgress` | 413 | function | high | covered | deploy.test.js::fills the Cloudflare projects and opens step two |
 | `fillProjects` | 430 | function | high | covered | deploy.test.js::fills the Cloudflare projects and opens step two |
+| `callback:fillProjects#1` | 444 | anonymous callback | high | covered (indirect) | deploy.test.js::fills the Cloudflare projects and opens step two |
 | `verifyProject` | 469 | function | high | covered | deploy.test.js::fills the Cloudflare projects and opens step two |
-| `on:click:.aouwal-deploy-cloudflare-check` | 488 | event handler | high | covered | deploy.test.js::fills the Cloudflare projects and opens step two |
-| `on:change:#aouwal_cloudflare_project` | 533 | event handler | high | covered | deploy.test.js::fills the Cloudflare projects and opens step two |
-| `on:change:#aouwal_cloudflare_branch` | 537 | event handler | high | covered | deploy.test.js::fills the Cloudflare projects and opens step two |
-| `on:click:.aouwal-cloudflare-project-toggle` | 543 | event handler | high | covered | deploy.test.js::switches the Cloudflare project field to manual entry and back |
-| `on:click:.aouwal-cloudflare-change-credentials` | 577 | event handler | high | covered | deploy.test.js::reveals the credential fields for each provider |
+| `callback:verifyProject#1` | 475 | anonymous callback | high | covered (indirect) | deploy.test.js::fills the Cloudflare projects and opens step two |
+| `on:click:.aouwal-deploy-cloudflare-check` | 488 | function | high | covered | deploy.test.js::fills the Cloudflare projects and opens step two |
+| `callback:on:click:.aouwal-deploy-cloudflare-check#1` | 502 | anonymous callback | high | covered (indirect) | deploy.test.js::fills the Cloudflare projects and opens step two |
+| `callback:on:click:.aouwal-deploy-cloudflare-check#2` | 524 | anonymous callback | high | covered (indirect) | deploy.test.js::fills the Cloudflare projects and opens step two |
+| `callback:on:click:.aouwal-deploy-cloudflare-check#3` | 527 | anonymous callback | high | covered (indirect) | deploy.test.js::fills the Cloudflare projects and opens step two |
+| `on:change:#aouwal_cloudflare_project` | 533 | function | high | covered | deploy.test.js::fills the Cloudflare projects and opens step two |
+| `on:change:#aouwal_cloudflare_branch` | 537 | function | high | covered | deploy.test.js::fills the Cloudflare projects and opens step two |
+| `on:click:.aouwal-cloudflare-project-toggle` | 543 | function | high | covered | deploy.test.js::switches the Cloudflare project field to manual entry and back |
+| `callback:on:click:.aouwal-cloudflare-project-toggle#1` | 560 | anonymous callback | high | covered (indirect) | deploy.test.js::switches the Cloudflare project field to manual entry and back |
+| `on:click:.aouwal-cloudflare-change-credentials` | 577 | function | high | covered | deploy.test.js::reveals the credential fields for each provider |
+| `callback:ready#1` | 593 | anonymous callback | high | covered (indirect) | deploy.test.js::locks saving when a connection value changes |
 | `nfSelect` | 603 | function | high | covered | deploy.test.js::loads the Netlify sites and verifies the selection |
 | `nfProgress` | 607 | function | high | covered | deploy.test.js::loads the Netlify sites and verifies the selection |
 | `fillSites` | 622 | function | high | covered | deploy.test.js::loads the Netlify sites and verifies the selection |
+| `callback:fillSites#1` | 636 | anonymous callback | high | covered (indirect) | deploy.test.js::loads the Netlify sites and verifies the selection |
 | `verifySite` | 662 | function | high | covered | deploy.test.js::loads the Netlify sites and verifies the selection |
-| `on:click:.aouwal-deploy-netlify-check` | 680 | event handler | high | covered | deploy.test.js::loads the Netlify sites and verifies the selection |
-| `on:change:#aouwal_netlify_site_id` | 725 | event handler | high | covered | deploy.test.js::loads the Netlify sites and verifies the selection |
-| `on:change:#aouwal_netlify_site_manual` | 732 | event handler | high | covered | deploy.test.js::rejects a bare Netlify site name |
-| `on:click:.aouwal-netlify-site-toggle` | 765 | event handler | high | covered | deploy.test.js::switches the Netlify site field to manual entry and back |
-| `on:click:.aouwal-netlify-change-credentials` | 799 | event handler | high | covered | deploy.test.js::reveals the credential fields for each provider |
-| `on:change:#aouwal_github_repo_manual` | 823 | event handler | high | covered | deploy.test.js::accepts owner/repository in the manual repository field |
-| `on:click:.aouwal-github-repo-toggle` | 837 | event handler | high | covered | deploy.test.js::accepts owner/repository in the manual repository field |
+| `callback:verifySite#1` | 668 | anonymous callback | high | covered (indirect) | deploy.test.js::loads the Netlify sites and verifies the selection |
+| `on:click:.aouwal-deploy-netlify-check` | 680 | function | high | covered | deploy.test.js::loads the Netlify sites and verifies the selection |
+| `callback:on:click:.aouwal-deploy-netlify-check#1` | 694 | anonymous callback | high | covered (indirect) | deploy.test.js::loads the Netlify sites and verifies the selection |
+| `callback:on:click:.aouwal-deploy-netlify-check#2` | 716 | anonymous callback | high | covered (indirect) | deploy.test.js::loads the Netlify sites and verifies the selection |
+| `callback:on:click:.aouwal-deploy-netlify-check#3` | 719 | anonymous callback | high | covered (indirect) | deploy.test.js::loads the Netlify sites and verifies the selection |
+| `on:change:#aouwal_netlify_site_id` | 725 | function | high | covered | deploy.test.js::loads the Netlify sites and verifies the selection |
+| `on:change:#aouwal_netlify_site_manual` | 732 | function | high | covered | deploy.test.js::rejects a bare Netlify site name |
+| `callback:on:change:#aouwal_netlify_site_manual#1` | 746 | anonymous callback | high | covered (indirect) | deploy.test.js::rejects a bare Netlify site name |
+| `on:click:.aouwal-netlify-site-toggle` | 765 | function | high | covered | deploy.test.js::switches the Netlify site field to manual entry and back |
+| `callback:on:click:.aouwal-netlify-site-toggle#1` | 782 | anonymous callback | high | covered (indirect) | deploy.test.js::switches the Netlify site field to manual entry and back |
+| `on:click:.aouwal-netlify-change-credentials` | 799 | function | high | covered | deploy.test.js::reveals the credential fields for each provider |
+| `callback:ready#2` | 814 | anonymous callback | high | covered (indirect) | deploy.test.js::locks saving when a connection value changes |
+| `on:change:#aouwal_github_repo_manual` | 823 | function | high | covered | deploy.test.js::accepts owner/repository in the manual repository field |
+| `on:click:.aouwal-github-repo-toggle` | 837 | function | high | covered | deploy.test.js::accepts owner/repository in the manual repository field |
+| `callback:on:click:.aouwal-github-repo-toggle#1` | 852 | anonymous callback | high | covered (indirect) | deploy.test.js::accepts owner/repository in the manual repository field |
+| `callback:ready#3` | 876 | anonymous callback | high | covered (indirect) | deploy.test.js::locks saving when a connection value changes |
 | `deploy` | 884 | function | high | covered | deploy.test.js::deploys the finished export after confirmation |
-| `on:click:.aouwal-overview-deploy-toggle` | 918 | event handler | high | covered | deploy.test.js::toggles the overview deploy panel |
-| `on:click:.aouwal-deploy-target` | 926 | event handler | high | covered | deploy.test.js::deploys the finished export after confirmation |
-| `on:click:.aouwal-copy` | 932 | event handler | high | covered | deploy.test.js::copies server rules and confirms with a toast |
+| `callback:deploy#1` | 899 | anonymous callback | high | covered (indirect) | deploy.test.js::deploys the finished export after confirmation |
+| `callback:deploy#2` | 910 | anonymous callback | high | covered (indirect) | deploy.test.js::deploys the finished export after confirmation |
+| `callback:deploy#3` | 912 | anonymous callback | high | covered (indirect) | deploy.test.js::deploys the finished export after confirmation |
+| `on:click:.aouwal-overview-deploy-toggle` | 918 | function | high | covered | deploy.test.js::toggles the overview deploy panel |
+| `on:click:.aouwal-deploy-target` | 926 | function | high | covered | deploy.test.js::deploys the finished export after confirmation |
+| `on:click:.aouwal-copy` | 932 | function | high | covered | deploy.test.js::copies server rules and confirms with a toast |
 | `done` | 939 | function | high | covered | deploy.test.js::copies server rules and confirms with a toast |
+| `callback:done#1` | 945 | anonymous callback | high | covered (indirect) | deploy.test.js::copies server rules and confirms with a toast |
 
 ### admin/assets/export.js
 
 | Handler | Line | Kind | Risk | Status | Tests |
 |---|---:|---|---|---|---|
+| `iife` | 2 | function | high | covered | export.test.js::asks for the current status on load |
 | `storedLines` | 10 | function | high | covered | export.test.js::drives the batch loop, finalizes and links the download |
 | `persistLines` | 19 | function | high | covered | export.test.js::drives the batch loop, finalizes and links the download |
 | `log` | 26 | function | high | covered | export.test.js::drives the batch loop, finalizes and links the download |
+| `callback:log#1` | 33 | anonymous callback | high | covered (indirect) | export.test.js::drives the batch loop, finalizes and links the download |
+| `callback:log#2` | 39 | anonymous callback | high | covered (indirect) | export.test.js::drives the batch loop, finalizes and links the download |
 | `phase` | 47 | function | high | covered | export.test.js::drives the batch loop, finalizes and links the download |
 | `setCounts` | 51 | function | high | covered | export.test.js::drives the batch loop, finalizes and links the download |
 | `setButtons` | 71 | function | high | covered | export.test.js::starts the other-tab watcher for a running job |
@@ -992,22 +1026,40 @@ Every named function, function expression, event registration and ready callback
 | `showCancelled` | 142 | function | high | covered | export.test.js::shows a cancelled export and reports a failed cancel request |
 | `showPaused` | 151 | function | high | covered | export.test.js::pauses, resumes and retries a stored job |
 | `finalize` | 157 | function | high | covered | export.test.js::drives the batch loop, finalizes and links the download |
+| `callback:finalize#1` | 163 | anonymous callback | high | covered (indirect) | export.test.js::drives the batch loop, finalizes and links the download |
+| `callback:finalize#2` | 202 | anonymous callback | high | covered (indirect) | export.test.js::drives the batch loop, finalizes and links the download |
 | `runBatch` | 209 | function | high | covered | export.test.js::drives the batch loop, finalizes and links the download |
+| `callback:runBatch#1` | 215 | anonymous callback | high | covered (indirect) | export.test.js::drives the batch loop, finalizes and links the download |
+| `callback:runBatch#2` | 240 | anonymous callback | high | covered (indirect) | export.test.js::drives the batch loop, finalizes and links the download |
 | `watchProgress` | 257 | function | high | covered | export.test.js::starts the other-tab watcher for a running job |
+| `callback:watchProgress#1` | 269 | anonymous callback | high | covered (indirect) | export.test.js::starts the other-tab watcher for a running job |
+| `callback:callback:watchProgress#1#1` | 276 | anonymous callback | high | covered (indirect) | export.test.js::starts the other-tab watcher for a running job |
 | `stopWatching` | 333 | function | high | covered | export.test.js::pauses, resumes and retries a stored job |
 | `attach` | 347 | function | high | covered | export.test.js::starts the other-tab watcher for a running job |
-| `ready` | 392 | ready callback | high | covered | export.test.js::asks for the current status on load |
-| `on:click:#aouwal-start` | 393 | event handler | high | covered | export.test.js::posts aouwal_start after confirmation |
+| `ready` | 392 | function | high | covered | export.test.js::asks for the current status on load |
+| `on:click:#aouwal-start` | 393 | function | high | covered | export.test.js::posts aouwal_start after confirmation |
 | `startRun` | 407 | function | high | covered | export.test.js::drives the batch loop, finalizes and links the download |
-| `on:click:#aouwal-pause` | 441 | event handler | high | covered | export.test.js::pauses, resumes and retries a stored job |
-| `on:click:#aouwal-resume` | 462 | event handler | high | covered | export.test.js::pauses, resumes and retries a stored job |
-| `on:click:#aouwal-cancel` | 487 | event handler | high | covered | export.test.js::shows a cancelled export and reports a failed cancel request |
-| `on:click:#aouwal-retry` | 517 | event handler | high | covered | export.test.js::pauses, resumes and retries a stored job |
+| `callback:startRun#1` | 423 | anonymous callback | high | covered (indirect) | export.test.js::drives the batch loop, finalizes and links the download |
+| `callback:startRun#2` | 436 | anonymous callback | high | covered (indirect) | export.test.js::drives the batch loop, finalizes and links the download |
+| `on:click:#aouwal-pause` | 441 | function | high | covered | export.test.js::pauses, resumes and retries a stored job |
+| `callback:on:click:#aouwal-pause#1` | 448 | anonymous callback | high | covered (indirect) | export.test.js::pauses, resumes and retries a stored job |
+| `callback:on:click:#aouwal-pause#2` | 456 | anonymous callback | high | covered (indirect) | export.test.js::pauses, resumes and retries a stored job |
+| `on:click:#aouwal-resume` | 462 | function | high | covered | export.test.js::pauses, resumes and retries a stored job |
+| `callback:on:click:#aouwal-resume#1` | 472 | anonymous callback | high | covered (indirect) | export.test.js::pauses, resumes and retries a stored job |
+| `callback:on:click:#aouwal-resume#2` | 482 | anonymous callback | high | covered (indirect) | export.test.js::pauses, resumes and retries a stored job |
+| `on:click:#aouwal-cancel` | 487 | function | high | covered | export.test.js::shows a cancelled export and reports a failed cancel request |
+| `callback:on:click:#aouwal-cancel#1` | 501 | anonymous callback | high | covered (indirect) | export.test.js::shows a cancelled export and reports a failed cancel request |
+| `callback:on:click:#aouwal-cancel#2` | 510 | anonymous callback | high | covered (indirect) | export.test.js::shows a cancelled export and reports a failed cancel request |
+| `on:click:#aouwal-retry` | 517 | function | high | covered | export.test.js::pauses, resumes and retries a stored job |
+| `callback:on:click:#aouwal-retry#1` | 537 | anonymous callback | high | covered (indirect) | export.test.js::pauses, resumes and retries a stored job |
+| `callback:on:click:#aouwal-retry#2` | 545 | anonymous callback | high | covered (indirect) | export.test.js::pauses, resumes and retries a stored job |
+| `callback:ready#1` | 551 | anonymous callback | high | covered (indirect) | export.test.js::asks for the current status on load |
 
 ### admin/assets/operations.js
 
 | Handler | Line | Kind | Risk | Status | Tests |
 |---|---:|---|---|---|---|
+| `iife` | 2 | function | high | covered | operations.test.js::restores a finished export and reloads |
 | `ops` | 8 | function | high | covered | operations.test.js::restores a finished export and reloads |
 | `text` | 12 | function | high | covered | operations.test.js::restores a finished export and reloads |
 | `post` | 17 | function | high | covered | operations.test.js::restores a finished export and reloads |
@@ -1016,60 +1068,108 @@ Every named function, function expression, event registration and ready callback
 | `notify` | 37 | function | high | covered | operations.test.js::reports a refused rollback through a toast |
 | `panel` | 43 | function | high | covered | operations.test.js::renders an integrity report with its issues |
 | `table` | 61 | function | high | covered | operations.test.js::renders an integrity report with its issues |
+| `callback:table#1` | 68 | anonymous callback | high | covered (indirect) | operations.test.js::renders an integrity report with its issues |
 | `tableHtml` | 82 | function | high | covered | operations.test.js::renders an integrity report with its issues |
 | `renderVerify` | 86 | function | high | covered | operations.test.js::renders an integrity report with its issues |
 | `renderAudit` | 104 | function | high | covered | operations.test.js::renders the audit result with JSON and CSV download links |
 | `compareDownload` | 128 | function | high | covered | operations.test.js::renders a comparison summary and the download URLs |
 | `renderCompare` | 135 | function | high | covered | operations.test.js::renders a comparison summary and the download URLs |
 | `group` | 147 | function | high | covered | operations.test.js::renders a comparison summary and the download URLs |
+| `callback:group#1` | 155 | anonymous callback | high | covered (indirect) | operations.test.js::renders a comparison summary and the download URLs |
 | `loadPages` | 180 | function | high | covered | operations.test.js::loads the page list and preselects the home page |
+| `callback:loadPages#1` | 190 | anonymous callback | high | covered (indirect) | operations.test.js::loads the page list and preselects the home page |
+| `callback:callback:loadPages#1#1` | 195 | anonymous callback | high | covered (indirect) | operations.test.js::loads the page list and preselects the home page |
 | `previewUrl` | 207 | function | high | covered | operations.test.js::explains that a preview needs a page and fills both frames |
 | `setupSync` | 215 | function | high | manual | The scroll sync runs inside two same-origin preview iframes; the procedure is in the manual table |
-| `listen:load:frame` | 222 | event listener | high | manual | Iframe load handler for the preview scroll sync; covered by the same manual procedure |
-| `listen:scroll:doc` | 224 | event listener | high | manual | Preview iframe scroll handler; covered by the same manual procedure |
+| `callback:setupSync#1` | 220 | anonymous callback | high | manual | The scroll sync runs inside two same-origin preview iframes; the procedure is in the manual table |
+| `listen:load:frame` | 222 | function | high | manual | Iframe load handler for the preview scroll sync; covered by the same manual procedure |
+| `listen:scroll:doc` | 224 | function | high | manual | Preview iframe scroll handler; covered by the same manual procedure |
 | `updatePreviewLabel` | 243 | function | high | covered | operations.test.js::explains that a preview needs a page and fills both frames |
 | `runPreview` | 248 | function | high | covered | operations.test.js::explains that a preview needs a page and fills both frames |
-| `ready` | 271 | ready callback | high | covered | operations.test.js::restores a finished export and reloads |
-| `on:click:.aouwal-restore` | 272 | event handler | high | covered | operations.test.js::restores a finished export and reloads |
-| `on:click:#aouwal-restore-latest` | 294 | event handler | high | covered | operations.test.js::restores the newest export again |
-| `on:click:.aouwal-verify` | 308 | event handler | high | covered | operations.test.js::renders an integrity report with its issues |
-| `on:click:.aouwal-audit` | 327 | event handler | high | covered | operations.test.js::renders the audit result with JSON and CSV download links |
-| `on:click:#aouwal-compare` | 346 | event handler | high | covered | operations.test.js::renders a comparison summary and the download URLs |
-| `on:change:#aouwal-compare-a` | 373 | event handler | high | covered | operations.test.js::loads the page list and preselects the home page |
-| `on:change:#aouwal-preview-overlay` | 378 | event handler | high | covered | operations.test.js::explains that a preview needs a page and fills both frames |
-| `on:click:.aouwal-delete-export` | 386 | event handler | high | covered | operations.test.js::asks again with force when the export is a rollback candidate |
+| `ready` | 271 | function | high | covered | operations.test.js::restores a finished export and reloads |
+| `on:click:.aouwal-restore` | 272 | function | high | covered | operations.test.js::restores a finished export and reloads |
+| `callback:on:click:.aouwal-restore#1` | 279 | anonymous callback | high | covered (indirect) | operations.test.js::restores a finished export and reloads |
+| `callback:on:click:.aouwal-restore#2` | 288 | anonymous callback | high | covered (indirect) | operations.test.js::restores a finished export and reloads |
+| `on:click:#aouwal-restore-latest` | 294 | function | high | covered | operations.test.js::restores the newest export again |
+| `callback:on:click:#aouwal-restore-latest#1` | 298 | anonymous callback | high | covered (indirect) | operations.test.js::restores the newest export again |
+| `on:click:.aouwal-verify` | 308 | function | high | covered | operations.test.js::renders an integrity report with its issues |
+| `callback:on:click:.aouwal-verify#1` | 313 | anonymous callback | high | covered (indirect) | operations.test.js::renders an integrity report with its issues |
+| `callback:on:click:.aouwal-verify#2` | 321 | anonymous callback | high | covered (indirect) | operations.test.js::renders an integrity report with its issues |
+| `on:click:.aouwal-audit` | 327 | function | high | covered | operations.test.js::renders the audit result with JSON and CSV download links |
+| `callback:on:click:.aouwal-audit#1` | 332 | anonymous callback | high | covered (indirect) | operations.test.js::renders the audit result with JSON and CSV download links |
+| `callback:on:click:.aouwal-audit#2` | 340 | anonymous callback | high | covered (indirect) | operations.test.js::renders the audit result with JSON and CSV download links |
+| `on:click:#aouwal-compare` | 346 | function | high | covered | operations.test.js::renders a comparison summary and the download URLs |
+| `callback:on:click:#aouwal-compare#1` | 357 | anonymous callback | high | covered (indirect) | operations.test.js::renders a comparison summary and the download URLs |
+| `callback:on:click:#aouwal-compare#2` | 365 | anonymous callback | high | covered (indirect) | operations.test.js::renders a comparison summary and the download URLs |
+| `on:change:#aouwal-compare-a` | 373 | function | high | covered | operations.test.js::loads the page list and preselects the home page |
+| `on:change:#aouwal-preview-overlay` | 378 | function | high | covered | operations.test.js::explains that a preview needs a page and fills both frames |
+| `on:click:.aouwal-delete-export` | 386 | function | high | covered | operations.test.js::asks again with force when the export is a rollback candidate |
 | `send` | 401 | function | high | covered | operations.test.js::asks again with force when the export is a rollback candidate |
-| `on:click:#aouwal-delete-old` | 426 | event handler | high | covered | operations.test.js::deletes the other exports after confirmation |
-| `on:click:.aouwal-rollback` | 447 | event handler | high | covered | operations.test.js::rolls a publication back and reloads after the success toast |
+| `callback:send#1` | 404 | anonymous callback | high | covered (indirect) | operations.test.js::asks again with force when the export is a rollback candidate |
+| `callback:send#2` | 417 | anonymous callback | high | covered (indirect) | operations.test.js::asks again with force when the export is a rollback candidate |
+| `on:click:#aouwal-delete-old` | 426 | function | high | covered | operations.test.js::deletes the other exports after confirmation |
+| `callback:on:click:#aouwal-delete-old#1` | 432 | anonymous callback | high | covered (indirect) | operations.test.js::deletes the other exports after confirmation |
+| `callback:on:click:#aouwal-delete-old#2` | 441 | anonymous callback | high | covered (indirect) | operations.test.js::deletes the other exports after confirmation |
+| `on:click:.aouwal-rollback` | 447 | function | high | covered | operations.test.js::rolls a publication back and reloads after the success toast |
+| `callback:on:click:.aouwal-rollback#1` | 456 | anonymous callback | high | covered (indirect) | operations.test.js::rolls a publication back and reloads after the success toast |
+| `callback:callback:on:click:.aouwal-rollback#1#1` | 465 | anonymous callback | high | covered (indirect) | operations.test.js::rolls a publication back and reloads after the success toast |
+| `callback:on:click:.aouwal-rollback#2` | 472 | anonymous callback | high | covered (indirect) | operations.test.js::rolls a publication back and reloads after the success toast |
 
 ### admin/assets/rules.js
 
 | Handler | Line | Kind | Risk | Status | Tests |
 |---|---:|---|---|---|---|
-| `render` | 23 | function | medium | covered | rules.test.js::posts the URL and the current rules text |
-| `run` | 28 | function | medium | covered | rules.test.js::asks for a URL before sending a request |
-| `listen:click:button` | 74 | event listener | medium | covered | rules.test.js::posts the URL and the current rules text |
-| `listen:keydown:input` | 75 | event listener | medium | covered | rules.test.js::runs when Enter is pressed in the URL field |
+| `iife` | 9 | function | high | covered | rules.test.js::asks for a URL before sending a request |
+| `render` | 23 | function | high | covered | rules.test.js::posts the URL and the current rules text |
+| `run` | 28 | function | high | covered | rules.test.js::asks for a URL before sending a request |
+| `callback:run#1` | 56 | anonymous callback | high | covered (indirect) | rules.test.js::asks for a URL before sending a request |
+| `callback:run#2` | 59 | anonymous callback | high | covered (indirect) | rules.test.js::asks for a URL before sending a request |
+| `callback:run#3` | 65 | anonymous callback | high | covered (indirect) | rules.test.js::asks for a URL before sending a request |
+| `callback:run#4` | 68 | anonymous callback | high | covered (indirect) | rules.test.js::asks for a URL before sending a request |
+| `listen:keydown:input` | 75 | function | high | covered | rules.test.js::runs when Enter is pressed in the URL field |
 
 ### admin/assets/ui.js
 
 | Handler | Line | Kind | Risk | Status | Tests |
 |---|---:|---|---|---|---|
-| `container` | 8 | function | medium | covered | ui.test.js::renders a toast in a container it creates and closes on demand |
-| `toast` | 16 | function | medium | covered | ui.test.js::renders a toast in a container it creates and closes on demand |
-| `on:click:<button type="button" class="aouwal-toast-close"></button>` | 39 | event handler | medium | covered | ui.test.js::renders a toast in a container it creates and closes on demand |
-| `flash` | 45 | function | medium | covered | ui.test.js::stores a flash message and shows it after the next load |
-| `ready` | 51 | ready callback | medium | covered | ui.test.js::renders a toast in a container it creates and closes on demand |
-| `on:change input::input` | 93 | event handler | medium | covered | ui.test.js::tracks unsaved settings and warns before leaving |
-| `on:submit:<span class="aouwal-dirty-status"></span>` | 97 | event handler | medium | covered | ui.test.js::tracks unsaved settings and warns before leaving |
-| `on:beforeunload:window` | 101 | event handler | medium | covered | ui.test.js::tracks unsaved settings and warns before leaving |
-| `on:click:[data-aouwal-expand]` | 144 | event handler | medium | covered | ui.test.js::builds collapsible sections with expand, collapse and search |
-| `on:click:[data-aouwal-collapse]` | 147 | event handler | medium | covered | ui.test.js::builds collapsible sections with expand, collapse and search |
-| `on:input:.aouwal-settings-search` | 150 | event handler | medium | covered | ui.test.js::builds collapsible sections with expand, collapse and search |
-| `syncCommentsProvider` | 166 | function | medium | covered | ui.test.js::shows only the fields for the selected comments provider |
-| `sync` | 173 | function | medium | covered | ui.test.js::shows only the fields for the selected comments provider |
-| `listen:change:select` | 180 | event listener | medium | covered | ui.test.js::shows only the fields for the selected comments provider |
-| `syncSearchEngine` | 185 | function | medium | covered | ui.test.js::shows only the options for the selected search engine |
-| `sync #2` | 192 | function | medium | covered | ui.test.js::shows only the options for the selected search engine |
-| `syncSettingsPanels` | 210 | function | medium | covered | ui.test.js::shows only the options for the selected search engine |
-| `listen:DOMContentLoaded:document` | 216 | event listener | medium | covered | ui.test.js::shows only the fields for the selected comments provider |
+| `iife` | 2 | function | high | covered | ui.test.js::renders a toast in a container it creates and closes on demand |
+| `container` | 8 | function | high | covered | ui.test.js::renders a toast in a container it creates and closes on demand |
+| `toast` | 16 | function | high | covered | ui.test.js::renders a toast in a container it creates and closes on demand |
+| `callback:toast#1` | 32 | anonymous callback | high | covered (indirect) | ui.test.js::renders a toast in a container it creates and closes on demand |
+| `callback:callback:toast#1#1` | 34 | anonymous callback | high | covered (indirect) | ui.test.js::renders a toast in a container it creates and closes on demand |
+| `on:click:.aouwal-toast-close` | 39 | function | high | covered | ui.test.js::renders a toast in a container it creates and closes on demand |
+| `flash` | 45 | function | high | covered | ui.test.js::stores a flash message and shows it after the next load |
+| `ready` | 51 | function | high | covered | ui.test.js::renders a toast in a container it creates and closes on demand |
+| `callback:ready#1` | 77 | anonymous callback | high | covered (indirect) | ui.test.js::renders a toast in a container it creates and closes on demand |
+| `on:change input::input` | 93 | function | high | covered | ui.test.js::tracks unsaved settings and warns before leaving |
+| `on:submit:$settings` | 97 | function | high | covered | ui.test.js::tracks unsaved settings and warns before leaving |
+| `on:beforeunload:window` | 101 | function | high | covered | ui.test.js::tracks unsaved settings and warns before leaving |
+| `callback:ready#2` | 123 | anonymous callback | high | covered (indirect) | ui.test.js::renders a toast in a container it creates and closes on demand |
+| `on:click:[data-aouwal-expand]` | 144 | function | high | covered | ui.test.js::builds collapsible sections with expand, collapse and search |
+| `on:click:[data-aouwal-collapse]` | 147 | function | high | covered | ui.test.js::builds collapsible sections with expand, collapse and search |
+| `on:input:.aouwal-settings-search` | 150 | function | high | covered | ui.test.js::builds collapsible sections with expand, collapse and search |
+| `callback:on:input:.aouwal-settings-search#1` | 152 | anonymous callback | high | covered (indirect) | ui.test.js::builds collapsible sections with expand, collapse and search |
+| `syncCommentsProvider` | 166 | function | high | covered | ui.test.js::shows only the fields for the selected comments provider |
+| `sync` | 173 | function | high | covered | ui.test.js::shows only the fields for the selected comments provider |
+| `syncSearchEngine` | 185 | function | high | covered | ui.test.js::shows only the options for the selected search engine |
+| `sync #2` | 192 | function | high | covered | ui.test.js::shows only the options for the selected search engine |
+| `syncSettingsPanels` | 210 | function | high | covered | ui.test.js::shows only the options for the selected search engine |
+
+### assets/search.js
+
+| Handler | Line | Kind | Risk | Status | Tests |
+|---|---:|---|---|---|---|
+| `iife` | 8 | function | medium | covered | search.test.js::builds the search controls and loads the index on focus |
+| `load` | 25 | function | medium | covered | search.test.js::builds the search controls and loads the index on focus |
+| `callback:load#1` | 30 | anonymous callback | medium | covered (indirect) | search.test.js::builds the search controls and loads the index on focus |
+| `callback:load#2` | 36 | anonymous callback | medium | covered (indirect) | search.test.js::builds the search controls and loads the index on focus |
+| `callback:load#3` | 40 | anonymous callback | medium | covered (indirect) | search.test.js::builds the search controls and loads the index on focus |
+| `score` | 47 | function | medium | covered | search.test.js::ranks title matches above body matches |
+| `linkFor` | 68 | function | medium | covered | search.test.js::renders matches with links and excerpts |
+| `render` | 73 | function | medium | covered | search.test.js::renders matches with links and excerpts |
+| `callback:render#1` | 98 | anonymous callback | medium | covered (indirect) | search.test.js::renders matches with links and excerpts |
+| `callback:render#2` | 111 | anonymous callback | medium | covered (indirect) | search.test.js::renders matches with links and excerpts |
+| `callback:iife#1` | 128 | anonymous callback | medium | covered (indirect) | search.test.js::builds the search controls and loads the index on focus |
+| `run` | 149 | function | medium | covered | search.test.js::renders matches with links and excerpts |
+| `callback:run#1` | 156 | anonymous callback | medium | covered (indirect) | search.test.js::renders matches with links and excerpts |
+| `listen:input:input` | 161 | function | medium | covered | search.test.js::renders matches with links and excerpts |

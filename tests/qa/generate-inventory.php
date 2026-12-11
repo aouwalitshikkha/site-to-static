@@ -200,8 +200,56 @@ usort(
  */
 $test_index = collect_test_index( $root );
 $js_index   = collect_js_test_index( $root );
-$js_entries = collect_js_entries( $root, $coverage );
+$js_entries = load_js_entries( $root, $coverage );
 $problems   = array();
+
+$js_coverage_path = '';
+if ( isset( $argv ) && is_array( $argv ) ) {
+	foreach ( $argv as $arg ) {
+		if ( 0 === strpos( (string) $arg, '--js-coverage=' ) ) {
+			$js_coverage_path = substr( (string) $arg, strlen( '--js-coverage=' ) );
+		}
+	}
+}
+
+$js_coverage = array();
+if ( '' !== $js_coverage_path ) {
+	$coverage_data = json_decode( (string) file_get_contents( $js_coverage_path ), true );
+	if ( ! is_array( $coverage_data ) ) {
+		fwrite( STDERR, 'JavaScript coverage file is not valid JSON: ' . $js_coverage_path . "\n" );
+		exit( 1 );
+	}
+
+	foreach ( $coverage_data as $coverage_file => $coverage_row ) {
+		if ( empty( $coverage_row['fnMap'] ) || ! is_array( $coverage_row['fnMap'] ) ) {
+			continue;
+		}
+
+		$relative = str_replace( '\\', '/', (string) $coverage_file );
+		$position = strpos( $relative, '/admin/assets/' );
+		if ( false !== $position ) {
+			$relative = 'admin/assets/' . basename( $relative );
+		} else {
+			$position = strpos( $relative, '/assets/' );
+			if ( false !== $position ) {
+				$relative = 'assets/' . basename( $relative );
+			}
+		}
+
+		foreach ( $coverage_row['fnMap'] as $fn_id => $fn ) {
+			if ( empty( $fn['loc']['start']['line'] ) ) {
+				continue;
+			}
+			$line        = (int) $fn['loc']['start']['line'];
+			$hits        = isset( $coverage_row['f'][ $fn_id ] ) ? (int) $coverage_row['f'][ $fn_id ] : 0;
+			$js_coverage[ $relative ][ $line ] = max( isset( $js_coverage[ $relative ][ $line ] ) ? $js_coverage[ $relative ][ $line ] : 0, $hits );
+		}
+	}
+}
+
+if ( empty( $js_coverage ) ) {
+	fwrite( STDERR, "NOTE: no --js-coverage=<coverage-final.json>; JavaScript execution is not verified\n" );
+}
 
 foreach ( find_duplicate_keys( $coverage_raw ) as $duplicate ) {
 	$problems[] = array(
@@ -353,6 +401,23 @@ foreach ( $js_entries as $js ) {
 			);
 		}
 	}
+
+	if ( ! empty( $js_coverage ) && 'anonymous callback' !== $js['kind'] ) {
+		$coverage_file = str_replace( '\\', '/', $js['file'] );
+		$hits          = isset( $js_coverage[ $coverage_file ][ $js['line'] ] ) ? (int) $js_coverage[ $coverage_file ][ $js['line'] ] : null;
+
+		if ( null === $hits ) {
+			$problems[] = array(
+				'entry'   => $label,
+				'message' => 'no instrumented function starts on line ' . $js['line'],
+			);
+		} elseif ( $hits < 1 ) {
+			$problems[] = array(
+				'entry'   => $label,
+				'message' => 'the Jest suite never executes this function',
+			);
+		}
+	}
 }
 
 foreach ( array_keys( $coverage ) as $key ) {
@@ -416,7 +481,7 @@ $lines[] = 'Generated from the plugin PHP and JavaScript sources by `php tests/q
 $lines[] = '';
 $lines[] = 'Status values: `covered` (a named test method asserts the behavior directly), `covered (indirect)` (the behavior is executed by a named test method that asserts the surrounding flow), `partial` (some branches or failure paths are untested), `manual` (documented manual check only), `not tested`.';
 $lines[] = '';
-$lines[] = 'Every reference is resolved at generation time. PHP: the test class must exist, a `Class::method` reference must name an existing test method, and that method must contain an assertion. JavaScript: the reference must name an existing `it()` in a `tests/js` file and that block must contain an `expect()`. Every covered entry must name a specific test; a class or file name alone is not enough. A failed resolution fails the inventory check, and duplicate coverage keys are rejected.';
+$lines[] = 'Every reference is resolved at generation time. PHP: the test class must exist, a `Class::method` reference must name an existing test method, and that method must contain an assertion. JavaScript: the inventory comes from an AST parse (`tests/qa/js-inventory.js`), the reference must name an existing `it()` in a `tests/js` file, that block must contain an `expect()`, and every named function or handler must also be executed in the Istanbul coverage run. Anonymous callbacks inherit their nearest named parent. Every covered entry must name a specific test; a class or file name alone is not enough. A failed resolution fails the inventory check, and duplicate coverage keys are rejected.';
 $lines[] = '';
 $lines[] = '## Summary';
 $lines[] = '';
@@ -479,7 +544,7 @@ foreach ( $entries as $entry ) {
 $lines[] = '';
 $lines[] = '## JavaScript functions and handlers';
 $lines[] = '';
-$lines[] = 'Every named function, function expression, event registration and ready callback in `admin/assets` is listed. Inline scripts in admin templates are scanned when present.';
+$lines[] = 'Parsed from `admin/assets` and `assets` with `@babel/parser`: every named function, function expression, arrow function, anonymous callback, event registration and ready callback is listed. Named functions and handlers must be executed by the Jest coverage run; a callback without its own entry inherits the nearest named parent.';
 $lines[] = '';
 
 $current = '';
@@ -751,106 +816,88 @@ function collect_js_test_index( $root ) {
 }
 
 /**
- * Inventory the functions, event handlers and ready callbacks in admin/assets.
+ * Load the AST inventory of JavaScript functions and handlers.
+ *
+ * tests/qa/js-inventory.json is generated by tests/qa/js-inventory.js with
+ * @babel/parser, so arrow functions, anonymous callbacks, .on() handlers,
+ * addEventListener handlers and ready callbacks are all listed with their
+ * start line and nearest named parent.
  *
  * @param string $root     Plugin root.
  * @param array  $coverage Coverage map.
  * @return array[] Entries.
  */
-function collect_js_entries( $root, array $coverage ) {
-	$entries = array();
-	$files   = glob( $root . '/admin/assets/*.js' );
-	if ( ! is_array( $files ) ) {
-		return $entries;
+function load_js_entries( $root, array $coverage ) {
+	$path = $root . '/tests/qa/js-inventory.json';
+	if ( ! is_file( $path ) ) {
+		return array();
 	}
-	sort( $files );
 
-	$high = array( 'deploy.js', 'operations.js', 'export.js' );
+	$rows = json_decode( (string) file_get_contents( $path ), true );
+	if ( ! is_array( $rows ) ) {
+		return array();
+	}
 
-	foreach ( $files as $path ) {
-		$file = 'admin/assets/' . basename( $path );
-		$src  = (string) file_get_contents( $path );
-		$rows = array();
+	$entries = array();
+	$by_name = array();
 
-		if ( preg_match_all( '/\bfunction\s+([A-Za-z_$][A-Za-z0-9_$]*)\s*\(/', $src, $matches, PREG_OFFSET_CAPTURE ) ) {
-			foreach ( $matches[1] as $match ) {
-				$rows[] = array( 'name' => $match[0], 'offset' => (int) $match[1], 'kind' => 'function' );
-			}
+	foreach ( $rows as $row ) {
+		if ( ! is_array( $row ) || empty( $row['file'] ) || empty( $row['name'] ) ) {
+			continue;
 		}
 
-		if ( preg_match_all( '/\b(?:var|let|const)\s+([A-Za-z_$][A-Za-z0-9_$]*)\s*=\s*function\b/', $src, $matches, PREG_OFFSET_CAPTURE ) ) {
-			foreach ( $matches[1] as $match ) {
-				$rows[] = array( 'name' => $match[0], 'offset' => (int) $match[1], 'kind' => 'function expression' );
-			}
-		}
+		$key   = $row['file'] . ':' . $row['name'];
+		$tests = isset( $coverage[ $key ]['tests'] ) ? (string) $coverage[ $key ]['tests'] : '';
 
-		if ( preg_match_all( '/\.on\(\s*\'([^\']+)\'\s*,\s*(\'[^\']*\'|function)/', $src, $matches, PREG_OFFSET_CAPTURE ) ) {
-			foreach ( $matches[1] as $i => $event ) {
-				$target = 'function' === $matches[2][ $i ][0] ? '' : trim( $matches[2][ $i ][0], "'" );
-				if ( '' === $target ) {
-					$target = nearest_receiver( $src, (int) $event[1] );
-				}
-				$rows[] = array(
-					'name'   => 'on:' . $event[0] . ':' . $target,
-					'offset' => (int) $event[1],
-					'kind'   => 'event handler',
-				);
-			}
-		}
-
-		if ( preg_match_all( '/\$\(\s*function\s*\(/', $src, $matches, PREG_OFFSET_CAPTURE ) ) {
-			foreach ( $matches[0] as $match ) {
-				$rows[] = array( 'name' => 'ready', 'offset' => (int) $match[1], 'kind' => 'ready callback' );
-			}
-		}
-
-		if ( preg_match_all( '/([A-Za-z_$][A-Za-z0-9_$]*)\.addEventListener\(\s*\'([^\']+)\'/', $src, $matches, PREG_OFFSET_CAPTURE ) ) {
-			foreach ( $matches[2] as $i => $event ) {
-				$rows[] = array(
-					'name'   => 'listen:' . $event[0] . ':' . $matches[1][ $i ][0],
-					'offset' => (int) $event[1],
-					'kind'   => 'event listener',
-				);
-			}
-		}
-
-		usort(
-			$rows,
-			static function ( $a, $b ) {
-				return $a['offset'] <=> $b['offset'];
-			}
+		$entries[ $key ] = array(
+			'key'    => $key,
+			'file'   => (string) $row['file'],
+			'name'   => (string) $row['name'],
+			'line'   => (int) $row['line'],
+			'kind'   => (string) ( isset( $row['kind'] ) ? $row['kind'] : 'function' ),
+			'risk'   => 0 === strpos( (string) $row['file'], 'admin/assets/' ) ? 'high' : 'medium',
+			'status' => isset( $coverage[ $key ]['status'] ) ? (string) $coverage[ $key ]['status'] : '',
+			'tests'  => $tests,
+			'parent' => isset( $row['parent'] ) ? (string) $row['parent'] : '',
 		);
 
-		$seen = array();
-		foreach ( $rows as $row ) {
-			$name = $row['name'];
-			if ( isset( $seen[ $name ] ) ) {
-				++$seen[ $name ];
-				$name .= ' #' . $seen[ $name ];
-			} else {
-				$seen[ $name ] = 1;
+		$by_name[ $row['file'] . '|' . $row['name'] ] = $key;
+	}
+
+	// A callback that has no coverage entry of its own inherits the entry of
+	// its nearest named ancestor: it runs only as part of that flow.
+	foreach ( $entries as $key => $entry ) {
+		if ( '' !== $entry['status'] ) {
+			continue;
+		}
+
+		$parent = $entry['parent'];
+		$guard  = 0;
+
+		while ( '' !== $parent && $guard < 20 ) {
+			++$guard;
+			$parent_key = $entry['file'] . '|' . $parent;
+			if ( ! isset( $by_name[ $parent_key ] ) ) {
+				break;
 			}
 
-			$key    = $file . ':' . $name;
-			$status = isset( $coverage[ $key ]['status'] ) ? (string) $coverage[ $key ]['status'] : 'not tested';
-			$tests  = isset( $coverage[ $key ]['tests'] ) ? (string) $coverage[ $key ]['tests'] : '';
+			$ancestor = $entries[ $by_name[ $parent_key ] ];
+			if ( 0 === strpos( $ancestor['status'], 'covered' ) || 0 === strpos( $ancestor['status'], 'manual' ) ) {
+				$entries[ $key ]['status'] = 0 === strpos( $ancestor['status'], 'manual' ) ? 'manual' : 'covered (indirect)';
+				$entries[ $key ]['tests']  = $ancestor['tests'];
+				break;
+			}
 
-			$entries[] = array(
-				'key'    => $key,
-				'file'   => $file,
-				'name'   => $name,
-				'line'   => line_at( $src, $row['offset'] ),
-				'kind'   => $row['kind'],
-				'risk'   => in_array( basename( $path ), $high, true ) ? 'high' : 'medium',
-				'status' => $status,
-				'tests'  => $tests,
-			);
+			$parent = $ancestor['parent'];
+		}
+
+		if ( '' === $entries[ $key ]['status'] ) {
+			$entries[ $key ]['status'] = 'not tested';
 		}
 	}
 
-	return $entries;
+	return array_values( $entries );
 }
-
 /**
  * JavaScript references in a coverage note.
  *

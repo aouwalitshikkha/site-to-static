@@ -2,14 +2,8 @@
  * Admin export script state and AJAX starts.
  */
 
-const fs = require( 'fs' );
 const path = require( 'path' );
 const $ = require( 'jquery' );
-
-const source = fs.readFileSync(
-	path.join( __dirname, '..', '..', 'admin', 'assets', 'export.js' ),
-	'utf8'
-);
 
 const ids = [
 	'aouwal-start',
@@ -90,8 +84,11 @@ function load( statusData, responses = {} ) {
 	const jq = $;
 	jq.post = post;
 
-	const factory = new Function( 'jQuery', 'AOUWAL', 'window', 'document', source );
-	factory( jq, window.AOUWAL, window, document );
+	// Requiring the script lets Istanbul record the executed functions.
+	global.jQuery = $;
+	global.AOUWAL = window.AOUWAL;
+	jest.resetModules();
+	require( path.join( __dirname, '..', '..', 'admin', 'assets', 'export.js' ) );
 
 	return post;
 }

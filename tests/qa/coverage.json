@@ -2951,10 +2951,6 @@
 		"status": "covered",
 		"tests": "deploy.test.js::only enables pruning inside a repository folder"
 	},
-	"admin/assets/deploy.js:on:input change:#aouwal_github_path": {
-		"status": "covered",
-		"tests": "deploy.test.js::only enables pruning inside a repository folder"
-	},
 	"admin/assets/deploy.js:cfSelect": {
 		"status": "covered",
 		"tests": "deploy.test.js::fills the Cloudflare projects and opens step two"
@@ -3287,10 +3283,6 @@
 		"status": "covered",
 		"tests": "rules.test.js::asks for a URL before sending a request"
 	},
-	"admin/assets/rules.js:listen:click:button": {
-		"status": "covered",
-		"tests": "rules.test.js::posts the URL and the current rules text"
-	},
 	"admin/assets/rules.js:listen:keydown:input": {
 		"status": "covered",
 		"tests": "rules.test.js::runs when Enter is pressed in the URL field"
@@ -3303,10 +3295,6 @@
 		"status": "covered",
 		"tests": "ui.test.js::renders a toast in a container it creates and closes on demand"
 	},
-	"admin/assets/ui.js:on:click:<button type=\"button\" class=\"aouwal-toast-close\"></button>": {
-		"status": "covered",
-		"tests": "ui.test.js::renders a toast in a container it creates and closes on demand"
-	},
 	"admin/assets/ui.js:flash": {
 		"status": "covered",
 		"tests": "ui.test.js::stores a flash message and shows it after the next load"
@@ -3316,10 +3304,6 @@
 		"tests": "ui.test.js::renders a toast in a container it creates and closes on demand"
 	},
 	"admin/assets/ui.js:on:change input::input": {
-		"status": "covered",
-		"tests": "ui.test.js::tracks unsaved settings and warns before leaving"
-	},
-	"admin/assets/ui.js:on:submit:<span class=\"aouwal-dirty-status\"></span>": {
 		"status": "covered",
 		"tests": "ui.test.js::tracks unsaved settings and warns before leaving"
 	},
@@ -3347,10 +3331,6 @@
 		"status": "covered",
 		"tests": "ui.test.js::shows only the fields for the selected comments provider"
 	},
-	"admin/assets/ui.js:listen:change:select": {
-		"status": "covered",
-		"tests": "ui.test.js::shows only the fields for the selected comments provider"
-	},
 	"admin/assets/ui.js:syncSearchEngine": {
 		"status": "covered",
 		"tests": "ui.test.js::shows only the options for the selected search engine"
@@ -3363,9 +3343,60 @@
 		"status": "covered",
 		"tests": "ui.test.js::shows only the options for the selected search engine"
 	},
-	"admin/assets/ui.js:listen:DOMContentLoaded:document": {
+	"admin\/assets\/deploy.js:iife": {
 		"status": "covered",
-		"tests": "ui.test.js::shows only the fields for the selected comments provider"
+		"tests": "deploy.test.js::locks saving when a connection value changes"
+	},
+	"admin\/assets\/export.js:iife": {
+		"status": "covered",
+		"tests": "export.test.js::asks for the current status on load"
+	},
+	"admin\/assets\/operations.js:iife": {
+		"status": "covered",
+		"tests": "operations.test.js::restores a finished export and reloads"
+	},
+	"admin\/assets\/rules.js:iife": {
+		"status": "covered",
+		"tests": "rules.test.js::asks for a URL before sending a request"
+	},
+	"admin\/assets\/ui.js:iife": {
+		"status": "covered",
+		"tests": "ui.test.js::renders a toast in a container it creates and closes on demand"
+	},
+	"assets\/search.js:iife": {
+		"status": "covered",
+		"tests": "search.test.js::builds the search controls and loads the index on focus"
+	},
+	"assets\/search.js:load": {
+		"status": "covered",
+		"tests": "search.test.js::builds the search controls and loads the index on focus"
+	},
+	"assets\/search.js:score": {
+		"status": "covered",
+		"tests": "search.test.js::ranks title matches above body matches"
+	},
+	"assets\/search.js:linkFor": {
+		"status": "covered",
+		"tests": "search.test.js::renders matches with links and excerpts"
+	},
+	"assets\/search.js:render": {
+		"status": "covered",
+		"tests": "search.test.js::renders matches with links and excerpts"
+	},
+	"assets\/search.js:run": {
+		"status": "covered",
+		"tests": "search.test.js::renders matches with links and excerpts"
+	},
+	"assets\/search.js:listen:input:input": {
+		"status": "covered",
+		"tests": "search.test.js::renders matches with links and excerpts"
+	},
+	"admin\/assets\/ui.js:on:submit:$settings": {
+		"status": "covered",
+		"tests": "ui.test.js::tracks unsaved settings and warns before leaving"
+	},
+	"admin\/assets\/ui.js:on:click:.aouwal-toast-close": {
+		"status": "covered",
+		"tests": "ui.test.js::renders a toast in a container it creates and closes on demand"
 	}
 }
-

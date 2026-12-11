@@ -3,14 +3,8 @@
  * deployment runs and the copy buttons.
  */
 
-const fs = require( 'fs' );
 const path = require( 'path' );
 const $ = require( 'jquery' );
-
-const source = fs.readFileSync(
-	path.join( __dirname, '..', '..', 'admin', 'assets', 'deploy.js' ),
-	'utf8'
-);
 
 const i18n = {
 	testing: 'Testing connection…',
@@ -143,8 +137,16 @@ function load( respond ) {
 	window.AOUWAL_DEPLOY = { ajaxUrl: '/wp-admin/admin-ajax.php', nonce: 'nonce', activeTarget: 'github', i18n };
 	window.AOUWAL_UI = { toast };
 
-	const factory = new Function( 'jQuery', 'window', 'document', source );
-	factory( $, window, document );
+	// Requiring the script (instead of eval'ing its text) lets Istanbul record
+	// which functions the tests actually execute. resetModules() gives every
+	// test a fresh module instance.
+	global.jQuery = $;
+	global.$ = $;
+	window.jQuery = $;
+	window.$ = $;
+
+	jest.resetModules();
+	require( path.join( __dirname, '..', '..', 'admin', 'assets', 'deploy.js' ) );
 
 	return calls;
 }
@@ -402,9 +404,13 @@ describe( 'deploy.js', () => {
 		expect( $( '#aouwal-cloudflare-step-two' ).prop( 'hidden' ) ).toBe( false );
 		expect( $( '.aouwal-cloudflare-account-result' ).text() ).toContain( 'Connected to acc.' );
 
-		// Changing the production branch re-verifies the project.
+		// Changing the production branch or the project re-verifies it.
 		calls.length = 0;
 		$( '#aouwal_cloudflare_branch' ).val( 'preview' ).trigger( 'change' );
+		expect( posted( calls, 'aouwal_deploy_test' ) ).toBeDefined();
+
+		calls.length = 0;
+		$( '#aouwal_cloudflare_project' ).val( 'git-proj' ).trigger( 'change' );
 		expect( posted( calls, 'aouwal_deploy_test' ) ).toBeDefined();
 	} );
 
@@ -548,7 +554,7 @@ describe( 'deploy.js', () => {
 
 	it( 'loads the Netlify sites and verifies the selection', async () => {
 		fixture();
-		load( ( data ) => {
+		const calls = load( ( data ) => {
 			if ( 'aouwal_deploy_netlify_account' === data.action ) {
 				return {
 					success: true,
@@ -567,6 +573,11 @@ describe( 'deploy.js', () => {
 		expect( options[ 0 ].textContent ).toContain( 'site1.netlify.app' );
 		expect( $( '#aouwal-netlify-step-two' ).prop( 'hidden' ) ).toBe( false );
 		expect( $( '.aouwal-netlify-account-result' ).text() ).toContain( '1 sites loaded.' );
+
+		// Selecting the site verifies it.
+		calls.length = 0;
+		$( '#aouwal_netlify_site_id' ).trigger( 'change' );
+		expect( posted( calls, 'aouwal_deploy_test' ) ).toBeDefined();
 	} );
 
 	it( 'switches the Netlify site field to manual entry and back', async () => {

@@ -44,9 +44,9 @@ Branch protection is repository state and cannot be committed. The rule is activ
 |---|---|---|
 | Unit | 65 | 95 |
 | WordPress integration | 447 | 2504 |
-| JavaScript | 71 | n/a |
+| JavaScript | 80 | n/a |
 
-The inventory lists 842 entries: 710 PHP functions and methods plus 132 JavaScript functions, event handlers and ready callbacks. 821 are covered (510 PHP direct, 182 PHP indirect, 129 JavaScript), 21 are manual and 0 are untested. The inventory file is `docs/qa/function-inventory.md`. Every covered entry names a specific PHP test method or a JavaScript `it()` block. The generator indexes both test suites, requires each referenced test to contain an assertion, rejects class-only or file-only references, rejects a coverage key that no longer matches the source, rejects duplicate keys (json_decode() silently keeps the last) and refuses invalid JSON. It exits non-zero on any failure; the `qa_docs` job also fails when the committed inventory is out of date.
+The inventory lists 937 entries: 710 PHP functions and methods plus 227 JavaScript functions, arrow functions, anonymous callbacks, event handlers and ready callbacks, parsed from the AST with `@babel/parser`. 915 are covered (510 PHP direct, 182 PHP indirect, 137 JavaScript direct, 86 JavaScript indirect), 22 are manual and 0 are untested. The inventory file is `docs/qa/function-inventory.md`. Every covered entry names a specific PHP test method or a JavaScript `it()` block, and every named JavaScript function and handler must also be executed by the Jest suite: the generator reads the Istanbul `coverage-final.json` and fails when a mapped function is never called. Anonymous callbacks inherit their nearest named parent, which must itself be executed. The generator indexes both test suites, requires each referenced test to contain an assertion, rejects class-only or file-only references, rejects a coverage key that no longer matches the source, rejects duplicate keys (json_decode() silently keeps the last) and refuses invalid JSON. It exits non-zero on any failure; the `qa_docs` job also fails when the committed inventory is out of date.
 
 ## Covered workflows
 
@@ -108,7 +108,7 @@ The integration suite is run in the default order and with four random seeds (12
 
 ## Manual checks before release
 
-All 18 manual-only inventory entries are covered by these procedures. Owner: maintainer performing the release.
+All 22 manual-only inventory entries (18 PHP, 4 JavaScript) are covered by these procedures. Owner: maintainer performing the release.
 
 | Manual entry | Procedure | Acceptance |
 |---|---|---|

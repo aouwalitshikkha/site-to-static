@@ -214,11 +214,25 @@ jobs:
           coverage: none
           tools: none
 
-      - name: Validate every coverage reference
-        run: php tests/qa/generate-inventory.php
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install the JavaScript test tooling
+        run: npm ci
+
+      - name: Rebuild the JavaScript inventory from the AST
+        run: node tests/qa/js-inventory.js > tests/qa/js-inventory.json
+
+      - name: Run the JavaScript suite with coverage
+        run: npx jest --coverage --coverageReporters=json --collectCoverageFrom='admin/assets/**/*.js' --collectCoverageFrom='assets/**/*.js'
+
+      - name: Validate every coverage reference and execution
+        run: php tests/qa/generate-inventory.php --js-coverage=coverage/coverage-final.json
 
       - name: The inventory must be committed
-        run: git diff --exit-code -- docs/qa/function-inventory.md
+        run: git diff --exit-code -- docs/qa/function-inventory.md tests/qa/js-inventory.json
 
   javascript:
     name: JavaScript ${{ matrix.check }}

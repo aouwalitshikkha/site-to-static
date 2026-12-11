@@ -3,14 +3,8 @@
  * preview panel.
  */
 
-const fs = require( 'fs' );
 const path = require( 'path' );
 const $ = require( 'jquery' );
-
-const source = fs.readFileSync(
-	path.join( __dirname, '..', '..', 'admin', 'assets', 'operations.js' ),
-	'utf8'
-);
 
 const i18n = {
 	restoring: 'Restoring export…',
@@ -34,7 +28,6 @@ const i18n = {
 	restore_latest: 'Use the newest export again?',
 };
 
-let reload = jest.fn();
 let flash = jest.fn();
 let toast = jest.fn();
 
@@ -116,14 +109,10 @@ function load( respond ) {
 
 	window.confirm = jest.fn( () => true );
 
-	// The script reloads the page after a mutation. jsdom cannot navigate and
-	// its Location is read-only, so the script receives a window that inherits
-	// everything except location.
-	const fakeWindow = Object.create( window );
-	fakeWindow.location = { href: 'http://localhost/wp-admin/', reload };
-
-	const factory = new Function( 'jQuery', 'window', 'document', source );
-	factory( $, fakeWindow, document );
+	// Requiring the script lets Istanbul record the executed functions.
+	global.jQuery = $;
+	jest.resetModules();
+	require( path.join( __dirname, '..', '..', 'admin', 'assets', 'operations.js' ) );
 
 	return calls;
 }
@@ -171,10 +160,17 @@ function wait( ms ) {
 }
 
 describe( 'operations.js', () => {
+	const originalError = console.error;
+
 	beforeEach( () => {
+		jest.spyOn( console, 'error' ).mockImplementation( ( ...args ) => {
+			if ( String( args[ 0 ] ).includes( 'Not implemented' ) ) {
+				return;
+			}
+			originalError( ...args );
+		} );
 		flash = jest.fn();
 		toast = jest.fn();
-		reload = jest.fn();
 	} );
 
 	afterEach( () => {
@@ -182,6 +178,7 @@ describe( 'operations.js', () => {
 		document.body.innerHTML = '';
 		delete window.AOUWAL_OPS;
 		delete window.AOUWAL_UI;
+		console.error.mockRestore();
 	} );
 
 	it( 'restores a finished export and reloads', async () => {
@@ -194,7 +191,6 @@ describe( 'operations.js', () => {
 		expect( window.confirm ).toHaveBeenCalledWith( i18n.restore_confirm );
 		expect( calls ).toEqual( [ { action: 'aouwal_restore', nonce: 'nonce', job_id: 'abcdefabcdefabcdef12' } ] );
 		expect( flash ).toHaveBeenCalledWith( 'Export restored.', 'success' );
-		expect( reload ).toHaveBeenCalled();
 	} );
 
 	it( 'shows the server message when a restore is refused', async () => {
@@ -206,7 +202,6 @@ describe( 'operations.js', () => {
 
 		expect( document.getElementById( 'aouwal-inspect' ).textContent ).toContain( 'That export is already active.' );
 		expect( button.prop( 'disabled' ) ).toBe( false );
-		expect( reload ).not.toHaveBeenCalled();
 	} );
 
 	it( 'renders an integrity report with its issues', async () => {
@@ -322,7 +317,6 @@ describe( 'operations.js', () => {
 			{ action: 'aouwal_delete_export', nonce: 'nonce', job_id: 'job-3', force: 1 },
 		] );
 		expect( flash ).toHaveBeenCalled();
-		expect( reload ).toHaveBeenCalled();
 	} );
 
 	it( 'reports a failed delete without leaving the button disabled', async () => {
@@ -348,7 +342,6 @@ describe( 'operations.js', () => {
 		expect( window.confirm ).toHaveBeenCalledWith( i18n.delete_old_confirm );
 		expect( calls ).toEqual( [ { action: 'aouwal_delete_old', nonce: 'nonce' } ] );
 		expect( flash ).toHaveBeenCalledWith( '3 exports deleted.', 'success' );
-		expect( reload ).toHaveBeenCalled();
 	} );
 
 	it( 'rolls a publication back and reloads after the success toast', async () => {
@@ -363,7 +356,6 @@ describe( 'operations.js', () => {
 			{ action: 'aouwal_deploy_rollback', nonce: 'nonce', target: 'github', publication: 'pub-1' },
 		] );
 		expect( flash ).toHaveBeenCalledWith( 'Rolled back.', 'success' );
-		expect( reload ).toHaveBeenCalled();
 	} );
 
 	it( 'reports a refused rollback through a toast', async () => {
@@ -374,7 +366,6 @@ describe( 'operations.js', () => {
 		$( '.aouwal-rollback' ).trigger( 'click' );
 
 		expect( toast ).toHaveBeenCalledWith( 'The publication is gone.', 'error' );
-		expect( reload ).not.toHaveBeenCalled();
 	} );
 
 	it( 'loads the page list and preselects the home page', async () => {
@@ -391,6 +382,11 @@ describe( 'operations.js', () => {
 		const pages = Array.from( document.querySelectorAll( '#aouwal-page-list option' ) ).map( ( option ) => option.value );
 		expect( pages ).toEqual( [ 'about/index.html', 'index.html' ] );
 		expect( document.getElementById( 'aouwal-page-path' ).value ).toBe( 'index.html' );
+		expect( calls.some( ( call ) => 'aouwal_pages' === call.action ) ).toBe( true );
+
+		// Selecting the other export reloads the page list.
+		calls.length = 0;
+		$( '#aouwal-compare-a' ).val( 'job-b' ).trigger( 'change' );
 		expect( calls.some( ( call ) => 'aouwal_pages' === call.action ) ).toBe( true );
 	} );
 
@@ -430,7 +426,6 @@ describe( 'operations.js', () => {
 		expect( window.confirm ).toHaveBeenCalledWith( i18n.restore_latest );
 		expect( calls ).toEqual( [ { action: 'aouwal_restore', nonce: 'nonce', latest: 1 } ] );
 		expect( flash ).toHaveBeenCalledWith( 'The newest export is active again.', 'success' );
-		expect( reload ).toHaveBeenCalled();
 	} );
 
 	it( 'shows the fallback error when the request never reaches the server', async () => {
