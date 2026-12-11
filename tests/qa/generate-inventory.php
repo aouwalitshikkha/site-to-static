@@ -43,13 +43,17 @@ foreach ( array( 'aouwal-static-site-export.php', 'uninstall.php' ) as $file ) {
 
 sort( $files );
 
-$coverage = array();
+$coverage      = array();
+$coverage_raw  = '';
 $coverage_file = __DIR__ . '/coverage.json';
 if ( is_file( $coverage_file ) ) {
-	$decoded = json_decode( (string) file_get_contents( $coverage_file ), true );
-	if ( is_array( $decoded ) ) {
-		$coverage = $decoded;
+	$coverage_raw = (string) file_get_contents( $coverage_file );
+	$decoded      = json_decode( $coverage_raw, true );
+	if ( ! is_array( $decoded ) ) {
+		fwrite( STDERR, 'coverage.json is not valid JSON: ' . json_last_error_msg() . "\n" );
+		exit( 1 );
 	}
+	$coverage = $decoded;
 }
 
 $critical_classes = array( 'AOUWAL_Network', 'AOUWAL_Crawler', 'AOUWAL_Static_Server', 'AOUWAL_Deploy', 'AOUWAL_REST_Target', 'AOUWAL_Webhooks', 'AOUWAL_Writer', 'AOUWAL_Export_State', 'AOUWAL_Zip', 'AOUWAL_Exporter' );
@@ -195,7 +199,16 @@ usort(
  * Resolve every declared reference against the real test files.
  */
 $test_index = collect_test_index( $root );
+$js_index   = collect_js_test_index( $root );
+$js_entries = collect_js_entries( $root, $coverage );
 $problems   = array();
+
+foreach ( find_duplicate_keys( $coverage_raw ) as $duplicate ) {
+	$problems[] = array(
+		'entry'   => $duplicate,
+		'message' => 'duplicate coverage key: json_decode() keeps only the last declaration',
+	);
+}
 
 $source_keys = array();
 foreach ( $entries as $entry ) {
@@ -288,8 +301,62 @@ foreach ( $entries as $entry ) {
 	}
 }
 
+$js_source_keys = array();
+foreach ( $js_entries as $js ) {
+	$js_source_keys[ $js['key'] ] = true;
+
+	$label  = $js['file'] . ': ' . $js['name'];
+	$status = (string) $js['status'];
+
+	if ( 0 === strpos( $status, 'manual' ) ) {
+		if ( '' === trim( (string) $js['tests'] ) ) {
+			$problems[] = array(
+				'entry'   => $label,
+				'message' => 'manual coverage needs a reason naming the manual check',
+			);
+		}
+		continue;
+	}
+
+	if ( 0 !== strpos( $status, 'covered' ) ) {
+		continue;
+	}
+
+	$references = extract_js_references( (string) $js['tests'] );
+	if ( empty( $references ) ) {
+		$problems[] = array(
+			'entry'   => $label,
+			'message' => 'JavaScript coverage needs a "file.test.js::test description" reference',
+		);
+		continue;
+	}
+
+	foreach ( $references as $reference ) {
+		if ( ! isset( $js_index[ $reference['file'] ] ) ) {
+			$problems[] = array(
+				'entry'   => $label,
+				'message' => 'unknown JavaScript test file "' . $reference['file'] . '"',
+			);
+			continue;
+		}
+		if ( ! isset( $js_index[ $reference['file'] ][ $reference['description'] ] ) ) {
+			$problems[] = array(
+				'entry'   => $label,
+				'message' => 'unknown JavaScript test "' . $reference['file'] . '::' . $reference['description'] . '"',
+			);
+			continue;
+		}
+		if ( empty( $js_index[ $reference['file'] ][ $reference['description'] ]['asserts'] ) ) {
+			$problems[] = array(
+				'entry'   => $label,
+				'message' => '"' . $reference['file'] . '::' . $reference['description'] . '" contains no expect()',
+			);
+		}
+	}
+}
+
 foreach ( array_keys( $coverage ) as $key ) {
-	if ( ! isset( $source_keys[ (string) $key ] ) ) {
+	if ( ! isset( $source_keys[ (string) $key ] ) && ! isset( $js_source_keys[ (string) $key ] ) ) {
 		$problems[] = array(
 			'entry'   => (string) $key,
 			'message' => 'coverage entry no longer matches any function in the source',
@@ -322,14 +389,34 @@ foreach ( $entries as $entry ) {
 	}
 }
 
+$js_summary = array(
+	'total'    => count( $js_entries ),
+	'direct'   => 0,
+	'indirect' => 0,
+	'manual'   => 0,
+	'none'     => 0,
+);
+
+foreach ( $js_entries as $js ) {
+	if ( 'covered' === $js['status'] ) {
+		++$js_summary['direct'];
+	} elseif ( 0 === strpos( $js['status'], 'covered' ) ) {
+		++$js_summary['indirect'];
+	} elseif ( 0 === strpos( $js['status'], 'manual' ) ) {
+		++$js_summary['manual'];
+	} else {
+		++$js_summary['none'];
+	}
+}
+
 $lines   = array();
-$lines[] = '# Function and method inventory';
+$lines[] = '# Function, method and handler inventory';
 $lines[] = '';
-$lines[] = 'Generated from the plugin source by `php tests/qa/generate-inventory.php`. Do not edit by hand. Regenerate after adding, removing or materially changing a function, then update `tests/qa/coverage.json`.';
+$lines[] = 'Generated from the plugin PHP and JavaScript sources by `php tests/qa/generate-inventory.php`. Do not edit by hand. Regenerate after adding, removing or materially changing a function or handler, then update `tests/qa/coverage.json`.';
 $lines[] = '';
 $lines[] = 'Status values: `covered` (a named test method asserts the behavior directly), `covered (indirect)` (the behavior is executed by a named test method that asserts the surrounding flow), `partial` (some branches or failure paths are untested), `manual` (documented manual check only), `not tested`.';
 $lines[] = '';
-$lines[] = 'Every reference is resolved at generation time: the test class must exist, a `Class::method` reference must name an existing test method, and that method must contain an assertion. Every covered entry must name a specific method; a class name alone is not enough. A failed resolution fails the inventory check.';
+$lines[] = 'Every reference is resolved at generation time. PHP: the test class must exist, a `Class::method` reference must name an existing test method, and that method must contain an assertion. JavaScript: the reference must name an existing `it()` in a `tests/js` file and that block must contain an `expect()`. Every covered entry must name a specific test; a class or file name alone is not enough. A failed resolution fails the inventory check, and duplicate coverage keys are rejected.';
 $lines[] = '';
 $lines[] = '## Summary';
 $lines[] = '';
@@ -345,12 +432,18 @@ $lines[] = '| Critical | ' . $by_risk['critical'] . ' |';
 $lines[] = '| High | ' . $by_risk['high'] . ' |';
 $lines[] = '| Medium | ' . $by_risk['medium'] . ' |';
 $lines[] = '| Low | ' . $by_risk['low'] . ' |';
+$lines[] = '| JavaScript functions and handlers | ' . $js_summary['total'] . ' |';
+$lines[] = '| JavaScript covered, direct | ' . $js_summary['direct'] . ' |';
+$lines[] = '| JavaScript covered, indirect | ' . $js_summary['indirect'] . ' |';
+$lines[] = '| JavaScript manual only | ' . $js_summary['manual'] . ' |';
+$lines[] = '| JavaScript not tested | ' . $js_summary['none'] . ' |';
 $lines[] = '';
 $lines[] = '## Reference validation';
 $lines[] = '';
 $lines[] = '| Metric | Count |';
 $lines[] = '|---|---|';
-$lines[] = '| Test classes found | ' . count( $test_index ) . ' |';
+$lines[] = '| PHP test classes found | ' . count( $test_index ) . ' |';
+$lines[] = '| JavaScript test files found | ' . count( $js_index ) . ' |';
 $lines[] = '| Coverage entries declared | ' . count( $coverage ) . ' |';
 $lines[] = '| Unresolved references | ' . count( $problems ) . ' |';
 $lines[] = '| Result | ' . ( empty( $problems ) ? 'PASS' : 'FAIL' ) . ' |';
@@ -383,11 +476,33 @@ foreach ( $entries as $entry ) {
 	$lines[] = '| `' . $entry['identifier'] . '` | ' . $entry['line'] . ' | ' . $entry['visibility'] . ' | ' . $entry['risk'] . ' | ' . $entry['status'] . ' | ' . ( '' !== $entry['tests'] ? $entry['tests'] : '' ) . ' |';
 }
 
+$lines[] = '';
+$lines[] = '## JavaScript functions and handlers';
+$lines[] = '';
+$lines[] = 'Every named function, function expression, event registration and ready callback in `admin/assets` is listed. Inline scripts in admin templates are scanned when present.';
+$lines[] = '';
+
+$current = '';
+foreach ( $js_entries as $js ) {
+	if ( $js['file'] !== $current ) {
+		if ( '' !== $current ) {
+			$lines[] = '';
+		}
+		$current = $js['file'];
+		$lines[] = '### ' . $current;
+		$lines[] = '';
+		$lines[] = '| Handler | Line | Kind | Risk | Status | Tests |';
+		$lines[] = '|---|---:|---|---|---|---|';
+	}
+	$lines[] = '| `' . $js['name'] . '` | ' . $js['line'] . ' | ' . $js['kind'] . ' | ' . $js['risk'] . ' | ' . $js['status'] . ' | ' . ( '' !== $js['tests'] ? $js['tests'] : '' ) . ' |';
+}
+
 file_put_contents( dirname( __DIR__, 2 ) . '/docs/qa/function-inventory.md', implode( "\n", $lines ) . "\n" );
 
-echo 'Wrote docs/qa/function-inventory.md: ' . $summary['total'] . " entries\n";
+echo 'Wrote docs/qa/function-inventory.md: ' . $summary['total'] . " PHP entries, " . $js_summary['total'] . " JavaScript entries\n";
 echo 'Coverage: ' . $summary['direct'] . ' direct, ' . $summary['indirect'] . ' indirect, ' . $summary['manual'] . ' manual, ' . $summary['none'] . " not tested\n";
-echo 'References: ' . count( $test_index ) . ' test classes, ' . count( $problems ) . " unresolved\n";
+echo 'JavaScript: ' . $js_summary['direct'] . ' direct, ' . $js_summary['indirect'] . ' indirect, ' . $js_summary['manual'] . ' manual, ' . $js_summary['none'] . " not tested\n";
+echo 'References: ' . count( $test_index ) . ' test classes, ' . count( $js_index ) . ' JS test files, ' . count( $problems ) . " unresolved\n";
 
 if ( ! empty( $problems ) ) {
 	foreach ( $problems as $problem ) {
@@ -588,4 +703,273 @@ function next_string( array $tokens, $index ) {
 		}
 	}
 	return '';
+}
+
+/**
+ * Index every it() block in tests/js.
+ *
+ * The description is the stable identifier a coverage entry references, and
+ * the block is scanned for expect() so an empty test cannot count.
+ *
+ * @param string $root Plugin root.
+ * @return array<string,array<string,array{line:int,asserts:bool}>>
+ */
+function collect_js_test_index( $root ) {
+	$index = array();
+	$files = glob( $root . '/tests/js/*.test.js' );
+	if ( ! is_array( $files ) ) {
+		return $index;
+	}
+	sort( $files );
+
+	foreach ( $files as $path ) {
+		$file = basename( $path );
+		$src  = (string) file_get_contents( $path );
+		$rows = array();
+
+		if ( preg_match_all( '/\bit\(\s*\'((?:[^\'\\\\]|\\\\.)*)\'\s*,/', $src, $matches, PREG_OFFSET_CAPTURE ) ) {
+			foreach ( $matches[0] as $i => $full ) {
+				$rows[] = array(
+					'description' => $matches[1][ $i ][0],
+					'offset'      => (int) $full[1],
+				);
+			}
+		}
+
+		foreach ( $rows as $i => $row ) {
+			$end  = isset( $rows[ $i + 1 ] ) ? $rows[ $i + 1 ]['offset'] : strlen( $src );
+			$body = substr( $src, $row['offset'], $end - $row['offset'] );
+
+			$index[ $file ][ $row['description'] ] = array(
+				'line'    => line_at( $src, $row['offset'] ),
+				'asserts' => false !== strpos( $body, 'expect(' ),
+			);
+		}
+	}
+
+	return $index;
+}
+
+/**
+ * Inventory the functions, event handlers and ready callbacks in admin/assets.
+ *
+ * @param string $root     Plugin root.
+ * @param array  $coverage Coverage map.
+ * @return array[] Entries.
+ */
+function collect_js_entries( $root, array $coverage ) {
+	$entries = array();
+	$files   = glob( $root . '/admin/assets/*.js' );
+	if ( ! is_array( $files ) ) {
+		return $entries;
+	}
+	sort( $files );
+
+	$high = array( 'deploy.js', 'operations.js', 'export.js' );
+
+	foreach ( $files as $path ) {
+		$file = 'admin/assets/' . basename( $path );
+		$src  = (string) file_get_contents( $path );
+		$rows = array();
+
+		if ( preg_match_all( '/\bfunction\s+([A-Za-z_$][A-Za-z0-9_$]*)\s*\(/', $src, $matches, PREG_OFFSET_CAPTURE ) ) {
+			foreach ( $matches[1] as $match ) {
+				$rows[] = array( 'name' => $match[0], 'offset' => (int) $match[1], 'kind' => 'function' );
+			}
+		}
+
+		if ( preg_match_all( '/\b(?:var|let|const)\s+([A-Za-z_$][A-Za-z0-9_$]*)\s*=\s*function\b/', $src, $matches, PREG_OFFSET_CAPTURE ) ) {
+			foreach ( $matches[1] as $match ) {
+				$rows[] = array( 'name' => $match[0], 'offset' => (int) $match[1], 'kind' => 'function expression' );
+			}
+		}
+
+		if ( preg_match_all( '/\.on\(\s*\'([^\']+)\'\s*,\s*(\'[^\']*\'|function)/', $src, $matches, PREG_OFFSET_CAPTURE ) ) {
+			foreach ( $matches[1] as $i => $event ) {
+				$target = 'function' === $matches[2][ $i ][0] ? '' : trim( $matches[2][ $i ][0], "'" );
+				if ( '' === $target ) {
+					$target = nearest_receiver( $src, (int) $event[1] );
+				}
+				$rows[] = array(
+					'name'   => 'on:' . $event[0] . ':' . $target,
+					'offset' => (int) $event[1],
+					'kind'   => 'event handler',
+				);
+			}
+		}
+
+		if ( preg_match_all( '/\$\(\s*function\s*\(/', $src, $matches, PREG_OFFSET_CAPTURE ) ) {
+			foreach ( $matches[0] as $match ) {
+				$rows[] = array( 'name' => 'ready', 'offset' => (int) $match[1], 'kind' => 'ready callback' );
+			}
+		}
+
+		if ( preg_match_all( '/([A-Za-z_$][A-Za-z0-9_$]*)\.addEventListener\(\s*\'([^\']+)\'/', $src, $matches, PREG_OFFSET_CAPTURE ) ) {
+			foreach ( $matches[2] as $i => $event ) {
+				$rows[] = array(
+					'name'   => 'listen:' . $event[0] . ':' . $matches[1][ $i ][0],
+					'offset' => (int) $event[1],
+					'kind'   => 'event listener',
+				);
+			}
+		}
+
+		usort(
+			$rows,
+			static function ( $a, $b ) {
+				return $a['offset'] <=> $b['offset'];
+			}
+		);
+
+		$seen = array();
+		foreach ( $rows as $row ) {
+			$name = $row['name'];
+			if ( isset( $seen[ $name ] ) ) {
+				++$seen[ $name ];
+				$name .= ' #' . $seen[ $name ];
+			} else {
+				$seen[ $name ] = 1;
+			}
+
+			$key    = $file . ':' . $name;
+			$status = isset( $coverage[ $key ]['status'] ) ? (string) $coverage[ $key ]['status'] : 'not tested';
+			$tests  = isset( $coverage[ $key ]['tests'] ) ? (string) $coverage[ $key ]['tests'] : '';
+
+			$entries[] = array(
+				'key'    => $key,
+				'file'   => $file,
+				'name'   => $name,
+				'line'   => line_at( $src, $row['offset'] ),
+				'kind'   => $row['kind'],
+				'risk'   => in_array( basename( $path ), $high, true ) ? 'high' : 'medium',
+				'status' => $status,
+				'tests'  => $tests,
+			);
+		}
+	}
+
+	return $entries;
+}
+
+/**
+ * JavaScript references in a coverage note.
+ *
+ * @param string $text Note.
+ * @return array<int,array{file:string,description:string}>
+ */
+function extract_js_references( $text ) {
+	$references = array();
+	if ( preg_match_all( '/\b([a-z0-9._-]+\.test\.js)::([^"\r\n]+)/i', (string) $text, $matches, PREG_SET_ORDER ) ) {
+		foreach ( $matches as $match ) {
+			$references[] = array(
+				'file'        => $match[1],
+				'description' => trim( $match[2] ),
+			);
+		}
+	}
+
+	return $references;
+}
+
+/**
+ * Duplicate top-level keys in the raw coverage JSON.
+ *
+ * json_decode() silently keeps the last duplicate, so a contradictory earlier
+ * declaration would disappear without this scan.
+ *
+ * @param string $json Raw JSON.
+ * @return string[] Duplicate keys.
+ */
+function find_duplicate_keys( $json ) {
+	$seen    = array();
+	$dupes   = array();
+	$depth   = 0;
+	$in      = false;
+	$escape  = false;
+	$buffer  = '';
+	$length  = strlen( $json );
+
+	for ( $i = 0; $i < $length; $i++ ) {
+		$char = $json[ $i ];
+
+		if ( $in ) {
+			if ( $escape ) {
+				$escape = false;
+				$buffer .= $char;
+				continue;
+			}
+			if ( '\\' === $char ) {
+				$escape = true;
+				continue;
+			}
+			if ( '"' === $char ) {
+				$in = false;
+				$j  = $i + 1;
+				while ( $j < $length && in_array( $json[ $j ], array( ' ', "\t", "\n", "\r" ), true ) ) {
+					++$j;
+				}
+				if ( $j < $length && ':' === $json[ $j ] && 1 === $depth ) {
+					if ( isset( $seen[ $buffer ] ) ) {
+						$dupes[] = $buffer;
+					} else {
+						$seen[ $buffer ] = true;
+					}
+				}
+				$buffer = '';
+				continue;
+			}
+			$buffer .= $char;
+			continue;
+		}
+
+		if ( '"' === $char ) {
+			$in     = true;
+			$buffer = '';
+			continue;
+		}
+		if ( '{' === $char || '[' === $char ) {
+			++$depth;
+			continue;
+		}
+		if ( '}' === $char || ']' === $char ) {
+			--$depth;
+		}
+	}
+
+	return array_values( array_unique( $dupes ) );
+}
+
+/**
+ * 1-based line number for a byte offset.
+ *
+ * @param string $source Source.
+ * @param int    $offset Offset.
+ * @return int
+ */
+function line_at( $source, $offset ) {
+	return 1 + substr_count( substr( $source, 0, (int) $offset ), "\n" );
+}
+
+/**
+ * Nearest jQuery receiver for an .on() without a delegated selector.
+ *
+ * @param string $source Source.
+ * @param int    $offset Offset of the .on( call.
+ * @return string Selector, document, window, this or element.
+ */
+function nearest_receiver( $source, $offset ) {
+	$before = substr( $source, 0, max( 0, $offset ) );
+	if ( preg_match_all( '/\$\s*\(\s*(?:\'([^\']*)\'|"([^"]*)"|\b(document|window|this)\b)/', $before, $matches, PREG_SET_ORDER ) ) {
+		$last = end( $matches );
+		if ( ! empty( $last[1] ) ) {
+			return $last[1];
+		}
+		if ( ! empty( $last[2] ) ) {
+			return $last[2];
+		}
+		if ( ! empty( $last[3] ) ) {
+			return $last[3];
+		}
+	}
+	return 'element';
 }

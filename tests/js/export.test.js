@@ -234,4 +234,135 @@ describe( 'export.js', () => {
 
 		expect( $( '#aouwal-result' ).text() ).toContain( 'An export is already running in another tab.' );
 	} );
+
+	it( 'drives the batch loop, finalizes and links the download', async () => {
+		const post = load( null, {
+			aouwal_start: {
+				done: {
+					success: true,
+					data: { job_id: '12345678901234567890', counts: { done: 0, total: 2 }, total: 2 },
+				},
+			},
+			aouwal_batch: {
+				done: {
+					success: true,
+					data: { done: true, phase: 'crawl', counts: { done: 2, total: 2 }, log: [ 'Fetched /a/' ] },
+				},
+			},
+			aouwal_finalize: {
+				done: {
+					success: true,
+					data: {
+						done: true,
+						counts: { done: 2, total: 2 },
+						log: [ 'Packaged' ],
+						zip: 'https://example.test/export.zip',
+					},
+				},
+			},
+		} );
+		await ready();
+		post.mockClear();
+
+		$( '#aouwal-start' ).trigger( 'click' );
+
+		expect( post ).toHaveBeenCalledWith( '/wp-admin/admin-ajax.php', { action: 'aouwal_batch', nonce: 'nonce', job_id: '12345678901234567890' } );
+		expect( post ).toHaveBeenCalledWith( '/wp-admin/admin-ajax.php', { action: 'aouwal_finalize', nonce: 'nonce', job_id: '12345678901234567890' } );
+
+		expect( $( '#aouwal-phase' ).text() ).toBe( i18n.done );
+		expect( $( '#aouwal-processed' ).text() ).toBe( '2' );
+		expect( $( '#aouwal-total' ).text() ).toBe( '2' );
+		expect( $( '#aouwal-bar-fill' ).css( 'width' ) ).toBe( '100%' );
+		expect( $( '#aouwal-download-latest' ).attr( 'href' ) ).toBe( 'https://example.test/export.zip' );
+		expect( $( '#aouwal-download-latest' ).prop( 'hidden' ) ).toBe( false );
+		expect( $( '#aouwal-log' ).text() ).toContain( 'Fetched /a/' );
+		expect( $( '#aouwal-log' ).text() ).toContain( 'Packaged' );
+		expect( $( '#aouwal-result' ).text() ).toContain( i18n.done );
+		expect( window.sessionStorage.getItem( 'aouwalExportLog' ) ).toContain( 'Packaged' );
+	} );
+
+	it( 'pauses, resumes and retries a stored job', async () => {
+		const post = load( null, {
+			aouwal_start: {
+				done: { success: true, data: { job_id: '12345678901234567890', counts: { done: 0, total: 2 }, total: 2 } },
+			},
+			aouwal_batch: {
+				done: { success: true, data: { done: true, counts: { done: 2, total: 2 }, log: [] } },
+			},
+			aouwal_finalize: {
+				done: { success: true, data: { done: true, counts: { done: 2, total: 2 }, log: [], zip: 'z.zip' } },
+			},
+			aouwal_pause: { done: { success: true, data: { counts: { done: 1, total: 2 } } } },
+			aouwal_resume: { done: { success: true, data: { counts: { done: 1, total: 2 } } } },
+			aouwal_retry: { done: { success: true, data: { counts: { done: 0, total: 2 } } } },
+		} );
+
+		$( '#aouwal-retry' ).attr( 'data-job', '12345678901234567890' );
+
+		await ready();
+
+		$( '#aouwal-start' ).trigger( 'click' );
+		post.mockClear();
+
+		$( '#aouwal-pause' ).trigger( 'click' );
+		expect( post ).toHaveBeenCalledWith( '/wp-admin/admin-ajax.php', { action: 'aouwal_pause', nonce: 'nonce', job_id: '12345678901234567890' } );
+		expect( $( '#aouwal-phase' ).text() ).toBe( i18n.paused );
+		expect( $( '#aouwal-resume' ).prop( 'hidden' ) ).toBe( false );
+
+		post.mockClear();
+		$( '#aouwal-resume' ).trigger( 'click' );
+		expect( post ).toHaveBeenCalledWith( '/wp-admin/admin-ajax.php', { action: 'aouwal_resume', nonce: 'nonce', job_id: '12345678901234567890' } );
+		expect( $( '#aouwal-phase' ).text() ).toBe( i18n.done );
+
+		post.mockClear();
+		$( '#aouwal-retry' ).trigger( 'click' );
+		expect( post ).toHaveBeenCalledWith( '/wp-admin/admin-ajax.php', { action: 'aouwal_retry', nonce: 'nonce', job_id: '12345678901234567890' } );
+		expect( $( '#aouwal-phase' ).text() ).toBe( i18n.done );
+	} );
+
+	it( 'shows a cancelled export and reports a failed cancel request', async () => {
+		const post = load( null, {
+			aouwal_start: {
+				done: { success: true, data: { job_id: '12345678901234567890', counts: { done: 0, total: 2 }, total: 2 } },
+			},
+			aouwal_batch: {
+				done: { success: true, data: { done: true, counts: { done: 2, total: 2 }, log: [] } },
+			},
+			aouwal_finalize: {
+				done: { success: true, data: { done: true, counts: { done: 2, total: 2 }, log: [], zip: 'z.zip' } },
+			},
+			aouwal_cancel: { done: { success: true, data: { counts: { done: 0, total: 2 }, log: [ 'Cancelled by user' ] } } },
+		} );
+		await ready();
+
+		$( '#aouwal-start' ).trigger( 'click' );
+		post.mockClear();
+
+		$( '#aouwal-cancel' ).trigger( 'click' );
+		expect( post ).toHaveBeenCalledWith( '/wp-admin/admin-ajax.php', { action: 'aouwal_cancel', nonce: 'nonce', job_id: '12345678901234567890' } );
+		expect( $( '#aouwal-phase' ).text() ).toBe( i18n.cancelled );
+		expect( $( '#aouwal-result' ).text() ).toContain( 'Cancelled by user' );
+
+		// A cancel request that never reaches the server restores the button.
+		const failing = load( null, {
+			aouwal_start: {
+				done: { success: true, data: { job_id: '12345678901234567890', counts: { done: 0, total: 2 }, total: 2 } },
+			},
+			aouwal_batch: {
+				done: { success: true, data: { done: true, counts: { done: 2, total: 2 }, log: [] } },
+			},
+			aouwal_finalize: {
+				done: { success: true, data: { done: true, counts: { done: 2, total: 2 }, log: [], zip: 'z.zip' } },
+			},
+			aouwal_cancel: { fail: { status: 500, responseJSON: { data: { message: 'Network down' } } } },
+		} );
+		await ready();
+		$( '#aouwal-start' ).trigger( 'click' );
+		failing.mockClear();
+
+		$( '#aouwal-cancel' ).trigger( 'click' );
+
+		expect( $( '#aouwal-result' ).text() ).toContain( i18n.cancel_failed );
+		expect( $( '#aouwal-cancel' ).prop( 'disabled' ) ).toBe( false );
+	} );
 } );

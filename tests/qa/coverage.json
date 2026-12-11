@@ -27,14 +27,6 @@
 		"status": "covered (indirect)",
 		"tests": "RetryAfterTest::test_future_date"
 	},
-	"includes/class-network.php:AOUWAL_Network::sanitize_origin": {
-		"status": "covered",
-		"tests": "OriginSanitizeTest"
-	},
-	"includes/class-rest-target.php:AOUWAL_REST_Target::url_allowed": {
-		"status": "covered",
-		"tests": "RestUrlTest"
-	},
 	"includes/class-rest-target.php:AOUWAL_REST_Target::url_target": {
 		"status": "covered (indirect)",
 		"tests": "RestUrlTest::test_url_allowed"
@@ -59,10 +51,6 @@
 		"status": "covered",
 		"tests": "ActivationTest::test_deactivation_clears_scheduled_events"
 	},
-	"includes/class-scheduler.php:AOUWAL_Scheduler::sync": {
-		"status": "covered",
-		"tests": "ActivationTest::test_deactivation_clears_scheduled_events"
-	},
 	"includes/class-settings.php:AOUWAL_Settings::get": {
 		"status": "covered (indirect)",
 		"tests": "ActivationTest::test_default_settings"
@@ -82,10 +70,6 @@
 	"includes/class-exporter.php:AOUWAL_Exporter::lock_info": {
 		"status": "covered (indirect)",
 		"tests": "LockTest::test_acquire_and_release"
-	},
-	"includes/class-exporter.php:AOUWAL_Exporter::create_lock": {
-		"status": "covered (indirect)",
-		"tests": "LockTest"
 	},
 	"includes/class-exporter.php:AOUWAL_Exporter::pause": {
 		"status": "covered",
@@ -118,10 +102,6 @@
 	"includes/class-writer.php:AOUWAL_Writer::write": {
 		"status": "covered",
 		"tests": "WriterPathsTest::test_write_and_gzip_sidecar"
-	},
-	"includes/class-writer.php:AOUWAL_Writer::abs_path": {
-		"status": "covered (indirect)",
-		"tests": "WriterPathsTest"
 	},
 	"includes/class-writer.php:AOUWAL_Writer::relative_href": {
 		"status": "covered (indirect)",
@@ -246,10 +226,6 @@
 	"includes/class-crawler.php:AOUWAL_Crawler::is_url_allowed_for_fetch": {
 		"status": "covered",
 		"tests": "CrawlerTest::test_metadata_url_is_never_allowed"
-	},
-	"includes/class-crawler.php:AOUWAL_Crawler::is_transient_failure": {
-		"status": "covered (indirect)",
-		"tests": "CrawlerTest retry cases"
 	},
 	"includes/class-crawler.php:AOUWAL_Crawler::asset_size_limit": {
 		"status": "covered (indirect)",
@@ -386,10 +362,6 @@
 	"includes/class-deploy.php:AOUWAL_Deploy::github_configured": {
 		"status": "covered",
 		"tests": "GithubDeployTest::test_configured"
-	},
-	"includes/class-deploy.php:AOUWAL_Deploy::deploy_github": {
-		"status": "partial",
-		"tests": "GithubDeployTest::test_deploy_requires_configuration"
 	},
 	"includes/class-deploy.php:AOUWAL_Deploy::scan_files": {
 		"status": "covered",
@@ -590,58 +562,6 @@
 	"admin/class-admin.php:AOUWAL_Admin::ajax_retry": {
 		"status": "covered",
 		"tests": "AjaxGuardTest::test_every_ajax_action_requires_capability"
-	},
-	"includes/class-exporter.php:AOUWAL_Exporter::retry_failed": {
-		"status": "covered",
-		"tests": "ExporterLifecycleTest::test_retry_failed"
-	},
-	"includes/class-exporter.php:AOUWAL_Exporter::restore": {
-		"status": "covered",
-		"tests": "ExporterLifecycleTest::test_restore_and_clear_active"
-	},
-	"includes/class-exporter.php:AOUWAL_Exporter::clear_active": {
-		"status": "covered",
-		"tests": "ExporterLifecycleTest::test_restore_and_clear_active"
-	},
-	"includes/class-exporter.php:AOUWAL_Exporter::active_job": {
-		"status": "covered",
-		"tests": "ExporterLifecycleTest::test_restore_and_clear_active"
-	},
-	"includes/class-exporter.php:AOUWAL_Exporter::promote": {
-		"status": "covered",
-		"tests": "ExporterLifecycleTest::test_promote_staging_build"
-	},
-	"includes/class-exporter.php:AOUWAL_Exporter::delete_all_except_active": {
-		"status": "covered",
-		"tests": "ExporterLifecycleTest::test_delete_all_except_active"
-	},
-	"includes/class-deploy.php:AOUWAL_Deploy::sanitize": {
-		"status": "covered",
-		"tests": "DeployPublicationTest::test_github_sanitize"
-	},
-	"includes/class-deploy.php:AOUWAL_Deploy::has_token": {
-		"status": "covered",
-		"tests": "DeployPublicationTest::test_token_keep_and_clear"
-	},
-	"includes/class-deploy.php:AOUWAL_Deploy::token": {
-		"status": "covered",
-		"tests": "DeployPublicationTest::test_token_keep_and_clear"
-	},
-	"includes/class-deploy.php:AOUWAL_Deploy::record_publications": {
-		"status": "covered",
-		"tests": "DeployPublicationTest::test_publication_history"
-	},
-	"includes/class-deploy.php:AOUWAL_Deploy::publication": {
-		"status": "covered",
-		"tests": "DeployPublicationTest::test_publication_history"
-	},
-	"includes/class-deploy.php:AOUWAL_Deploy::publications": {
-		"status": "covered",
-		"tests": "DeployPublicationTest::test_publication_history"
-	},
-	"includes/class-deploy.php:AOUWAL_Deploy::forget_job": {
-		"status": "covered",
-		"tests": "DeployPublicationTest::test_publication_history"
 	},
 	"admin/class-admin.php:AOUWAL_Admin::ajax_test_url_rules": {
 		"status": "covered",
@@ -1103,14 +1023,6 @@
 		"status": "covered",
 		"tests": "AdminDeployAccountTest::test_github_account_action"
 	},
-	"admin/class-admin.php:AOUWAL_Admin::ajax_deploy_cloudflare_account": {
-		"status": "covered",
-		"tests": "AdminDeployAccountTest::test_cloudflare_account_action"
-	},
-	"admin/class-admin.php:AOUWAL_Admin::ajax_deploy_netlify_account": {
-		"status": "covered",
-		"tests": "AdminDeployAccountTest::test_netlify_account_action"
-	},
 	"includes/class-writer.php:AOUWAL_Writer::strip_base": {
 		"status": "covered (indirect)",
 		"tests": "WriterInternalsTest::test_clean_path"
@@ -1146,10 +1058,6 @@
 	"includes/class-writer.php:AOUWAL_Writer::filesystem_instance": {
 		"status": "covered",
 		"tests": "WriterInternalsTest::test_ensure_dir_and_filesystem"
-	},
-	"admin/class-admin.php:AOUWAL_Admin::ajax_deploy_github_account": {
-		"status": "covered",
-		"tests": "AdminDeployAccountTest::test_github_account_action"
 	},
 	"admin/class-admin.php:AOUWAL_Admin::ajax_deploy_cloudflare_account": {
 		"status": "covered",
@@ -2930,6 +2838,534 @@
 	"includes/class-webhooks.php:AOUWAL_Webhooks::url_target": {
 		"status": "covered",
 		"tests": "DeployHelpersTest::test_webhook_urls"
+	},
+	"admin/assets/deploy.js:fmt": {
+		"status": "covered",
+		"tests": "deploy.test.js::loads the repositories, verifies the selection and saves it"
+	},
+	"admin/assets/deploy.js:show": {
+		"status": "covered",
+		"tests": "deploy.test.js::tests the target, unlocks saving and updates the status"
+	},
+	"admin/assets/deploy.js:showResults": {
+		"status": "covered",
+		"tests": "deploy.test.js::deploys the finished export after confirmation"
+	},
+	"admin/assets/deploy.js:busy": {
+		"status": "covered",
+		"tests": "deploy.test.js::deploys the finished export after confirmation"
+	},
+	"admin/assets/deploy.js:lockSave": {
+		"status": "covered",
+		"tests": "deploy.test.js::locks saving when a connection value changes"
+	},
+	"admin/assets/deploy.js:setStatus": {
+		"status": "covered",
+		"tests": "deploy.test.js::tests the target, unlocks saving and updates the status"
+	},
+	"admin/assets/deploy.js:progress": {
+		"status": "covered",
+		"tests": "deploy.test.js::loads the repositories, verifies the selection and saves it"
+	},
+	"admin/assets/deploy.js:progressWaiting": {
+		"status": "covered",
+		"tests": "deploy.test.js::loads the repositories, verifies the selection and saves it"
+	},
+	"admin/assets/deploy.js:progressDone": {
+		"status": "covered",
+		"tests": "deploy.test.js::loads the repositories, verifies the selection and saves it"
+	},
+	"admin/assets/deploy.js:progressError": {
+		"status": "covered",
+		"tests": "deploy.test.js::reports a refused GitHub account check"
+	},
+	"admin/assets/deploy.js:repoSelect": {
+		"status": "covered",
+		"tests": "deploy.test.js::loads the repositories, verifies the selection and saves it"
+	},
+	"admin/assets/deploy.js:syncRepoFields": {
+		"status": "covered",
+		"tests": "deploy.test.js::syncs the owner and branch when another repository is selected"
+	},
+	"admin/assets/deploy.js:fillRepos": {
+		"status": "covered",
+		"tests": "deploy.test.js::keeps a stored repository the token can no longer see"
+	},
+	"admin/assets/deploy.js:testBox": {
+		"status": "covered",
+		"tests": "deploy.test.js::tests the target, unlocks saving and updates the status"
+	},
+	"admin/assets/deploy.js:runTest": {
+		"status": "covered",
+		"tests": "deploy.test.js::tests the target, unlocks saving and updates the status"
+	},
+	"admin/assets/deploy.js:verifyRepo": {
+		"status": "covered",
+		"tests": "deploy.test.js::loads the repositories, verifies the selection and saves it"
+	},
+	"admin/assets/deploy.js:autoSave": {
+		"status": "covered",
+		"tests": "deploy.test.js::loads the repositories, verifies the selection and saves it"
+	},
+	"admin/assets/deploy.js:hasStepTwo": {
+		"status": "covered",
+		"tests": "deploy.test.js::loads the repositories, verifies the selection and saves it"
+	},
+	"admin/assets/deploy.js:revealCredentials": {
+		"status": "covered",
+		"tests": "deploy.test.js::reveals the credential fields for each provider"
+	},
+	"admin/assets/deploy.js:ready": {
+		"status": "covered",
+		"tests": "deploy.test.js::locks saving when a connection value changes"
+	},
+	"admin/assets/deploy.js:on:change:form.aouwal-deploy-target-form input[type=\"checkbox\"][id$=\"_enabled\"]": {
+		"status": "covered",
+		"tests": "deploy.test.js::follows the enabled checkbox in the status pill"
+	},
+	"admin/assets/deploy.js:on:input change:form.aouwal-deploy-target-form .aouwal-connection-field": {
+		"status": "covered",
+		"tests": "deploy.test.js::locks saving when a connection value changes"
+	},
+	"admin/assets/deploy.js:on:click:.aouwal-deploy-test-target": {
+		"status": "covered",
+		"tests": "deploy.test.js::tests the target, unlocks saving and updates the status"
+	},
+	"admin/assets/deploy.js:on:click:.aouwal-deploy-github-check": {
+		"status": "covered",
+		"tests": "deploy.test.js::loads the repositories, verifies the selection and saves it"
+	},
+	"admin/assets/deploy.js:on:change:#aouwal_github_repo": {
+		"status": "covered",
+		"tests": "deploy.test.js::syncs the owner and branch when another repository is selected"
+	},
+	"admin/assets/deploy.js:on:change:#aouwal_github_branch": {
+		"status": "covered",
+		"tests": "deploy.test.js::syncs the owner and branch when another repository is selected"
+	},
+	"admin/assets/deploy.js:on:click:.aouwal-github-change-credentials": {
+		"status": "covered",
+		"tests": "deploy.test.js::reveals the credential fields for each provider"
+	},
+	"admin/assets/deploy.js:syncPrune": {
+		"status": "covered",
+		"tests": "deploy.test.js::only enables pruning inside a repository folder"
+	},
+	"admin/assets/deploy.js:on:input change:#aouwal_github_path": {
+		"status": "covered",
+		"tests": "deploy.test.js::only enables pruning inside a repository folder"
+	},
+	"admin/assets/deploy.js:cfSelect": {
+		"status": "covered",
+		"tests": "deploy.test.js::fills the Cloudflare projects and opens step two"
+	},
+	"admin/assets/deploy.js:cfProgress": {
+		"status": "covered",
+		"tests": "deploy.test.js::fills the Cloudflare projects and opens step two"
+	},
+	"admin/assets/deploy.js:fillProjects": {
+		"status": "covered",
+		"tests": "deploy.test.js::fills the Cloudflare projects and opens step two"
+	},
+	"admin/assets/deploy.js:verifyProject": {
+		"status": "covered",
+		"tests": "deploy.test.js::fills the Cloudflare projects and opens step two"
+	},
+	"admin/assets/deploy.js:on:click:.aouwal-deploy-cloudflare-check": {
+		"status": "covered",
+		"tests": "deploy.test.js::fills the Cloudflare projects and opens step two"
+	},
+	"admin/assets/deploy.js:on:change:#aouwal_cloudflare_project": {
+		"status": "covered",
+		"tests": "deploy.test.js::fills the Cloudflare projects and opens step two"
+	},
+	"admin/assets/deploy.js:on:change:#aouwal_cloudflare_branch": {
+		"status": "covered",
+		"tests": "deploy.test.js::fills the Cloudflare projects and opens step two"
+	},
+	"admin/assets/deploy.js:on:click:.aouwal-cloudflare-project-toggle": {
+		"status": "covered",
+		"tests": "deploy.test.js::switches the Cloudflare project field to manual entry and back"
+	},
+	"admin/assets/deploy.js:on:click:.aouwal-cloudflare-change-credentials": {
+		"status": "covered",
+		"tests": "deploy.test.js::reveals the credential fields for each provider"
+	},
+	"admin/assets/deploy.js:nfSelect": {
+		"status": "covered",
+		"tests": "deploy.test.js::loads the Netlify sites and verifies the selection"
+	},
+	"admin/assets/deploy.js:nfProgress": {
+		"status": "covered",
+		"tests": "deploy.test.js::loads the Netlify sites and verifies the selection"
+	},
+	"admin/assets/deploy.js:fillSites": {
+		"status": "covered",
+		"tests": "deploy.test.js::loads the Netlify sites and verifies the selection"
+	},
+	"admin/assets/deploy.js:verifySite": {
+		"status": "covered",
+		"tests": "deploy.test.js::loads the Netlify sites and verifies the selection"
+	},
+	"admin/assets/deploy.js:on:click:.aouwal-deploy-netlify-check": {
+		"status": "covered",
+		"tests": "deploy.test.js::loads the Netlify sites and verifies the selection"
+	},
+	"admin/assets/deploy.js:on:change:#aouwal_netlify_site_id": {
+		"status": "covered",
+		"tests": "deploy.test.js::loads the Netlify sites and verifies the selection"
+	},
+	"admin/assets/deploy.js:on:change:#aouwal_netlify_site_manual": {
+		"status": "covered",
+		"tests": "deploy.test.js::rejects a bare Netlify site name"
+	},
+	"admin/assets/deploy.js:on:click:.aouwal-netlify-site-toggle": {
+		"status": "covered",
+		"tests": "deploy.test.js::switches the Netlify site field to manual entry and back"
+	},
+	"admin/assets/deploy.js:on:click:.aouwal-netlify-change-credentials": {
+		"status": "covered",
+		"tests": "deploy.test.js::reveals the credential fields for each provider"
+	},
+	"admin/assets/deploy.js:on:change:#aouwal_github_repo_manual": {
+		"status": "covered",
+		"tests": "deploy.test.js::accepts owner/repository in the manual repository field"
+	},
+	"admin/assets/deploy.js:on:click:.aouwal-github-repo-toggle": {
+		"status": "covered",
+		"tests": "deploy.test.js::accepts owner/repository in the manual repository field"
+	},
+	"admin/assets/deploy.js:deploy": {
+		"status": "covered",
+		"tests": "deploy.test.js::deploys the finished export after confirmation"
+	},
+	"admin/assets/deploy.js:on:click:.aouwal-overview-deploy-toggle": {
+		"status": "covered",
+		"tests": "deploy.test.js::toggles the overview deploy panel"
+	},
+	"admin/assets/deploy.js:on:click:.aouwal-deploy-target": {
+		"status": "covered",
+		"tests": "deploy.test.js::deploys the finished export after confirmation"
+	},
+	"admin/assets/deploy.js:on:click:.aouwal-copy": {
+		"status": "covered",
+		"tests": "deploy.test.js::copies server rules and confirms with a toast"
+	},
+	"admin/assets/deploy.js:done": {
+		"status": "covered",
+		"tests": "deploy.test.js::copies server rules and confirms with a toast"
+	},
+	"admin/assets/export.js:storedLines": {
+		"status": "covered",
+		"tests": "export.test.js::drives the batch loop, finalizes and links the download"
+	},
+	"admin/assets/export.js:persistLines": {
+		"status": "covered",
+		"tests": "export.test.js::drives the batch loop, finalizes and links the download"
+	},
+	"admin/assets/export.js:log": {
+		"status": "covered",
+		"tests": "export.test.js::drives the batch loop, finalizes and links the download"
+	},
+	"admin/assets/export.js:phase": {
+		"status": "covered",
+		"tests": "export.test.js::drives the batch loop, finalizes and links the download"
+	},
+	"admin/assets/export.js:setCounts": {
+		"status": "covered",
+		"tests": "export.test.js::drives the batch loop, finalizes and links the download"
+	},
+	"admin/assets/export.js:setButtons": {
+		"status": "covered",
+		"tests": "export.test.js::starts the other-tab watcher for a running job"
+	},
+	"admin/assets/export.js:notice": {
+		"status": "covered",
+		"tests": "export.test.js::drives the batch loop, finalizes and links the download"
+	},
+	"admin/assets/export.js:describeFailure": {
+		"status": "covered",
+		"tests": "export.test.js::renders the server message when start is refused"
+	},
+	"admin/assets/export.js:fail": {
+		"status": "covered",
+		"tests": "export.test.js::renders the server message when start is refused"
+	},
+	"admin/assets/export.js:showCancelled": {
+		"status": "covered",
+		"tests": "export.test.js::shows a cancelled export and reports a failed cancel request"
+	},
+	"admin/assets/export.js:showPaused": {
+		"status": "covered",
+		"tests": "export.test.js::pauses, resumes and retries a stored job"
+	},
+	"admin/assets/export.js:finalize": {
+		"status": "covered",
+		"tests": "export.test.js::drives the batch loop, finalizes and links the download"
+	},
+	"admin/assets/export.js:runBatch": {
+		"status": "covered",
+		"tests": "export.test.js::drives the batch loop, finalizes and links the download"
+	},
+	"admin/assets/export.js:watchProgress": {
+		"status": "covered",
+		"tests": "export.test.js::starts the other-tab watcher for a running job"
+	},
+	"admin/assets/export.js:stopWatching": {
+		"status": "covered",
+		"tests": "export.test.js::pauses, resumes and retries a stored job"
+	},
+	"admin/assets/export.js:attach": {
+		"status": "covered",
+		"tests": "export.test.js::starts the other-tab watcher for a running job"
+	},
+	"admin/assets/export.js:ready": {
+		"status": "covered",
+		"tests": "export.test.js::asks for the current status on load"
+	},
+	"admin/assets/export.js:on:click:#aouwal-start": {
+		"status": "covered",
+		"tests": "export.test.js::posts aouwal_start after confirmation"
+	},
+	"admin/assets/export.js:startRun": {
+		"status": "covered",
+		"tests": "export.test.js::drives the batch loop, finalizes and links the download"
+	},
+	"admin/assets/export.js:on:click:#aouwal-pause": {
+		"status": "covered",
+		"tests": "export.test.js::pauses, resumes and retries a stored job"
+	},
+	"admin/assets/export.js:on:click:#aouwal-resume": {
+		"status": "covered",
+		"tests": "export.test.js::pauses, resumes and retries a stored job"
+	},
+	"admin/assets/export.js:on:click:#aouwal-cancel": {
+		"status": "covered",
+		"tests": "export.test.js::shows a cancelled export and reports a failed cancel request"
+	},
+	"admin/assets/export.js:on:click:#aouwal-retry": {
+		"status": "covered",
+		"tests": "export.test.js::pauses, resumes and retries a stored job"
+	},
+	"admin/assets/operations.js:ops": {
+		"status": "covered",
+		"tests": "operations.test.js::restores a finished export and reloads"
+	},
+	"admin/assets/operations.js:text": {
+		"status": "covered",
+		"tests": "operations.test.js::restores a finished export and reloads"
+	},
+	"admin/assets/operations.js:post": {
+		"status": "covered",
+		"tests": "operations.test.js::restores a finished export and reloads"
+	},
+	"admin/assets/operations.js:errorMessage": {
+		"status": "covered",
+		"tests": "operations.test.js::shows the server message when a restore is refused"
+	},
+	"admin/assets/operations.js:flash": {
+		"status": "covered",
+		"tests": "operations.test.js::restores a finished export and reloads"
+	},
+	"admin/assets/operations.js:notify": {
+		"status": "covered",
+		"tests": "operations.test.js::reports a refused rollback through a toast"
+	},
+	"admin/assets/operations.js:panel": {
+		"status": "covered",
+		"tests": "operations.test.js::renders an integrity report with its issues"
+	},
+	"admin/assets/operations.js:table": {
+		"status": "covered",
+		"tests": "operations.test.js::renders an integrity report with its issues"
+	},
+	"admin/assets/operations.js:tableHtml": {
+		"status": "covered",
+		"tests": "operations.test.js::renders an integrity report with its issues"
+	},
+	"admin/assets/operations.js:renderVerify": {
+		"status": "covered",
+		"tests": "operations.test.js::renders an integrity report with its issues"
+	},
+	"admin/assets/operations.js:renderAudit": {
+		"status": "covered",
+		"tests": "operations.test.js::renders the audit result with JSON and CSV download links"
+	},
+	"admin/assets/operations.js:compareDownload": {
+		"status": "covered",
+		"tests": "operations.test.js::renders a comparison summary and the download URLs"
+	},
+	"admin/assets/operations.js:renderCompare": {
+		"status": "covered",
+		"tests": "operations.test.js::renders a comparison summary and the download URLs"
+	},
+	"admin/assets/operations.js:group": {
+		"status": "covered",
+		"tests": "operations.test.js::renders a comparison summary and the download URLs"
+	},
+	"admin/assets/operations.js:loadPages": {
+		"status": "covered",
+		"tests": "operations.test.js::loads the page list and preselects the home page"
+	},
+	"admin/assets/operations.js:previewUrl": {
+		"status": "covered",
+		"tests": "operations.test.js::explains that a preview needs a page and fills both frames"
+	},
+	"admin/assets/operations.js:setupSync": {
+		"status": "manual",
+		"tests": "The scroll sync runs inside two same-origin preview iframes; the procedure is in the manual table"
+	},
+	"admin/assets/operations.js:listen:load:frame": {
+		"status": "manual",
+		"tests": "Iframe load handler for the preview scroll sync; covered by the same manual procedure"
+	},
+	"admin/assets/operations.js:listen:scroll:doc": {
+		"status": "manual",
+		"tests": "Preview iframe scroll handler; covered by the same manual procedure"
+	},
+	"admin/assets/operations.js:updatePreviewLabel": {
+		"status": "covered",
+		"tests": "operations.test.js::explains that a preview needs a page and fills both frames"
+	},
+	"admin/assets/operations.js:runPreview": {
+		"status": "covered",
+		"tests": "operations.test.js::explains that a preview needs a page and fills both frames"
+	},
+	"admin/assets/operations.js:ready": {
+		"status": "covered",
+		"tests": "operations.test.js::restores a finished export and reloads"
+	},
+	"admin/assets/operations.js:on:click:.aouwal-restore": {
+		"status": "covered",
+		"tests": "operations.test.js::restores a finished export and reloads"
+	},
+	"admin/assets/operations.js:on:click:#aouwal-restore-latest": {
+		"status": "covered",
+		"tests": "operations.test.js::restores the newest export again"
+	},
+	"admin/assets/operations.js:on:click:.aouwal-verify": {
+		"status": "covered",
+		"tests": "operations.test.js::renders an integrity report with its issues"
+	},
+	"admin/assets/operations.js:on:click:.aouwal-audit": {
+		"status": "covered",
+		"tests": "operations.test.js::renders the audit result with JSON and CSV download links"
+	},
+	"admin/assets/operations.js:on:click:#aouwal-compare": {
+		"status": "covered",
+		"tests": "operations.test.js::renders a comparison summary and the download URLs"
+	},
+	"admin/assets/operations.js:on:change:#aouwal-compare-a": {
+		"status": "covered",
+		"tests": "operations.test.js::loads the page list and preselects the home page"
+	},
+	"admin/assets/operations.js:on:change:#aouwal-preview-overlay": {
+		"status": "covered",
+		"tests": "operations.test.js::explains that a preview needs a page and fills both frames"
+	},
+	"admin/assets/operations.js:on:click:.aouwal-delete-export": {
+		"status": "covered",
+		"tests": "operations.test.js::asks again with force when the export is a rollback candidate"
+	},
+	"admin/assets/operations.js:send": {
+		"status": "covered",
+		"tests": "operations.test.js::asks again with force when the export is a rollback candidate"
+	},
+	"admin/assets/operations.js:on:click:#aouwal-delete-old": {
+		"status": "covered",
+		"tests": "operations.test.js::deletes the other exports after confirmation"
+	},
+	"admin/assets/operations.js:on:click:.aouwal-rollback": {
+		"status": "covered",
+		"tests": "operations.test.js::rolls a publication back and reloads after the success toast"
+	},
+	"admin/assets/rules.js:render": {
+		"status": "covered",
+		"tests": "rules.test.js::posts the URL and the current rules text"
+	},
+	"admin/assets/rules.js:run": {
+		"status": "covered",
+		"tests": "rules.test.js::asks for a URL before sending a request"
+	},
+	"admin/assets/rules.js:listen:click:button": {
+		"status": "covered",
+		"tests": "rules.test.js::posts the URL and the current rules text"
+	},
+	"admin/assets/rules.js:listen:keydown:input": {
+		"status": "covered",
+		"tests": "rules.test.js::runs when Enter is pressed in the URL field"
+	},
+	"admin/assets/ui.js:container": {
+		"status": "covered",
+		"tests": "ui.test.js::renders a toast in a container it creates and closes on demand"
+	},
+	"admin/assets/ui.js:toast": {
+		"status": "covered",
+		"tests": "ui.test.js::renders a toast in a container it creates and closes on demand"
+	},
+	"admin/assets/ui.js:on:click:<button type=\"button\" class=\"aouwal-toast-close\"></button>": {
+		"status": "covered",
+		"tests": "ui.test.js::renders a toast in a container it creates and closes on demand"
+	},
+	"admin/assets/ui.js:flash": {
+		"status": "covered",
+		"tests": "ui.test.js::stores a flash message and shows it after the next load"
+	},
+	"admin/assets/ui.js:ready": {
+		"status": "covered",
+		"tests": "ui.test.js::renders a toast in a container it creates and closes on demand"
+	},
+	"admin/assets/ui.js:on:change input::input": {
+		"status": "covered",
+		"tests": "ui.test.js::tracks unsaved settings and warns before leaving"
+	},
+	"admin/assets/ui.js:on:submit:<span class=\"aouwal-dirty-status\"></span>": {
+		"status": "covered",
+		"tests": "ui.test.js::tracks unsaved settings and warns before leaving"
+	},
+	"admin/assets/ui.js:on:beforeunload:window": {
+		"status": "covered",
+		"tests": "ui.test.js::tracks unsaved settings and warns before leaving"
+	},
+	"admin/assets/ui.js:on:click:[data-aouwal-expand]": {
+		"status": "covered",
+		"tests": "ui.test.js::builds collapsible sections with expand, collapse and search"
+	},
+	"admin/assets/ui.js:on:click:[data-aouwal-collapse]": {
+		"status": "covered",
+		"tests": "ui.test.js::builds collapsible sections with expand, collapse and search"
+	},
+	"admin/assets/ui.js:on:input:.aouwal-settings-search": {
+		"status": "covered",
+		"tests": "ui.test.js::builds collapsible sections with expand, collapse and search"
+	},
+	"admin/assets/ui.js:syncCommentsProvider": {
+		"status": "covered",
+		"tests": "ui.test.js::shows only the fields for the selected comments provider"
+	},
+	"admin/assets/ui.js:sync": {
+		"status": "covered",
+		"tests": "ui.test.js::shows only the fields for the selected comments provider"
+	},
+	"admin/assets/ui.js:listen:change:select": {
+		"status": "covered",
+		"tests": "ui.test.js::shows only the fields for the selected comments provider"
+	},
+	"admin/assets/ui.js:syncSearchEngine": {
+		"status": "covered",
+		"tests": "ui.test.js::shows only the options for the selected search engine"
+	},
+	"admin/assets/ui.js:sync #2": {
+		"status": "covered",
+		"tests": "ui.test.js::shows only the options for the selected search engine"
+	},
+	"admin/assets/ui.js:syncSettingsPanels": {
+		"status": "covered",
+		"tests": "ui.test.js::shows only the options for the selected search engine"
+	},
+	"admin/assets/ui.js:listen:DOMContentLoaded:document": {
+		"status": "covered",
+		"tests": "ui.test.js::shows only the fields for the selected comments provider"
 	}
 }
 

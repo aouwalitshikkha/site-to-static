@@ -44,9 +44,9 @@ Branch protection is repository state and cannot be committed. The rule is activ
 |---|---|---|
 | Unit | 65 | 95 |
 | WordPress integration | 447 | 2504 |
-| JavaScript | 63 | n/a |
+| JavaScript | 71 | n/a |
 
-The function inventory lists 710 functions and methods: 692 covered (510 direct, 182 indirect), 0 partial, 18 manual and 0 not tested. The inventory file is `docs/qa/function-inventory.md`. Every covered entry names a specific test method. The generator indexes every test class and method, resolves each reference, requires the method to contain an assertion, rejects a class-only reference for any covered entry, and rejects a coverage key that no longer matches the source. It exits non-zero on any failure and the `qa_docs` job also fails when the committed inventory is out of date.
+The inventory lists 842 entries: 710 PHP functions and methods plus 132 JavaScript functions, event handlers and ready callbacks. 821 are covered (510 PHP direct, 182 PHP indirect, 129 JavaScript), 21 are manual and 0 are untested. The inventory file is `docs/qa/function-inventory.md`. Every covered entry names a specific PHP test method or a JavaScript `it()` block. The generator indexes both test suites, requires each referenced test to contain an assertion, rejects class-only or file-only references, rejects a coverage key that no longer matches the source, rejects duplicate keys (json_decode() silently keeps the last) and refuses invalid JSON. It exits non-zero on any failure; the `qa_docs` job also fails when the committed inventory is out of date.
 
 ## Covered workflows
 
@@ -116,6 +116,7 @@ All 18 manual-only inventory entries are covered by these procedures. Owner: mai
 | Seven admin-post redirects (`purge_static_cache`, `switch_environment`, `promote_export`, `save_webhooks`, `delete_webhook`, `test_webhook`, WooCommerce `handle_preset`) | Trigger each form action in wp-admin | `302` to the expected tab with the expected notice; no PHP notice or warning; settings persist |
 | Six download/preview endpoints (`download_zip`, `download_report`, `download_compare_report`, `download_audit_report`, `preview_export`, `send_download`) | Click each link from the Export, Compare and Deploy screens | ZIP downloads as `application/zip`; reports as CSV/JSON attachments; preview renders HTML/CSS with the correct content type |
 | `AOUWAL_Deploy::repush_export` | Create a publication without a stored tree, then roll it back against a test repository | A forward commit restores the old export; files outside the export folder are left in place; the message says the old export was pushed again |
+| `operations.js` preview scroll sync (`setupSync`, its iframe load and scroll handlers) | Open Compare > Preview with two exports, tick Sync scroll and scroll one frame | The other frame follows; no console error; the overlay toggle still works |
 
 - [ ] Browser: full export, pause from a second tab, resume, cancel with the last-URL notice.
 - [ ] Browser: Settings save keeps valid values and rejects an invalid custom header block.

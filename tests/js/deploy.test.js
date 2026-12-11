@@ -63,6 +63,7 @@ function fixture( extra = '', attrs = {} ) {
 		'<input class="aouwal-connection-field" id="aouwal_github_branch" />' +
 		'<input id="aouwal_github_path" />' +
 		'<input type="checkbox" id="aouwal_github_prune" />' +
+		'<button class="aouwal-github-repo-toggle" type="button"></button>' +
 		'<input type="checkbox" id="aouwal_github_enabled" />' +
 		'<input id="aouwal_github_repo_manual" hidden disabled />' +
 		'<div class="aouwal-deploy-test-result"></div>' +
@@ -73,7 +74,7 @@ function fixture( extra = '', attrs = {} ) {
 		'<button class="aouwal-deploy-github-check" type="button"></button>' +
 		'<span id="aouwal-github-check-spinner"></span>' +
 		'<div id="aouwal-github-progress" hidden><div id="aouwal-github-progress-bar"></div><span id="aouwal-github-progress-label"></span></div>' +
-		'<div id="aouwal_cloudflare_project" data-current=""></div>' +
+		'<select id="aouwal_cloudflare_project" data-current=""></select>' +
 		'<input id="aouwal_cloudflare_project_manual" hidden disabled />' +
 		'<button class="aouwal-cloudflare-project-toggle" type="button"></button>' +
 		'<div class="aouwal-cloudflare-account-result"></div>' +
@@ -82,6 +83,8 @@ function fixture( extra = '', attrs = {} ) {
 		'<div id="aouwal-cloudflare-step-two" hidden></div>' +
 		'<div id="aouwal-cloudflare-progress" hidden><div id="aouwal-cloudflare-progress-bar"></div><span id="aouwal-cloudflare-progress-label"></span></div>' +
 		'<select id="aouwal_netlify_site_id"></select>' +
+		'<button class="aouwal-netlify-site-toggle" type="button"></button>' +
+		'<input id="aouwal_cloudflare_branch" />' +
 		'<input id="aouwal_netlify_site_manual" />' +
 		'<div class="aouwal-netlify-account-result"></div>' +
 		'<button class="aouwal-deploy-netlify-check" type="button"></button>' +
@@ -360,6 +363,11 @@ describe( 'deploy.js', () => {
 		expect( $( '#aouwal_github_owner' ).val() ).toBe( 'team' );
 		expect( $( '#aouwal_github_branch' ).val() ).toBe( 'release' );
 		expect( posted( calls, 'aouwal_deploy_test' ) ).toBeDefined();
+
+		// Changing the branch re-verifies the connection as well.
+		calls.length = 0;
+		$( '#aouwal_github_branch' ).val( 'next' ).trigger( 'change' );
+		expect( posted( calls, 'aouwal_deploy_test' ) ).toBeDefined();
 	} );
 
 	it( 'only enables pruning inside a repository folder', async () => {
@@ -378,9 +386,12 @@ describe( 'deploy.js', () => {
 
 	it( 'fills the Cloudflare projects and opens step two', async () => {
 		fixture();
-		load( ( data ) => ( 'aouwal_deploy_cloudflare_account' === data.action
-			? { success: true, data: { account: 'acc', projects: [ { name: 'proj' }, { name: 'git-proj', git: true } ] } }
-			: undefined ) );
+		const calls = load( ( data ) => {
+			if ( 'aouwal_deploy_cloudflare_account' === data.action ) {
+				return { success: true, data: { account: 'acc', projects: [ { name: 'proj' }, { name: 'git-proj', git: true } ] } };
+			}
+			return { success: true, data: { results: [ { ok: true, message: 'ok' } ] } };
+		} );
 		await ready();
 
 		$( '.aouwal-deploy-cloudflare-check' ).trigger( 'click' );
@@ -390,6 +401,11 @@ describe( 'deploy.js', () => {
 		expect( document.querySelectorAll( '#aouwal_cloudflare_project option' )[ 1 ].textContent ).toContain( 'connected to Git' );
 		expect( $( '#aouwal-cloudflare-step-two' ).prop( 'hidden' ) ).toBe( false );
 		expect( $( '.aouwal-cloudflare-account-result' ).text() ).toContain( 'Connected to acc.' );
+
+		// Changing the production branch re-verifies the project.
+		calls.length = 0;
+		$( '#aouwal_cloudflare_branch' ).val( 'preview' ).trigger( 'change' );
+		expect( posted( calls, 'aouwal_deploy_test' ) ).toBeDefined();
 	} );
 
 	it( 'switches the Cloudflare project field to manual entry and back', async () => {
@@ -494,5 +510,102 @@ describe( 'deploy.js', () => {
 
 		expect( panel.prop( 'hidden' ) ).toBe( false );
 		expect( $( '.aouwal-overview-deploy-toggle' ).attr( 'aria-expanded' ) ).toBe( 'true' );
+	} );
+
+	it( 'reveals the credential fields for each provider', async () => {
+		fixture(
+			'<button class="aouwal-github-change-credentials" type="button"></button>' +
+				'<div id="aouwal-github-credentials" hidden></div>' +
+				'<div id="aouwal-github-credentials-actions" hidden></div>' +
+				'<div id="aouwal-github-credentials-summary"></div>' +
+				'<input id="aouwal_github_token" />' +
+				'<button class="aouwal-cloudflare-change-credentials" type="button"></button>' +
+				'<div id="aouwal-cloudflare-credentials" hidden></div>' +
+				'<div id="aouwal-cloudflare-credentials-actions" hidden></div>' +
+				'<div id="aouwal-cloudflare-credentials-summary"></div>' +
+				'<input id="aouwal_cloudflare_token" />' +
+				'<button class="aouwal-netlify-change-credentials" type="button"></button>' +
+				'<div id="aouwal-netlify-credentials" hidden></div>' +
+				'<div id="aouwal-netlify-credentials-actions" hidden></div>' +
+				'<div id="aouwal-netlify-credentials-summary"></div>' +
+				'<input id="aouwal_netlify_token" />'
+		);
+		load( () => undefined );
+		await ready();
+
+		$( '.aouwal-github-change-credentials' ).trigger( 'click' );
+		expect( $( '#aouwal-github-credentials' ).prop( 'hidden' ) ).toBe( false );
+		expect( $( '#aouwal-github-credentials-summary' ).prop( 'hidden' ) ).toBe( true );
+
+		$( '.aouwal-cloudflare-change-credentials' ).trigger( 'click' );
+		expect( $( '#aouwal-cloudflare-credentials' ).prop( 'hidden' ) ).toBe( false );
+		expect( $( '#aouwal-cloudflare-credentials-summary' ).prop( 'hidden' ) ).toBe( true );
+
+		$( '.aouwal-netlify-change-credentials' ).trigger( 'click' );
+		expect( $( '#aouwal-netlify-credentials' ).prop( 'hidden' ) ).toBe( false );
+		expect( $( '#aouwal-netlify-credentials-summary' ).prop( 'hidden' ) ).toBe( true );
+	} );
+
+	it( 'loads the Netlify sites and verifies the selection', async () => {
+		fixture();
+		load( ( data ) => {
+			if ( 'aouwal_deploy_netlify_account' === data.action ) {
+				return {
+					success: true,
+					data: { sites: [ { id: 'abc123', name: 'Site One', url: 'https://site1.netlify.app' } ] },
+				};
+			}
+			return { success: true, data: { results: [ { ok: true, message: 'ok' } ] } };
+		} );
+		await ready();
+
+		$( '.aouwal-deploy-netlify-check' ).trigger( 'click' );
+
+		const options = Array.from( document.querySelectorAll( '#aouwal_netlify_site_id option' ) );
+		expect( options ).toHaveLength( 1 );
+		expect( options[ 0 ].value ).toBe( 'abc123' );
+		expect( options[ 0 ].textContent ).toContain( 'site1.netlify.app' );
+		expect( $( '#aouwal-netlify-step-two' ).prop( 'hidden' ) ).toBe( false );
+		expect( $( '.aouwal-netlify-account-result' ).text() ).toContain( '1 sites loaded.' );
+	} );
+
+	it( 'switches the Netlify site field to manual entry and back', async () => {
+		fixture();
+		document.getElementById( 'aouwal_netlify_site_id' ).innerHTML = '<option value="abc123">Site One · site1.netlify.app</option>';
+		$( '#aouwal_netlify_site_manual' ).prop( 'hidden', true ).prop( 'disabled', true );
+
+		load( () => ( { success: true, data: { results: [ { ok: true, message: 'ok' } ] } } ) );
+		await ready();
+
+		$( '.aouwal-netlify-site-toggle' ).trigger( 'click' );
+		expect( $( '#aouwal_netlify_site_manual' ).prop( 'hidden' ) ).toBe( false );
+		expect( $( '#aouwal_netlify_site_id' ).prop( 'hidden' ) ).toBe( true );
+
+		$( '#aouwal_netlify_site_manual' ).val( 'my-site.netlify.app' ).trigger( 'change' );
+		$( '.aouwal-netlify-site-toggle' ).trigger( 'click' );
+
+		expect( $( '#aouwal_netlify_site_id' ).prop( 'hidden' ) ).toBe( false );
+		expect( $( '#aouwal_netlify_site_id' ).val() ).toBe( 'my-site.netlify.app' );
+		expect( $( '#aouwal_netlify_site_manual' ).prop( 'hidden' ) ).toBe( true );
+	} );
+
+	it( 'accepts owner/repository in the manual repository field', async () => {
+		fixture();
+		$( '#aouwal_github_repo_manual' ).prop( 'hidden', true ).prop( 'disabled', true );
+
+		load( () => ( { success: true, data: { results: [ { ok: true, message: 'ok' } ] } } ) );
+		await ready();
+
+		$( '.aouwal-github-repo-toggle' ).trigger( 'click' );
+		expect( $( '#aouwal_github_repo_manual' ).prop( 'hidden' ) ).toBe( false );
+
+		$( '#aouwal_github_repo_manual' ).val( 'team/manual-repo' ).trigger( 'change' );
+		expect( $( '#aouwal_github_owner' ).val() ).toBe( 'team' );
+		expect( $( '#aouwal_github_repo_manual' ).val() ).toBe( 'manual-repo' );
+
+		$( '.aouwal-github-repo-toggle' ).trigger( 'click' );
+		expect( $( '#aouwal_github_repo' ).prop( 'hidden' ) ).toBe( false );
+		expect( $( '#aouwal_github_repo' ).val() ).toBe( 'manual-repo' );
+		expect( $( '#aouwal_github_repo_manual' ).prop( 'hidden' ) ).toBe( true );
 	} );
 } );

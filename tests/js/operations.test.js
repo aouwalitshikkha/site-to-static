@@ -31,6 +31,7 @@ const i18n = {
 	preview_missing: 'Choose a page to preview.',
 	request_failed: 'The request did not reach the server. Try again.',
 	restore_confirm: 'Make this export active?',
+	restore_latest: 'Use the newest export again?',
 };
 
 let reload = jest.fn();
@@ -417,6 +418,19 @@ describe( 'operations.js', () => {
 
 		$( '#aouwal-preview-overlay' ).prop( 'checked', true ).trigger( 'change' );
 		expect( document.getElementById( 'aouwal-preview-stage' ).className ).toContain( 'is-overlay' );
+	} );
+
+	it( 'restores the newest export again', async () => {
+		fixture( '<button id="aouwal-restore-latest" type="button"></button>' );
+		const calls = load( () => ( { success: true, data: { message: 'The newest export is active again.' } } ) );
+		await ready();
+
+		$( '#aouwal-restore-latest' ).trigger( 'click' );
+
+		expect( window.confirm ).toHaveBeenCalledWith( i18n.restore_latest );
+		expect( calls ).toEqual( [ { action: 'aouwal_restore', nonce: 'nonce', latest: 1 } ] );
+		expect( flash ).toHaveBeenCalledWith( 'The newest export is active again.', 'success' );
+		expect( reload ).toHaveBeenCalled();
 	} );
 
 	it( 'shows the fallback error when the request never reaches the server', async () => {
