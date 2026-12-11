@@ -9,8 +9,8 @@ Template and current state for the QA branch. Copy this file into the release no
 | Branch | `feature/qa-harness` |
 | Plugin version | 2.3.0 plus the QA fixes listed below |
 | Report date | 2026-12-10 |
-| Tested commit | `7c648ab` (PR head at the latest green QA run); replace with the release candidate SHA at release prep |
-| Latest QA run | [#48798226011](https://github.com/aouwalitshikkha/site-to-static/actions/runs/48798226011), 17/17 jobs successful (includes the coverage-reference job that rebuilds the JavaScript AST inventory and verifies execution). Later documentation-only commits do not change the tested code. |
+| Tested commit | `7292eaf` (PR head at the latest green QA run); replace with the release candidate SHA at release prep |
+| Latest QA run | [#48799991684](https://github.com/aouwalitshikkha/site-to-static/actions/runs/48799991684), 17/17 jobs successful (includes the coverage-reference job that rebuilds the JavaScript AST inventory and verifies execution, and ESLint over admin/assets, assets and tests/js). Later documentation-only commits do not change the tested code. |
 | Merge status | Not merged; `main` stays at 2.3.0 until approval |
 
 ## Environment matrix
