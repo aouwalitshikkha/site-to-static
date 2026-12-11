@@ -119,6 +119,9 @@ Run in Chrome against the local test site (`C:\xampp\htdocs\w`, WordPress 7.2, P
 | Deploy target screen | Targets are off by default; GitHub shows username plus `type="password"` token, placeholder `Saved`, a clear checkbox only when a token exists, and never renders the stored value (the encrypted `s1` ciphertext is not in the HTML) |
 | Deploy connection failure | `Check connection` with an invalid token reports `GitHub rejected the access token: Bad credentials.` in a live region with no token in the response or the DOM |
 | Diagnostics | `Run checks` → `9 passed, 1 warnings, 0 failed` (loopback `HTTP 200 in 1940 ms`, permalinks, export folder, zip/DOM/mbstring, 512M memory, 120 s, batch advice, WooCommerce warning) |
+| Preview side by side | Two frames at the chosen width render the same page from both exports; a page missing from one build shows `That file is not part of this export.` |
+| Scroll sync | With Sync scroll on, scrolling frame A to 200 moved frame B to 200 and scrolling frame B to 600 moved frame A to 600; no console error |
+| Compare files | Added/Changed/Deleted counts with sizes |
 | Log tab | Shows the captured export log lines for the current session job |
 
 Findings from this pass:
@@ -171,7 +174,8 @@ All 22 manual-only inventory entries (18 PHP, 4 JavaScript) are covered by these
 - [x] Browser: full export, pause from a second tab, resume, cancel with the last-URL notice.
 - [x] Browser: Settings save keeps valid values and rejects an invalid custom header block.
 - [x] Browser: Deploy tab shows masked tokens and a live test result (an invalid token reports `Bad credentials`).
-- [ ] Complete every row of the manual table above.
+- [x] Complete every row of the manual table above (downloads/preview and the preview scroll sync were verified on 11 December 2026: the ZIP, CSV and JSON links return the right content types, both preview frames render the same page, and scrolling either frame moves the other).
+- [ ] Static-mode response headers, the seven admin-post redirects and the GitHub re-push rollback.
 - [ ] Real deployment to the test GitHub, Cloudflare Pages and Netlify projects.
 - [ ] Export a site with more than 1,000 URLs and record memory, batch time and ZIP time.
 - [ ] Confirm Plugin Check and PHPCS on the exact SVN trunk tree.
