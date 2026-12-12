@@ -10,18 +10,19 @@ Template and current state for the QA branch. Copy this file into the release no
 | Plugin version | 2.4.0 (changelog and upgrade notice added; version consistent across the header, constant and readme) |
 | Report date | 2026-12-12 |
 | Tested commit | `2635167` (the commit this report was completed against; the shipped code is `be21923`, unchanged since `08e180a`) |
-| Latest QA run | [#48969460485](https://github.com/aouwalitshikkha/site-to-static/actions/runs/48969460485) on `74f7a77`, 18/18 jobs successful (coverage-reference job, PHP 8.6 lint, ESLint over `admin/assets`, `assets` and `tests/js`). `74f7a77` differs from the tested commit only in documentation. |
+| Latest QA run | [#48972183376](https://github.com/aouwalitshikkha/site-to-static/actions/runs/48972183376) on `5041969` (2.4.0), 18/18 jobs successful (coverage-reference job, PHP 8.6 lint, ESLint over `admin/assets`, `assets` and `tests/js`). |
 | Merge status | Not merged; `main` stays at `aa3e95a` (2.3.0) until approval |
 
 ## Release summary
 
-- Date: 2026-12-12. Tested code: `08e180a` (`be21923` for the PHP changes), CI run 48824732769, 18/18 jobs.
+- Date: 2026-12-12. Release 2.4.0. QA evidence commit `2635167`; shipped code `be21923`; report/version commit `5041969`; CI run 48972183376, 18/18 jobs.
 - Automated: 65 unit, 449 WordPress integration (2,511 assertions, 3 Windows-only symlink skips), 80 JavaScript, PHPCS 0/0, ESLint 0, `npm audit` 0.
-- Manual: every executed check passed; the GitHub re-push rollback and an export above 1,000 URLs were not run. Netlify's deployment was attempted and rejected its expired token.
+- Manual: every executed check passed; the GitHub re-push rollback was not run. Netlify's deployment was attempted and rejected its expired token.
 - Live providers: GitHub Pages and Cloudflare Pages deployed and verified; Netlify rejected its expired token (recorded as failed).
 - Large export: attempted with 900 bulk posts (1,364 URLs discovered, 114 processed at 36/min, 0 errors) and cancelled to keep the window bounded; the bulk posts were deleted. A completed 1,000+ URL run is a known gap, not a pass.
+- Package: 2.4.0 is consistent across the header, `AOUWAL_VERSION`, the stable tag and the `.pot`; the archive has 64 entries (57 files, 45 PHP) with no dotfiles or development files; Plugin Check 0 errors, PHPCS 0/0, `php -l` 45/45.
 - SVN: not run; the release is not approved and nothing was published.
-- Verdict: the code is ready for a release-candidate review. The remaining gates are the two unexercised manual rows, the live provider deployments and the SVN tree check, none of which can be completed without accounts or release approval.
+- Verdict: ready to merge for release after the user's review. The remaining gaps are the Netlify token, the re-push rollback, a completed 1,000+ URL run and the SVN tree check.
 
 ## Environment matrix
 
@@ -145,11 +146,12 @@ Findings from this pass:
 
 The release candidate tree is verified before any SVN commit:
 
-- `git -c core.autocrlf=false archive --format=zip HEAD` produces the candidate. The archive contains 64 entries, no dotfiles and no development files: `.github/`, `phpcs.xml.dist`, `AGENTS.md`, `agent.md` and `changelog.md` are `export-ignore`d; `README.md` mirrors `readme.txt` and is shipped.
-- Version consistency: header `Version: 2.4.0`, `AOUWAL_VERSION` `2.4.0` and `readme.txt` `Stable tag: 2.4.0` (the archive checks below ran on the 2.3.0 tree before the bump; the `QA gate` re-runs Plugin Check and PHPCS on 2.4.0).
-- Plugin Check on the exact extracted tree: 0 errors, 0 warnings.
-- PHPCS (WordPress + WordPress-Extra) on the exact extracted tree: 0 errors, 0 warnings, 45 files.
-- Export smoke test: the extracted tree is installed in `C:\xampp\htdocs\w\wp-content\plugins\aouwal-static-site-export` and `wp aouwal-static-export run --batch=1` runs the real command. Result: success, exit 0, no warnings; the ZIP has 399 entries and 144 HTML pages (2.0 MB). Home, about, 404, CSS and JS served from the copied output all return 200; `noindex` appears only in `404.html`.
+- `git -c core.autocrlf=false archive --format=zip HEAD` produces the candidate: 64 entries (57 files), 45 PHP files, no dotfiles, no `bin/`, `tests/`, `docs/`, `.github/`, `phpcs.xml.dist`, `changelog.md`, `package.json` or other development files. `export-ignore` covers them and `README.md` mirrors `readme.txt` and is shipped.
+- Version consistency on the archive: header `Version: 2.4.0`, `AOUWAL_VERSION` `2.4.0`, `readme.txt` `Stable tag: 2.4.0` and `Tested up to: 7.2`, `.pot` `Project-Id-Version … 2.4.0`.
+- Plugin Check on the installed 2.4.0 tree (WordPress 7.2): 0 errors, "Checks complete. No errors found." A first run flagged `bin/install-wp-tests.sh` as an application file; `bin/` is `export-ignore`d, so it is absent from the archive and the installed release tree.
+- PHPCS (WordPress + WordPress-Extra) on the 2.4.0 source tree: 0 errors, 0 warnings, 45 files.
+- `php -l` on all 45 PHP files in the extracted archive: 0 failures.
+- Export smoke test on 2.4.0 (WordPress 7.2, PHP 8.0.30): the installed tree ran `wp aouwal-static-export run --batch=1`, exit 0 with no warnings. ZIP: 399 entries, 144 HTML pages, 2,038,266 bytes. Home, about, 404, a CSS file and a JS file served from the copied output all returned `200`; `noindex` appears only in `404.html`.
 - Publishing to WordPress.org SVN (`svn commit trunk`, then a server-side tag) remains a manual step with the credentials in `D:\wp-to-html\secrets` (outside the repository).
 
 ## Known limitations
