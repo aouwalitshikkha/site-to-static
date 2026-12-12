@@ -238,14 +238,14 @@ class AOUWAL_Redirects {
 	 * @return array[]
 	 */
 	public static function custom_rules() {
-		static $rules = null;
+		static $cache = array();
 
-		if ( null !== $rules ) {
-			return $rules;
+		$text = (string) AOUWAL_Settings::get( 'custom_redirects', '' );
+		if ( array_key_exists( $text, $cache ) ) {
+			return $cache[ $text ];
 		}
 
 		$rules = array();
-		$text  = (string) AOUWAL_Settings::get( 'custom_redirects', '' );
 
 		foreach ( preg_split( '/\R/', $text ) as $line ) {
 			$line = trim( (string) $line );
@@ -263,6 +263,7 @@ class AOUWAL_Redirects {
 			}
 		}
 
+		$cache[ $text ] = $rules;
 		return $rules;
 	}
 

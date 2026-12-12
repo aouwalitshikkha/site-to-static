@@ -174,7 +174,9 @@ class AOUWAL_CLI {
 		$outcome = $this->run_batches( $exporter, $job_id, $batch, (int) $start['total'] );
 
 		if ( isset( $outcome['error'] ) ) {
-			$this->fail( $outcome['error']->get_error_message(), 2 );
+			// The crawl already started, so a processing or packaging failure
+			// is an export failure (1), not a "could not start" refusal (2).
+			$this->fail( $outcome['error']->get_error_message(), 1 );
 		}
 
 		if ( ! empty( $outcome['cancelled'] ) ) {

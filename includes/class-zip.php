@@ -60,6 +60,13 @@ class AOUWAL_Zip {
 		}
 
 		foreach ( $iterator as $item ) {
+			// A symlink can point outside the export (an uploads shortcut, a
+			// mounted file). Packing it would publish a file the site does not
+			// own, so it is left out of the manifest and the archive.
+			if ( $item->isLink() ) {
+				continue;
+			}
+
 			$pathname = $item->getPathname();
 			$relative = str_replace( '\\', '/', substr( $pathname, strlen( $source_dir ) + 1 ) );
 			if ( $item->isDir() ) {
@@ -98,6 +105,18 @@ class AOUWAL_Zip {
 	public function zip_chunk( $source_dir, $zip_path, $manifest_path, $offset = 0, $limit = 200, $budget = 15 ) {
 		if ( ! self::available() ) {
 			return new WP_Error( 'aouwal_zip_missing', __( 'The PHP zip extension is not available.', 'aouwal-static-site-export' ) );
+		}
+
+		/**
+		 * Force a packaging failure in tests.
+		 *
+		 * Production returns null. The test suite returns a WP_Error here to
+		 * exercise the real finalize and CLI error path without mocking the
+		 * export workflow or relying on filesystem permissions.
+		 */
+		$forced = apply_filters( 'aouwal_zip_chunk_error', null, $source_dir, $zip_path, (int) $offset );
+		if ( is_wp_error( $forced ) ) {
+			return $forced;
 		}
 
 		$fs = AOUWAL_Writer::filesystem_instance();
@@ -163,7 +182,7 @@ class AOUWAL_Zip {
 				}
 			} else {
 				$pathname = $source . '/' . $relative;
-				if ( is_file( $pathname ) && false === $zip->locateName( $relative ) ) {
+				if ( is_file( $pathname ) && ! is_link( $pathname ) && false === $zip->locateName( $relative ) ) {
 					if ( $zip->addFile( $pathname, $relative ) ) {
 						++$added;
 					}
@@ -265,6 +284,12 @@ class AOUWAL_Zip {
 		);
 
 		foreach ( $iterator as $item ) {
+			// Symlinks are skipped for the same reason as in manifest(): they
+			// can resolve to a file outside the export folder.
+			if ( $item->isLink() ) {
+				continue;
+			}
+
 			$pathname = $item->getPathname();
 			$relative = str_replace( '\\', '/', substr( $pathname, strlen( $source_dir ) + 1 ) );
 

@@ -1,4 +1,4 @@
-/* global jQuery, AOUWAL_DEPLOY */
+/* global jQuery */
 ( function ( $ ) {
 	'use strict';
 
@@ -398,7 +398,7 @@
 			if ( ! $path.length || ! $prune.length ) {
 				return;
 			}
-			$prune.prop( 'disabled', $.trim( $path.val() ) === '' );
+			$prune.prop( 'disabled', String( $path.val() || '' ).trim() === '' );
 		}
 
 		$( document ).on( 'input change', '#aouwal_github_path', syncPrune );

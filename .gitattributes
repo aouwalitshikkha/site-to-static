@@ -4,3 +4,16 @@
 phpcs.xml.dist export-ignore
 changelog.md export-ignore
 docs export-ignore
+tests export-ignore
+composer.json export-ignore
+composer.lock export-ignore
+phpunit.xml.dist export-ignore
+phpunit.xml export-ignore
+phpunit-integration.xml.dist export-ignore
+phpunit-stress.xml.dist export-ignore
+.phpunit.cache export-ignore
+package.json export-ignore
+package-lock.json export-ignore
+eslint.config.js export-ignore
+node_modules export-ignore
+bin export-ignore

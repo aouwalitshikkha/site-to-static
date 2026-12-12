@@ -1,4 +1,4 @@
-/* global jQuery, AOUWAL_UI */
+/* global jQuery */
 ( function ( $ ) {
 	'use strict';
 
@@ -72,7 +72,7 @@
 		if ( $log.length ) {
 			try {
 				var savedLog = JSON.parse( window.sessionStorage.getItem( 'aouwalExportLog' ) || '[]' );
-				if ( $.isArray( savedLog ) && savedLog.length ) {
+				if ( Array.isArray( savedLog ) && savedLog.length ) {
 					$log.empty();
 					savedLog.forEach( function ( line ) {
 						$log.append( $( '<div>' ).text( line ) );
@@ -148,7 +148,7 @@
 					$settings.find( 'details.aouwal-accordion' ).removeAttr( 'open' );
 				} );
 				$tools.on( 'input', '.aouwal-settings-search', function () {
-					var query = $.trim( $( this ).val() ).toLowerCase();
+					var query = String( $( this ).val() || '' ).trim().toLowerCase();
 					$settings.find( 'details.aouwal-accordion' ).each( function () {
 						var $details = $( this );
 						var match    = ! query || $details.text().toLowerCase().indexOf( query ) !== -1;

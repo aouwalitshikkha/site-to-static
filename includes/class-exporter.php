@@ -1088,6 +1088,17 @@ class AOUWAL_Exporter {
 		$job['phase']     = self::PHASE_FINALIZE;
 		$job['heartbeat'] = time();
 		if ( ! $this->save_job_safe( $job_id, $job ) ) {
+			// A concurrent request finished the job between the read above and
+			// this write. Return its result instead of reporting a pause.
+			$fresh = $this->get_job( $job_id );
+			if ( $fresh && self::PHASE_DONE === $fresh['phase'] ) {
+				return array(
+					'done'   => true,
+					'counts' => $counts,
+					'zip'    => $this->get_download_url( $job_id ),
+					'log'    => isset( $fresh['notice'] ) ? (array) $fresh['notice'] : array(),
+				);
+			}
 			return $this->stopped_result( $job_id );
 		}
 
@@ -1122,7 +1133,23 @@ class AOUWAL_Exporter {
 			}
 
 			$job['finalize'] = $this->finalize_state( $job );
-			if ( ! empty( $job['finalize']['post_done'] ) || self::PHASE_DONE === $job['phase'] ) {
+			if ( ! empty( $job['finalize']['post_done'] ) ) {
+				// The post stage already finished, but the stored phase is still
+				// finalize: a concurrent request read the row before the post
+				// stage wrote PHASE_DONE and saved its own phase back. Repair it
+				// instead of breaking here, which used to stall the job forever.
+				if ( self::PHASE_DONE !== $job['phase'] ) {
+					$job['phase']     = self::PHASE_DONE;
+					$job['heartbeat'] = time();
+					$this->save_job_safe( $job_id, $job );
+				}
+				// The request that ran the post stage released the lock itself.
+				// Releasing again is idempotent and clears the case where the
+				// stale phase save also kept the lock alive.
+				$this->release_lock( $job_id );
+				break;
+			}
+			if ( self::PHASE_DONE === $job['phase'] ) {
 				break;
 			}
 
@@ -1679,6 +1706,22 @@ class AOUWAL_Exporter {
 			10
 		);
 		if ( is_wp_error( $chunk ) ) {
+			// Do not leave a partial archive that a later request or a user
+			// could mistake for the finished export. Reset the packaging state
+			// so a retry starts a fresh archive.
+			$fs = AOUWAL_Writer::filesystem_instance();
+			if ( $fs && $fs->exists( (string) $job['zip_path'] ) ) {
+				$fs->delete( (string) $job['zip_path'] );
+			}
+			$zip->delete_manifest( $manifest );
+
+			$job['finalize']               = $this->finalize_state( $job );
+			$job['finalize']['zip_ready']  = false;
+			$job['finalize']['zip_offset'] = 0;
+			$job['finalize']['zip_total']  = 0;
+			$job['notice'][]               = $chunk->get_error_message();
+			$this->save_job_safe( $job_id, $job );
+
 			return $chunk;
 		}
 
@@ -3569,6 +3612,13 @@ class AOUWAL_Exporter {
 		$next    = isset( $job['phase'] ) ? (string) $job['phase'] : '';
 
 		if ( self::PHASE_CANCELLED === $now && self::PHASE_CANCELLED !== $next ) {
+			return false;
+		}
+
+		// Never move a finished job back into finalize. A second request that
+		// read the row before the post stage completed used to overwrite
+		// PHASE_DONE this way and leave the job stuck at the post stage.
+		if ( self::PHASE_DONE === $now && self::PHASE_FINALIZE === $next ) {
 			return false;
 		}
 

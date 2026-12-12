@@ -1,0 +1,3402 @@
+{
+	"includes/class-network.php:AOUWAL_Network::is_allowed_ip": {
+		"status": "covered",
+		"tests": "NetworkIpTest::test_is_allowed_ip"
+	},
+	"includes/class-network.php:AOUWAL_Network::normalize_ip": {
+		"status": "covered (indirect)",
+		"tests": "NetworkIpTest::test_is_allowed_ip (mapped-address cases)"
+	},
+	"includes/class-network.php:AOUWAL_Network::is_metadata_ip": {
+		"status": "covered (indirect)",
+		"tests": "NetworkIpTest::test_is_allowed_ip (metadata cases)"
+	},
+	"includes/class-network.php:AOUWAL_Network::is_loopback_ip": {
+		"status": "covered (indirect)",
+		"tests": "NetworkIpTest::test_is_allowed_ip (loopback cases)"
+	},
+	"includes/class-network.php:AOUWAL_Network::retry_after_seconds": {
+		"status": "covered",
+		"tests": "RetryAfterTest::test_delta_seconds"
+	},
+	"includes/class-network.php:AOUWAL_Network::is_retry_after": {
+		"status": "covered",
+		"tests": "RetryAfterTest::test_delta_seconds"
+	},
+	"includes/class-network.php:AOUWAL_Network::retry_after_timestamp": {
+		"status": "covered (indirect)",
+		"tests": "RetryAfterTest::test_future_date"
+	},
+	"includes/class-rest-target.php:AOUWAL_REST_Target::url_target": {
+		"status": "covered (indirect)",
+		"tests": "RestUrlTest::test_url_allowed"
+	},
+	"includes/class-minifier.php:AOUWAL_Minifier::html": {
+		"status": "covered",
+		"tests": "MinifierTest::test_collapses_gaps_between_tags"
+	},
+	"includes/class-pagefind.php:AOUWAL_Pagefind::init_script": {
+		"status": "covered",
+		"tests": "PagefindScriptTest::test_init_script_contract"
+	},
+	"aouwal-static-site-export.php:aouwal_install_schema": {
+		"status": "covered",
+		"tests": "ActivationTest::test_schema_tables_exist"
+	},
+	"aouwal-static-site-export.php:aouwal_activate": {
+		"status": "covered",
+		"tests": "ActivationTest::test_activation_sets_db_version"
+	},
+	"aouwal-static-site-export.php:aouwal_deactivate": {
+		"status": "covered",
+		"tests": "ActivationTest::test_deactivation_clears_scheduled_events"
+	},
+	"includes/class-settings.php:AOUWAL_Settings::get": {
+		"status": "covered (indirect)",
+		"tests": "ActivationTest::test_default_settings"
+	},
+	"includes/class-exporter.php:AOUWAL_Exporter::acquire_lock": {
+		"status": "covered",
+		"tests": "LockTest::test_acquire_and_release"
+	},
+	"includes/class-exporter.php:AOUWAL_Exporter::heartbeat_lock": {
+		"status": "covered",
+		"tests": "LockTest::test_heartbeat_refreshes_time"
+	},
+	"includes/class-exporter.php:AOUWAL_Exporter::release_lock": {
+		"status": "covered",
+		"tests": "LockTest::test_acquire_and_release"
+	},
+	"includes/class-exporter.php:AOUWAL_Exporter::lock_info": {
+		"status": "covered (indirect)",
+		"tests": "LockTest::test_acquire_and_release"
+	},
+	"includes/class-exporter.php:AOUWAL_Exporter::pause": {
+		"status": "covered",
+		"tests": "JobControlsTest::test_pause_and_resume"
+	},
+	"includes/class-exporter.php:AOUWAL_Exporter::resume": {
+		"status": "covered",
+		"tests": "JobControlsTest::test_pause_and_resume"
+	},
+	"includes/class-exporter.php:AOUWAL_Exporter::cancel": {
+		"status": "covered",
+		"tests": "JobControlsTest::test_cancel_cleans_up"
+	},
+	"includes/class-exporter.php:AOUWAL_Exporter::delete_job": {
+		"status": "covered",
+		"tests": "JobControlsTest::test_delete_active_job_is_refused"
+	},
+	"includes/class-exporter.php:AOUWAL_Exporter::get_job": {
+		"status": "covered (indirect)",
+		"tests": "JobControlsTest::test_pause_and_resume"
+	},
+	"includes/class-writer.php:AOUWAL_Writer::url_to_local_path": {
+		"status": "covered",
+		"tests": "WriterPathsTest::test_page_paths"
+	},
+	"includes/class-writer.php:AOUWAL_Writer::href": {
+		"status": "covered",
+		"tests": "WriterPathsTest::test_relative_href"
+	},
+	"includes/class-writer.php:AOUWAL_Writer::write": {
+		"status": "covered",
+		"tests": "WriterPathsTest::test_write_and_gzip_sidecar"
+	},
+	"includes/class-writer.php:AOUWAL_Writer::relative_href": {
+		"status": "covered (indirect)",
+		"tests": "WriterPathsTest::test_relative_href"
+	},
+	"includes/class-writer.php:AOUWAL_Writer::is_within_output_dir": {
+		"status": "covered (indirect)",
+		"tests": "WriterPathsTest::test_refuses_traversal_and_control_characters"
+	},
+	"includes/class-writer.php:AOUWAL_Writer::delete_local": {
+		"status": "covered",
+		"tests": "WriterPathsTest::test_refuses_traversal_and_control_characters"
+	},
+	"includes/class-static-server.php:AOUWAL_Static_Server::request_relative_path": {
+		"status": "covered",
+		"tests": "StaticServerPathsTest::test_request_relative_path"
+	},
+	"admin/class-admin.php:AOUWAL_Admin::ajax_status": {
+		"status": "covered",
+		"tests": "AjaxGuardTest::test_status_works_for_admin"
+	},
+	"admin/class-admin.php:AOUWAL_Admin::ajax_start": {
+		"status": "covered",
+		"tests": "AjaxGuardTest::test_start_requires_capability"
+	},
+	"admin/class-admin-operations.php:AOUWAL_Admin_Operations::ajax_delete_export": {
+		"status": "covered",
+		"tests": "AjaxGuardTest::test_delete_export_requires_capability"
+	},
+	"includes/class-exporter.php:AOUWAL_Exporter::finalize": {
+		"status": "covered",
+		"tests": "FinalizeTest::test_finalize_reaches_done"
+	},
+	"includes/class-exporter.php:AOUWAL_Exporter::create_lock": {
+		"status": "covered",
+		"tests": "LockTest::test_create_lock_is_first_writer_wins"
+	},
+	"includes/class-zip.php:AOUWAL_Zip::manifest": {
+		"status": "covered",
+		"tests": "ZipTest::test_manifest_chunks_and_verify"
+	},
+	"includes/class-zip.php:AOUWAL_Zip::zip_chunk": {
+		"status": "covered",
+		"tests": "ZipTest::test_manifest_chunks_and_verify"
+	},
+	"includes/class-zip.php:AOUWAL_Zip::verify": {
+		"status": "covered",
+		"tests": "ZipTest::test_manifest_chunks_and_verify"
+	},
+	"includes/class-zip.php:AOUWAL_Zip::delete_manifest": {
+		"status": "covered",
+		"tests": "ZipTest::test_manifest_chunks_and_verify"
+	},
+	"includes/class-zip.php:AOUWAL_Zip::zip_dir": {
+		"status": "covered",
+		"tests": "ZipTest::test_zip_dir"
+	},
+	"includes/class-html-processor.php:AOUWAL_HTML_Processor::process": {
+		"status": "covered",
+		"tests": "HtmlProcessorTest::test_internal_link_is_relative"
+	},
+	"includes/class-html-processor.php:AOUWAL_HTML_Processor::load": {
+		"status": "covered (indirect)",
+		"tests": "HtmlProcessorTest::test_void_elements_stay_void"
+	},
+	"includes/class-html-processor.php:AOUWAL_HTML_Processor::strip_disabled_feed_links": {
+		"status": "covered",
+		"tests": "HtmlProcessorTest::test_feed_links_are_stripped_when_disabled"
+	},
+	"includes/class-export-state.php:AOUWAL_Export_State::signature": {
+		"status": "covered",
+		"tests": "ExportStateTest::test_signature_is_stable"
+	},
+	"aouwal-static-site-export.php:aouwal_maybe_upgrade": {
+		"status": "covered",
+		"tests": "UpgradeTest::test_maybe_upgrade_installs_current_schema"
+	},
+	"aouwal-static-site-export.php:aouwal_remove_legacy_data": {
+		"status": "covered",
+		"tests": "UpgradeTest::test_legacy_options_are_removed"
+	},
+	"includes/class-export-state.php:AOUWAL_Export_State::save": {
+		"status": "covered",
+		"tests": "ExportStateTest::test_save_get_list_delete"
+	},
+	"includes/class-export-state.php:AOUWAL_Export_State::get": {
+		"status": "covered",
+		"tests": "ExportStateTest::test_save_get_list_delete"
+	},
+	"includes/class-export-state.php:AOUWAL_Export_State::get_many": {
+		"status": "covered",
+		"tests": "ExportStateTest::test_save_get_list_delete"
+	},
+	"includes/class-export-state.php:AOUWAL_Export_State::delete": {
+		"status": "covered",
+		"tests": "ExportStateTest::test_save_get_list_delete"
+	},
+	"includes/class-export-state.php:AOUWAL_Export_State::rows_for_job": {
+		"status": "covered",
+		"tests": "ExportStateTest::test_save_get_list_delete"
+	},
+	"includes/class-export-state.php:AOUWAL_Export_State::set_baseline": {
+		"status": "covered",
+		"tests": "ExportStateTest::test_baseline_round_trip"
+	},
+	"includes/class-export-state.php:AOUWAL_Export_State::baseline": {
+		"status": "covered",
+		"tests": "ExportStateTest::test_baseline_round_trip"
+	},
+	"includes/class-export-state.php:AOUWAL_Export_State::clear_baseline": {
+		"status": "covered",
+		"tests": "ExportStateTest::test_baseline_round_trip"
+	},
+	"includes/class-crawler.php:AOUWAL_Crawler::fetch_with_retry": {
+		"status": "covered",
+		"tests": "CrawlerTest::test_retries_transient_status"
+	},
+	"includes/class-crawler.php:AOUWAL_Crawler::fetch": {
+		"status": "covered (indirect)",
+		"tests": "CrawlerTest::test_redirect_to_metadata_is_blocked"
+	},
+	"includes/class-crawler.php:AOUWAL_Crawler::is_url_allowed_for_fetch": {
+		"status": "covered",
+		"tests": "CrawlerTest::test_metadata_url_is_never_allowed"
+	},
+	"includes/class-crawler.php:AOUWAL_Crawler::asset_size_limit": {
+		"status": "covered (indirect)",
+		"tests": "CrawlerTest::test_asset_size_cap"
+	},
+	"includes/class-crawler.php:AOUWAL_Crawler::too_large_message": {
+		"status": "covered (indirect)",
+		"tests": "CrawlerTest::test_asset_size_cap"
+	},
+	"includes/class-asset-processor.php:AOUWAL_Asset_Processor::process": {
+		"status": "covered",
+		"tests": "AssetProcessorTest::test_css_is_rewritten"
+	},
+	"includes/class-asset-processor.php:AOUWAL_Asset_Processor::process_css": {
+		"status": "covered (indirect)",
+		"tests": "AssetProcessorTest::test_css_is_rewritten"
+	},
+	"includes/class-exporter.php:AOUWAL_Exporter::write_sitemap": {
+		"status": "covered",
+		"tests": "SitemapTest::test_splits_and_indexes"
+	},
+	"includes/class-exporter.php:AOUWAL_Exporter::sitemap_entry": {
+		"status": "covered (indirect)",
+		"tests": "SitemapTest::test_lastmod_is_kept"
+	},
+	"includes/class-exporter.php:AOUWAL_Exporter::sitemap_urlset": {
+		"status": "covered (indirect)",
+		"tests": "SitemapTest::test_splits_and_indexes"
+	},
+	"includes/class-exporter.php:AOUWAL_Exporter::sitemap_url_xml": {
+		"status": "covered (indirect)",
+		"tests": "SitemapTest::test_splits_and_indexes"
+	},
+	"includes/class-exporter.php:AOUWAL_Exporter::sitemap_lastmod": {
+		"status": "covered (indirect)",
+		"tests": "SitemapTest::test_lastmod_is_kept"
+	},
+	"includes/class-url-rules.php:AOUWAL_URL_Rules::parse": {
+		"status": "covered",
+		"tests": "UrlRulesTest::test_parse_skips_invalid_lines"
+	},
+	"includes/class-url-rules.php:AOUWAL_URL_Rules::evaluate": {
+		"status": "covered",
+		"tests": "UrlRulesTest::test_rule_types"
+	},
+	"includes/class-url-rules.php:AOUWAL_URL_Rules::is_allowed": {
+		"status": "covered",
+		"tests": "UrlRulesTest::test_exact_and_prefix"
+	},
+	"includes/class-url-rules.php:AOUWAL_URL_Rules::stats": {
+		"status": "covered",
+		"tests": "UrlRulesTest::test_counters"
+	},
+	"includes/class-url-rules.php:AOUWAL_URL_Rules::relative_path": {
+		"status": "covered (indirect)",
+		"tests": "UrlRulesTest::test_rule_types"
+	},
+	"includes/class-static-server.php:AOUWAL_Static_Server::etag": {
+		"status": "covered",
+		"tests": "StaticServerTest::test_etag_tracks_bytes"
+	},
+	"includes/class-static-server.php:AOUWAL_Static_Server::request_not_modified": {
+		"status": "covered",
+		"tests": "StaticServerTest::test_request_not_modified"
+	},
+	"includes/class-static-server.php:AOUWAL_Static_Server::compressed_variant": {
+		"status": "covered",
+		"tests": "StaticServerTest::test_compressed_variant"
+	},
+	"includes/class-static-server.php:AOUWAL_Static_Server::is_generated_file": {
+		"status": "covered",
+		"tests": "StaticServerTest::test_generated_files"
+	},
+	"includes/class-static-server.php:AOUWAL_Static_Server::ttl": {
+		"status": "covered",
+		"tests": "StaticServerTest::test_ttl"
+	},
+	"includes/class-exporter.php:AOUWAL_Exporter::finalize_extras_stage": {
+		"status": "covered",
+		"tests": "FinalizeExtrasTest::test_headers_and_htaccess"
+	},
+	"includes/class-exporter.php:AOUWAL_Exporter::build_headers": {
+		"status": "covered (indirect)",
+		"tests": "FinalizeExtrasTest::test_headers_and_htaccess"
+	},
+	"includes/class-exporter.php:AOUWAL_Exporter::build_search_index": {
+		"status": "covered",
+		"tests": "FinalizeExtrasTest::test_builtin_search_index"
+	},
+	"includes/class-url-discovery.php:AOUWAL_URL_Discovery::discovery_tasks": {
+		"status": "covered",
+		"tests": "DiscoveryTest::test_tasks"
+	},
+	"includes/class-url-discovery.php:AOUWAL_URL_Discovery::discover_chunk": {
+		"status": "covered",
+		"tests": "DiscoveryTest::test_posts_chunk_parity"
+	},
+	"includes/class-url-discovery.php:AOUWAL_URL_Discovery::discover_items": {
+		"status": "covered",
+		"tests": "DiscoveryTest::test_posts_chunk_parity"
+	},
+	"includes/class-url-discovery.php:AOUWAL_URL_Discovery::estimate_total": {
+		"status": "covered",
+		"tests": "DiscoveryTest::test_estimate"
+	},
+	"includes/class-rest-target.php:AOUWAL_REST_Target::deploy": {
+		"status": "covered",
+		"tests": "RestDeployTest::test_manifest_payload"
+	},
+	"includes/class-rest-target.php:AOUWAL_REST_Target::custom_body": {
+		"status": "covered",
+		"tests": "RestDeployTest::test_custom_payload"
+	},
+	"includes/class-webhooks.php:AOUWAL_Webhooks::deliver": {
+		"status": "covered",
+		"tests": "WebhookTest::test_delivery"
+	},
+	"includes/class-webhooks.php:AOUWAL_Webhooks::all": {
+		"status": "covered (indirect)",
+		"tests": "WebhookTest::test_delivery"
+	},
+	"includes/class-settings.php:AOUWAL_Settings::sanitize": {
+		"status": "covered",
+		"tests": "SettingsSanitizeTest::test_booleans"
+	},
+	"includes/class-settings.php:AOUWAL_Settings::defaults": {
+		"status": "covered (indirect)",
+		"tests": "SettingsSanitizeTest::test_empty_input_defaults"
+	},
+	"includes/class-settings.php:AOUWAL_Settings::sanitize_custom_headers": {
+		"status": "covered (indirect)",
+		"tests": "SettingsSanitizeTest::test_custom_headers"
+	},
+	"includes/class-deploy.php:AOUWAL_Deploy::github_configured": {
+		"status": "covered",
+		"tests": "GithubDeployTest::test_configured"
+	},
+	"includes/class-deploy.php:AOUWAL_Deploy::scan_files": {
+		"status": "covered",
+		"tests": "GithubDeployTest::test_scan_files_hashes"
+	},
+	"includes/class-deploy.php:AOUWAL_Deploy::remote_path": {
+		"status": "covered",
+		"tests": "GithubDeployTest::test_remote_path"
+	},
+	"includes/class-deploy.php:AOUWAL_Deploy::commit_message": {
+		"status": "covered",
+		"tests": "GithubDeployTest::test_commit_message"
+	},
+	"includes/class-deploy.php:AOUWAL_Deploy::scan_cloudflare_files": {
+		"status": "covered",
+		"tests": "DeployScanTest::test_cloudflare_scan"
+	},
+	"includes/class-deploy.php:AOUWAL_Deploy::scan_netlify_files": {
+		"status": "covered",
+		"tests": "DeployScanTest::test_netlify_scan"
+	},
+	"includes/class-deploy.php:AOUWAL_Deploy::content_type": {
+		"status": "covered",
+		"tests": "DeployScanTest::test_content_type"
+	},
+	"includes/class-deploy.php:AOUWAL_Deploy::cloudflare_configured": {
+		"status": "covered",
+		"tests": "DeployScanTest::test_cloudflare_gating"
+	},
+	"includes/class-deploy.php:AOUWAL_Deploy::netlify_configured": {
+		"status": "covered",
+		"tests": "DeployScanTest::test_netlify_gating"
+	},
+	"includes/class-diagnostics.php:AOUWAL_Diagnostics::run": {
+		"status": "covered",
+		"tests": "DiagnosticsTest::test_run_reports_sections"
+	},
+	"includes/class-diagnostics.php:AOUWAL_Diagnostics::run_and_cache": {
+		"status": "covered",
+		"tests": "DiagnosticsTest::test_cache"
+	},
+	"includes/class-diagnostics.php:AOUWAL_Diagnostics::cached": {
+		"status": "covered",
+		"tests": "DiagnosticsTest::test_cache"
+	},
+	"includes/class-exporter.php:AOUWAL_Exporter::start": {
+		"status": "covered",
+		"tests": "ExportE2ETest::test_full_then_changed_only"
+	},
+	"includes/class-exporter.php:AOUWAL_Exporter::process_batch": {
+		"status": "covered",
+		"tests": "ExportE2ETest::test_full_then_changed_only"
+	},
+	"includes/class-exporter.php:AOUWAL_Exporter::finalize_post": {
+		"status": "covered (indirect)",
+		"tests": "ExportE2ETest::test_full_then_changed_only"
+	},
+	"includes/class-exporter.php:AOUWAL_Exporter::build_404": {
+		"status": "covered (indirect)",
+		"tests": "ExportE2ETest::test_full_then_changed_only"
+	},
+	"includes/class-exporter.php:AOUWAL_Exporter::build_robots": {
+		"status": "covered (indirect)",
+		"tests": "ExportE2ETest::test_full_then_changed_only"
+	},
+	"includes/class-exporter.php:AOUWAL_Exporter::build_llms": {
+		"status": "covered (indirect)",
+		"tests": "FinalizeTest::test_finalize_reaches_done"
+	},
+	"includes/class-network.php:AOUWAL_Network::encrypt": {
+		"status": "covered",
+		"tests": "SecuritySecretsTest::test_encryption"
+	},
+	"includes/class-network.php:AOUWAL_Network::decrypt": {
+		"status": "covered",
+		"tests": "SecuritySecretsTest::test_encryption"
+	},
+	"includes/class-network.php:AOUWAL_Network::resolve_target": {
+		"status": "covered",
+		"tests": "OutboundTargetsTest::test_public_https_resolves"
+	},
+	"includes/class-external-assets.php:AOUWAL_External_Assets::hosts": {
+		"status": "covered",
+		"tests": "ExternalAssetsTest::test_custom_hosts"
+	},
+	"includes/class-external-assets.php:AOUWAL_External_Assets::normalize_host": {
+		"status": "covered",
+		"tests": "ExternalAssetsTest::test_custom_hosts"
+	},
+	"includes/class-external-assets.php:AOUWAL_External_Assets::is_allowed": {
+		"status": "covered",
+		"tests": "ExternalAssetsTest::test_allowlist"
+	},
+	"includes/class-external-assets.php:AOUWAL_External_Assets::filename": {
+		"status": "covered (indirect)",
+		"tests": "ExternalAssetsTest::test_mirroring_rewrites_allowed_host"
+	},
+	"includes/class-image-optimizer.php:AOUWAL_Image_Optimizer::mode": {
+		"status": "covered",
+		"tests": "ImageOptimizerTest::test_mode_off"
+	},
+	"includes/class-image-optimizer.php:AOUWAL_Image_Optimizer::optimize": {
+		"status": "covered",
+		"tests": "ImageOptimizerTest::test_mode_off"
+	},
+	"includes/class-image-optimizer.php:AOUWAL_Image_Optimizer::quality": {
+		"status": "covered",
+		"tests": "ImageOptimizerTest::test_clamps"
+	},
+	"includes/class-image-optimizer.php:AOUWAL_Image_Optimizer::max_bytes": {
+		"status": "covered",
+		"tests": "ImageOptimizerTest::test_clamps"
+	},
+	"includes/class-image-optimizer.php:AOUWAL_Image_Optimizer::budget": {
+		"status": "covered",
+		"tests": "ImageOptimizerTest::test_clamps"
+	},
+	"includes/class-rest-target.php:AOUWAL_REST_Target::url_allowed": {
+		"status": "covered",
+		"tests": "OutboundTargetsTest::test_rest_url_rules"
+	},
+	"includes/class-rest-target.php:AOUWAL_REST_Target::test": {
+		"status": "covered",
+		"tests": "OutboundTargetsTest::test_rest_refuses_unpinnable_transport"
+	},
+	"includes/class-static-server.php:AOUWAL_Static_Server::should_bypass": {
+		"status": "covered",
+		"tests": "StaticServerTest::test_bypass_list"
+	},
+	"includes/class-static-server.php:AOUWAL_Static_Server::schedule_refresh": {
+		"status": "covered",
+		"tests": "StaticServerTest::test_schedule_refresh"
+	},
+	"includes/class-static-server.php:AOUWAL_Static_Server::purge_cache": {
+		"status": "covered",
+		"tests": "StaticServerTest::test_purge_cache"
+	},
+	"includes/class-export-state.php:AOUWAL_Export_State::adopt": {
+		"status": "covered",
+		"tests": "ExportStateTest::test_adopt_only_done_and_skipped"
+	},
+	"includes/class-exporter.php:AOUWAL_Exporter::cleanup_orphans": {
+		"status": "covered",
+		"tests": "ExportStateTest::test_cleanup_orphans"
+	},
+	"includes/class-exporter.php:AOUWAL_Exporter::page_fingerprint": {
+		"status": "covered",
+		"tests": "ExportStateTest::test_page_fingerprint_ignores_markup"
+	},
+	"includes/class-exporter.php:AOUWAL_Exporter::finalize_step": {
+		"status": "covered",
+		"tests": "FinalizeResumeTest::test_finalize_resumes_across_requests"
+	},
+	"includes/class-deploy.php:AOUWAL_Deploy::deploy_github": {
+		"status": "covered",
+		"tests": "DeployFlowTest::test_github_new_branch_flow"
+	},
+	"includes/class-deploy.php:AOUWAL_Deploy::deploy_cloudflare": {
+		"status": "covered",
+		"tests": "DeployFlowTest::test_cloudflare_upload_flow"
+	},
+	"includes/class-deploy.php:AOUWAL_Deploy::deploy_netlify": {
+		"status": "covered",
+		"tests": "DeployFlowTest::test_netlify_upload_flow"
+	},
+	"includes/class-deploy.php:AOUWAL_Deploy::cloudflare_request": {
+		"status": "covered (indirect)",
+		"tests": "DeployFlowTest::test_cloudflare_upload_flow"
+	},
+	"includes/class-deploy.php:AOUWAL_Deploy::netlify_request": {
+		"status": "covered (indirect)",
+		"tests": "DeployFlowTest::test_netlify_upload_flow"
+	},
+	"includes/class-rest-api.php:AOUWAL_REST_API::can_manage": {
+		"status": "covered",
+		"tests": "AjaxGuardTest::test_rest_routes_require_capability"
+	},
+	"admin/class-admin.php:AOUWAL_Admin::ajax_batch": {
+		"status": "covered",
+		"tests": "AdminExportFlowTest::test_ajax_export_loop"
+	},
+	"admin/class-admin.php:AOUWAL_Admin::ajax_finalize": {
+		"status": "covered",
+		"tests": "AdminExportFlowTest::test_ajax_export_loop"
+	},
+	"admin/class-admin.php:AOUWAL_Admin::ajax_pause": {
+		"status": "covered",
+		"tests": "AjaxGuardTest::test_every_ajax_action_requires_capability"
+	},
+	"admin/class-admin.php:AOUWAL_Admin::ajax_resume": {
+		"status": "covered",
+		"tests": "AjaxGuardTest::test_every_ajax_action_requires_capability"
+	},
+	"admin/class-admin.php:AOUWAL_Admin::ajax_cancel": {
+		"status": "covered",
+		"tests": "AjaxGuardTest::test_every_ajax_action_requires_capability"
+	},
+	"admin/class-admin.php:AOUWAL_Admin::ajax_retry": {
+		"status": "covered",
+		"tests": "AjaxGuardTest::test_every_ajax_action_requires_capability"
+	},
+	"admin/class-admin.php:AOUWAL_Admin::ajax_test_url_rules": {
+		"status": "covered",
+		"tests": "AjaxGuardTest::test_every_ajax_action_requires_capability"
+	},
+	"admin/class-admin.php:AOUWAL_Admin::ajax_deploy_test": {
+		"status": "covered",
+		"tests": "AjaxGuardTest::test_every_ajax_action_requires_capability"
+	},
+	"admin/class-admin.php:AOUWAL_Admin::ajax_deploy_run": {
+		"status": "covered",
+		"tests": "AjaxGuardTest::test_every_ajax_action_requires_capability"
+	},
+	"includes/class-exporter.php:AOUWAL_Exporter::retry_failed": {
+		"status": "covered",
+		"tests": "ExporterLifecycleTest::test_retry_failed"
+	},
+	"includes/class-exporter.php:AOUWAL_Exporter::restore": {
+		"status": "covered",
+		"tests": "ExporterLifecycleTest::test_restore_and_clear_active"
+	},
+	"includes/class-exporter.php:AOUWAL_Exporter::clear_active": {
+		"status": "covered",
+		"tests": "ExporterLifecycleTest::test_restore_and_clear_active"
+	},
+	"includes/class-exporter.php:AOUWAL_Exporter::active_job": {
+		"status": "covered",
+		"tests": "ExporterLifecycleTest::test_restore_and_clear_active"
+	},
+	"includes/class-exporter.php:AOUWAL_Exporter::promote": {
+		"status": "covered",
+		"tests": "ExporterLifecycleTest::test_promote_staging_build"
+	},
+	"includes/class-exporter.php:AOUWAL_Exporter::delete_all_except_active": {
+		"status": "covered",
+		"tests": "ExporterLifecycleTest::test_delete_all_except_active"
+	},
+	"includes/class-deploy.php:AOUWAL_Deploy::sanitize": {
+		"status": "covered",
+		"tests": "DeployPublicationTest::test_github_sanitize"
+	},
+	"includes/class-deploy.php:AOUWAL_Deploy::has_token": {
+		"status": "covered",
+		"tests": "DeployPublicationTest::test_token_keep_and_clear"
+	},
+	"includes/class-deploy.php:AOUWAL_Deploy::token": {
+		"status": "covered",
+		"tests": "DeployPublicationTest::test_token_keep_and_clear"
+	},
+	"includes/class-deploy.php:AOUWAL_Deploy::record_publications": {
+		"status": "covered",
+		"tests": "DeployPublicationTest::test_publication_history"
+	},
+	"includes/class-deploy.php:AOUWAL_Deploy::publication": {
+		"status": "covered",
+		"tests": "DeployPublicationTest::test_publication_history"
+	},
+	"includes/class-deploy.php:AOUWAL_Deploy::publications": {
+		"status": "covered",
+		"tests": "DeployPublicationTest::test_publication_history"
+	},
+	"includes/class-deploy.php:AOUWAL_Deploy::forget_job": {
+		"status": "covered",
+		"tests": "DeployPublicationTest::test_publication_history"
+	},
+	"includes/class-export-inspector.php:AOUWAL_Export_Inspector::preview_file": {
+		"status": "covered",
+		"tests": "ExportInspectorTest::test_preview_file_inside"
+	},
+	"includes/class-export-inspector.php:AOUWAL_Export_Inspector::preview_url": {
+		"status": "covered",
+		"tests": "ExportInspectorTest::test_preview_url"
+	},
+	"includes/class-export-inspector.php:AOUWAL_Export_Inspector::content_type": {
+		"status": "covered",
+		"tests": "ExportInspectorTest::test_content_type"
+	},
+	"cli/class-cli.php:AOUWAL_CLI::run": {
+		"status": "covered",
+		"tests": "CliLifecycleTest::test_success_exit_zero"
+	},
+	"includes/class-redirects.php:AOUWAL_Redirects::sanitize_text": {
+		"status": "covered",
+		"tests": "RedirectsTest::test_sanitize_text"
+	},
+	"includes/class-redirects.php:AOUWAL_Redirects::normalize_manual": {
+		"status": "covered (indirect)",
+		"tests": "RedirectsTest::test_normalize_manual"
+	},
+	"includes/class-redirects.php:AOUWAL_Redirects::apache_rule": {
+		"status": "covered (indirect)",
+		"tests": "RedirectsTest::test_apache_rule"
+	},
+	"includes/class-redirects.php:AOUWAL_Redirects::cloudflare_extra_lines": {
+		"status": "covered",
+		"tests": "RedirectsTest::test_generated_output"
+	},
+	"includes/class-redirects.php:AOUWAL_Redirects::apache_extra_lines": {
+		"status": "covered",
+		"tests": "RedirectsTest::test_generated_output"
+	},
+	"includes/class-redirects.php:AOUWAL_Redirects::nginx_extra_lines": {
+		"status": "covered",
+		"tests": "RedirectsTest::test_generated_output"
+	},
+	"admin/class-admin-operations.php:AOUWAL_Admin_Operations::ajax_restore": {
+		"status": "covered",
+		"tests": "AdminOperationsTest::test_restore"
+	},
+	"admin/class-admin-operations.php:AOUWAL_Admin_Operations::ajax_verify": {
+		"status": "covered",
+		"tests": "AdminOperationsTest::test_verify"
+	},
+	"admin/class-admin-operations.php:AOUWAL_Admin_Operations::ajax_audit": {
+		"status": "covered",
+		"tests": "AdminOperationsTest::test_audit"
+	},
+	"admin/class-admin-operations.php:AOUWAL_Admin_Operations::ajax_compare": {
+		"status": "covered",
+		"tests": "AdminOperationsTest::test_compare"
+	},
+	"admin/class-admin-operations.php:AOUWAL_Admin_Operations::ajax_deploy_rollback": {
+		"status": "covered",
+		"tests": "AdminOperationsTest::test_rollback"
+	},
+	"includes/class-network.php:AOUWAL_Network::timeout": {
+		"status": "covered",
+		"tests": "NetworkSettingsTest::test_clamps"
+	},
+	"includes/class-network.php:AOUWAL_Network::delay_ms": {
+		"status": "covered",
+		"tests": "NetworkSettingsTest::test_clamps"
+	},
+	"includes/class-network.php:AOUWAL_Network::sanitize_origin": {
+		"status": "covered",
+		"tests": "NetworkSettingsTest::test_origin"
+	},
+	"includes/class-network.php:AOUWAL_Network::origin": {
+		"status": "covered",
+		"tests": "NetworkSettingsTest::test_origin"
+	},
+	"includes/class-network.php:AOUWAL_Network::origin_host": {
+		"status": "covered",
+		"tests": "NetworkSettingsTest::test_origin"
+	},
+	"includes/class-network.php:AOUWAL_Network::tls_mode": {
+		"status": "covered",
+		"tests": "NetworkSettingsTest::test_tls"
+	},
+	"includes/class-network.php:AOUWAL_Network::ca_file": {
+		"status": "covered",
+		"tests": "NetworkSettingsTest::test_tls"
+	},
+	"includes/class-network.php:AOUWAL_Network::verify_tls": {
+		"status": "covered",
+		"tests": "NetworkSettingsTest::test_tls"
+	},
+	"includes/class-network.php:AOUWAL_Network::has_password": {
+		"status": "covered",
+		"tests": "NetworkSettingsTest::test_credentials"
+	},
+	"includes/class-network.php:AOUWAL_Network::has_credentials": {
+		"status": "covered",
+		"tests": "NetworkSettingsTest::test_credentials"
+	},
+	"includes/class-network.php:AOUWAL_Network::credentials": {
+		"status": "covered",
+		"tests": "NetworkSettingsTest::test_credentials"
+	},
+	"includes/class-network.php:AOUWAL_Network::set_overrides": {
+		"status": "covered",
+		"tests": "NetworkSettingsTest::test_overrides"
+	},
+	"includes/class-exporter.php:AOUWAL_Exporter::counts": {
+		"status": "covered",
+		"tests": "ExporterReportingTest::test_counts"
+	},
+	"includes/class-exporter.php:AOUWAL_Exporter::status": {
+		"status": "covered",
+		"tests": "ExporterReportingTest::test_status"
+	},
+	"includes/class-exporter.php:AOUWAL_Exporter::get_download_url": {
+		"status": "covered",
+		"tests": "ExporterReportingTest::test_download_url"
+	},
+	"includes/class-exporter.php:AOUWAL_Exporter::health": {
+		"status": "covered",
+		"tests": "ExporterReportingTest::test_health"
+	},
+	"includes/class-exporter.php:AOUWAL_Exporter::record_deploy": {
+		"status": "covered",
+		"tests": "ExporterReportingTest::test_record_results"
+	},
+	"includes/class-exporter.php:AOUWAL_Exporter::record_verify": {
+		"status": "covered",
+		"tests": "ExporterReportingTest::test_record_results"
+	},
+	"includes/class-exporter.php:AOUWAL_Exporter::record_audit": {
+		"status": "covered",
+		"tests": "ExporterReportingTest::test_record_results"
+	},
+	"includes/class-writer.php:AOUWAL_Writer::set_output_dir": {
+		"status": "covered",
+		"tests": "WriterHelpersTest::test_paths_and_exists"
+	},
+	"includes/class-writer.php:AOUWAL_Writer::abs_path": {
+		"status": "covered",
+		"tests": "WriterHelpersTest::test_paths_and_exists"
+	},
+	"includes/class-writer.php:AOUWAL_Writer::is_internal_host": {
+		"status": "covered",
+		"tests": "WriterHelpersTest::test_internal_hosts"
+	},
+	"includes/class-writer.php:AOUWAL_Writer::is_internal_url": {
+		"status": "covered",
+		"tests": "WriterHelpersTest::test_internal_hosts"
+	},
+	"includes/class-writer.php:AOUWAL_Writer::strip_path_base": {
+		"status": "covered",
+		"tests": "WriterHelpersTest::test_strip_path_base"
+	},
+	"includes/class-writer.php:AOUWAL_Writer::exists": {
+		"status": "covered",
+		"tests": "WriterHelpersTest::test_paths_and_exists"
+	},
+	"includes/class-writer.php:AOUWAL_Writer::copy_dir": {
+		"status": "covered",
+		"tests": "WriterHelpersTest::test_copy_dir"
+	},
+	"includes/class-writer.php:AOUWAL_Writer::reset_stats": {
+		"status": "covered",
+		"tests": "WriterHelpersTest::test_stats_and_gzip_filter"
+	},
+	"includes/class-writer.php:AOUWAL_Writer::get_stats": {
+		"status": "covered",
+		"tests": "WriterHelpersTest::test_stats_and_gzip_filter"
+	},
+	"includes/class-writer.php:AOUWAL_Writer::gzip_available": {
+		"status": "covered",
+		"tests": "WriterHelpersTest::test_stats_and_gzip_filter"
+	},
+	"includes/class-static-server.php:AOUWAL_Static_Server::on_post_change": {
+		"status": "covered",
+		"tests": "StaticServerTest::test_post_change_deletes_stale_pages"
+	},
+	"includes/class-static-server.php:AOUWAL_Static_Server::on_template_change": {
+		"status": "covered",
+		"tests": "StaticServerTest::test_template_change_purges"
+	},
+	"includes/class-webhooks.php:AOUWAL_Webhooks::queue": {
+		"status": "covered",
+		"tests": "WebhookEventsTest::test_finished_completed"
+	},
+	"includes/class-webhooks.php:AOUWAL_Webhooks::on_started": {
+		"status": "covered",
+		"tests": "WebhookEventsTest::test_lifecycle_events"
+	},
+	"includes/class-webhooks.php:AOUWAL_Webhooks::on_finished": {
+		"status": "covered",
+		"tests": "WebhookEventsTest::test_finished_completed"
+	},
+	"includes/class-webhooks.php:AOUWAL_Webhooks::on_skipped": {
+		"status": "covered",
+		"tests": "WebhookEventsTest::test_lifecycle_events"
+	},
+	"includes/class-webhooks.php:AOUWAL_Webhooks::on_paused": {
+		"status": "covered",
+		"tests": "WebhookEventsTest::test_lifecycle_events"
+	},
+	"includes/class-webhooks.php:AOUWAL_Webhooks::on_cancelled": {
+		"status": "covered",
+		"tests": "WebhookEventsTest::test_lifecycle_events"
+	},
+	"includes/class-webhooks.php:AOUWAL_Webhooks::on_deploy": {
+		"status": "covered",
+		"tests": "WebhookEventsTest::test_deploy_results"
+	},
+	"includes/class-webhooks.php:AOUWAL_Webhooks::on_rollback": {
+		"status": "covered",
+		"tests": "WebhookEventsTest::test_lifecycle_events"
+	},
+	"includes/class-rest-target.php:AOUWAL_REST_Target::configured": {
+		"status": "covered",
+		"tests": "RestTargetConfigTest::test_configured"
+	},
+	"includes/class-rest-target.php:AOUWAL_REST_Target::sanitize": {
+		"status": "covered",
+		"tests": "RestTargetConfigTest::test_sanitize"
+	},
+	"includes/class-rest-target.php:AOUWAL_REST_Target::summary": {
+		"status": "covered",
+		"tests": "RestTargetConfigTest::test_summary"
+	},
+	"includes/class-crawler.php:AOUWAL_Crawler::retry_limit": {
+		"status": "covered",
+		"tests": "CrawlerHelpersTest::test_retry_policy"
+	},
+	"includes/class-crawler.php:AOUWAL_Crawler::is_transient_failure": {
+		"status": "covered",
+		"tests": "CrawlerHelpersTest::test_retry_policy"
+	},
+	"includes/class-crawler.php:AOUWAL_Crawler::request_headers": {
+		"status": "covered",
+		"tests": "CrawlerHelpersTest::test_default_headers"
+	},
+	"includes/class-crawler.php:AOUWAL_Crawler::auth_header": {
+		"status": "covered",
+		"tests": "CrawlerHelpersTest::test_auth_header_scope"
+	},
+	"includes/class-crawler.php:AOUWAL_Crawler::apply_origin": {
+		"status": "covered",
+		"tests": "CrawlerHelpersTest::test_apply_origin"
+	},
+	"includes/class-deploy.php:AOUWAL_Deploy::has_cloudflare_token": {
+		"status": "covered",
+		"tests": "DeployAccountTest::test_token_accessors"
+	},
+	"includes/class-deploy.php:AOUWAL_Deploy::cloudflare_token": {
+		"status": "covered",
+		"tests": "DeployAccountTest::test_token_accessors"
+	},
+	"includes/class-deploy.php:AOUWAL_Deploy::has_netlify_token": {
+		"status": "covered",
+		"tests": "DeployAccountTest::test_token_accessors"
+	},
+	"includes/class-deploy.php:AOUWAL_Deploy::netlify_token": {
+		"status": "covered",
+		"tests": "DeployAccountTest::test_token_accessors"
+	},
+	"includes/class-deploy.php:AOUWAL_Deploy::github_account": {
+		"status": "covered",
+		"tests": "DeployAccountTest::test_github_account"
+	},
+	"includes/class-deploy.php:AOUWAL_Deploy::cloudflare_account": {
+		"status": "covered",
+		"tests": "DeployAccountTest::test_cloudflare_account"
+	},
+	"includes/class-deploy.php:AOUWAL_Deploy::netlify_account": {
+		"status": "covered",
+		"tests": "DeployAccountTest::test_netlify_account"
+	},
+	"includes/class-deploy.php:AOUWAL_Deploy::targets": {
+		"status": "covered",
+		"tests": "DeployConfigTest::test_registry"
+	},
+	"includes/class-deploy.php:AOUWAL_Deploy::planned_targets": {
+		"status": "covered",
+		"tests": "DeployConfigTest::test_registry"
+	},
+	"includes/class-deploy.php:AOUWAL_Deploy::target_label": {
+		"status": "covered",
+		"tests": "DeployConfigTest::test_registry"
+	},
+	"includes/class-deploy.php:AOUWAL_Deploy::status": {
+		"status": "covered",
+		"tests": "DeployConfigTest::test_status"
+	},
+	"includes/class-deploy.php:AOUWAL_Deploy::checks": {
+		"status": "covered",
+		"tests": "DeployConfigTest::test_checks"
+	},
+	"includes/class-deploy.php:AOUWAL_Deploy::check": {
+		"status": "covered",
+		"tests": "DeployConfigTest::test_checks"
+	},
+	"includes/class-deploy.php:AOUWAL_Deploy::record_check": {
+		"status": "covered",
+		"tests": "DeployConfigTest::test_checks"
+	},
+	"includes/class-deploy.php:AOUWAL_Deploy::clear_check": {
+		"status": "covered",
+		"tests": "DeployConfigTest::test_checks"
+	},
+	"includes/class-deploy.php:AOUWAL_Deploy::enabled_targets": {
+		"status": "covered",
+		"tests": "DeployConfigTest::test_enabled_and_auto_targets"
+	},
+	"includes/class-deploy.php:AOUWAL_Deploy::auto_targets": {
+		"status": "covered",
+		"tests": "DeployConfigTest::test_enabled_and_auto_targets"
+	},
+	"includes/class-deploy.php:AOUWAL_Deploy::auto_enabled": {
+		"status": "covered",
+		"tests": "DeployConfigTest::test_enabled_and_auto_targets"
+	},
+	"includes/class-deploy.php:AOUWAL_Deploy::github_summary": {
+		"status": "covered",
+		"tests": "DeployConfigTest::test_summary"
+	},
+	"includes/class-deploy.php:AOUWAL_Deploy::cloudflare_summary": {
+		"status": "covered",
+		"tests": "DeployConfigTest::test_summary"
+	},
+	"includes/class-deploy.php:AOUWAL_Deploy::netlify_summary": {
+		"status": "covered",
+		"tests": "DeployConfigTest::test_summary"
+	},
+	"includes/class-exporter.php:AOUWAL_Exporter::table": {
+		"status": "covered",
+		"tests": "ExporterPathsTest::test_base_dir_and_storage"
+	},
+	"includes/class-exporter.php:AOUWAL_Exporter::mode": {
+		"status": "covered",
+		"tests": "ExporterPathsTest::test_mode"
+	},
+	"includes/class-exporter.php:AOUWAL_Exporter::base_dir": {
+		"status": "covered",
+		"tests": "ExporterPathsTest::test_base_dir_and_storage"
+	},
+	"includes/class-exporter.php:AOUWAL_Exporter::storage_dirs": {
+		"status": "covered",
+		"tests": "ExporterPathsTest::test_base_dir_and_storage"
+	},
+	"includes/class-exporter.php:AOUWAL_Exporter::latest_done_job": {
+		"status": "covered",
+		"tests": "ExporterPathsTest::test_latest_done_job"
+	},
+	"includes/class-deploy.php:AOUWAL_Deploy::option_name": {
+		"status": "covered",
+		"tests": "DeployStateTest::test_options"
+	},
+	"includes/class-deploy.php:AOUWAL_Deploy::defaults": {
+		"status": "covered",
+		"tests": "DeployStateTest::test_options"
+	},
+	"includes/class-deploy.php:AOUWAL_Deploy::all": {
+		"status": "covered",
+		"tests": "DeployStateTest::test_options"
+	},
+	"includes/class-deploy.php:AOUWAL_Deploy::get": {
+		"status": "covered",
+		"tests": "DeployStateTest::test_options"
+	},
+	"includes/class-deploy.php:AOUWAL_Deploy::publication_job_ids": {
+		"status": "covered",
+		"tests": "DeployStateTest::test_publication_job_ids"
+	},
+	"includes/class-deploy.php:AOUWAL_Deploy::summary": {
+		"status": "covered",
+		"tests": "DeployStateTest::test_summary"
+	},
+	"includes/class-deploy.php:AOUWAL_Deploy::fingerprint": {
+		"status": "covered",
+		"tests": "DeployStateTest::test_fingerprint"
+	},
+	"includes/class-deploy.php:AOUWAL_Deploy::is_deploying": {
+		"status": "covered",
+		"tests": "DeployStateTest::test_deploying_state"
+	},
+	"includes/class-deploy.php:AOUWAL_Deploy::last_results": {
+		"status": "covered",
+		"tests": "DeployStateTest::test_deploying_state"
+	},
+	"includes/class-deploy.php:AOUWAL_Deploy::test_target": {
+		"status": "covered",
+		"tests": "DeployStateTest::test_unknown_target_test"
+	},
+	"admin/class-admin.php:AOUWAL_Admin::ajax_deploy_github_account": {
+		"status": "covered",
+		"tests": "AdminDeployAccountTest::test_github_account_action"
+	},
+	"includes/class-writer.php:AOUWAL_Writer::strip_base": {
+		"status": "covered (indirect)",
+		"tests": "WriterInternalsTest::test_clean_path"
+	},
+	"includes/class-writer.php:AOUWAL_Writer::rewrite_uploads_path": {
+		"status": "covered",
+		"tests": "WriterInternalsTest::test_rewrite_uploads_path"
+	},
+	"includes/class-writer.php:AOUWAL_Writer::clean_path": {
+		"status": "covered",
+		"tests": "WriterInternalsTest::test_clean_path"
+	},
+	"includes/class-writer.php:AOUWAL_Writer::looks_like_feed": {
+		"status": "covered",
+		"tests": "WriterInternalsTest::test_feed_detection"
+	},
+	"includes/class-writer.php:AOUWAL_Writer::file_extensions": {
+		"status": "covered",
+		"tests": "WriterInternalsTest::test_extensions"
+	},
+	"includes/class-writer.php:AOUWAL_Writer::is_html_path": {
+		"status": "covered",
+		"tests": "WriterInternalsTest::test_extensions"
+	},
+	"includes/class-writer.php:AOUWAL_Writer::is_gzip_extension": {
+		"status": "covered",
+		"tests": "WriterInternalsTest::test_extensions"
+	},
+	"includes/class-writer.php:AOUWAL_Writer::ensure_dir_for": {
+		"status": "covered",
+		"tests": "WriterInternalsTest::test_ensure_dir_and_filesystem"
+	},
+	"includes/class-writer.php:AOUWAL_Writer::filesystem_instance": {
+		"status": "covered",
+		"tests": "WriterInternalsTest::test_ensure_dir_and_filesystem"
+	},
+	"admin/class-admin.php:AOUWAL_Admin::ajax_deploy_cloudflare_account": {
+		"status": "covered",
+		"tests": "AdminDeployAccountTest::test_cloudflare_account_action"
+	},
+	"admin/class-admin.php:AOUWAL_Admin::ajax_deploy_netlify_account": {
+		"status": "covered",
+		"tests": "AdminDeployAccountTest::test_netlify_account_action"
+	},
+	"includes/class-crawler.php:AOUWAL_Crawler::failure_label": {
+		"status": "covered",
+		"tests": "CrawlerInternalsTest::test_failure_labels"
+	},
+	"includes/class-crawler.php:AOUWAL_Crawler::is_redirect": {
+		"status": "covered",
+		"tests": "CrawlerInternalsTest::test_redirect_and_size_checks"
+	},
+	"includes/class-crawler.php:AOUWAL_Crawler::is_size_abort": {
+		"status": "covered",
+		"tests": "CrawlerInternalsTest::test_redirect_and_size_checks"
+	},
+	"includes/class-crawler.php:AOUWAL_Crawler::is_public_ip": {
+		"status": "covered",
+		"tests": "CrawlerInternalsTest::test_ip_policy"
+	},
+	"includes/class-crawler.php:AOUWAL_Crawler::is_link_local": {
+		"status": "covered",
+		"tests": "CrawlerInternalsTest::test_ip_policy"
+	},
+	"includes/class-crawler.php:AOUWAL_Crawler::block": {
+		"status": "covered",
+		"tests": "CrawlerInternalsTest::test_block_and_last_error"
+	},
+	"includes/class-crawler.php:AOUWAL_Crawler::last_error": {
+		"status": "covered",
+		"tests": "CrawlerInternalsTest::test_block_and_last_error"
+	},
+	"includes/class-crawler.php:AOUWAL_Crawler::site_hosts": {
+		"status": "covered",
+		"tests": "CrawlerInternalsTest::test_hosts"
+	},
+	"includes/class-crawler.php:AOUWAL_Crawler::is_local_host": {
+		"status": "covered",
+		"tests": "CrawlerInternalsTest::test_hosts"
+	},
+	"includes/class-crawler.php:AOUWAL_Crawler::resolve_host": {
+		"status": "covered",
+		"tests": "CrawlerInternalsTest::test_hosts"
+	},
+	"includes/class-static-server.php:AOUWAL_Static_Server::enabled": {
+		"status": "covered",
+		"tests": "StaticServerHeadersTest::test_enabled"
+	},
+	"includes/class-static-server.php:AOUWAL_Static_Server::mime_types": {
+		"status": "covered",
+		"tests": "StaticServerHeadersTest::test_mime_types"
+	},
+	"includes/class-static-server.php:AOUWAL_Static_Server::split_link_header": {
+		"status": "covered",
+		"tests": "StaticServerHeadersTest::test_split_link_header"
+	},
+	"includes/class-static-server.php:AOUWAL_Static_Server::is_api_link": {
+		"status": "covered",
+		"tests": "StaticServerHeadersTest::test_is_api_link"
+	},
+	"includes/class-static-server.php:AOUWAL_Static_Server::stats": {
+		"status": "covered",
+		"tests": "StaticServerHeadersTest::test_stats"
+	},
+	"includes/class-network.php:AOUWAL_Network::username": {
+		"status": "covered",
+		"tests": "NetworkTransportTest::test_loopback_and_user"
+	},
+	"includes/class-network.php:AOUWAL_Network::resolve_ip": {
+		"status": "covered",
+		"tests": "NetworkTransportTest::test_resolution"
+	},
+	"includes/class-network.php:AOUWAL_Network::resolve_ips": {
+		"status": "covered",
+		"tests": "NetworkTransportTest::test_resolution"
+	},
+	"includes/class-network.php:AOUWAL_Network::selected_transport": {
+		"status": "covered",
+		"tests": "NetworkTransportTest::test_transport_selection"
+	},
+	"includes/class-network.php:AOUWAL_Network::transport_can_pin": {
+		"status": "covered",
+		"tests": "NetworkTransportTest::test_transport_selection"
+	},
+	"includes/class-network.php:AOUWAL_Network::is_loopback_target": {
+		"status": "covered",
+		"tests": "NetworkTransportTest::test_loopback_and_user"
+	},
+	"includes/class-network.php:AOUWAL_Network::pin_curl": {
+		"status": "covered",
+		"tests": "NetworkTransportTest::test_pin_curl"
+	},
+	"includes/class-rest-api.php:AOUWAL_REST_API::init": {
+		"status": "covered",
+		"tests": "RestApiTest::test_routes"
+	},
+	"includes/class-rest-api.php:AOUWAL_REST_API::register": {
+		"status": "covered",
+		"tests": "RestApiTest::test_routes"
+	},
+	"includes/class-rest-api.php:AOUWAL_REST_API::validate_job_id": {
+		"status": "covered",
+		"tests": "RestApiTest::test_validate_job_id"
+	},
+	"includes/class-rest-api.php:AOUWAL_REST_API::status": {
+		"status": "covered",
+		"tests": "RestApiTest::test_status_and_exports"
+	},
+	"includes/class-rest-api.php:AOUWAL_REST_API::batch": {
+		"status": "covered",
+		"tests": "RestApiTest::test_error_paths"
+	},
+	"includes/class-rest-api.php:AOUWAL_REST_API::export_action": {
+		"status": "covered",
+		"tests": "RestApiTest::test_error_paths"
+	},
+	"includes/class-rest-api.php:AOUWAL_REST_API::exports": {
+		"status": "covered",
+		"tests": "RestApiTest::test_status_and_exports"
+	},
+	"includes/class-rest-api.php:AOUWAL_REST_API::deploy": {
+		"status": "covered",
+		"tests": "RestApiTest::test_error_paths"
+	},
+	"includes/class-rest-api.php:AOUWAL_REST_API::rollback": {
+		"status": "covered",
+		"tests": "RestApiTest::test_error_paths"
+	},
+	"includes/class-rest-api.php:AOUWAL_REST_API::verify": {
+		"status": "covered",
+		"tests": "RestApiTest::test_verify"
+	},
+	"includes/class-rest-api.php:AOUWAL_REST_API::summary": {
+		"status": "covered (indirect)",
+		"tests": "RestApiTest::test_summary_and_error"
+	},
+	"includes/class-rest-api.php:AOUWAL_REST_API::error": {
+		"status": "covered (indirect)",
+		"tests": "RestApiTest::test_summary_and_error"
+	},
+	"includes/class-export-inspector.php:AOUWAL_Export_Inspector::jobs": {
+		"status": "covered",
+		"tests": "ExportInspectorReportTest::test_jobs"
+	},
+	"includes/class-export-inspector.php:AOUWAL_Export_Inspector::dir_bytes": {
+		"status": "covered (indirect)",
+		"tests": "ExportInspectorReportTest::test_jobs"
+	},
+	"includes/class-export-inspector.php:AOUWAL_Export_Inspector::scan": {
+		"status": "covered",
+		"tests": "ExportInspectorReportTest::test_scan_and_compare"
+	},
+	"includes/class-export-inspector.php:AOUWAL_Export_Inspector::compare": {
+		"status": "covered",
+		"tests": "ExportInspectorReportTest::test_scan_and_compare"
+	},
+	"includes/class-export-inspector.php:AOUWAL_Export_Inspector::integrity": {
+		"status": "covered",
+		"tests": "ExportInspectorReportTest::test_integrity_and_health"
+	},
+	"includes/class-export-inspector.php:AOUWAL_Export_Inspector::health": {
+		"status": "covered",
+		"tests": "ExportInspectorReportTest::test_integrity_and_health"
+	},
+	"includes/class-export-inspector.php:AOUWAL_Export_Inspector::compare_csv": {
+		"status": "covered",
+		"tests": "ExportInspectorReportTest::test_scan_and_compare"
+	},
+	"includes/class-export-inspector.php:AOUWAL_Export_Inspector::compare_json": {
+		"status": "covered",
+		"tests": "ExportInspectorReportTest::test_scan_and_compare"
+	},
+	"includes/class-export-inspector.php:AOUWAL_Export_Inspector::audit_json": {
+		"status": "covered",
+		"tests": "ExportInspectorReportTest::test_integrity_and_health"
+	},
+	"includes/class-export-inspector.php:AOUWAL_Export_Inspector::audit_csv": {
+		"status": "covered",
+		"tests": "ExportInspectorReportTest::test_integrity_and_health"
+	},
+	"includes/class-export-inspector.php:AOUWAL_Export_Inspector::report_rows": {
+		"status": "covered",
+		"tests": "ExportInspectorReportTest::test_queue_reports"
+	},
+	"includes/class-export-inspector.php:AOUWAL_Export_Inspector::report_csv": {
+		"status": "covered",
+		"tests": "ExportInspectorReportTest::test_queue_reports"
+	},
+	"includes/class-export-inspector.php:AOUWAL_Export_Inspector::report_json": {
+		"status": "covered",
+		"tests": "ExportInspectorReportTest::test_queue_reports"
+	},
+	"includes/class-export-inspector.php:AOUWAL_Export_Inspector::page_list": {
+		"status": "covered",
+		"tests": "ExportInspectorReportTest::test_page_list"
+	},
+	"includes/class-export-inspector.php:AOUWAL_Export_Inspector::page_paths": {
+		"status": "covered",
+		"tests": "ExportInspectorReportTest::test_page_list"
+	},
+	"includes/class-export-inspector.php:AOUWAL_Export_Inspector::rewrite_html": {
+		"status": "covered",
+		"tests": "ExportInspectorReportTest::test_rewrite_html"
+	},
+	"includes/class-export-inspector.php:AOUWAL_Export_Inspector::preview_attribute": {
+		"status": "covered (indirect)",
+		"tests": "ExportInspectorReportTest::test_rewrite_html"
+	},
+	"includes/class-export-inspector.php:AOUWAL_Export_Inspector::rewrite_css": {
+		"status": "covered",
+		"tests": "ExportInspectorReportTest::test_rewrite_css"
+	},
+	"includes/class-export-inspector.php:AOUWAL_Export_Inspector::read_file": {
+		"status": "covered",
+		"tests": "ExportInspectorReportTest::test_read_file"
+	},
+	"includes/class-export-inspector.php:AOUWAL_Export_Inspector::resolve": {
+		"status": "covered (indirect)",
+		"tests": "ExportInspectorReportTest::test_rewrite_html"
+	},
+	"includes/class-static-server.php:AOUWAL_Static_Server::init": {
+		"status": "covered",
+		"tests": "FilesystemBootstrapTest::test_static_hooks"
+	},
+	"includes/class-static-server.php:AOUWAL_Static_Server::maybe_serve": {
+		"status": "covered",
+		"tests": "FilesystemBootstrapTest::test_no_job_is_served"
+	},
+	"includes/class-static-server.php:AOUWAL_Static_Server::refresh": {
+		"status": "covered (indirect)",
+		"tests": "FilesystemBootstrapTest::test_disabled_static_mode"
+	},
+	"includes/class-writer.php:AOUWAL_Writer::__construct": {
+		"status": "covered",
+		"tests": "FilesystemBootstrapTest::test_writer_bootstrap"
+	},
+	"includes/class-writer.php:AOUWAL_Writer::filesystem": {
+		"status": "covered (indirect)",
+		"tests": "FilesystemBootstrapTest::test_writer_bootstrap"
+	},
+	"includes/class-writer.php:AOUWAL_Writer::copy_tree": {
+		"status": "covered (indirect)",
+		"tests": "WriterHelpersTest::test_copy_dir"
+	},
+	"includes/class-zip.php:AOUWAL_Zip::available": {
+		"status": "covered",
+		"tests": "FilesystemBootstrapTest::test_zip_helpers"
+	},
+	"includes/class-zip.php:AOUWAL_Zip::delete_partial_zip": {
+		"status": "covered",
+		"tests": "FilesystemBootstrapTest::test_zip_helpers"
+	},
+	"includes/class-static-server.php:AOUWAL_Static_Server::serve": {
+		"status": "manual",
+		"tests": "Browser static serving check (sends headers and exits)"
+	},
+	"includes/class-static-server.php:AOUWAL_Static_Server::serve_not_modified": {
+		"status": "manual",
+		"tests": "Browser 304 check (sends headers and exits)"
+	},
+	"includes/class-static-server.php:AOUWAL_Static_Server::filter_api_headers": {
+		"status": "manual",
+		"tests": "Browser response-header check (operates on headers_list())"
+	},
+	"includes/class-asset-processor.php:AOUWAL_Asset_Processor::__construct": {
+		"status": "covered",
+		"tests": "ExportEngineWiringTest::test_constructors"
+	},
+	"includes/class-asset-processor.php:AOUWAL_Asset_Processor::resolve_url": {
+		"status": "covered (indirect)",
+		"tests": "AssetProcessorTest::test_css_is_rewritten"
+	},
+	"includes/class-asset-processor.php:AOUWAL_Asset_Processor::strip_query": {
+		"status": "covered (indirect)",
+		"tests": "AssetProcessorTest::test_css_is_rewritten"
+	},
+	"includes/class-asset-processor.php:AOUWAL_Asset_Processor::normalize_path": {
+		"status": "covered (indirect)",
+		"tests": "AssetProcessorTest::test_css_is_rewritten"
+	},
+	"includes/class-html-processor.php:AOUWAL_HTML_Processor::__construct": {
+		"status": "covered",
+		"tests": "ExportEngineWiringTest::test_constructors"
+	},
+	"includes/class-html-processor.php:AOUWAL_HTML_Processor::protect_scripts": {
+		"status": "covered (indirect)",
+		"tests": "HtmlProcessorTest::test_script_body_is_protected"
+	},
+	"includes/class-html-processor.php:AOUWAL_HTML_Processor::restore_scripts": {
+		"status": "covered (indirect)",
+		"tests": "HtmlProcessorTest::test_script_body_is_protected"
+	},
+	"includes/class-html-processor.php:AOUWAL_HTML_Processor::normalise_void_elements": {
+		"status": "covered (indirect)",
+		"tests": "HtmlProcessorTest::test_void_elements_stay_void"
+	},
+	"includes/class-html-processor.php:AOUWAL_HTML_Processor::strip_void_end_tags": {
+		"status": "covered (indirect)",
+		"tests": "HtmlProcessorTest::test_void_elements_stay_void"
+	},
+	"includes/class-html-processor.php:AOUWAL_HTML_Processor::remove_dynamic": {
+		"status": "covered (indirect)",
+		"tests": "HtmlProcessorTest::test_comment_area_is_stripped"
+	},
+	"includes/class-html-processor.php:AOUWAL_HTML_Processor::unwrap_wp_json_anchors": {
+		"status": "covered (indirect)",
+		"tests": "HtmlProcessorTest::test_api_links_are_stripped"
+	},
+	"includes/class-html-processor.php:AOUWAL_HTML_Processor::strip_disabled_archive_links": {
+		"status": "covered (indirect)",
+		"tests": "HtmlProcessorTest::test_feed_links_are_stripped_when_disabled"
+	},
+	"includes/class-html-processor.php:AOUWAL_HTML_Processor::is_feed_url": {
+		"status": "covered (indirect)",
+		"tests": "HtmlProcessorTest::test_feed_links_are_stripped_when_disabled"
+	},
+	"includes/class-html-processor.php:AOUWAL_HTML_Processor::rewrite_urls": {
+		"status": "covered (indirect)",
+		"tests": "HtmlProcessorTest::test_internal_link_is_relative"
+	},
+	"includes/class-html-processor.php:AOUWAL_HTML_Processor::process_url": {
+		"status": "covered (indirect)",
+		"tests": "HtmlProcessorTest::test_internal_link_is_relative"
+	},
+	"includes/class-html-processor.php:AOUWAL_HTML_Processor::classify": {
+		"status": "covered (indirect)",
+		"tests": "HtmlProcessorTest::test_internal_link_is_relative"
+	},
+	"includes/class-html-processor.php:AOUWAL_HTML_Processor::rewrite_srcset": {
+		"status": "covered (indirect)",
+		"tests": "HtmlProcessorTest::test_srcset_style_and_query_are_rewritten"
+	},
+	"includes/class-html-processor.php:AOUWAL_HTML_Processor::rewrite_css_urls": {
+		"status": "covered (indirect)",
+		"tests": "HtmlProcessorTest::test_srcset_style_and_query_are_rewritten"
+	},
+	"includes/class-html-processor.php:AOUWAL_HTML_Processor::strip_query": {
+		"status": "covered (indirect)",
+		"tests": "HtmlProcessorTest::test_srcset_style_and_query_are_rewritten"
+	},
+	"includes/class-html-processor.php:AOUWAL_HTML_Processor::resolve_url": {
+		"status": "covered (indirect)",
+		"tests": "HtmlProcessorTest::test_external_link_is_kept"
+	},
+	"includes/class-html-processor.php:AOUWAL_HTML_Processor::normalize_path": {
+		"status": "covered (indirect)",
+		"tests": "HtmlProcessorTest::test_nested_page_link_prefix"
+	},
+	"includes/class-url-discovery.php:AOUWAL_URL_Discovery::__construct": {
+		"status": "covered",
+		"tests": "ExportEngineWiringTest::test_constructors"
+	},
+	"includes/class-url-discovery.php:AOUWAL_URL_Discovery::discover": {
+		"status": "covered",
+		"tests": "ExportEngineWiringTest::test_full_discovery"
+	},
+	"includes/class-url-discovery.php:AOUWAL_URL_Discovery::make_item": {
+		"status": "covered (indirect)",
+		"tests": "DiscoveryTest::test_posts_chunk_parity"
+	},
+	"includes/class-url-discovery.php:AOUWAL_URL_Discovery::always_urls": {
+		"status": "covered (indirect)",
+		"tests": "DiscoveryTest::test_date_archives_and_home_pagination"
+	},
+	"includes/class-url-discovery.php:AOUWAL_URL_Discovery::post_fingerprints": {
+		"status": "covered (indirect)",
+		"tests": "DiscoveryTest::test_posts_chunk_parity"
+	},
+	"includes/class-url-discovery.php:AOUWAL_URL_Discovery::archive_fingerprints": {
+		"status": "covered (indirect)",
+		"tests": "DiscoveryTest::test_archive_pagination"
+	},
+	"includes/class-crawler.php:AOUWAL_Crawler::retry_delay_ms": {
+		"status": "covered",
+		"tests": "RetryBackoffTest::test_backoff_doubles"
+	},
+	"includes/class-exporter.php:AOUWAL_Exporter::__construct": {
+		"status": "covered",
+		"tests": "StateSchedulerTest::test_state_identifiers"
+	},
+	"includes/class-export-state.php:AOUWAL_Export_State::table": {
+		"status": "covered",
+		"tests": "StateSchedulerTest::test_state_identifiers"
+	},
+	"includes/class-export-state.php:AOUWAL_Export_State::hash": {
+		"status": "covered",
+		"tests": "StateSchedulerTest::test_state_identifiers"
+	},
+	"includes/class-scheduler.php:AOUWAL_Scheduler::init": {
+		"status": "covered (indirect)",
+		"tests": "StateSchedulerTest::test_init_registers_hooks"
+	},
+	"includes/class-scheduler.php:AOUWAL_Scheduler::mode": {
+		"status": "covered",
+		"tests": "StateSchedulerTest::test_schedule_settings"
+	},
+	"includes/class-scheduler.php:AOUWAL_Scheduler::interval_seconds": {
+		"status": "covered",
+		"tests": "StateSchedulerTest::test_schedule_settings"
+	},
+	"includes/class-scheduler.php:AOUWAL_Scheduler::custom_schedule_key": {
+		"status": "covered",
+		"tests": "StateSchedulerTest::test_schedule_settings"
+	},
+	"includes/class-scheduler.php:AOUWAL_Scheduler::cron_schedules": {
+		"status": "covered",
+		"tests": "StateSchedulerTest::test_schedule_settings"
+	},
+	"includes/class-scheduler.php:AOUWAL_Scheduler::sync": {
+		"status": "covered",
+		"tests": "StateSchedulerTest::test_sync"
+	},
+	"includes/class-scheduler.php:AOUWAL_Scheduler::on_post_change": {
+		"status": "covered",
+		"tests": "StateSchedulerTest::test_post_change"
+	},
+	"includes/class-scheduler.php:AOUWAL_Scheduler::on_delete": {
+		"status": "covered",
+		"tests": "StateSchedulerTest::test_delete_and_clear"
+	},
+	"includes/class-scheduler.php:AOUWAL_Scheduler::clear_events": {
+		"status": "covered",
+		"tests": "StateSchedulerTest::test_delete_and_clear"
+	},
+	"includes/class-deploy.php:AOUWAL_Deploy::test_github": {
+		"status": "covered",
+		"tests": "DeployProviderTest::test_github"
+	},
+	"includes/class-deploy.php:AOUWAL_Deploy::test_cloudflare": {
+		"status": "covered",
+		"tests": "DeployProviderTest::test_cloudflare_and_netlify"
+	},
+	"includes/class-deploy.php:AOUWAL_Deploy::test_netlify": {
+		"status": "covered",
+		"tests": "DeployProviderTest::test_cloudflare_and_netlify"
+	},
+	"includes/class-deploy.php:AOUWAL_Deploy::test_targets": {
+		"status": "covered",
+		"tests": "DeployProviderTest::test_targets"
+	},
+	"includes/class-webhooks.php:AOUWAL_Webhooks::events": {
+		"status": "covered",
+		"tests": "WebhookConfigTest::test_events"
+	},
+	"includes/class-webhooks.php:AOUWAL_Webhooks::hints": {
+		"status": "covered",
+		"tests": "WebhookConfigTest::test_events"
+	},
+	"includes/class-webhooks.php:AOUWAL_Webhooks::init": {
+		"status": "covered",
+		"tests": "WebhookConfigTest::test_init"
+	},
+	"includes/class-webhooks.php:AOUWAL_Webhooks::sanitize": {
+		"status": "covered",
+		"tests": "WebhookConfigTest::test_sanitize"
+	},
+	"includes/class-webhooks.php:AOUWAL_Webhooks::test": {
+		"status": "covered",
+		"tests": "WebhookConfigTest::test_test_endpoint"
+	},
+	"includes/class-deploy.php:AOUWAL_Deploy::sanitize_github": {
+		"status": "covered (indirect)",
+		"tests": "DeployPublicationTest::test_github_sanitize"
+	},
+	"includes/class-deploy.php:AOUWAL_Deploy::sanitize_cloudflare": {
+		"status": "covered (indirect)",
+		"tests": "DeployHelpersTest::test_deploy_sanitize_targets"
+	},
+	"includes/class-deploy.php:AOUWAL_Deploy::sanitize_netlify": {
+		"status": "covered (indirect)",
+		"tests": "DeployHelpersTest::test_deploy_sanitize_targets"
+	},
+	"includes/class-deploy.php:AOUWAL_Deploy::sanitize_secret": {
+		"status": "covered (indirect)",
+		"tests": "DeployPublicationTest::test_token_keep_and_clear"
+	},
+	"includes/class-deploy.php:AOUWAL_Deploy::sanitize_slug": {
+		"status": "covered (indirect)",
+		"tests": "DeployPublicationTest::test_github_sanitize"
+	},
+	"includes/class-deploy.php:AOUWAL_Deploy::sanitize_path": {
+		"status": "covered (indirect)",
+		"tests": "DeployPublicationTest::test_github_sanitize"
+	},
+	"includes/class-deploy.php:AOUWAL_Deploy::notice": {
+		"status": "covered (indirect)",
+		"tests": "DeployPublicationTest::test_token_keep_and_clear"
+	},
+	"includes/class-deploy.php:AOUWAL_Deploy::github_repositories": {
+		"status": "covered (indirect)",
+		"tests": "DeployAccountTest::test_github_account"
+	},
+	"includes/class-deploy.php:AOUWAL_Deploy::cloudflare_projects": {
+		"status": "covered (indirect)",
+		"tests": "DeployAccountTest::test_cloudflare_account"
+	},
+	"includes/class-deploy.php:AOUWAL_Deploy::netlify_sites": {
+		"status": "covered (indirect)",
+		"tests": "DeployAccountTest::test_netlify_account"
+	},
+	"includes/class-deploy.php:AOUWAL_Deploy::request": {
+		"status": "covered (indirect)",
+		"tests": "DeployFlowTest::test_github_unchanged_flow"
+	},
+	"includes/class-deploy.php:AOUWAL_Deploy::retry_request": {
+		"status": "covered (indirect)",
+		"tests": "DeployFlowTest::test_github_rate_limit"
+	},
+	"includes/class-deploy.php:AOUWAL_Deploy::error_status": {
+		"status": "covered (indirect)",
+		"tests": "DeployProviderTest::test_github_write_failure"
+	},
+	"includes/class-deploy.php:AOUWAL_Deploy::error_message": {
+		"status": "covered (indirect)",
+		"tests": "DeployProviderTest::test_github_write_failure"
+	},
+	"includes/class-deploy.php:AOUWAL_Deploy::trim_publications": {
+		"status": "covered (indirect)",
+		"tests": "DeployPublicationTest::test_publication_history"
+	},
+	"includes/class-deploy.php:AOUWAL_Deploy::deploy_job": {
+		"status": "covered",
+		"tests": "DeployStateTest::test_deploy_job_without_targets"
+	},
+	"includes/class-deploy.php:AOUWAL_Deploy::rollback": {
+		"status": "covered (indirect)",
+		"tests": "AdminOperationsTest::test_rollback"
+	},
+	"includes/class-deploy.php:AOUWAL_Deploy::lock_key": {
+		"status": "covered (indirect)",
+		"tests": "DeployStateTest::test_deploying_state"
+	},
+	"includes/class-deploy.php:AOUWAL_Deploy::touch_lock": {
+		"status": "covered (indirect)",
+		"tests": "DeployFlowTest::test_cloudflare_upload_flow"
+	},
+	"includes/class-exporter.php:AOUWAL_Exporter::header_value": {
+		"status": "covered (indirect)",
+		"tests": "FinalizeExtrasTest::test_headers_and_htaccess"
+	},
+	"includes/class-exporter.php:AOUWAL_Exporter::sitemap_newest": {
+		"status": "covered (indirect)",
+		"tests": "SitemapTest::test_lastmod_is_kept"
+	},
+	"includes/class-exporter.php:AOUWAL_Exporter::sitemap_date": {
+		"status": "covered (indirect)",
+		"tests": "SitemapTest::test_lastmod_is_kept"
+	},
+	"includes/class-exporter.php:AOUWAL_Exporter::llms_url_key": {
+		"status": "covered (indirect)",
+		"tests": "FinalizeTest::test_finalize_reaches_done"
+	},
+	"includes/class-exporter.php:AOUWAL_Exporter::build_redirects": {
+		"status": "covered (indirect)",
+		"tests": "FinalizeExtrasTest::test_redirects"
+	},
+	"includes/class-redirects.php:AOUWAL_Redirects::available": {
+		"status": "covered",
+		"tests": "ContentConfigTest::test_redirect_import_empty"
+	},
+	"includes/class-redirects.php:AOUWAL_Redirects::items": {
+		"status": "covered",
+		"tests": "ContentConfigTest::test_redirect_import_empty"
+	},
+	"includes/class-redirects.php:AOUWAL_Redirects::skip": {
+		"status": "covered (indirect)",
+		"tests": "RedirectsTest::test_generated_output"
+	},
+	"includes/class-redirects.php:AOUWAL_Redirects::skipped": {
+		"status": "covered",
+		"tests": "ContentConfigTest::test_redirect_import_empty"
+	},
+	"includes/class-redirects.php:AOUWAL_Redirects::summary": {
+		"status": "covered",
+		"tests": "ContentConfigTest::test_redirect_import_empty"
+	},
+	"includes/class-redirects.php:AOUWAL_Redirects::count": {
+		"status": "covered",
+		"tests": "ContentConfigTest::test_redirect_import_empty"
+	},
+	"includes/class-redirects.php:AOUWAL_Redirects::cloudflare_lines": {
+		"status": "covered",
+		"tests": "ContentConfigTest::test_redirect_import_empty"
+	},
+	"includes/class-redirects.php:AOUWAL_Redirects::apache_lines": {
+		"status": "covered",
+		"tests": "ContentConfigTest::test_redirect_import_empty"
+	},
+	"includes/class-redirects.php:AOUWAL_Redirects::nginx_lines": {
+		"status": "covered",
+		"tests": "ContentConfigTest::test_redirect_import_empty"
+	},
+	"includes/class-redirects.php:AOUWAL_Redirects::custom_rules": {
+		"status": "covered",
+		"tests": "ContentConfigTest::test_custom_groups"
+	},
+	"includes/class-redirects.php:AOUWAL_Redirects::old_slug_rules": {
+		"status": "covered (indirect)",
+		"tests": "ContentConfigTest::test_custom_groups (disabled early return)"
+	},
+	"includes/class-redirects.php:AOUWAL_Redirects::groups": {
+		"status": "covered",
+		"tests": "ContentConfigTest::test_custom_groups"
+	},
+	"includes/class-redirects.php:AOUWAL_Redirects::normalize": {
+		"status": "covered (indirect)",
+		"tests": "RedirectsTest::test_normalize_manual"
+	},
+	"includes/class-redirects.php:AOUWAL_Redirects::strip_base": {
+		"status": "covered (indirect)",
+		"tests": "RedirectsTest::test_normalize_manual"
+	},
+	"includes/class-redirects.php:AOUWAL_Redirects::site_host": {
+		"status": "covered (indirect)",
+		"tests": "RedirectsTest::test_normalize_manual"
+	},
+	"includes/class-server-rules.php:AOUWAL_Server_Rules::base_path": {
+		"status": "covered",
+		"tests": "ContentConfigTest::test_server_rules"
+	},
+	"includes/class-server-rules.php:AOUWAL_Server_Rules::error_document": {
+		"status": "covered",
+		"tests": "ContentConfigTest::test_server_rules"
+	},
+	"includes/class-server-rules.php:AOUWAL_Server_Rules::apache": {
+		"status": "covered",
+		"tests": "ContentConfigTest::test_server_rules"
+	},
+	"includes/class-server-rules.php:AOUWAL_Server_Rules::nginx": {
+		"status": "covered",
+		"tests": "ContentConfigTest::test_server_rules"
+	},
+	"includes/class-url-rules.php:AOUWAL_URL_Rules::__construct": {
+		"status": "covered",
+		"tests": "ContentConfigTest::test_rules_stats"
+	},
+	"includes/class-url-rules.php:AOUWAL_URL_Rules::effective_text": {
+		"status": "covered",
+		"tests": "ContentConfigTest::test_legacy_and_effective_text"
+	},
+	"includes/class-url-rules.php:AOUWAL_URL_Rules::legacy_text": {
+		"status": "covered",
+		"tests": "ContentConfigTest::test_legacy_and_effective_text"
+	},
+	"includes/class-url-rules.php:AOUWAL_URL_Rules::sanitize_text": {
+		"status": "covered",
+		"tests": "ContentConfigTest::test_sanitize_text"
+	},
+	"includes/class-url-rules.php:AOUWAL_URL_Rules::parse_line": {
+		"status": "covered (indirect)",
+		"tests": "UrlRulesTest::test_parse_skips_invalid_lines"
+	},
+	"includes/class-url-rules.php:AOUWAL_URL_Rules::regex_valid": {
+		"status": "covered (indirect)",
+		"tests": "UrlRulesTest::test_invalid_regex_is_ignored"
+	},
+	"includes/class-url-rules.php:AOUWAL_URL_Rules::reset_stats": {
+		"status": "covered",
+		"tests": "ContentConfigTest::test_rules_stats"
+	},
+	"includes/class-url-rules.php:AOUWAL_URL_Rules::matches": {
+		"status": "covered (indirect)",
+		"tests": "UrlRulesTest::test_rule_types"
+	},
+	"includes/class-url-rules.php:AOUWAL_URL_Rules::normalize_exact": {
+		"status": "covered (indirect)",
+		"tests": "UrlRulesTest::test_exact_and_prefix"
+	},
+	"includes/class-url-rules.php:AOUWAL_URL_Rules::normalize_prefix": {
+		"status": "covered (indirect)",
+		"tests": "UrlRulesTest::test_exact_and_prefix"
+	},
+	"includes/class-url-rules.php:AOUWAL_URL_Rules::glob_to_regex": {
+		"status": "covered (indirect)",
+		"tests": "UrlRulesTest::test_rule_types"
+	},
+	"includes/class-url-rules.php:AOUWAL_URL_Rules::query_matches": {
+		"status": "covered (indirect)",
+		"tests": "UrlRulesTest::test_rule_types"
+	},
+	"includes/class-url-rules.php:AOUWAL_URL_Rules::host_matches": {
+		"status": "covered (indirect)",
+		"tests": "UrlRulesTest::test_rule_types"
+	},
+	"includes/class-url-rules.php:AOUWAL_URL_Rules::summary_text": {
+		"status": "covered",
+		"tests": "ContentConfigTest::test_rules_stats"
+	},
+	"includes/class-comments.php:AOUWAL_Comments::providers": {
+		"status": "covered",
+		"tests": "CommentsConfigTest::test_providers"
+	},
+	"includes/class-comments.php:AOUWAL_Comments::provider": {
+		"status": "covered",
+		"tests": "CommentsConfigTest::test_providers"
+	},
+	"includes/class-comments.php:AOUWAL_Comments::configured": {
+		"status": "covered",
+		"tests": "CommentsConfigTest::test_configured"
+	},
+	"includes/class-comments.php:AOUWAL_Comments::applies": {
+		"status": "covered (indirect)",
+		"tests": "CommentsConfigTest::test_skips_non_singular"
+	},
+	"includes/class-comments.php:AOUWAL_Comments::mark": {
+		"status": "covered",
+		"tests": "CommentsConfigTest::test_mark_and_render"
+	},
+	"includes/class-comments.php:AOUWAL_Comments::render": {
+		"status": "covered",
+		"tests": "CommentsConfigTest::test_mark_and_render"
+	},
+	"includes/class-comments.php:AOUWAL_Comments::markup": {
+		"status": "covered (indirect)",
+		"tests": "CommentsConfigTest::test_mark_and_render"
+	},
+	"includes/class-comments.php:AOUWAL_Comments::loader": {
+		"status": "covered (indirect)",
+		"tests": "CommentsConfigTest::test_mark_and_render"
+	},
+	"includes/class-comments.php:AOUWAL_Comments::mapping": {
+		"status": "covered (indirect)",
+		"tests": "CommentsConfigTest::test_mark_and_render (giscus/utterances defaults not asserted)"
+	},
+	"admin/class-admin.php:AOUWAL_Admin::__construct": {
+		"status": "covered",
+		"tests": "AdminShellTest::test_construct"
+	},
+	"admin/class-admin.php:AOUWAL_Admin::menu": {
+		"status": "covered",
+		"tests": "AdminShellTest::test_menu"
+	},
+	"admin/class-admin.php:AOUWAL_Admin::register_settings": {
+		"status": "covered",
+		"tests": "AdminShellTest::test_register_settings"
+	},
+	"admin/class-admin.php:AOUWAL_Admin::assets": {
+		"status": "covered",
+		"tests": "AdminShellTest::test_assets"
+	},
+	"admin/class-admin.php:AOUWAL_Admin::render": {
+		"status": "covered",
+		"tests": "AdminShellTest::test_render"
+	},
+	"admin/class-admin.php:AOUWAL_Admin::status_pill": {
+		"status": "covered",
+		"tests": "AdminShellTest::test_status_pill"
+	},
+	"admin/class-admin.php:AOUWAL_Admin::posted_deploy_values": {
+		"status": "covered",
+		"tests": "AdminShellTest::test_posted_deploy_values"
+	},
+	"admin/class-admin.php:AOUWAL_Admin::purge_static_cache": {
+		"status": "manual",
+		"tests": "Browser: admin-post form redirects and exits"
+	},
+	"admin/class-admin.php:AOUWAL_Admin::switch_environment": {
+		"status": "manual",
+		"tests": "Browser: admin-post form redirects and exits"
+	},
+	"admin/class-admin.php:AOUWAL_Admin::promote_export": {
+		"status": "manual",
+		"tests": "Browser: admin-post form redirects and exits"
+	},
+	"admin/class-admin.php:AOUWAL_Admin::save_webhooks": {
+		"status": "manual",
+		"tests": "Browser: admin-post form redirects and exits"
+	},
+	"admin/class-admin.php:AOUWAL_Admin::delete_webhook": {
+		"status": "manual",
+		"tests": "Browser: admin-post form redirects and exits"
+	},
+	"admin/class-admin.php:AOUWAL_Admin::test_webhook": {
+		"status": "manual",
+		"tests": "Browser: admin-post form redirects and exits"
+	},
+	"admin/class-admin.php:AOUWAL_Admin::download_zip": {
+		"status": "manual",
+		"tests": "Browser: streams the ZIP with headers and exits"
+	},
+	"admin/class-admin-operations.php:AOUWAL_Admin_Operations::init": {
+		"status": "covered",
+		"tests": "AdminShellTest::test_operations"
+	},
+	"admin/class-admin-operations.php:AOUWAL_Admin_Operations::assets": {
+		"status": "covered",
+		"tests": "AdminShellTest::test_operations"
+	},
+	"admin/class-admin-operations.php:AOUWAL_Admin_Operations::ajax_pages": {
+		"status": "covered",
+		"tests": "AjaxOperationsTest::test_pages"
+	},
+	"admin/class-admin-operations.php:AOUWAL_Admin_Operations::ajax_delete_old": {
+		"status": "covered",
+		"tests": "AjaxOperationsTest::test_delete_old"
+	},
+	"admin/class-admin-operations.php:AOUWAL_Admin_Operations::preview_export": {
+		"status": "manual",
+		"tests": "Browser: streams the preview file with headers and exits"
+	},
+	"admin/class-admin-operations.php:AOUWAL_Admin_Operations::run_diagnostics": {
+		"status": "manual",
+		"tests": "Browser: admin-post form redirects and exits"
+	},
+	"admin/class-admin-operations.php:AOUWAL_Admin_Operations::download_report": {
+		"status": "manual",
+		"tests": "Browser: streams the report with headers and exits"
+	},
+	"admin/class-admin-operations.php:AOUWAL_Admin_Operations::download_compare_report": {
+		"status": "manual",
+		"tests": "Browser: streams the report with headers and exits"
+	},
+	"admin/class-admin-operations.php:AOUWAL_Admin_Operations::download_audit_report": {
+		"status": "manual",
+		"tests": "Browser: streams the report with headers and exits"
+	},
+	"admin/class-admin-operations.php:AOUWAL_Admin_Operations::send_download": {
+		"status": "manual",
+		"tests": "Browser: sends download headers and exits"
+	},
+	"includes/class-environment.php:AOUWAL_Environment::defaults": {
+		"status": "covered",
+		"tests": "EnvironmentSettingsTest::test_defaults"
+	},
+	"includes/class-environment.php:AOUWAL_Environment::all": {
+		"status": "covered",
+		"tests": "EnvironmentSettingsTest::test_all_normalizes"
+	},
+	"includes/class-environment.php:AOUWAL_Environment::get": {
+		"status": "covered",
+		"tests": "EnvironmentSettingsTest::test_defaults"
+	},
+	"includes/class-environment.php:AOUWAL_Environment::is_enabled": {
+		"status": "covered",
+		"tests": "EnvironmentSettingsTest::test_defaults"
+	},
+	"includes/class-environment.php:AOUWAL_Environment::active": {
+		"status": "covered",
+		"tests": "EnvironmentSettingsTest::test_all_normalizes"
+	},
+	"includes/class-environment.php:AOUWAL_Environment::is_staging": {
+		"status": "covered",
+		"tests": "EnvironmentSettingsTest::test_all_normalizes"
+	},
+	"includes/class-environment.php:AOUWAL_Environment::scoped_keys": {
+		"status": "covered",
+		"tests": "EnvironmentSettingsTest::test_apply"
+	},
+	"includes/class-environment.php:AOUWAL_Environment::apply": {
+		"status": "covered",
+		"tests": "EnvironmentSettingsTest::test_apply"
+	},
+	"includes/class-environment.php:AOUWAL_Environment::base_settings": {
+		"status": "covered",
+		"tests": "EnvironmentSettingsTest::test_base_settings"
+	},
+	"includes/class-environment.php:AOUWAL_Environment::deploy_option_name": {
+		"status": "covered",
+		"tests": "EnvironmentSettingsTest::test_deploy_environment"
+	},
+	"includes/class-environment.php:AOUWAL_Environment::deploy_environment": {
+		"status": "covered",
+		"tests": "EnvironmentSettingsTest::test_deploy_environment"
+	},
+	"includes/class-environment.php:AOUWAL_Environment::with_deploy_environment": {
+		"status": "covered",
+		"tests": "EnvironmentSettingsTest::test_deploy_environment"
+	},
+	"includes/class-environment.php:AOUWAL_Environment::job_environment": {
+		"status": "covered",
+		"tests": "EnvironmentSettingsTest::test_job_and_noindex"
+	},
+	"includes/class-environment.php:AOUWAL_Environment::label": {
+		"status": "covered",
+		"tests": "EnvironmentSettingsTest::test_job_and_noindex"
+	},
+	"includes/class-environment.php:AOUWAL_Environment::should_noindex": {
+		"status": "covered",
+		"tests": "EnvironmentSettingsTest::test_job_and_noindex"
+	},
+	"includes/class-environment.php:AOUWAL_Environment::store_staging": {
+		"status": "covered",
+		"tests": "EnvironmentSettingsTest::test_store_staging"
+	},
+	"includes/class-environment.php:AOUWAL_Environment::sanitize": {
+		"status": "covered",
+		"tests": "EnvironmentSettingsTest::test_sanitize"
+	},
+	"includes/class-settings.php:AOUWAL_Settings::set_runtime": {
+		"status": "covered",
+		"tests": "EnvironmentSettingsTest::test_runtime_overrides"
+	},
+	"includes/class-settings.php:AOUWAL_Settings::all": {
+		"status": "covered",
+		"tests": "EnvironmentSettingsTest::test_settings_accessors"
+	},
+	"includes/class-settings.php:AOUWAL_Settings::search_engine": {
+		"status": "covered",
+		"tests": "EnvironmentSettingsTest::test_settings_accessors"
+	},
+	"includes/class-settings.php:AOUWAL_Settings::uploads_target": {
+		"status": "covered",
+		"tests": "EnvironmentSettingsTest::test_settings_accessors"
+	},
+	"includes/class-settings.php:AOUWAL_Settings::notice": {
+		"status": "covered (indirect)",
+		"tests": "SettingsSanitizeTest::test_uploads_path"
+	},
+	"includes/class-settings.php:AOUWAL_Settings::additional_urls": {
+		"status": "covered",
+		"tests": "EnvironmentSettingsTest::test_line_lists"
+	},
+	"includes/class-settings.php:AOUWAL_Settings::exclude_urls": {
+		"status": "covered",
+		"tests": "EnvironmentSettingsTest::test_line_lists"
+	},
+	"includes/class-settings.php:AOUWAL_Settings::parse_lines": {
+		"status": "covered (indirect)",
+		"tests": "EnvironmentSettingsTest::test_line_lists"
+	},
+	"includes/class-diagnostics.php:AOUWAL_Diagnostics::init": {
+		"status": "covered",
+		"tests": "DiagnosticsBranchesTest::test_site_health"
+	},
+	"includes/class-diagnostics.php:AOUWAL_Diagnostics::site_status_tests": {
+		"status": "covered",
+		"tests": "DiagnosticsBranchesTest::test_site_health"
+	},
+	"includes/class-diagnostics.php:AOUWAL_Diagnostics::row": {
+		"status": "covered",
+		"tests": "DiagnosticsBranchesTest::test_row_and_local_host"
+	},
+	"includes/class-diagnostics.php:AOUWAL_Diagnostics::is_local_host": {
+		"status": "covered",
+		"tests": "DiagnosticsBranchesTest::test_row_and_local_host"
+	},
+	"includes/class-diagnostics.php:AOUWAL_Diagnostics::check_loopback": {
+		"status": "covered",
+		"tests": "DiagnosticsBranchesTest::test_loopback_statuses"
+	},
+	"includes/class-diagnostics.php:AOUWAL_Diagnostics::check_permalinks": {
+		"status": "covered",
+		"tests": "DiagnosticsBranchesTest::test_permalinks"
+	},
+	"includes/class-diagnostics.php:AOUWAL_Diagnostics::check_uploads": {
+		"status": "covered",
+		"tests": "DiagnosticsBranchesTest::test_uploads_folder"
+	},
+	"includes/class-diagnostics.php:AOUWAL_Diagnostics::check_extensions": {
+		"status": "covered (indirect)",
+		"tests": "DiagnosticsTest::test_run_reports_sections"
+	},
+	"includes/class-diagnostics.php:AOUWAL_Diagnostics::check_memory": {
+		"status": "covered (indirect)",
+		"tests": "DiagnosticsTest::test_run_reports_sections"
+	},
+	"includes/class-diagnostics.php:AOUWAL_Diagnostics::check_execution": {
+		"status": "covered (indirect)",
+		"tests": "DiagnosticsTest::test_run_reports_sections"
+	},
+	"includes/class-diagnostics.php:AOUWAL_Diagnostics::check_batch": {
+		"status": "covered",
+		"tests": "DiagnosticsBranchesTest::test_batch"
+	},
+	"includes/class-diagnostics.php:AOUWAL_Diagnostics::check_plugins": {
+		"status": "covered",
+		"tests": "DiagnosticsBranchesTest::test_plugins"
+	},
+	"includes/class-diagnostics.php:AOUWAL_Diagnostics::to_bytes": {
+		"status": "covered",
+		"tests": "DiagnosticsBranchesTest::test_to_bytes"
+	},
+	"includes/class-diagnostics.php:AOUWAL_Diagnostics::site_health_test": {
+		"status": "covered",
+		"tests": "DiagnosticsBranchesTest::test_site_health"
+	},
+	"cli/class-cli.php:AOUWAL_CLI::retry": {
+		"status": "covered",
+		"tests": "CliCommandsTest::test_retry_and_resume"
+	},
+	"cli/class-cli.php:AOUWAL_CLI::run_batches": {
+		"status": "covered (indirect)",
+		"tests": "CliLifecycleTest::test_success_exit_zero"
+	},
+	"cli/class-cli.php:AOUWAL_CLI::finish_human": {
+		"status": "covered (indirect)",
+		"tests": "CliLifecycleTest::test_success_exit_zero / test_failed_export_exit_one"
+	},
+	"cli/class-cli.php:AOUWAL_CLI::line": {
+		"status": "covered",
+		"tests": "CliCommandsTest::test_output_helpers"
+	},
+	"cli/class-cli.php:AOUWAL_CLI::warning": {
+		"status": "covered",
+		"tests": "CliCommandsTest::test_output_helpers"
+	},
+	"cli/class-cli.php:AOUWAL_CLI::emit_error": {
+		"status": "covered",
+		"tests": "CliCommandsTest::test_output_helpers"
+	},
+	"cli/class-cli.php:AOUWAL_CLI::fail": {
+		"status": "covered",
+		"tests": "CliCommandsTest::test_fail"
+	},
+	"cli/class-cli.php:AOUWAL_CLI::summary": {
+		"status": "covered",
+		"tests": "CliCommandsTest::test_summary"
+	},
+	"cli/class-cli.php:AOUWAL_CLI::publish": {
+		"status": "covered",
+		"tests": "CliCommandsTest::test_publish"
+	},
+	"cli/class-cli.php:AOUWAL_CLI::copy_tree_cli": {
+		"status": "covered (indirect)",
+		"tests": "CliCommandsTest::test_publish"
+	},
+	"cli/class-cli.php:AOUWAL_CLI::validate_target": {
+		"status": "covered",
+		"tests": "CliCommandsTest::test_validate_target"
+	},
+	"cli/class-cli.php:AOUWAL_CLI::report_cancelled": {
+		"status": "covered (indirect)",
+		"tests": "CliLifecycleTest::test_cancel_exit_one"
+	},
+	"cli/class-cli.php:AOUWAL_CLI::status": {
+		"status": "covered",
+		"tests": "CliCommandsTest::test_status"
+	},
+	"cli/class-cli.php:AOUWAL_CLI::deploy": {
+		"status": "covered",
+		"tests": "CliCommandsTest::test_deploy"
+	},
+	"cli/class-cli.php:AOUWAL_CLI::delete": {
+		"status": "covered",
+		"tests": "CliCommandsTest::test_lifecycle_commands"
+	},
+	"cli/class-cli.php:AOUWAL_CLI::cancel": {
+		"status": "covered",
+		"tests": "CliCommandsTest::test_lifecycle_commands"
+	},
+	"cli/class-cli.php:AOUWAL_CLI::resume": {
+		"status": "covered",
+		"tests": "CliCommandsTest::test_retry_and_resume"
+	},
+	"cli/class-cli.php:AOUWAL_CLI::history": {
+		"status": "covered",
+		"tests": "CliCommandsTest::test_history"
+	},
+	"cli/class-cli.php:AOUWAL_CLI::restore": {
+		"status": "covered",
+		"tests": "CliCommandsTest::test_lifecycle_commands"
+	},
+	"cli/class-cli.php:AOUWAL_CLI::verify": {
+		"status": "covered",
+		"tests": "CliCommandsTest::test_verify_and_audit"
+	},
+	"cli/class-cli.php:AOUWAL_CLI::pagefind": {
+		"status": "covered",
+		"tests": "CliCommandsTest::test_pagefind_and_compare"
+	},
+	"cli/class-cli.php:AOUWAL_CLI::audit": {
+		"status": "covered",
+		"tests": "CliCommandsTest::test_verify_and_audit"
+	},
+	"cli/class-cli.php:AOUWAL_CLI::compare": {
+		"status": "covered",
+		"tests": "CliCommandsTest::test_pagefind_and_compare"
+	},
+	"cli/class-cli.php:AOUWAL_CLI::publications": {
+		"status": "covered",
+		"tests": "CliCommandsTest::test_publications_and_rollback"
+	},
+	"cli/class-cli.php:AOUWAL_CLI::rollback": {
+		"status": "covered",
+		"tests": "CliCommandsTest::test_publications_and_rollback"
+	},
+	"cli/class-cli.php:AOUWAL_CLI::default_job_id": {
+		"status": "covered",
+		"tests": "CliCommandsTest::test_default_job_id"
+	},
+	"aouwal-static-site-export.php:aouwal_asset_version": {
+		"status": "covered",
+		"tests": "UtilitiesTest::test_asset_version"
+	},
+	"aouwal-static-site-export.php:aouwal_job_items_schema": {
+		"status": "covered",
+		"tests": "UtilitiesTest::test_schemas"
+	},
+	"aouwal-static-site-export.php:aouwal_export_state_schema": {
+		"status": "covered",
+		"tests": "UtilitiesTest::test_schemas"
+	},
+	"aouwal-static-site-export.php:aouwal_migrate_job_table": {
+		"status": "covered",
+		"tests": "UtilitiesTest::test_migrate_job_table"
+	},
+	"includes/class-brand.php:AOUWAL_Brand::should_include": {
+		"status": "covered",
+		"tests": "UtilitiesTest::test_brand"
+	},
+	"includes/class-brand.php:AOUWAL_Brand::lines": {
+		"status": "covered",
+		"tests": "UtilitiesTest::test_brand"
+	},
+	"includes/class-brand.php:AOUWAL_Brand::html_comment": {
+		"status": "covered",
+		"tests": "UtilitiesTest::test_brand"
+	},
+	"includes/class-brand.php:AOUWAL_Brand::xml_comment": {
+		"status": "covered",
+		"tests": "UtilitiesTest::test_brand"
+	},
+	"includes/class-brand.php:AOUWAL_Brand::text_comment": {
+		"status": "covered",
+		"tests": "UtilitiesTest::test_brand"
+	},
+	"includes/class-brand.php:AOUWAL_Brand::footer_lines": {
+		"status": "covered",
+		"tests": "UtilitiesTest::test_brand"
+	},
+	"includes/class-brand.php:AOUWAL_Brand::html_footer_comment": {
+		"status": "covered",
+		"tests": "UtilitiesTest::test_brand"
+	},
+	"includes/class-brand.php:AOUWAL_Brand::css_comment": {
+		"status": "covered",
+		"tests": "UtilitiesTest::test_brand"
+	},
+	"includes/class-brand.php:AOUWAL_Brand::js_comment": {
+		"status": "covered",
+		"tests": "UtilitiesTest::test_brand"
+	},
+	"includes/class-woocommerce.php:AOUWAL_WooCommerce::init": {
+		"status": "covered",
+		"tests": "UtilitiesTest::test_woocommerce_init"
+	},
+	"includes/class-woocommerce.php:AOUWAL_WooCommerce::active": {
+		"status": "covered",
+		"tests": "UtilitiesTest::test_notice_output"
+	},
+	"includes/class-woocommerce.php:AOUWAL_WooCommerce::recommended": {
+		"status": "covered",
+		"tests": "UtilitiesTest::test_woocommerce"
+	},
+	"includes/class-woocommerce.php:AOUWAL_WooCommerce::applied": {
+		"status": "covered",
+		"tests": "UtilitiesTest::test_woocommerce"
+	},
+	"includes/class-woocommerce.php:AOUWAL_WooCommerce::apply": {
+		"status": "covered",
+		"tests": "UtilitiesTest::test_woocommerce"
+	},
+	"includes/class-woocommerce.php:AOUWAL_WooCommerce::admin_notice": {
+		"status": "covered",
+		"tests": "UtilitiesTest::test_notice_output"
+	},
+	"includes/class-woocommerce.php:AOUWAL_WooCommerce::handle_preset": {
+		"status": "manual",
+		"tests": "UtilitiesTest covers the capability guard; the success path redirects and exits"
+	},
+	"includes/class-pagefind.php:AOUWAL_Pagefind::enabled": {
+		"status": "covered",
+		"tests": "PagefindTest::test_settings"
+	},
+	"includes/class-pagefind.php:AOUWAL_Pagefind::binary": {
+		"status": "covered",
+		"tests": "PagefindTest::test_settings"
+	},
+	"includes/class-pagefind.php:AOUWAL_Pagefind::time_limit": {
+		"status": "covered",
+		"tests": "PagefindTest::test_settings"
+	},
+	"includes/class-pagefind.php:AOUWAL_Pagefind::available": {
+		"status": "covered",
+		"tests": "PagefindTest::test_available"
+	},
+	"includes/class-pagefind.php:AOUWAL_Pagefind::is_executable": {
+		"status": "covered (indirect)",
+		"tests": "PagefindTest::test_available"
+	},
+	"includes/class-pagefind.php:AOUWAL_Pagefind::process_available": {
+		"status": "covered",
+		"tests": "PagefindTest::test_paths"
+	},
+	"includes/class-pagefind.php:AOUWAL_Pagefind::build": {
+		"status": "covered",
+		"tests": "PagefindTest::test_build_without_binary (a real index build needs the binary)"
+	},
+	"includes/class-pagefind.php:AOUWAL_Pagefind::copy_html": {
+		"status": "covered",
+		"tests": "PagefindTest::test_copy_html"
+	},
+	"includes/class-pagefind.php:AOUWAL_Pagefind::replace_bundle": {
+		"status": "covered",
+		"tests": "PagefindTest::test_replace_bundle"
+	},
+	"includes/class-pagefind.php:AOUWAL_Pagefind::command": {
+		"status": "covered",
+		"tests": "PagefindTest::test_paths"
+	},
+	"includes/class-pagefind.php:AOUWAL_Pagefind::is_absolute": {
+		"status": "covered",
+		"tests": "PagefindTest::test_paths"
+	},
+	"includes/class-pagefind.php:AOUWAL_Pagefind::locate": {
+		"status": "covered",
+		"tests": "PagefindTest::test_paths"
+	},
+	"includes/class-pagefind.php:AOUWAL_Pagefind::strip_references": {
+		"status": "covered",
+		"tests": "PagefindTest::test_strip_references"
+	},
+	"includes/class-pagefind.php:AOUWAL_Pagefind::inject": {
+		"status": "covered",
+		"tests": "PagefindTest::test_inject"
+	},
+	"includes/class-pagefind.php:AOUWAL_Pagefind::html_files": {
+		"status": "covered",
+		"tests": "PagefindTest::test_html_files"
+	},
+	"includes/class-pagefind.php:AOUWAL_Pagefind::count_files": {
+		"status": "covered",
+		"tests": "PagefindTest::test_html_files"
+	},
+	"includes/class-pagefind.php:AOUWAL_Pagefind::delete_dir": {
+		"status": "covered (indirect)",
+		"tests": "PagefindTest::test_html_files"
+	},
+	"includes/class-rest-api.php:AOUWAL_REST_API::start_export": {
+		"status": "covered",
+		"tests": "RestApiTest::test_start_export"
+	},
+	"includes/class-network.php:AOUWAL_Network::value": {
+		"status": "covered (indirect)",
+		"tests": "NetworkSettingsTest::test_overrides"
+	},
+	"includes/class-network.php:AOUWAL_Network::key": {
+		"status": "covered (indirect)",
+		"tests": "SecuritySecretsTest::test_encryption"
+	},
+	"includes/class-crawler.php:AOUWAL_Crawler::throttle": {
+		"status": "covered (indirect)",
+		"tests": "CrawlerInternalsTest::test_throttle_delays_requests"
+	},
+	"includes/class-exporter.php:AOUWAL_Exporter::apply_image_rewrites": {
+		"status": "covered (indirect)",
+		"tests": "FinalizeTest::test_finalize_reaches_done"
+	},
+	"includes/class-exporter.php:AOUWAL_Exporter::rewrite_public_url": {
+		"status": "covered (indirect)",
+		"tests": "ExporterLifecycleTest::test_promote_staging_build"
+	},
+	"includes/class-exporter.php:AOUWAL_Exporter::refresh_gzip_sidecars": {
+		"status": "covered (indirect)",
+		"tests": "FinalizeTest::test_finalize_reaches_done"
+	},
+	"includes/class-exporter.php:AOUWAL_Exporter::process_page_item": {
+		"status": "covered (indirect)",
+		"tests": "ExportE2ETest::test_full_then_changed_only"
+	},
+	"includes/class-exporter.php:AOUWAL_Exporter::process_asset_item": {
+		"status": "covered (indirect)",
+		"tests": "ExportE2ETest::test_full_then_changed_only"
+	},
+	"includes/class-exporter.php:AOUWAL_Exporter::rewrite_absolute_urls": {
+		"status": "covered (indirect)",
+		"tests": "ExportE2ETest::test_full_then_changed_only"
+	},
+	"includes/class-exporter.php:AOUWAL_Exporter::download_recursive": {
+		"status": "covered (indirect)",
+		"tests": "AssetProcessorTest::test_css_is_rewritten"
+	},
+	"includes/class-asset-processor.php:AOUWAL_Asset_Processor::is_manifest": {
+		"status": "covered",
+		"tests": "MediaUtilitiesTest::test_is_manifest"
+	},
+	"includes/class-asset-processor.php:AOUWAL_Asset_Processor::process_manifest": {
+		"status": "covered",
+		"tests": "MediaUtilitiesTest::test_process_manifest"
+	},
+	"includes/class-asset-processor.php:AOUWAL_Asset_Processor::prepend_css_credit": {
+		"status": "covered",
+		"tests": "MediaUtilitiesTest::test_css_credit"
+	},
+	"includes/class-html-processor.php:AOUWAL_HTML_Processor::add_static_search": {
+		"status": "covered",
+		"tests": "HtmlSearchCreditTest::test_static_search"
+	},
+	"includes/class-html-processor.php:AOUWAL_HTML_Processor::add_pagefind_search": {
+		"status": "covered",
+		"tests": "HtmlSearchCreditTest::test_pagefind_search"
+	},
+	"includes/class-html-processor.php:AOUWAL_HTML_Processor::add_brand_comment": {
+		"status": "covered",
+		"tests": "HtmlSearchCreditTest::test_brand_comment"
+	},
+	"includes/class-html-processor.php:AOUWAL_HTML_Processor::add_footer_comment": {
+		"status": "covered",
+		"tests": "HtmlSearchCreditTest::test_footer_comment"
+	},
+	"includes/class-url-discovery.php:AOUWAL_URL_Discovery::modified_times": {
+		"status": "covered (indirect)",
+		"tests": "DiscoveryTest::test_posts_chunk_parity"
+	},
+	"includes/class-url-discovery.php:AOUWAL_URL_Discovery::term_sums": {
+		"status": "covered (indirect)",
+		"tests": "DiscoveryTest::test_archive_pagination"
+	},
+	"includes/class-url-discovery.php:AOUWAL_URL_Discovery::author_sums": {
+		"status": "covered (indirect)",
+		"tests": "DiscoveryTest::test_archive_pagination"
+	},
+	"includes/class-url-discovery.php:AOUWAL_URL_Discovery::archive_parent": {
+		"status": "covered (indirect)",
+		"tests": "DiscoveryTest::test_archive_pagination"
+	},
+	"includes/class-url-discovery.php:AOUWAL_URL_Discovery::get_post_ids": {
+		"status": "covered (indirect)",
+		"tests": "DiscoveryTest / ExportEngineWiringTest::test_full_discovery"
+	},
+	"includes/class-url-discovery.php:AOUWAL_URL_Discovery::discover_home_pagination": {
+		"status": "covered (indirect)",
+		"tests": "DiscoveryTest::test_date_archives_and_home_pagination"
+	},
+	"includes/class-url-discovery.php:AOUWAL_URL_Discovery::paginate": {
+		"status": "covered (indirect)",
+		"tests": "DiscoveryTest::test_archive_pagination"
+	},
+	"includes/class-url-discovery.php:AOUWAL_URL_Discovery::pagination_base": {
+		"status": "covered (indirect)",
+		"tests": "DiscoveryTest::test_archive_pagination"
+	},
+	"includes/class-url-discovery.php:AOUWAL_URL_Discovery::date_counts": {
+		"status": "covered (indirect)",
+		"tests": "DiscoveryTest::test_date_archives_and_home_pagination"
+	},
+	"includes/class-url-discovery.php:AOUWAL_URL_Discovery::discover_taxonomies": {
+		"status": "covered (indirect)",
+		"tests": "DiscoveryTest::test_archive_pagination"
+	},
+	"includes/class-url-discovery.php:AOUWAL_URL_Discovery::discover_authors": {
+		"status": "covered (indirect)",
+		"tests": "DiscoveryTest::test_archive_pagination"
+	},
+	"includes/class-url-discovery.php:AOUWAL_URL_Discovery::discover_dates": {
+		"status": "covered (indirect)",
+		"tests": "DiscoveryTest::test_date_archives_and_home_pagination"
+	},
+	"includes/class-url-discovery.php:AOUWAL_URL_Discovery::discover_feeds": {
+		"status": "covered (indirect)",
+		"tests": "DiscoveryTest::test_archive_pagination"
+	},
+	"includes/class-url-discovery.php:AOUWAL_URL_Discovery::normalize": {
+		"status": "covered (indirect)",
+		"tests": "DiscoveryTest::test_posts_chunk_parity"
+	},
+	"includes/class-url-discovery.php:AOUWAL_URL_Discovery::stats": {
+		"status": "covered",
+		"tests": "MediaUtilitiesTest::test_discovery_stats"
+	},
+	"includes/class-url-discovery.php:AOUWAL_URL_Discovery::is_allowed": {
+		"status": "covered",
+		"tests": "MediaUtilitiesTest::test_discovery_stats"
+	},
+	"includes/class-external-assets.php:AOUWAL_External_Assets::default_hosts": {
+		"status": "covered",
+		"tests": "MediaUtilitiesTest::test_external_assets"
+	},
+	"includes/class-external-assets.php:AOUWAL_External_Assets::enabled": {
+		"status": "covered",
+		"tests": "MediaUtilitiesTest::test_external_assets"
+	},
+	"includes/class-external-assets.php:AOUWAL_External_Assets::defaults_text": {
+		"status": "covered",
+		"tests": "MediaUtilitiesTest::test_external_assets"
+	},
+	"includes/class-image-optimizer.php:AOUWAL_Image_Optimizer::reset_stats": {
+		"status": "covered",
+		"tests": "MediaUtilitiesTest::test_image_stats"
+	},
+	"includes/class-image-optimizer.php:AOUWAL_Image_Optimizer::stats": {
+		"status": "covered",
+		"tests": "MediaUtilitiesTest::test_image_stats"
+	},
+	"includes/class-image-optimizer.php:AOUWAL_Image_Optimizer::webp_supported": {
+		"status": "covered",
+		"tests": "MediaUtilitiesTest::test_image_stats"
+	},
+	"includes/class-image-optimizer.php:AOUWAL_Image_Optimizer::compress": {
+		"status": "covered",
+		"tests": "MediaUtilitiesTest::test_compress"
+	},
+	"includes/class-image-optimizer.php:AOUWAL_Image_Optimizer::to_webp": {
+		"status": "covered",
+		"tests": "MediaUtilitiesTest::test_to_webp"
+	},
+	"includes/class-image-optimizer.php:AOUWAL_Image_Optimizer::converted": {
+		"status": "covered",
+		"tests": "MediaUtilitiesTest::test_image_counters"
+	},
+	"includes/class-image-optimizer.php:AOUWAL_Image_Optimizer::skip": {
+		"status": "covered",
+		"tests": "MediaUtilitiesTest::test_image_counters"
+	},
+	"includes/class-image-optimizer.php:AOUWAL_Image_Optimizer::over_budget": {
+		"status": "covered",
+		"tests": "MediaUtilitiesTest::test_over_budget"
+	},
+	"includes/class-image-optimizer.php:AOUWAL_Image_Optimizer::delete_file": {
+		"status": "covered",
+		"tests": "MediaUtilitiesTest::test_image_counters"
+	},
+	"includes/class-exporter.php:AOUWAL_Exporter::protect_base_dir": {
+		"status": "covered (indirect)",
+		"tests": "ExporterLifecycleTest::test_retry_failed"
+	},
+	"includes/class-exporter.php:AOUWAL_Exporter::forget_lock_cache": {
+		"status": "covered (indirect)",
+		"tests": "LockTest::test_stale_lock_is_taken_over"
+	},
+	"includes/class-exporter.php:AOUWAL_Exporter::update_lock_if": {
+		"status": "covered (indirect)",
+		"tests": "LockTest::test_heartbeat_refreshes_time"
+	},
+	"includes/class-exporter.php:AOUWAL_Exporter::delete_lock_if": {
+		"status": "covered (indirect)",
+		"tests": "LockTest::test_release_other_job_is_refused"
+	},
+	"includes/class-exporter.php:AOUWAL_Exporter::lock_error": {
+		"status": "covered (indirect)",
+		"tests": "LockTest::test_second_job_is_refused"
+	},
+	"includes/class-exporter.php:AOUWAL_Exporter::process_id": {
+		"status": "covered (indirect)",
+		"tests": "LockTest::test_acquire_and_release"
+	},
+	"includes/class-exporter.php:AOUWAL_Exporter::ensure_lock": {
+		"status": "covered (indirect)",
+		"tests": "LockTest::test_same_job_reacquires"
+	},
+	"includes/class-exporter.php:AOUWAL_Exporter::process_discovery_batch": {
+		"status": "covered (indirect)",
+		"tests": "ExportE2ETest::test_full_then_changed_only"
+	},
+	"includes/class-exporter.php:AOUWAL_Exporter::merge_rule_stats": {
+		"status": "covered (indirect)",
+		"tests": "ExportE2ETest::test_full_then_changed_only"
+	},
+	"includes/class-exporter.php:AOUWAL_Exporter::queue_baseline_assets": {
+		"status": "covered (indirect)",
+		"tests": "ExportE2ETest::test_full_then_changed_only"
+	},
+	"includes/class-exporter.php:AOUWAL_Exporter::errored_assets": {
+		"status": "covered (indirect)",
+		"tests": "ExportE2ETest::test_full_then_changed_only"
+	},
+	"includes/class-exporter.php:AOUWAL_Exporter::finalize_state": {
+		"status": "covered",
+		"tests": "ExporterHelpersTest::test_finalize_state"
+	},
+	"includes/class-exporter.php:AOUWAL_Exporter::next_finalize_stage": {
+		"status": "covered",
+		"tests": "ExporterHelpersTest::test_next_finalize_stage"
+	},
+	"includes/class-exporter.php:AOUWAL_Exporter::search_page_data": {
+		"status": "covered (indirect)",
+		"tests": "FinalizeExtrasTest::test_builtin_search_index"
+	},
+	"includes/class-exporter.php:AOUWAL_Exporter::finalize_zip": {
+		"status": "covered (indirect)",
+		"tests": "FinalizeTest::test_finalize_reaches_done"
+	},
+	"includes/class-exporter.php:AOUWAL_Exporter::restore_failed_external_assets": {
+		"status": "covered (indirect)",
+		"tests": "FinalizeTest::test_finalize_reaches_done"
+	},
+	"includes/class-exporter.php:AOUWAL_Exporter::merge_writer_stats": {
+		"status": "covered (indirect)",
+		"tests": "ExporterReportingTest::test_counts"
+	},
+	"includes/class-exporter.php:AOUWAL_Exporter::merge_image_stats": {
+		"status": "covered (indirect)",
+		"tests": "ExporterReportingTest::test_counts"
+	},
+	"includes/class-exporter.php:AOUWAL_Exporter::empty_counts": {
+		"status": "covered (indirect)",
+		"tests": "JobControlsTest::test_pause_and_resume"
+	},
+	"includes/class-exporter.php:AOUWAL_Exporter::copy_queue_rows": {
+		"status": "covered (indirect)",
+		"tests": "ExporterLifecycleTest::test_promote_staging_build"
+	},
+	"includes/class-exporter.php:AOUWAL_Exporter::staging_noindex_html": {
+		"status": "covered",
+		"tests": "ExporterHelpersTest::test_staging_noindex_html"
+	},
+	"includes/class-exporter.php:AOUWAL_Exporter::strip_staging_noindex": {
+		"status": "covered",
+		"tests": "ExporterHelpersTest::test_strip_staging_noindex"
+	},
+	"includes/class-exporter.php:AOUWAL_Exporter::failure_reason": {
+		"status": "covered (indirect)",
+		"tests": "ExporterReportingTest::test_health"
+	},
+	"includes/class-exporter.php:AOUWAL_Exporter::is_stale": {
+		"status": "covered (indirect)",
+		"tests": "ExporterReportingTest::test_status"
+	},
+	"includes/class-exporter.php:AOUWAL_Exporter::cleanup_output": {
+		"status": "covered (indirect)",
+		"tests": "JobControlsTest::test_cancel_cleans_up"
+	},
+	"includes/class-exporter.php:AOUWAL_Exporter::is_inside_storage": {
+		"status": "covered (indirect)",
+		"tests": "JobControlsTest::test_cancel_cleans_up"
+	},
+	"includes/class-exporter.php:AOUWAL_Exporter::delete_queue": {
+		"status": "covered (indirect)",
+		"tests": "JobControlsTest::test_cancel_cleans_up"
+	},
+	"includes/class-exporter.php:AOUWAL_Exporter::last_processed_url": {
+		"status": "covered (indirect)",
+		"tests": "JobControlsTest::test_cancel_cleans_up"
+	},
+	"includes/class-exporter.php:AOUWAL_Exporter::save_state": {
+		"status": "covered (indirect)",
+		"tests": "ExportStateTest::test_save_get_list_delete"
+	},
+	"includes/class-exporter.php:AOUWAL_Exporter::write_failure": {
+		"status": "covered (indirect)",
+		"tests": "ExporterHelpersTest::test_write_failure"
+	},
+	"includes/class-exporter.php:AOUWAL_Exporter::insert_items": {
+		"status": "covered (indirect)",
+		"tests": "ExportE2ETest::test_full_then_changed_only"
+	},
+	"includes/class-exporter.php:AOUWAL_Exporter::flush_insert": {
+		"status": "covered (indirect)",
+		"tests": "ExportE2ETest::test_full_then_changed_only"
+	},
+	"includes/class-exporter.php:AOUWAL_Exporter::mark": {
+		"status": "covered (indirect)",
+		"tests": "ExportE2ETest::test_full_then_changed_only"
+	},
+	"includes/class-exporter.php:AOUWAL_Exporter::save_job": {
+		"status": "covered (indirect)",
+		"tests": "ExporterLifecycleTest::test_retry_failed"
+	},
+	"includes/class-exporter.php:AOUWAL_Exporter::save_job_safe": {
+		"status": "covered (indirect)",
+		"tests": "ExporterLifecycleTest::test_retry_refusals"
+	},
+	"includes/class-exporter.php:AOUWAL_Exporter::forget_jobs_cache": {
+		"status": "covered (indirect)",
+		"tests": "JobControlsTest::test_pause_and_resume"
+	},
+	"includes/class-exporter.php:AOUWAL_Exporter::stopped_result": {
+		"status": "covered (indirect)",
+		"tests": "JobControlsTest::test_pause_and_resume"
+	},
+	"includes/class-exporter.php:AOUWAL_Exporter::prune_old_jobs": {
+		"status": "covered (indirect)",
+		"tests": "ExporterLifecycleTest::test_delete_all_except_active"
+	},
+	"includes/class-exporter.php:AOUWAL_Exporter::is_non_html": {
+		"status": "covered",
+		"tests": "ExporterHelpersTest::test_is_non_html"
+	},
+	"includes/class-exporter.php:AOUWAL_Exporter::inject_xml_comment": {
+		"status": "covered",
+		"tests": "ExporterHelpersTest::test_inject_xml_comment"
+	},
+	"includes/class-exporter.php:AOUWAL_Exporter::fallback_404_html": {
+		"status": "covered",
+		"tests": "ExporterHelpersTest::test_fallback_404"
+	},
+	"includes/class-exporter.php:AOUWAL_Exporter::add_404_noindex": {
+		"status": "covered",
+		"tests": "ExporterHelpersTest::test_404_noindex"
+	},
+	"includes/class-exporter.php:AOUWAL_Exporter::add_404_base": {
+		"status": "covered",
+		"tests": "ExporterHelpersTest::test_404_base"
+	},
+	"includes/class-exporter.php:AOUWAL_Exporter::delete_sitemap_children": {
+		"status": "covered",
+		"tests": "ExporterHelpersTest::test_delete_sitemap_children"
+	},
+	"includes/class-exporter.php:AOUWAL_Exporter::fingerprint_date": {
+		"status": "covered",
+		"tests": "ExporterHelpersTest::test_fingerprint_date"
+	},
+	"includes/class-export-state.php:AOUWAL_Export_State::template_hash": {
+		"status": "covered",
+		"tests": "ExporterHelpersTest::test_state_snapshots"
+	},
+	"includes/class-export-state.php:AOUWAL_Export_State::menu_snapshot": {
+		"status": "covered",
+		"tests": "ExporterHelpersTest::test_state_snapshots"
+	},
+	"includes/class-export-state.php:AOUWAL_Export_State::widget_snapshot": {
+		"status": "covered",
+		"tests": "ExporterHelpersTest::test_state_snapshots"
+	},
+	"includes/class-scheduler.php:AOUWAL_Scheduler::queue_debounced": {
+		"status": "covered",
+		"tests": "SchedulerRunsTest::test_queue_debounced"
+	},
+	"includes/class-scheduler.php:AOUWAL_Scheduler::run_recurring": {
+		"status": "covered",
+		"tests": "SchedulerRunsTest::test_run_recurring_mode_guard"
+	},
+	"includes/class-scheduler.php:AOUWAL_Scheduler::run_debounced": {
+		"status": "covered",
+		"tests": "SchedulerRunsTest::test_run_debounced_mode_guard"
+	},
+	"includes/class-scheduler.php:AOUWAL_Scheduler::run_export": {
+		"status": "covered",
+		"tests": "SchedulerRunsTest::test_run_export_locked / test_run_export_paused"
+	},
+	"includes/class-scheduler.php:AOUWAL_Scheduler::log": {
+		"status": "covered",
+		"tests": "SchedulerRunsTest::test_log"
+	},
+	"includes/class-deploy.php:AOUWAL_Deploy::rollback_github": {
+		"status": "covered",
+		"tests": "DeployRollbackTest::test_github_rollback"
+	},
+	"includes/class-deploy.php:AOUWAL_Deploy::rollback_tree": {
+		"status": "covered",
+		"tests": "DeployRollbackTest::test_github_rollback"
+	},
+	"includes/class-deploy.php:AOUWAL_Deploy::repush_export": {
+		"status": "manual",
+		"tests": "GitHub re-push fallback; delegates to deploy_github (DeployFlowTest) but needs a live repository to confirm"
+	},
+	"includes/class-deploy.php:AOUWAL_Deploy::rollback_cloudflare": {
+		"status": "covered",
+		"tests": "DeployRollbackTest::test_cloudflare_rollback"
+	},
+	"includes/class-deploy.php:AOUWAL_Deploy::rollback_netlify": {
+		"status": "covered",
+		"tests": "DeployRollbackTest::test_netlify_rollback"
+	},
+	"includes/class-deploy.php:AOUWAL_Deploy::callable_for": {
+		"status": "covered",
+		"tests": "DeployHelpersTest::test_callable_for"
+	},
+	"includes/class-deploy.php:AOUWAL_Deploy::connection_unchanged": {
+		"status": "covered",
+		"tests": "DeployHelpersTest::test_connection_unchanged"
+	},
+	"includes/class-deploy.php:AOUWAL_Deploy::guard_save": {
+		"status": "covered",
+		"tests": "DeployHelpersTest::test_guard_save"
+	},
+	"includes/class-deploy.php:AOUWAL_Deploy::repo_path": {
+		"status": "covered",
+		"tests": "DeployHelpersTest::test_github_paths"
+	},
+	"includes/class-deploy.php:AOUWAL_Deploy::repo_slug": {
+		"status": "covered",
+		"tests": "DeployHelpersTest::test_github_paths"
+	},
+	"includes/class-deploy.php:AOUWAL_Deploy::folder_tree": {
+		"status": "covered",
+		"tests": "DeployRollbackTest::test_github_rollback"
+	},
+	"includes/class-deploy.php:AOUWAL_Deploy::cloudflare_project_path": {
+		"status": "covered",
+		"tests": "DeployRollbackTest::test_cloudflare_rollback"
+	},
+	"includes/class-deploy.php:AOUWAL_Deploy::cloudflare_error": {
+		"status": "covered (indirect)",
+		"tests": "DeployFlowTest::test_cloudflare_upload_flow"
+	},
+	"includes/class-deploy.php:AOUWAL_Deploy::netlify_error": {
+		"status": "covered (indirect)",
+		"tests": "DeployFlowTest::test_netlify_error_flow"
+	},
+	"includes/class-deploy.php:AOUWAL_Deploy::multipart_body": {
+		"status": "covered (indirect)",
+		"tests": "DeployFlowTest::test_cloudflare_upload_flow"
+	},
+	"includes/class-deploy.php:AOUWAL_Deploy::encode_ref": {
+		"status": "covered",
+		"tests": "DeployHelpersTest::test_github_paths"
+	},
+	"includes/class-deploy.php:AOUWAL_Deploy::is_rate_limited": {
+		"status": "covered (indirect)",
+		"tests": "DeployFlowTest::test_github_rate_limit"
+	},
+	"includes/class-deploy.php:AOUWAL_Deploy::rate_limit_wait_ms": {
+		"status": "covered (indirect)",
+		"tests": "DeployFlowTest::test_github_rate_limit"
+	},
+	"includes/class-deploy.php:AOUWAL_Deploy::rate_limit_until": {
+		"status": "covered (indirect)",
+		"tests": "DeployFlowTest::test_github_rate_limit"
+	},
+	"includes/class-deploy.php:AOUWAL_Deploy::result": {
+		"status": "covered",
+		"tests": "DeployHelpersTest::test_result_rows"
+	},
+	"includes/class-deploy.php:AOUWAL_Deploy::fail_result": {
+		"status": "covered",
+		"tests": "DeployHelpersTest::test_result_rows"
+	},
+	"includes/class-rest-target.php:AOUWAL_REST_Target::setting": {
+		"status": "covered",
+		"tests": "DeployHelpersTest::test_rest_helpers"
+	},
+	"includes/class-rest-target.php:AOUWAL_REST_Target::send": {
+		"status": "covered (indirect)",
+		"tests": "RestDeployTest::test_manifest_payload"
+	},
+	"includes/class-rest-target.php:AOUWAL_REST_Target::pause": {
+		"status": "covered",
+		"tests": "DeployHelpersTest::test_rest_pause"
+	},
+	"includes/class-rest-target.php:AOUWAL_REST_Target::headers": {
+		"status": "covered",
+		"tests": "DeployHelpersTest::test_rest_headers"
+	},
+	"includes/class-rest-target.php:AOUWAL_REST_Target::secret": {
+		"status": "covered",
+		"tests": "DeployHelpersTest::test_rest_headers"
+	},
+	"includes/class-rest-target.php:AOUWAL_REST_Target::is_success": {
+		"status": "covered",
+		"tests": "DeployHelpersTest::test_rest_helpers"
+	},
+	"includes/class-rest-target.php:AOUWAL_REST_Target::failure_message": {
+		"status": "covered",
+		"tests": "DeployHelpersTest::test_rest_helpers"
+	},
+	"includes/class-rest-target.php:AOUWAL_REST_Target::result": {
+		"status": "covered",
+		"tests": "DeployHelpersTest::test_rest_helpers"
+	},
+	"includes/class-rest-target.php:AOUWAL_REST_Target::memory_available": {
+		"status": "covered",
+		"tests": "DeployHelpersTest::test_rest_helpers"
+	},
+	"includes/class-rest-target.php:AOUWAL_REST_Target::manifest_json": {
+		"status": "covered",
+		"tests": "DeployHelpersTest::test_rest_manifest"
+	},
+	"includes/class-rest-target.php:AOUWAL_REST_Target::manifest_memory_error": {
+		"status": "covered",
+		"tests": "DeployHelpersTest::test_rest_helpers"
+	},
+	"includes/class-webhooks.php:AOUWAL_Webhooks::endpoints_for": {
+		"status": "covered",
+		"tests": "DeployHelpersTest::test_webhook_helpers"
+	},
+	"includes/class-webhooks.php:AOUWAL_Webhooks::payload": {
+		"status": "covered",
+		"tests": "DeployHelpersTest::test_webhook_helpers"
+	},
+	"includes/class-webhooks.php:AOUWAL_Webhooks::backoff": {
+		"status": "covered",
+		"tests": "DeployHelpersTest::test_webhook_backoff"
+	},
+	"includes/class-webhooks.php:AOUWAL_Webhooks::record": {
+		"status": "covered",
+		"tests": "DeployHelpersTest::test_webhook_helpers"
+	},
+	"includes/class-webhooks.php:AOUWAL_Webhooks::url_allowed": {
+		"status": "covered",
+		"tests": "DeployHelpersTest::test_webhook_urls"
+	},
+	"includes/class-webhooks.php:AOUWAL_Webhooks::url_target": {
+		"status": "covered",
+		"tests": "DeployHelpersTest::test_webhook_urls"
+	},
+	"admin/assets/deploy.js:fmt": {
+		"status": "covered",
+		"tests": "deploy.test.js::loads the repositories, verifies the selection and saves it"
+	},
+	"admin/assets/deploy.js:show": {
+		"status": "covered",
+		"tests": "deploy.test.js::tests the target, unlocks saving and updates the status"
+	},
+	"admin/assets/deploy.js:showResults": {
+		"status": "covered",
+		"tests": "deploy.test.js::deploys the finished export after confirmation"
+	},
+	"admin/assets/deploy.js:busy": {
+		"status": "covered",
+		"tests": "deploy.test.js::deploys the finished export after confirmation"
+	},
+	"admin/assets/deploy.js:lockSave": {
+		"status": "covered",
+		"tests": "deploy.test.js::locks saving when a connection value changes"
+	},
+	"admin/assets/deploy.js:setStatus": {
+		"status": "covered",
+		"tests": "deploy.test.js::tests the target, unlocks saving and updates the status"
+	},
+	"admin/assets/deploy.js:progress": {
+		"status": "covered",
+		"tests": "deploy.test.js::loads the repositories, verifies the selection and saves it"
+	},
+	"admin/assets/deploy.js:progressWaiting": {
+		"status": "covered",
+		"tests": "deploy.test.js::loads the repositories, verifies the selection and saves it"
+	},
+	"admin/assets/deploy.js:progressDone": {
+		"status": "covered",
+		"tests": "deploy.test.js::loads the repositories, verifies the selection and saves it"
+	},
+	"admin/assets/deploy.js:progressError": {
+		"status": "covered",
+		"tests": "deploy.test.js::reports a refused GitHub account check"
+	},
+	"admin/assets/deploy.js:repoSelect": {
+		"status": "covered",
+		"tests": "deploy.test.js::loads the repositories, verifies the selection and saves it"
+	},
+	"admin/assets/deploy.js:syncRepoFields": {
+		"status": "covered",
+		"tests": "deploy.test.js::syncs the owner and branch when another repository is selected"
+	},
+	"admin/assets/deploy.js:fillRepos": {
+		"status": "covered",
+		"tests": "deploy.test.js::keeps a stored repository the token can no longer see"
+	},
+	"admin/assets/deploy.js:testBox": {
+		"status": "covered",
+		"tests": "deploy.test.js::tests the target, unlocks saving and updates the status"
+	},
+	"admin/assets/deploy.js:runTest": {
+		"status": "covered",
+		"tests": "deploy.test.js::tests the target, unlocks saving and updates the status"
+	},
+	"admin/assets/deploy.js:verifyRepo": {
+		"status": "covered",
+		"tests": "deploy.test.js::loads the repositories, verifies the selection and saves it"
+	},
+	"admin/assets/deploy.js:autoSave": {
+		"status": "covered",
+		"tests": "deploy.test.js::loads the repositories, verifies the selection and saves it"
+	},
+	"admin/assets/deploy.js:hasStepTwo": {
+		"status": "covered",
+		"tests": "deploy.test.js::loads the repositories, verifies the selection and saves it"
+	},
+	"admin/assets/deploy.js:revealCredentials": {
+		"status": "covered",
+		"tests": "deploy.test.js::reveals the credential fields for each provider"
+	},
+	"admin/assets/deploy.js:ready": {
+		"status": "covered",
+		"tests": "deploy.test.js::locks saving when a connection value changes"
+	},
+	"admin/assets/deploy.js:on:change:form.aouwal-deploy-target-form input[type=\"checkbox\"][id$=\"_enabled\"]": {
+		"status": "covered",
+		"tests": "deploy.test.js::follows the enabled checkbox in the status pill"
+	},
+	"admin/assets/deploy.js:on:input change:form.aouwal-deploy-target-form .aouwal-connection-field": {
+		"status": "covered",
+		"tests": "deploy.test.js::locks saving when a connection value changes"
+	},
+	"admin/assets/deploy.js:on:click:.aouwal-deploy-test-target": {
+		"status": "covered",
+		"tests": "deploy.test.js::tests the target, unlocks saving and updates the status"
+	},
+	"admin/assets/deploy.js:on:click:.aouwal-deploy-github-check": {
+		"status": "covered",
+		"tests": "deploy.test.js::loads the repositories, verifies the selection and saves it"
+	},
+	"admin/assets/deploy.js:on:change:#aouwal_github_repo": {
+		"status": "covered",
+		"tests": "deploy.test.js::syncs the owner and branch when another repository is selected"
+	},
+	"admin/assets/deploy.js:on:change:#aouwal_github_branch": {
+		"status": "covered",
+		"tests": "deploy.test.js::syncs the owner and branch when another repository is selected"
+	},
+	"admin/assets/deploy.js:on:click:.aouwal-github-change-credentials": {
+		"status": "covered",
+		"tests": "deploy.test.js::reveals the credential fields for each provider"
+	},
+	"admin/assets/deploy.js:syncPrune": {
+		"status": "covered",
+		"tests": "deploy.test.js::only enables pruning inside a repository folder"
+	},
+	"admin/assets/deploy.js:cfSelect": {
+		"status": "covered",
+		"tests": "deploy.test.js::fills the Cloudflare projects and opens step two"
+	},
+	"admin/assets/deploy.js:cfProgress": {
+		"status": "covered",
+		"tests": "deploy.test.js::fills the Cloudflare projects and opens step two"
+	},
+	"admin/assets/deploy.js:fillProjects": {
+		"status": "covered",
+		"tests": "deploy.test.js::fills the Cloudflare projects and opens step two"
+	},
+	"admin/assets/deploy.js:verifyProject": {
+		"status": "covered",
+		"tests": "deploy.test.js::fills the Cloudflare projects and opens step two"
+	},
+	"admin/assets/deploy.js:on:click:.aouwal-deploy-cloudflare-check": {
+		"status": "covered",
+		"tests": "deploy.test.js::fills the Cloudflare projects and opens step two"
+	},
+	"admin/assets/deploy.js:on:change:#aouwal_cloudflare_project": {
+		"status": "covered",
+		"tests": "deploy.test.js::fills the Cloudflare projects and opens step two"
+	},
+	"admin/assets/deploy.js:on:change:#aouwal_cloudflare_branch": {
+		"status": "covered",
+		"tests": "deploy.test.js::fills the Cloudflare projects and opens step two"
+	},
+	"admin/assets/deploy.js:on:click:.aouwal-cloudflare-project-toggle": {
+		"status": "covered",
+		"tests": "deploy.test.js::switches the Cloudflare project field to manual entry and back"
+	},
+	"admin/assets/deploy.js:on:click:.aouwal-cloudflare-change-credentials": {
+		"status": "covered",
+		"tests": "deploy.test.js::reveals the credential fields for each provider"
+	},
+	"admin/assets/deploy.js:nfSelect": {
+		"status": "covered",
+		"tests": "deploy.test.js::loads the Netlify sites and verifies the selection"
+	},
+	"admin/assets/deploy.js:nfProgress": {
+		"status": "covered",
+		"tests": "deploy.test.js::loads the Netlify sites and verifies the selection"
+	},
+	"admin/assets/deploy.js:fillSites": {
+		"status": "covered",
+		"tests": "deploy.test.js::loads the Netlify sites and verifies the selection"
+	},
+	"admin/assets/deploy.js:verifySite": {
+		"status": "covered",
+		"tests": "deploy.test.js::loads the Netlify sites and verifies the selection"
+	},
+	"admin/assets/deploy.js:on:click:.aouwal-deploy-netlify-check": {
+		"status": "covered",
+		"tests": "deploy.test.js::loads the Netlify sites and verifies the selection"
+	},
+	"admin/assets/deploy.js:on:change:#aouwal_netlify_site_id": {
+		"status": "covered",
+		"tests": "deploy.test.js::loads the Netlify sites and verifies the selection"
+	},
+	"admin/assets/deploy.js:on:change:#aouwal_netlify_site_manual": {
+		"status": "covered",
+		"tests": "deploy.test.js::rejects a bare Netlify site name"
+	},
+	"admin/assets/deploy.js:on:click:.aouwal-netlify-site-toggle": {
+		"status": "covered",
+		"tests": "deploy.test.js::switches the Netlify site field to manual entry and back"
+	},
+	"admin/assets/deploy.js:on:click:.aouwal-netlify-change-credentials": {
+		"status": "covered",
+		"tests": "deploy.test.js::reveals the credential fields for each provider"
+	},
+	"admin/assets/deploy.js:on:change:#aouwal_github_repo_manual": {
+		"status": "covered",
+		"tests": "deploy.test.js::accepts owner/repository in the manual repository field"
+	},
+	"admin/assets/deploy.js:on:click:.aouwal-github-repo-toggle": {
+		"status": "covered",
+		"tests": "deploy.test.js::accepts owner/repository in the manual repository field"
+	},
+	"admin/assets/deploy.js:deploy": {
+		"status": "covered",
+		"tests": "deploy.test.js::deploys the finished export after confirmation"
+	},
+	"admin/assets/deploy.js:on:click:.aouwal-overview-deploy-toggle": {
+		"status": "covered",
+		"tests": "deploy.test.js::toggles the overview deploy panel"
+	},
+	"admin/assets/deploy.js:on:click:.aouwal-deploy-target": {
+		"status": "covered",
+		"tests": "deploy.test.js::deploys the finished export after confirmation"
+	},
+	"admin/assets/deploy.js:on:click:.aouwal-copy": {
+		"status": "covered",
+		"tests": "deploy.test.js::copies server rules and confirms with a toast"
+	},
+	"admin/assets/deploy.js:done": {
+		"status": "covered",
+		"tests": "deploy.test.js::copies server rules and confirms with a toast"
+	},
+	"admin/assets/export.js:storedLines": {
+		"status": "covered",
+		"tests": "export.test.js::drives the batch loop, finalizes and links the download"
+	},
+	"admin/assets/export.js:persistLines": {
+		"status": "covered",
+		"tests": "export.test.js::drives the batch loop, finalizes and links the download"
+	},
+	"admin/assets/export.js:log": {
+		"status": "covered",
+		"tests": "export.test.js::drives the batch loop, finalizes and links the download"
+	},
+	"admin/assets/export.js:phase": {
+		"status": "covered",
+		"tests": "export.test.js::drives the batch loop, finalizes and links the download"
+	},
+	"admin/assets/export.js:setCounts": {
+		"status": "covered",
+		"tests": "export.test.js::drives the batch loop, finalizes and links the download"
+	},
+	"admin/assets/export.js:setButtons": {
+		"status": "covered",
+		"tests": "export.test.js::starts the other-tab watcher for a running job"
+	},
+	"admin/assets/export.js:notice": {
+		"status": "covered",
+		"tests": "export.test.js::drives the batch loop, finalizes and links the download"
+	},
+	"admin/assets/export.js:describeFailure": {
+		"status": "covered",
+		"tests": "export.test.js::renders the server message when start is refused"
+	},
+	"admin/assets/export.js:fail": {
+		"status": "covered",
+		"tests": "export.test.js::renders the server message when start is refused"
+	},
+	"admin/assets/export.js:showCancelled": {
+		"status": "covered",
+		"tests": "export.test.js::shows a cancelled export and reports a failed cancel request"
+	},
+	"admin/assets/export.js:showPaused": {
+		"status": "covered",
+		"tests": "export.test.js::pauses, resumes and retries a stored job"
+	},
+	"admin/assets/export.js:finalize": {
+		"status": "covered",
+		"tests": "export.test.js::drives the batch loop, finalizes and links the download"
+	},
+	"admin/assets/export.js:runBatch": {
+		"status": "covered",
+		"tests": "export.test.js::drives the batch loop, finalizes and links the download"
+	},
+	"admin/assets/export.js:watchProgress": {
+		"status": "covered",
+		"tests": "export.test.js::starts the other-tab watcher for a running job"
+	},
+	"admin/assets/export.js:stopWatching": {
+		"status": "covered",
+		"tests": "export.test.js::pauses, resumes and retries a stored job"
+	},
+	"admin/assets/export.js:attach": {
+		"status": "covered",
+		"tests": "export.test.js::starts the other-tab watcher for a running job"
+	},
+	"admin/assets/export.js:ready": {
+		"status": "covered",
+		"tests": "export.test.js::asks for the current status on load"
+	},
+	"admin/assets/export.js:on:click:#aouwal-start": {
+		"status": "covered",
+		"tests": "export.test.js::posts aouwal_start after confirmation"
+	},
+	"admin/assets/export.js:startRun": {
+		"status": "covered",
+		"tests": "export.test.js::drives the batch loop, finalizes and links the download"
+	},
+	"admin/assets/export.js:on:click:#aouwal-pause": {
+		"status": "covered",
+		"tests": "export.test.js::pauses, resumes and retries a stored job"
+	},
+	"admin/assets/export.js:on:click:#aouwal-resume": {
+		"status": "covered",
+		"tests": "export.test.js::pauses, resumes and retries a stored job"
+	},
+	"admin/assets/export.js:on:click:#aouwal-cancel": {
+		"status": "covered",
+		"tests": "export.test.js::shows a cancelled export and reports a failed cancel request"
+	},
+	"admin/assets/export.js:on:click:#aouwal-retry": {
+		"status": "covered",
+		"tests": "export.test.js::pauses, resumes and retries a stored job"
+	},
+	"admin/assets/operations.js:ops": {
+		"status": "covered",
+		"tests": "operations.test.js::restores a finished export and reloads"
+	},
+	"admin/assets/operations.js:text": {
+		"status": "covered",
+		"tests": "operations.test.js::restores a finished export and reloads"
+	},
+	"admin/assets/operations.js:post": {
+		"status": "covered",
+		"tests": "operations.test.js::restores a finished export and reloads"
+	},
+	"admin/assets/operations.js:errorMessage": {
+		"status": "covered",
+		"tests": "operations.test.js::shows the server message when a restore is refused"
+	},
+	"admin/assets/operations.js:flash": {
+		"status": "covered",
+		"tests": "operations.test.js::restores a finished export and reloads"
+	},
+	"admin/assets/operations.js:notify": {
+		"status": "covered",
+		"tests": "operations.test.js::reports a refused rollback through a toast"
+	},
+	"admin/assets/operations.js:panel": {
+		"status": "covered",
+		"tests": "operations.test.js::renders an integrity report with its issues"
+	},
+	"admin/assets/operations.js:table": {
+		"status": "covered",
+		"tests": "operations.test.js::renders an integrity report with its issues"
+	},
+	"admin/assets/operations.js:tableHtml": {
+		"status": "covered",
+		"tests": "operations.test.js::renders an integrity report with its issues"
+	},
+	"admin/assets/operations.js:renderVerify": {
+		"status": "covered",
+		"tests": "operations.test.js::renders an integrity report with its issues"
+	},
+	"admin/assets/operations.js:renderAudit": {
+		"status": "covered",
+		"tests": "operations.test.js::renders the audit result with JSON and CSV download links"
+	},
+	"admin/assets/operations.js:compareDownload": {
+		"status": "covered",
+		"tests": "operations.test.js::renders a comparison summary and the download URLs"
+	},
+	"admin/assets/operations.js:renderCompare": {
+		"status": "covered",
+		"tests": "operations.test.js::renders a comparison summary and the download URLs"
+	},
+	"admin/assets/operations.js:group": {
+		"status": "covered",
+		"tests": "operations.test.js::renders a comparison summary and the download URLs"
+	},
+	"admin/assets/operations.js:loadPages": {
+		"status": "covered",
+		"tests": "operations.test.js::loads the page list and preselects the home page"
+	},
+	"admin/assets/operations.js:previewUrl": {
+		"status": "covered",
+		"tests": "operations.test.js::explains that a preview needs a page and fills both frames"
+	},
+	"admin/assets/operations.js:setupSync": {
+		"status": "manual",
+		"tests": "The scroll sync runs inside two same-origin preview iframes; the procedure is in the manual table"
+	},
+	"admin/assets/operations.js:listen:load:frame": {
+		"status": "manual",
+		"tests": "Iframe load handler for the preview scroll sync; covered by the same manual procedure"
+	},
+	"admin/assets/operations.js:listen:scroll:doc": {
+		"status": "manual",
+		"tests": "Preview iframe scroll handler; covered by the same manual procedure"
+	},
+	"admin/assets/operations.js:updatePreviewLabel": {
+		"status": "covered",
+		"tests": "operations.test.js::explains that a preview needs a page and fills both frames"
+	},
+	"admin/assets/operations.js:runPreview": {
+		"status": "covered",
+		"tests": "operations.test.js::explains that a preview needs a page and fills both frames"
+	},
+	"admin/assets/operations.js:ready": {
+		"status": "covered",
+		"tests": "operations.test.js::restores a finished export and reloads"
+	},
+	"admin/assets/operations.js:on:click:.aouwal-restore": {
+		"status": "covered",
+		"tests": "operations.test.js::restores a finished export and reloads"
+	},
+	"admin/assets/operations.js:on:click:#aouwal-restore-latest": {
+		"status": "covered",
+		"tests": "operations.test.js::restores the newest export again"
+	},
+	"admin/assets/operations.js:on:click:.aouwal-verify": {
+		"status": "covered",
+		"tests": "operations.test.js::renders an integrity report with its issues"
+	},
+	"admin/assets/operations.js:on:click:.aouwal-audit": {
+		"status": "covered",
+		"tests": "operations.test.js::renders the audit result with JSON and CSV download links"
+	},
+	"admin/assets/operations.js:on:click:#aouwal-compare": {
+		"status": "covered",
+		"tests": "operations.test.js::renders a comparison summary and the download URLs"
+	},
+	"admin/assets/operations.js:on:change:#aouwal-compare-a": {
+		"status": "covered",
+		"tests": "operations.test.js::loads the page list and preselects the home page"
+	},
+	"admin/assets/operations.js:on:change:#aouwal-preview-overlay": {
+		"status": "covered",
+		"tests": "operations.test.js::explains that a preview needs a page and fills both frames"
+	},
+	"admin/assets/operations.js:on:click:.aouwal-delete-export": {
+		"status": "covered",
+		"tests": "operations.test.js::asks again with force when the export is a rollback candidate"
+	},
+	"admin/assets/operations.js:send": {
+		"status": "covered",
+		"tests": "operations.test.js::asks again with force when the export is a rollback candidate"
+	},
+	"admin/assets/operations.js:on:click:#aouwal-delete-old": {
+		"status": "covered",
+		"tests": "operations.test.js::deletes the other exports after confirmation"
+	},
+	"admin/assets/operations.js:on:click:.aouwal-rollback": {
+		"status": "covered",
+		"tests": "operations.test.js::rolls a publication back and reloads after the success toast"
+	},
+	"admin/assets/rules.js:render": {
+		"status": "covered",
+		"tests": "rules.test.js::posts the URL and the current rules text"
+	},
+	"admin/assets/rules.js:run": {
+		"status": "covered",
+		"tests": "rules.test.js::asks for a URL before sending a request"
+	},
+	"admin/assets/rules.js:listen:keydown:input": {
+		"status": "covered",
+		"tests": "rules.test.js::runs when Enter is pressed in the URL field"
+	},
+	"admin/assets/ui.js:container": {
+		"status": "covered",
+		"tests": "ui.test.js::renders a toast in a container it creates and closes on demand"
+	},
+	"admin/assets/ui.js:toast": {
+		"status": "covered",
+		"tests": "ui.test.js::renders a toast in a container it creates and closes on demand"
+	},
+	"admin/assets/ui.js:flash": {
+		"status": "covered",
+		"tests": "ui.test.js::stores a flash message and shows it after the next load"
+	},
+	"admin/assets/ui.js:ready": {
+		"status": "covered",
+		"tests": "ui.test.js::renders a toast in a container it creates and closes on demand"
+	},
+	"admin/assets/ui.js:on:change input::input": {
+		"status": "covered",
+		"tests": "ui.test.js::tracks unsaved settings and warns before leaving"
+	},
+	"admin/assets/ui.js:on:beforeunload:window": {
+		"status": "covered",
+		"tests": "ui.test.js::tracks unsaved settings and warns before leaving"
+	},
+	"admin/assets/ui.js:on:click:[data-aouwal-expand]": {
+		"status": "covered",
+		"tests": "ui.test.js::builds collapsible sections with expand, collapse and search"
+	},
+	"admin/assets/ui.js:on:click:[data-aouwal-collapse]": {
+		"status": "covered",
+		"tests": "ui.test.js::builds collapsible sections with expand, collapse and search"
+	},
+	"admin/assets/ui.js:on:input:.aouwal-settings-search": {
+		"status": "covered",
+		"tests": "ui.test.js::builds collapsible sections with expand, collapse and search"
+	},
+	"admin/assets/ui.js:syncCommentsProvider": {
+		"status": "covered",
+		"tests": "ui.test.js::shows only the fields for the selected comments provider"
+	},
+	"admin/assets/ui.js:sync": {
+		"status": "covered",
+		"tests": "ui.test.js::shows only the fields for the selected comments provider"
+	},
+	"admin/assets/ui.js:syncSearchEngine": {
+		"status": "covered",
+		"tests": "ui.test.js::shows only the options for the selected search engine"
+	},
+	"admin/assets/ui.js:sync #2": {
+		"status": "covered",
+		"tests": "ui.test.js::shows only the options for the selected search engine"
+	},
+	"admin/assets/ui.js:syncSettingsPanels": {
+		"status": "covered",
+		"tests": "ui.test.js::shows only the options for the selected search engine"
+	},
+	"admin\/assets\/deploy.js:iife": {
+		"status": "covered",
+		"tests": "deploy.test.js::locks saving when a connection value changes"
+	},
+	"admin\/assets\/export.js:iife": {
+		"status": "covered",
+		"tests": "export.test.js::asks for the current status on load"
+	},
+	"admin\/assets\/operations.js:iife": {
+		"status": "covered",
+		"tests": "operations.test.js::restores a finished export and reloads"
+	},
+	"admin\/assets\/rules.js:iife": {
+		"status": "covered",
+		"tests": "rules.test.js::asks for a URL before sending a request"
+	},
+	"admin\/assets\/ui.js:iife": {
+		"status": "covered",
+		"tests": "ui.test.js::renders a toast in a container it creates and closes on demand"
+	},
+	"assets\/search.js:iife": {
+		"status": "covered",
+		"tests": "search.test.js::builds the search controls and loads the index on focus"
+	},
+	"assets\/search.js:load": {
+		"status": "covered",
+		"tests": "search.test.js::builds the search controls and loads the index on focus"
+	},
+	"assets\/search.js:score": {
+		"status": "covered",
+		"tests": "search.test.js::ranks title matches above body matches"
+	},
+	"assets\/search.js:linkFor": {
+		"status": "covered",
+		"tests": "search.test.js::renders matches with links and excerpts"
+	},
+	"assets\/search.js:render": {
+		"status": "covered",
+		"tests": "search.test.js::renders matches with links and excerpts"
+	},
+	"assets\/search.js:run": {
+		"status": "covered",
+		"tests": "search.test.js::renders matches with links and excerpts"
+	},
+	"assets\/search.js:listen:input:input": {
+		"status": "covered",
+		"tests": "search.test.js::renders matches with links and excerpts"
+	},
+	"admin\/assets\/ui.js:on:submit:$settings": {
+		"status": "covered",
+		"tests": "ui.test.js::tracks unsaved settings and warns before leaving"
+	},
+	"admin\/assets\/ui.js:on:click:.aouwal-toast-close": {
+		"status": "covered",
+		"tests": "ui.test.js::renders a toast in a container it creates and closes on demand"
+	}
+}

@@ -1,0 +1,296 @@
+name: QA gate
+
+# One workflow, one required status check. Every job below runs on the same
+# pull request; the final "QA gate" job fails unless all of them succeeded.
+# Enable only "QA gate" as a required status check in the repository ruleset.
+#
+# Stress tests are scheduled separately in stress-tests.yml and are not part
+# of the pull request gate.
+
+on:
+  push:
+    branches:
+      - main
+      - 'release/**'
+      - 'fix/**'
+  pull_request:
+  merge_group:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: qa-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    name: PHP ${{ matrix.php }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['7.4', '8.2', '8.4', '8.6']
+
+    steps:
+      - name: Check out the plugin
+        uses: actions/checkout@v4
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          coverage: none
+          tools: none
+
+      - name: Lint every PHP file
+        run: |
+          status=0
+          while IFS= read -r -d '' file; do
+            if ! php -l "$file" > /dev/null; then
+              php -l "$file"
+              status=1
+            fi
+          done < <(find . -name '*.php' -not -path './vendor/*' -print0)
+          exit "$status"
+
+  phpcs:
+    name: WordPress coding standards
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out the plugin
+        uses: actions/checkout@v4
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          coverage: none
+          tools: composer
+
+      - name: Install PHPCS and the WordPress standards
+        run: |
+          composer global config --no-plugins allow-plugins.dealerdirect/phpcodesniffer-composer-installer true
+          composer global require --no-interaction --no-progress \
+            "squizlabs/php_codesniffer:^3.13" \
+            "wp-coding-standards/wpcs:^3.2" \
+            "phpcompatibility/phpcompatibility-wp:^2.1" \
+            "dealerdirect/phpcodesniffer-composer-installer:^1.0"
+
+      - name: Run PHPCS
+        run: |
+          PHPCS_BIN="$(composer global config bin-dir --absolute)/phpcs"
+          "$PHPCS_BIN" --report=full --report-summary
+
+  plugin_check:
+    name: WordPress Plugin Check
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out the plugin
+        uses: actions/checkout@v4
+
+      - name: Run Plugin Check
+        uses: wordpress/plugin-check-action@v1
+        with:
+          # The repository root is the plugin, so the slug has to be pinned:
+          # Plugin Check would otherwise use the repository name and report a
+          # text-domain mismatch.
+          build-dir: './'
+          slug: 'aouwal-static-site-export'
+          exclude-directories: |
+            .git
+            .github
+            tests
+            docs
+            bin
+            vendor
+            node_modules
+          exclude-files: |
+            .gitattributes
+            .gitignore
+            phpcs.xml.dist
+            phpunit.xml.dist
+            phpunit-integration.xml.dist
+            phpunit-stress.xml.dist
+            composer.json
+            composer.lock
+            package.json
+            package-lock.json
+            eslint.config.js
+            changelog.md
+
+  unit:
+    name: PHPUnit on PHP ${{ matrix.php }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['7.4', '8.0', '8.2', '8.4']
+
+    steps:
+      - name: Check out the plugin
+        uses: actions/checkout@v4
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          coverage: none
+          tools: composer
+
+      - name: Install Composer dependencies
+        run: composer install --no-interaction --prefer-dist
+
+      - name: Run unit tests
+        run: vendor/bin/phpunit --colors=always
+
+  integration:
+    name: WordPress ${{ matrix.wp }} on PHP ${{ matrix.php }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['7.4', '8.2', '8.4']
+        wp: ['6.0', 'latest']
+        exclude:
+          # WordPress 6.0 predates PHP 8.2 support and its core emits
+          # deprecations on that combination.
+          - php: '8.2'
+            wp: '6.0'
+          - php: '8.4'
+            wp: '6.0'
+
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: wordpress_test
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping --silent"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+
+    env:
+      WP_TESTS_DIR: /tmp/wordpress-tests-lib
+
+    steps:
+      - name: Check out the plugin
+        uses: actions/checkout@v4
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          coverage: none
+          tools: composer
+
+      - name: Install Composer dependencies
+        run: composer install --no-interaction --prefer-dist
+
+      - name: Install the WordPress test library
+        run: bash bin/install-wp-tests.sh wordpress_test root root 127.0.0.1 ${{ matrix.wp }} true
+
+      - name: Run integration tests
+        run: vendor/bin/phpunit -c phpunit-integration.xml.dist --colors=always
+
+  qa_docs:
+    name: Coverage references
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out the plugin
+        uses: actions/checkout@v4
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          coverage: none
+          tools: none
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install the JavaScript test tooling
+        run: npm ci
+
+      - name: Rebuild the JavaScript inventory from the AST
+        run: node tests/qa/js-inventory.js > tests/qa/js-inventory.json
+
+      - name: Run the JavaScript suite with coverage
+        run: npx jest --coverage --coverageReporters=json --collectCoverageFrom='admin/assets/**/*.js' --collectCoverageFrom='assets/**/*.js'
+
+      - name: Validate every coverage reference and execution
+        run: php tests/qa/generate-inventory.php --js-coverage=coverage/coverage-final.json
+
+      - name: The inventory must be committed
+        run: git diff --exit-code -- docs/qa/function-inventory.md tests/qa/js-inventory.json
+
+  javascript:
+    name: JavaScript ${{ matrix.check }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        check: ['ESLint', 'Jest']
+
+    steps:
+      - name: Check out the plugin
+        uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - run: npm ci
+
+      - name: Run ESLint
+        if: matrix.check == 'ESLint'
+        run: npx eslint admin/assets assets tests/js --max-warnings=0
+
+      - name: Run Jest
+        if: matrix.check == 'Jest'
+        run: npx jest --colors
+
+  qa-gate:
+    name: QA gate
+    runs-on: ubuntu-latest
+    needs:
+      - lint
+      - phpcs
+      - plugin_check
+      - unit
+      - integration
+      - qa_docs
+      - javascript
+    if: always()
+
+    steps:
+      - name: Every QA job must succeed
+        run: |
+          failed=0
+          for result in \
+            "${{ needs.lint.result }}" \
+            "${{ needs.phpcs.result }}" \
+            "${{ needs.plugin_check.result }}" \
+            "${{ needs.unit.result }}" \
+            "${{ needs.integration.result }}" \
+            "${{ needs.qa_docs.result }}" \
+            "${{ needs.javascript.result }}"; do
+            if [ "$result" != "success" ]; then
+              failed=1
+            fi
+          done
+          if [ "$failed" -ne 0 ]; then
+            echo "::error::One or more QA jobs did not succeed. Check the run above."
+            exit 1
+          fi
+          echo "All QA jobs succeeded."

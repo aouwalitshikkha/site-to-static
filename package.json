@@ -1,0 +1,28 @@
+{
+	"name": "aouwal-static-site-export-dev",
+	"version": "0.0.0",
+	"private": true,
+	"description": "JavaScript lint and tests for the admin scripts and the public search runtime. Not shipped in the plugin ZIP.",
+	"scripts": {
+		"lint:js": "eslint admin/assets assets tests/js",
+		"test:js": "jest"
+	},
+	"devDependencies": {
+		"@eslint/js": "^10.0.1",
+		"eslint": "^10.16.0",
+		"globals": "^17.15.0",
+		"jest": "^30.5.2",
+		"jest-environment-jsdom": "^30.5.2",
+		"jquery": "^3.7.1"
+	},
+	"overrides": {
+		"glob": "^14.0.9",
+		"minimatch": "^11.0.12"
+	},
+	"jest": {
+		"testEnvironment": "jsdom",
+		"testMatch": [
+			"<rootDir>/tests/js/**/*.test.js"
+		]
+	}
+}

@@ -7,6 +7,7 @@
 	<exclude-pattern>/.git/*</exclude-pattern>
 	<exclude-pattern>/vendor/*</exclude-pattern>
 	<exclude-pattern>/node_modules/*</exclude-pattern>
+	<exclude-pattern>/tests/*</exclude-pattern>
 
 	<arg name="extensions" value="php"/>
 	<arg name="colors"/>
@@ -31,7 +32,7 @@
 	</rule>
 
 	<config name="minimum_supported_wp_version" value="6.0"/>
-	<config name="testVersion" value="7.4-"/>
+	<config name="testVersion" value="7.4-8.6"/>
 
 	<rule ref="WordPress.WP.I18n">
 		<properties>
