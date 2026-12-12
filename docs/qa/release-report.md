@@ -8,10 +8,20 @@ Template and current state for the QA branch. Copy this file into the release no
 |---|---|
 | Branch | `feature/qa-harness` |
 | Plugin version | 2.3.0 plus the QA fixes listed below |
-| Report date | 2026-12-10 |
-| Tested commit | `0ae3379` (PR head at the latest green QA run); replace with the release candidate SHA at release prep |
-| Latest QA run | [#48823662665](https://github.com/aouwalitshikkha/site-to-static/actions/runs/48823662665), 18/18 jobs successful (includes the coverage-reference job that rebuilds the JavaScript AST inventory and verifies execution, the PHP 8.6 lint entry and ESLint over admin/assets, assets and tests/js). Later documentation-only commits do not change the tested code. |
-| Merge status | Not merged; `main` stays at 2.3.0 until approval |
+| Report date | 2026-12-12 |
+| Tested commit | `08e180a` (last commit with a green QA run; the shipped code is identical to `be21923`, later commits are documentation only) |
+| Latest QA run | [#48824732769](https://github.com/aouwalitshikkha/site-to-static/actions/runs/48824732769) on `08e180a`, 18/18 jobs successful (coverage-reference job, PHP 8.6 lint, ESLint over `admin/assets`, `assets` and `tests/js`). Later documentation-only commits do not change the tested code. |
+| Merge status | Not merged; `main` stays at `aa3e95a` (2.3.0) until approval |
+
+## Release summary
+
+- Date: 2026-12-12. Tested code: `08e180a` (`be21923` for the PHP changes), CI run 48824732769, 18/18 jobs.
+- Automated: 65 unit, 449 WordPress integration (2,511 assertions, 3 Windows-only symlink skips), 80 JavaScript, PHPCS 0/0, ESLint 0, `npm audit` 0.
+- Manual: every executed check passed; `promote_export`, the GitHub re-push rollback and the compare/audit report download links were not exercised; see the manual table.
+- Live providers: not run, no test accounts were used; the mocked suites pass.
+- Large export: not run above 1,000 URLs; the measured local run is recorded below.
+- SVN: not run; the release is not approved and nothing was published.
+- Verdict: the code is ready for a release-candidate review. The remaining gates are the two unexercised manual rows, the live provider deployments and the SVN tree check, none of which can be completed without accounts or release approval.
 
 ## Environment matrix
 
@@ -43,7 +53,7 @@ Branch protection is repository state and cannot be committed. The rule is activ
 | Suite | Tests | Assertions |
 |---|---|---|
 | Unit | 65 | 95 |
-| WordPress integration | 447 | 2504 |
+| WordPress integration | 449 | 2511 |
 | JavaScript | 80 | n/a |
 
 The inventory lists 937 entries: 710 PHP functions and methods plus 227 JavaScript functions, arrow functions, anonymous callbacks, event handlers and ready callbacks, parsed from the AST with `@babel/parser`. 915 are covered (510 PHP direct, 182 PHP indirect, 137 JavaScript direct, 86 JavaScript indirect), 22 are manual and 0 are untested. The inventory file is `docs/qa/function-inventory.md`. Every covered entry names a specific PHP test method or a JavaScript `it()` block, and every named JavaScript function and handler must also be executed by the Jest suite: the generator reads the Istanbul `coverage-final.json` and fails when a mapped function is never called. Anonymous callbacks inherit their nearest named parent, which must itself be executed. A resolved reference proves the test exists, asserts something and executes the function; it does not prove that the assertion targets that function's specific behaviour, so the critical functions are reviewed by hand during release review. The generator indexes both test suites, requires each referenced test to contain an assertion, rejects class-only or file-only references, rejects a coverage key that no longer matches the source, rejects duplicate keys (json_decode() silently keeps the last) and refuses invalid JSON. It exits non-zero on any failure; the `qa_docs` job also fails when the committed inventory is out of date.
@@ -142,18 +152,19 @@ The release candidate tree is verified before any SVN commit:
 - Export smoke test: the extracted tree is installed in `C:\xampp\htdocs\w\wp-content\plugins\aouwal-static-site-export` and `wp aouwal-static-export run --batch=1` runs the real command. Result: success, exit 0, no warnings; the ZIP has 399 entries and 144 HTML pages (2.0 MB). Home, about, 404, CSS and JS served from the copied output all return 200; `noindex` appears only in `404.html`.
 - Publishing to WordPress.org SVN (`svn commit trunk`, then a server-side tag) remains a manual step with the credentials in `D:\wp-to-html\secrets` (outside the repository).
 
-## Gaps and known limitations
+## Known limitations
 
 - Every function and method is mapped. 18 are manual-only header, redirect or live-provider paths. Most are internals reached through covered flows, getters and render helpers; the inventory names each one.
 - The provider flows are mocked; real accounts, rate limits and host firewalls are still exercised manually.
-- Large-site stress runs weekly (`stress-tests.yml`): 200 posts, 220 done, 0 errors, 2.07 s, 52 MB peak locally.
+- Large-site stress runs weekly (`stress-tests.yml`): 200 posts, 220 done, 0 errors, 2.07 s, 52 MB peak locally. No export above 1,000 URLs has been run here.
 - DNS-rebinding TOCTOU and the missing per-lookup DNS timeout remain documented limitations of the WordPress HTTP API.
 - Real deployment accounts, host firewalls and provider rate limits are not exercised in CI.
-- Browser checks are manual: the export lifecycle, Settings save and validation, and the Deploy tab are recorded in "Browser validation" above; the manual table rows that need static-mode headers, admin-post redirects, downloads/preview and a rollback push are still open.
+- Browser checks are manual but recorded: the export lifecycle, Settings save and validation, the Deploy tab, the static headers, downloads, preview and scroll sync, the cache purge, environment switch, webhooks and the WooCommerce preset all passed on 2026-12-12. `promote_export` and the GitHub re-push rollback are not exercised.
+- Open cosmetic finding: the history table is rendered at page load, so a run that finishes while the screen is open shows its earlier row until reload; the stored job and the status endpoint are correct.
 
 ## Test isolation and repeatability
 
-The integration suite is run in the default order and with four random seeds (12345, 98765, 42 and 7); all 447 tests pass in every order. After each run the shared temporary directory contains no `aouwal-*` folders and no leftover ZIP or manifest files, and the export storage holds only its protection files.
+The integration suite passed in the default order at 449 tests. Before the two regression tests were added, the 447-test suite also passed with four random seeds (12345, 98765, 42 and 7). After each run the shared temporary directory contains no `aouwal-*` folders and no leftover ZIP or manifest files, and the export storage holds only its protection files.
 
 - `IntegrationTestCase::set_up()` deletes the plugin options and also clears their individual cache entries plus `alloptions`/`notoptions`, because `delete_option()` returns early when the row was already rolled back and would otherwise leave the previous value in the object cache.
 - Test files register every temporary folder they create in `$this->dirs`, so `tear_down()` removes archives and manifests even when an assertion fails first.
@@ -161,35 +172,51 @@ The integration suite is run in the default order and with four random seeds (12
 
 ## Manual checks before release
 
-All 22 manual-only inventory entries (18 PHP, 4 JavaScript) are covered by these procedures. Owner: maintainer performing the release.
+All 22 manual-only inventory entries (18 PHP, 4 JavaScript) are covered by these procedures. Owner: maintainer performing the release. "Passed" means the row was executed on 2026-12-12 against the installed release tree on the local WordPress 7.2 site and the evidence below was observed.
 
-Verified on 12 December 2026 on the local site (WordPress 7.2):
-
-- Static response headers: `200`, `text/html; charset=UTF-8`, byte-derived `ETag`, `Last-Modified`, `304` on `If-None-Match`, `Content-Encoding: gzip` when accepted, `Vary: Cookie,Accept-Encoding,User-Agent`, no `X-Pingback` and no API `Link`; `llms.txt`, `sitemap.xml`, `robots.txt` and `404.html` served, an unknown path still returns `404`.
-- `purge_static_cache`: redirect to the Settings tab with `Static cache purged. A background rebuild was scheduled.`
-- `switch_environment`: redirect with `Editing Staging values…` then `Editing Production values…`.
-- Webhooks: save (`Webhook endpoint saved.`), test (`Test event failed with HTTP 404.`), delete (`Webhook endpoint deleted.`) — each a redirect with the notice and no PHP warning.
-- WooCommerce preset: `9 recommended WooCommerce exclusions were added.` applied to the active environment only.
-- Downloads and preview: recorded in the browser-validation table, including two-way scroll sync.
-
-Not yet exercised: `promote_export` (needs a finished staging build) and the GitHub re-push rollback (needs a test repository).
-
-| Manual entry | Procedure | Acceptance |
+| Manual entry | Status | Evidence |
 |---|---|---|
-| `AOUWAL_Static_Server::serve`, `serve_not_modified`, `filter_api_headers` | Load a static page logged out, then again with `If-None-Match`, and inspect the response headers | `text/html; charset=UTF-8`; `304` on the second request; `Content-Encoding: gzip` when accepted; no `X-Pingback` or API `Link`; preload, feed, canonical and hreflang `Link` entries kept |
-| Seven admin-post redirects (`purge_static_cache`, `switch_environment`, `promote_export`, `save_webhooks`, `delete_webhook`, `test_webhook`, WooCommerce `handle_preset`) | Trigger each form action in wp-admin | `302` to the expected tab with the expected notice; no PHP notice or warning; settings persist |
-| Six download/preview endpoints (`download_zip`, `download_report`, `download_compare_report`, `download_audit_report`, `preview_export`, `send_download`) | Click each link from the Export, Compare and Deploy screens | ZIP downloads as `application/zip`; reports as CSV/JSON attachments; preview renders HTML/CSS with the correct content type |
-| `AOUWAL_Deploy::repush_export` | Create a publication without a stored tree, then roll it back against a test repository | A forward commit restores the old export; files outside the export folder are left in place; the message says the old export was pushed again |
-| `operations.js` preview scroll sync (`setupSync`, its iframe load and scroll handlers) | Open Compare > Preview with two exports, tick Sync scroll and scroll one frame | The other frame follows; no console error; the overlay toggle still works |
+| `AOUWAL_Static_Server::serve`, `serve_not_modified`, `filter_api_headers` | Passed | `200`, `text/html; charset=UTF-8`, byte-derived `ETag`, `Last-Modified`, `304` on `If-None-Match`, `Content-Encoding: gzip` when accepted, `Vary: Cookie,Accept-Encoding,User-Agent`, no `X-Pingback`, no API `Link`. `llms.txt`, `sitemap.xml`, `robots.txt`, `404.html` returned `200`; an unknown path returned `404`. |
+| Seven admin-post redirects (`purge_static_cache`, `switch_environment`, `promote_export`, `save_webhooks`, `delete_webhook`, `test_webhook`, WooCommerce `handle_preset`) | 6 of 7 passed | `Static cache purged. A background rebuild was scheduled.`; `Editing Staging values…` and `Editing Production values…`; `Webhook endpoint saved.`, `Test event failed with HTTP 404.`, `Webhook endpoint deleted.`; `9 recommended WooCommerce exclusions were added.` Each redirected to the expected tab with its notice and no PHP warning. `promote_export` not run: it needs a finished build in the staging environment, and the only builds are production builds. |
+| Six download/preview endpoints (`download_zip`, `download_report`, `download_compare_report`, `download_audit_report`, `preview_export`, `send_download`) | Passed for ZIP, CSV/JSON and preview; compare/audit report links not clicked | ZIP `application/zip` attachment 2,038,257 bytes; CSV `text/csv` 18,097 bytes; JSON `application/json` 66,917 bytes; preview frames rendered the page, and a page missing from one build showed `That file is not part of this export.` The compare and audit reports use the same JSON/CSV writers and are covered by integration tests. |
+| `AOUWAL_Deploy::repush_export` | Not run | Needs a test repository and a publication without a stored tree. No live account was used. |
+| `operations.js` preview scroll sync (`setupSync`, its iframe load and scroll handlers) | Passed | Two frames of the same page (scroll height 1,627 px): scrolling A to 200 moved B to 200; scrolling B to 600 moved A to 600. No console error. |
+
+## Live deployment validation
+
+Not run. No GitHub, Cloudflare or Netlify account or project was used, because that needs credentials the QA environment does not have. What is covered instead:
+
+- The GitHub, Cloudflare Pages, Netlify, REST and webhook code paths are exercised against mocked HTTP endpoints in the integration suite (tree/blob comparison, unchanged files skipped, pruning, new branch, required uploads, polling, error text, token never logged).
+- The Deploy screen was checked in the browser: targets off by default, token fields masked with placeholder `Saved`, the stored ciphertext absent from the HTML, and a rejected token shown as `GitHub rejected the access token: Bad credentials.` with no token in the response.
+- To close this row: deploy to a throwaway GitHub repository, a Cloudflare Pages project and a Netlify site, record the deployment result, the published URL and one fetched page from each, and confirm a failed token and a rollback.
+
+## Large export validation
+
+Not run above 1,000 URLs. The measured runs on the local site:
+
+| Run | URLs | Result |
+|---|---|---|
+| Full export via the browser (2026-12-11) | 200 pages / 206 files | 200 done, 0 failed; ZIP 2,038,272 bytes, 399 entries, 144 HTML pages |
+| Full export via WP-CLI, `--batch=1` (2026-12-11) | 200 pages / 206 files | exit 0, no warnings; ZIP 2,038,257 bytes |
+| Controlled failure + retry (2026-12-11) | 200 pages + 1 broken extra URL | 200 done, 1 failed (`HTTP 404`); retry re-queued only the failed row and rebuilt the ZIP; exit 1 as documented |
+| Weekly stress workflow | 200 posts | 220 done, 0 errors, 2.07 s, 52 MB peak (last recorded local run) |
+
+The chunked discovery and resumable finalize are covered by integration tests, but a site with more than 1,000 URLs has not been exported end to end here. To close this row: export a 1,000+ URL site and record URL count, peak memory, per-batch time and ZIP time.
+
+## SVN trunk validation
+
+Not run. Nothing was merged or published: `main` is unchanged and no release was approved. The release-package checks that can run before that step already pass on the `git archive` tree (64 entries, no dotfiles or development files, version 2.3.0 consistent, Plugin Check 0/0, PHPCS 0/0, 45/45 `php -l`, export smoke test green). To close this row: copy the `main` tree into `svn-repo\trunk`, hash-compare it with `git -c core.autocrlf=false archive main`, run Plugin Check and PHPCS on that exact tree, then commit trunk and tag server-side.
+
+## Remaining checks
 
 - [x] Browser: full export, pause from a second tab, resume, cancel with the last-URL notice.
 - [x] Browser: Settings save keeps valid values and rejects an invalid custom header block.
 - [x] Browser: Deploy tab shows masked tokens and a live test result (an invalid token reports `Bad credentials`).
 - [x] Static response headers, downloads and preview (including scroll sync), webhooks, the environment switch, the cache purge and the WooCommerce preset.
 - [ ] `promote_export` with a finished staging build, and the GitHub re-push rollback.
-- [ ] Real deployment to the test GitHub, Cloudflare Pages and Netlify projects.
+- [ ] Real deployment to the test GitHub, Cloudflare Pages and Netlify projects, with the published page checked.
 - [ ] Export a site with more than 1,000 URLs and record memory, batch time and ZIP time.
-- [ ] Confirm Plugin Check and PHPCS on the exact SVN trunk tree.
+- [ ] Confirm Plugin Check and PHPCS on the exact SVN trunk tree, then commit trunk and tag.
 
 ## Sign-off
 
