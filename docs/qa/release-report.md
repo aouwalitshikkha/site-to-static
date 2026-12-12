@@ -163,6 +163,17 @@ The integration suite is run in the default order and with four random seeds (12
 
 All 22 manual-only inventory entries (18 PHP, 4 JavaScript) are covered by these procedures. Owner: maintainer performing the release.
 
+Verified on 12 December 2026 on the local site (WordPress 7.2):
+
+- Static response headers: `200`, `text/html; charset=UTF-8`, byte-derived `ETag`, `Last-Modified`, `304` on `If-None-Match`, `Content-Encoding: gzip` when accepted, `Vary: Cookie,Accept-Encoding,User-Agent`, no `X-Pingback` and no API `Link`; `llms.txt`, `sitemap.xml`, `robots.txt` and `404.html` served, an unknown path still returns `404`.
+- `purge_static_cache`: redirect to the Settings tab with `Static cache purged. A background rebuild was scheduled.`
+- `switch_environment`: redirect with `Editing Staging values…` then `Editing Production values…`.
+- Webhooks: save (`Webhook endpoint saved.`), test (`Test event failed with HTTP 404.`), delete (`Webhook endpoint deleted.`) — each a redirect with the notice and no PHP warning.
+- WooCommerce preset: `9 recommended WooCommerce exclusions were added.` applied to the active environment only.
+- Downloads and preview: recorded in the browser-validation table, including two-way scroll sync.
+
+Not yet exercised: `promote_export` (needs a finished staging build) and the GitHub re-push rollback (needs a test repository).
+
 | Manual entry | Procedure | Acceptance |
 |---|---|---|
 | `AOUWAL_Static_Server::serve`, `serve_not_modified`, `filter_api_headers` | Load a static page logged out, then again with `If-None-Match`, and inspect the response headers | `text/html; charset=UTF-8`; `304` on the second request; `Content-Encoding: gzip` when accepted; no `X-Pingback` or API `Link`; preload, feed, canonical and hreflang `Link` entries kept |
@@ -174,8 +185,8 @@ All 22 manual-only inventory entries (18 PHP, 4 JavaScript) are covered by these
 - [x] Browser: full export, pause from a second tab, resume, cancel with the last-URL notice.
 - [x] Browser: Settings save keeps valid values and rejects an invalid custom header block.
 - [x] Browser: Deploy tab shows masked tokens and a live test result (an invalid token reports `Bad credentials`).
-- [x] Complete every row of the manual table above (downloads/preview and the preview scroll sync were verified on 11 December 2026: the ZIP, CSV and JSON links return the right content types, both preview frames render the same page, and scrolling either frame moves the other).
-- [ ] Static-mode response headers, the seven admin-post redirects and the GitHub re-push rollback.
+- [x] Static response headers, downloads and preview (including scroll sync), webhooks, the environment switch, the cache purge and the WooCommerce preset.
+- [ ] `promote_export` with a finished staging build, and the GitHub re-push rollback.
 - [ ] Real deployment to the test GitHub, Cloudflare Pages and Netlify projects.
 - [ ] Export a site with more than 1,000 URLs and record memory, batch time and ZIP time.
 - [ ] Confirm Plugin Check and PHPCS on the exact SVN trunk tree.
