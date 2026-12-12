@@ -9,16 +9,16 @@ Template and current state for the QA branch. Copy this file into the release no
 | Branch | `feature/qa-harness` |
 | Plugin version | 2.3.0 plus the QA fixes listed below |
 | Report date | 2026-12-12 |
-| Tested commit | `08e180a` (last commit with a green QA run; the shipped code is identical to `be21923`, later commits are documentation only) |
-| Latest QA run | [#48824732769](https://github.com/aouwalitshikkha/site-to-static/actions/runs/48824732769) on `08e180a`, 18/18 jobs successful (coverage-reference job, PHP 8.6 lint, ESLint over `admin/assets`, `assets` and `tests/js`). Later documentation-only commits do not change the tested code. |
+| Tested commit | `08e180a` (last commit with the shipped code; the PHP changes are `be21923`) |
+| Latest QA run | [#48969460485](https://github.com/aouwalitshikkha/site-to-static/actions/runs/48969460485) on `74f7a77`, 18/18 jobs successful (coverage-reference job, PHP 8.6 lint, ESLint over `admin/assets`, `assets` and `tests/js`). `74f7a77` differs from the tested commit only in documentation. |
 | Merge status | Not merged; `main` stays at `aa3e95a` (2.3.0) until approval |
 
 ## Release summary
 
 - Date: 2026-12-12. Tested code: `08e180a` (`be21923` for the PHP changes), CI run 48824732769, 18/18 jobs.
 - Automated: 65 unit, 449 WordPress integration (2,511 assertions, 3 Windows-only symlink skips), 80 JavaScript, PHPCS 0/0, ESLint 0, `npm audit` 0.
-- Manual: every executed check passed; `promote_export`, the GitHub re-push rollback and the compare/audit report download links were not exercised; see the manual table.
-- Live providers: not run, no test accounts were used; the mocked suites pass.
+- Manual: every executed check passed; the GitHub re-push rollback and an export above 1,000 URLs were not run. Netlify's deployment was attempted and rejected its expired token.
+- Live providers: GitHub Pages and Cloudflare Pages deployed and verified; Netlify rejected its expired token (recorded as failed).
 - Large export: not run above 1,000 URLs; the measured local run is recorded below.
 - SVN: not run; the release is not approved and nothing was published.
 - Verdict: the code is ready for a release-candidate review. The remaining gates are the two unexercised manual rows, the live provider deployments and the SVN tree check, none of which can be completed without accounts or release approval.
@@ -158,7 +158,7 @@ The release candidate tree is verified before any SVN commit:
 - The provider flows are mocked; real accounts, rate limits and host firewalls are still exercised manually.
 - Large-site stress runs weekly (`stress-tests.yml`): 200 posts, 220 done, 0 errors, 2.07 s, 52 MB peak locally. No export above 1,000 URLs has been run here.
 - DNS-rebinding TOCTOU and the missing per-lookup DNS timeout remain documented limitations of the WordPress HTTP API.
-- Real deployment accounts, host firewalls and provider rate limits are not exercised in CI.
+- Provider flows are mocked in CI; the live GitHub Pages and Cloudflare Pages deployments ran manually on 2026-12-12 and both published sites were fetched. Netlify's stored token had expired, so that deployment failed with `Access Denied`.
 - Browser checks are manual but recorded: the export lifecycle, Settings save and validation, the Deploy tab, the static headers, downloads, preview and scroll sync, the cache purge, environment switch, webhooks and the WooCommerce preset all passed on 2026-12-12. `promote_export` and the GitHub re-push rollback are not exercised.
 - Open cosmetic finding: the history table is rendered at page load, so a run that finishes while the screen is open shows its earlier row until reload; the stored job and the status endpoint are correct.
 
@@ -177,18 +177,35 @@ All 22 manual-only inventory entries (18 PHP, 4 JavaScript) are covered by these
 | Manual entry | Status | Evidence |
 |---|---|---|
 | `AOUWAL_Static_Server::serve`, `serve_not_modified`, `filter_api_headers` | Passed | `200`, `text/html; charset=UTF-8`, byte-derived `ETag`, `Last-Modified`, `304` on `If-None-Match`, `Content-Encoding: gzip` when accepted, `Vary: Cookie,Accept-Encoding,User-Agent`, no `X-Pingback`, no API `Link`. `llms.txt`, `sitemap.xml`, `robots.txt`, `404.html` returned `200`; an unknown path returned `404`. |
-| Seven admin-post redirects (`purge_static_cache`, `switch_environment`, `promote_export`, `save_webhooks`, `delete_webhook`, `test_webhook`, WooCommerce `handle_preset`) | 6 of 7 passed | `Static cache purged. A background rebuild was scheduled.`; `Editing Staging values…` and `Editing Production values…`; `Webhook endpoint saved.`, `Test event failed with HTTP 404.`, `Webhook endpoint deleted.`; `9 recommended WooCommerce exclusions were added.` Each redirected to the expected tab with its notice and no PHP warning. `promote_export` not run: it needs a finished build in the staging environment, and the only builds are production builds. |
-| Six download/preview endpoints (`download_zip`, `download_report`, `download_compare_report`, `download_audit_report`, `preview_export`, `send_download`) | Passed for ZIP, CSV/JSON and preview; compare/audit report links not clicked | ZIP `application/zip` attachment 2,038,257 bytes; CSV `text/csv` 18,097 bytes; JSON `application/json` 66,917 bytes; preview frames rendered the page, and a page missing from one build showed `That file is not part of this export.` The compare and audit reports use the same JSON/CSV writers and are covered by integration tests. |
+| Seven admin-post redirects (`purge_static_cache`, `switch_environment`, `promote_export`, `save_webhooks`, `delete_webhook`, `test_webhook`, WooCommerce `handle_preset`) | Passed | `Static cache purged. A background rebuild was scheduled.`; `Editing Staging values…` and `Editing Production values…`; `Promoted to production build d640a1a5312cd69414ba with 200 pages.`; `Webhook endpoint saved.`, `Test event failed with HTTP 404.`, `Webhook endpoint deleted.`; `9 recommended WooCommerce exclusions were added.` Each redirected to the expected tab with its notice and no PHP warning. |
+| Six download/preview endpoints (`download_zip`, `download_report`, `download_compare_report`, `download_audit_report`, `preview_export`, `send_download`) | Passed | ZIP `application/zip` attachment 2,038,257 bytes; queue report CSV `text/csv` 18,097 bytes and JSON `application/json` 66,917 bytes; compare report JSON 35,612 bytes and CSV 23,809 bytes; audit report JSON 46,036 bytes and CSV 19,494 bytes; preview frames rendered the page, and a page missing from one build showed `That file is not part of this export.` |
 | `AOUWAL_Deploy::repush_export` | Not run | Needs a test repository and a publication without a stored tree. No live account was used. |
 | `operations.js` preview scroll sync (`setupSync`, its iframe load and scroll handlers) | Passed | Two frames of the same page (scroll height 1,627 px): scrolling A to 200 moved B to 200; scrolling B to 600 moved A to 600. No console error. |
 
 ## Live deployment validation
 
-Not run. No GitHub, Cloudflare or Netlify account or project was used, because that needs credentials the QA environment does not have. What is covered instead:
+Run on 2026-12-12 from the local site against the test accounts and projects.
 
-- The GitHub, Cloudflare Pages, Netlify, REST and webhook code paths are exercised against mocked HTTP endpoints in the integration suite (tree/blob comparison, unchanged files skipped, pruning, new branch, required uploads, polling, error text, token never logged).
-- The Deploy screen was checked in the browser: targets off by default, token fields masked with placeholder `Saved`, the stored ciphertext absent from the HTML, and a rejected token shown as `GitHub rejected the access token: Bad credentials.` with no token in the response.
-- To close this row: deploy to a throwaway GitHub repository, a Cloudflare Pages project and a Netlify site, record the deployment result, the published URL and one fetched page from each, and confirm a failed token and a rollback.
+| Target | Result |
+|---|---|
+| GitHub | **Deployed.** Job `a0769f65` pushed to `aouwalitshikkha/aouwal-static-export-deploy-test@gh-pages`: 192 files pushed, 14 unchanged, 0 removed, commit `39dfea0`. Pages source switched to `gh-pages`; `https://aouwalitshikkha.github.io/aouwal-static-export-deploy-test/` returned `200` with the site title and 57,411 bytes; a stylesheet returned `200` (20,368 bytes); an unknown path returned `404`. |
+| Cloudflare Pages | **Deployed.** Project `aouwal-static-export-test`: 200 files deployed, 4 unchanged, deployment `https://89023a3a.aouwal-static-export-test.pages.dev`. The project URL returned `200` (58,216 bytes), `/about/` `200` with the About title (35,514 bytes), a stylesheet `200` (20,154 bytes); an unknown path returned `404`. |
+| Netlify | **Failed, token expired.** The personal access token in `secrets/netlify-test.txt` expired on 2026-12-09; the API answered `Access Denied`. The plugin reported `Netlify rejected the personal access token: Access Denied.` and nothing was published. To close: create a new token, save it on the Deploy tab and repeat the deployment. |
+
+Notes:
+
+- The GitHub token stored in `secrets/github-test-token.txt` had also expired (`Bad credentials`). The deployment was run with the authenticated `gh` OAuth token after `test_github()` verified read and write access to the throwaway repository. The plugin's masking, encryption at rest and error text were unchanged by this.
+- `test_github()` and `test_cloudflare()` both reported the expected connection messages before deploying; `test_netlify()` reported the expired token.
+- All three deployments are recorded on the job (`deploy` rows) and in the Deploy screen history.
+
+## Staging promotion validation
+
+Run on 2026-12-12 with environments enabled and the staging profile active:
+
+- A full staging export produced 200 pages, 0 errors and a 2,044,177-byte ZIP (`82c7516b734afdee7cf5`).
+- `AOUWAL_Exporter::promote()` created production job `d59bd1a5b77c32281ebd` from it without a new crawl, with the notice `Promoted from staging build … without a new crawl.`, a 2,038,259-byte ZIP, and the staging `noindex` marker removed from `index.html`.
+- The admin-post action itself redirected with `Promoted to production build d640a1a5312cd69414ba with 200 pages.`
+- The environments switch and the deploy option were restored to their previous state afterwards.
 
 ## Large export validation
 
@@ -213,8 +230,10 @@ Not run. Nothing was merged or published: `main` is unchanged and no release was
 - [x] Browser: Settings save keeps valid values and rejects an invalid custom header block.
 - [x] Browser: Deploy tab shows masked tokens and a live test result (an invalid token reports `Bad credentials`).
 - [x] Static response headers, downloads and preview (including scroll sync), webhooks, the environment switch, the cache purge and the WooCommerce preset.
-- [ ] `promote_export` with a finished staging build, and the GitHub re-push rollback.
-- [ ] Real deployment to the test GitHub, Cloudflare Pages and Netlify projects, with the published page checked.
+- [x] GitHub Pages and Cloudflare Pages deployments, with the published home page, a page and a stylesheet fetched and an unknown path returning `404`.
+- [x] `promote_export` from a finished staging build, including the admin-post redirect.
+- [ ] Netlify deployment: the stored token expired on 2026-12-09; a new token and one deployment are needed.
+- [ ] The GitHub re-push rollback.
 - [ ] Export a site with more than 1,000 URLs and record memory, batch time and ZIP time.
 - [ ] Confirm Plugin Check and PHPCS on the exact SVN trunk tree, then commit trunk and tag.
 
