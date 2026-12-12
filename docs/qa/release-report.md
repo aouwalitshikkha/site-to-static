@@ -11,7 +11,7 @@ Template and current state for the QA branch. Copy this file into the release no
 | Report date | 2026-12-12 |
 | Tested commit | `2635167` (the commit this report was completed against; the shipped code is `be21923`, unchanged since `08e180a`) |
 | Latest QA run | [#48972183376](https://github.com/aouwalitshikkha/site-to-static/actions/runs/48972183376) on `5041969` (2.4.0), 18/18 jobs successful (coverage-reference job, PHP 8.6 lint, ESLint over `admin/assets`, `assets` and `tests/js`). |
-| Merge status | Not merged; `main` stays at `aa3e95a` (2.3.0) until approval |
+| Merge status | Merged to `main` as `ed42433` on 2026-12-12 (2.4.0); `wpdirectory` mirror `e596638`; WordPress.org SVN publish pending |
 
 ## Release summary
 
@@ -21,8 +21,8 @@ Template and current state for the QA branch. Copy this file into the release no
 - Live providers: GitHub Pages and Cloudflare Pages deployed and verified; Netlify rejected its expired token (recorded as failed).
 - Large export: attempted with 900 bulk posts (1,364 URLs discovered, 114 processed at 36/min, 0 errors) and cancelled to keep the window bounded; the bulk posts were deleted. A completed 1,000+ URL run is a known gap, not a pass.
 - Package: 2.4.0 is consistent across the header, `AOUWAL_VERSION`, the stable tag and the `.pot`; the archive has 64 entries (57 files, 45 PHP) with no dotfiles or development files; Plugin Check 0 errors, PHPCS 0/0, `php -l` 45/45.
-- SVN: not run; the release is not approved and nothing was published.
-- Verdict: ready to merge for release after the user's review. The remaining gaps are the Netlify token, the re-push rollback, a completed 1,000+ URL run and the SVN tree check.
+- SVN: trunk staged from `git archive main` and verified byte-identical; the WordPress.org commit and tag are pending.
+- Verdict: 2.4.0 is merged and the SVN trunk tree is staged and verified. The remaining gaps are the Netlify token, the re-push rollback, a completed 1,000+ URL run and the WordPress.org commit and tag.
 
 ## Environment matrix
 
@@ -235,7 +235,14 @@ Limitation: a 1,000+ URL export has not been run to completion. At the measured 
 
 ## SVN trunk validation
 
-Not run. Nothing was merged or published: `main` is unchanged and no release was approved. The release-package checks that can run before that step already pass on the `git archive` tree (64 entries, no dotfiles or development files, version 2.3.0 consistent, Plugin Check 0/0, PHPCS 0/0, 45/45 `php -l`, export smoke test green). To close this row: copy the `main` tree into `svn-repo\trunk`, hash-compare it with `git -c core.autocrlf=false archive main`, run Plugin Check and PHPCS on that exact tree, then commit trunk and tag server-side.
+Trunk was staged on 2026-12-12 from the merged `main` tree:
+
+- `git archive main` (57 files) copied into `svn-repo\trunk`; a file-by-file hash comparison found 0 differences and 0 extra files.
+- `svn status` shows 19 modified files and no additions or deletions.
+- Plugin Check on the exact trunk tree: 0 errors. PHPCS: 0 errors, 0 warnings, 45 files.
+- Export smoke test from the trunk copy on WordPress 7.2: exit 0, 399-entry ZIP (2,038,277 bytes), 144 HTML pages; home, about and 404 served at 200.
+
+The WordPress.org commit and the `tags/2.4.0` copy are the remaining publish step; they need the credentials in `D:\wp-to-html\secrets` (outside the repository).
 
 ## Remaining checks
 
@@ -248,7 +255,8 @@ Not run. Nothing was merged or published: `main` is unchanged and no release was
 - [ ] Netlify deployment: the stored token expired on 2026-12-09; a new token and one deployment are needed.
 - [ ] The GitHub re-push rollback.
 - [ ] Export a site with more than 1,000 URLs and record memory, batch time and ZIP time (attempted on 2026-12-12: 1,364 URLs discovered, run cancelled at 114 processed, 36/min).
-- [ ] Confirm Plugin Check and PHPCS on the exact SVN trunk tree, then commit trunk and tag.
+- [x] Confirm Plugin Check and PHPCS on the exact SVN trunk tree (0 errors / 0/0) and stage trunk.
+- [ ] Commit trunk and create `tags/2.4.0` on WordPress.org SVN (maintainer step).
 
 ## Sign-off
 
