@@ -127,6 +127,50 @@ class ExportInspectorReportTest extends IntegrationTestCase {
 	}
 
 	/**
+	 * Dynamic features are reported per page with a certainty.
+	 *
+	 * A form posting to WordPress, a cart link, a login link, an AJAX/REST
+	 * reference and an external iframe are confirmed or possible; a newsletter
+	 * form pointing at an external service is not reported.
+	 *
+	 * @return void
+	 */
+	public function test_health_reports_dynamic_features() {
+		$dir = $this->job['output_dir'];
+		file_put_contents(
+			$dir . '/dynamic.html',
+			'<html><body>'
+			. '<form action="/wp-admin/admin-ajax.php"><input type="text" name="x"></form>'
+			. '<form action="https://example.us1.list-manage.com/subscribe"><input type="email" name="EMAIL"></form>'
+			. '<a href="/cart/">Cart</a>'
+			. '<a href="/wp-login.php">Log in</a>'
+			. '<script src="/wp-includes/js/wp-api.js"></script>'
+			. '<script>var u = "/wp-json/wp/v2/posts";</script>'
+			. '<iframe src="https://www.youtube.com/embed/abc"></iframe>'
+			. '</body></html>'
+		);
+
+		$health = AOUWAL_Export_Inspector::health( $this->job['id'] );
+		$rows   = array();
+		foreach ( (array) $health['compat'] as $row ) {
+			if ( 'dynamic.html' === $row['path'] ) {
+				$rows[ $row['type'] ] = $row;
+			}
+		}
+		$types = array_keys( $rows );
+		sort( $types );
+
+		$this->assertSame( array( 'ajax', 'embed', 'form_wp', 'login', 'woocommerce' ), $types );
+		$this->assertSame( 'Confirmed', $rows['form_wp']['certainty'] );
+		$this->assertSame( 'Confirmed', $rows['woocommerce']['certainty'] );
+		$this->assertSame( 'Confirmed', $rows['login']['certainty'] );
+		$this->assertSame( 'Possible', $rows['ajax']['certainty'] );
+		$this->assertSame( 'Possible', $rows['embed']['certainty'] );
+		$this->assertStringNotContainsString( 'list-manage', wp_json_encode( $rows ) );
+		$this->assertArrayHasKey( 'compat_by_type', $health );
+	}
+
+	/**
 	 * Integrity and health return readable arrays for a finished job.
 	 *
 	 * @return void

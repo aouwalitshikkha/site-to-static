@@ -318,6 +318,7 @@ class AOUWAL_Export_Inspector {
 		$paths   = array_keys( $files );
 		$set     = array_flip( $paths );
 		$issues  = array();
+		$compat  = array();
 		$pages   = array_values(
 			array_filter(
 				$paths,
@@ -424,6 +425,8 @@ class AOUWAL_Export_Inspector {
 					);
 				}
 			}
+
+			$compat = array_merge( $compat, self::compat_findings( $page, $xpath, $host ) );
 		}
 
 		$sitemap = $dir . '/sitemap.xml';
@@ -530,15 +533,116 @@ class AOUWAL_Export_Inspector {
 			$by_type[ $issue['type'] ] = isset( $by_type[ $issue['type'] ] ) ? $by_type[ $issue['type'] ] + 1 : 1;
 		}
 
+		$compat_by_type = array();
+		foreach ( $compat as $row ) {
+			$compat_by_type[ $row['type'] ] = isset( $compat_by_type[ $row['type'] ] ) ? $compat_by_type[ $row['type'] ] + 1 : 1;
+		}
+
 		return array(
-			'job_id'    => (string) $job_id,
-			'pages'     => count( $pages ),
-			'files'     => count( $paths ),
-			'truncated' => $limited || $scan['truncated'],
-			'issues'    => $issues,
-			'by_type'   => $by_type,
-			'ok'        => empty( $issues ),
+			'job_id'         => (string) $job_id,
+			'pages'          => count( $pages ),
+			'files'          => count( $paths ),
+			'truncated'      => $limited || $scan['truncated'],
+			'issues'         => $issues,
+			'by_type'        => $by_type,
+			'compat'         => $compat,
+			'compat_by_type' => $compat_by_type,
+			'ok'             => empty( $issues ),
 		);
+	}
+
+	/**
+	 * Dynamic features that stop working once the site is static.
+	 *
+	 * Returns one row per kind and page: the certainty, the page path, a
+	 * one-line explanation and the suggested action. Only references that a
+	 * static host cannot answer are reported, so a newsletter form posting to
+	 * an external service is left alone.
+	 *
+	 * @param string   $page  Page-relative path.
+	 * @param DOMXPath $xpath Page document.
+	 * @param string   $host  Public host name.
+	 * @return array
+	 */
+	protected static function compat_findings( $page, $xpath, $host ) {
+		$rows      = array();
+		$add       = static function ( $type, $certainty, $message ) use ( &$rows, $page ) {
+			if ( isset( $rows[ $type ] ) ) {
+				++$rows[ $type ]['count'];
+				return;
+			}
+			$rows[ $type ] = array(
+				'type'      => $type,
+				'path'      => $page,
+				'certainty' => $certainty,
+				'message'   => $message,
+				'count'     => 1,
+			);
+		};
+		$search_on = in_array( strtolower( (string) AOUWAL_Settings::get( 'search_engine', 'none' ) ), array( '', 'none' ), true );
+
+		foreach ( $xpath->query( '//form' ) as $form ) {
+			$action    = trim( (string) $form->getAttribute( 'action' ) );
+			$is_search = $xpath->query( './/input[translate(@type,"ABCDEFGHIJKLMNOPQRSTUVWXYZ","abcdefghijklmnopqrstuvwxyz")="search" or @name="s"]', $form )->length > 0;
+			if ( $is_search && $search_on ) {
+				$add( 'search', 'Confirmed', __( 'A search form remains but no search index is enabled. Remove it or enable the built-in index (or Pagefind).', 'aouwal-static-site-export' ) );
+				continue;
+			}
+
+			$path      = (string) wp_parse_url( $action, PHP_URL_PATH );
+			$form_host = strtolower( (string) wp_parse_url( $action, PHP_URL_HOST ) );
+			if ( '' !== $form_host && $host !== $form_host && strtolower( (string) wp_parse_url( (string) AOUWAL_Settings::get( 'public_url', '' ), PHP_URL_HOST ) ) !== $form_host ) {
+				continue; // External endpoint (newsletter, Formspree) usually keeps working.
+			}
+			if ( preg_match( '~/(admin-ajax|wp-login|xmlrpc)\.php$~', $path ) || 0 === strpos( $path, '/wp-admin/' ) ) {
+				$add( 'form_wp', 'Confirmed', __( 'A form posts to a WordPress endpoint (admin-ajax.php, wp-login.php or wp-admin). Replace it with a static form service or a hosted endpoint.', 'aouwal-static-site-export' ) );
+			} elseif ( '' === $form_host ) {
+				$add( 'form_site', 'Confirmed', __( 'A form posts back to this site, which cannot answer it once static. Replace it with a static form service or a hosted endpoint.', 'aouwal-static-site-export' ) );
+			}
+		}
+
+		foreach ( $xpath->query( '//a[@href]' ) as $link ) {
+			$path = (string) wp_parse_url( (string) $link->getAttribute( 'href' ), PHP_URL_PATH );
+			if ( preg_match( '~/(cart|checkout|my-account)(/|$)~', $path ) || false !== strpos( $path, 'wc-ajax' ) ) {
+				$add( 'woocommerce', 'Confirmed', __( 'A WooCommerce cart, checkout or account link is exported. Keep those pages on WordPress and link to them.', 'aouwal-static-site-export' ) );
+			} elseif ( preg_match( '~/(wp-login\.php|wp-admin)(/|$)~', $path ) ) {
+				$add( 'login', 'Confirmed', __( 'A login or admin link is exported. Keep login on WordPress or use a hosted members service.', 'aouwal-static-site-export' ) );
+			}
+		}
+
+		$ajax = '~admin-ajax\.php|wp-json|rest_route|wc-ajax|wp-api-fetch~i';
+		foreach ( $xpath->query( '//script[@src]' ) as $script ) {
+			if ( preg_match( $ajax, (string) $script->getAttribute( 'src' ) ) ) {
+				$add( 'ajax', 'Possible', __( 'A script calls a WordPress AJAX or REST endpoint. Check that the feature degrades gracefully or remove the script.', 'aouwal-static-site-export' ) );
+				break;
+			}
+		}
+		if ( ! isset( $rows['ajax'] ) ) {
+			foreach ( $xpath->query( '//script[not(@src)]' ) as $script ) {
+				if ( preg_match( $ajax, (string) $script->textContent ) ) { // phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase
+					$add( 'ajax', 'Possible', __( 'Inline JavaScript calls a WordPress AJAX or REST endpoint. Check that the feature degrades gracefully or remove the script.', 'aouwal-static-site-export' ) );
+					break;
+				}
+			}
+		}
+
+		foreach ( $xpath->query( '//iframe[@src]' ) as $frame ) {
+			$frame_host = strtolower( (string) wp_parse_url( (string) $frame->getAttribute( 'src' ), PHP_URL_HOST ) );
+			if ( '' !== $frame_host && $frame_host !== $host ) {
+				$add(
+					'embed',
+					'Possible',
+					sprintf(
+						/* translators: %s: embedded host name. */
+						__( 'A third-party embed loads from %s. Confirm it still works without cookies or a login on the new host.', 'aouwal-static-site-export' ),
+						$frame_host
+					)
+				);
+				break;
+			}
+		}
+
+		return array_values( $rows );
 	}
 
 	/**
@@ -602,6 +706,9 @@ class AOUWAL_Export_Inspector {
 		fputcsv( $fh, array( 'type', 'path', 'message' ), ',', '"', '\\' );
 		foreach ( (array) $audit['issues'] as $issue ) {
 			fputcsv( $fh, array( $issue['type'], $issue['path'], $issue['message'] ), ',', '"', '\\' );
+		}
+		foreach ( (array) ( $audit['compat'] ?? array() ) as $row ) {
+			fputcsv( $fh, array( $row['type'], $row['path'], $row['certainty'] . ': ' . $row['message'] ), ',', '"', '\\' );
 		}
 		rewind( $fh );
 		$csv = (string) stream_get_contents( $fh );
