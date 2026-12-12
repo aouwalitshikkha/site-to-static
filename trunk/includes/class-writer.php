@@ -631,7 +631,46 @@ class AOUWAL_Writer {
 		if ( '' === $base ) {
 			return false;
 		}
-		return $path === $base || 0 === strpos( $path, $base . '/' );
+		if ( $path !== $base && 0 !== strpos( $path, $base . '/' ) ) {
+			return false;
+		}
+
+		// A prefix match alone accepts "base/../outside". Reject traversal and
+		// control characters in the part below the output directory.
+		$relative = $path === $base ? '' : substr( $path, strlen( $base ) + 1 );
+		if ( preg_match( '~(^|/)\.\.(/|$)~', $relative ) ) {
+			return false;
+		}
+		if ( preg_match( '/[\x00-\x1F\x7F]/', $relative ) ) {
+			return false;
+		}
+
+		// A symlink inside the output directory can point anywhere. Resolve the
+		// nearest existing segment and require the real target to stay under
+		// the real output root, so write() and delete_local() cannot be
+		// redirected outside the export.
+		$real_base = realpath( $this->output_dir );
+		if ( false === $real_base ) {
+			// The root does not exist yet, so it cannot contain a symlink.
+			return true;
+		}
+
+		$probe = $abs;
+		$guard = 0;
+		while ( ! file_exists( $probe ) && ! is_link( $probe ) && dirname( $probe ) !== $probe && $guard < 64 ) {
+			$probe = dirname( $probe );
+			++$guard;
+		}
+
+		$real_probe = realpath( $probe );
+		if ( false === $real_probe ) {
+			return false;
+		}
+
+		$real_base  = rtrim( str_replace( '\\', '/', $real_base ), '/' );
+		$real_probe = str_replace( '\\', '/', $real_probe );
+
+		return $real_probe === $real_base || 0 === strpos( $real_probe, $real_base . '/' );
 	}
 
 	/**

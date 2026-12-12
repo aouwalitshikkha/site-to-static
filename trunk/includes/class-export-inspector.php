@@ -552,15 +552,15 @@ class AOUWAL_Export_Inspector {
 		if ( ! $fh ) {
 			return '';
 		}
-		fputcsv( $fh, array( 'change', 'path', 'size_a', 'size_b', 'hash_a', 'hash_b' ) );
+		fputcsv( $fh, array( 'change', 'path', 'size_a', 'size_b', 'hash_a', 'hash_b' ), ',', '"', '\\' );
 		foreach ( (array) $compare['added'] as $path => $info ) {
-			fputcsv( $fh, array( 'added', $path, 0, $info['size'], '', $info['hash'] ) );
+			fputcsv( $fh, array( 'added', $path, 0, $info['size'], '', $info['hash'] ), ',', '"', '\\' );
 		}
 		foreach ( (array) $compare['changed'] as $path => $info ) {
-			fputcsv( $fh, array( 'changed', $path, $info['size_a'], $info['size_b'], $info['hash_a'], $info['hash_b'] ) );
+			fputcsv( $fh, array( 'changed', $path, $info['size_a'], $info['size_b'], $info['hash_a'], $info['hash_b'] ), ',', '"', '\\' );
 		}
 		foreach ( (array) $compare['deleted'] as $path => $info ) {
-			fputcsv( $fh, array( 'deleted', $path, $info['size'], 0, $info['hash'], '' ) );
+			fputcsv( $fh, array( 'deleted', $path, $info['size'], 0, $info['hash'], '' ), ',', '"', '\\' );
 		}
 		rewind( $fh );
 		$csv = (string) stream_get_contents( $fh );
@@ -599,9 +599,9 @@ class AOUWAL_Export_Inspector {
 		if ( ! $fh ) {
 			return '';
 		}
-		fputcsv( $fh, array( 'type', 'path', 'message' ) );
+		fputcsv( $fh, array( 'type', 'path', 'message' ), ',', '"', '\\' );
 		foreach ( (array) $audit['issues'] as $issue ) {
-			fputcsv( $fh, array( $issue['type'], $issue['path'], $issue['message'] ) );
+			fputcsv( $fh, array( $issue['type'], $issue['path'], $issue['message'] ), ',', '"', '\\' );
 		}
 		rewind( $fh );
 		$csv = (string) stream_get_contents( $fh );
@@ -643,9 +643,9 @@ class AOUWAL_Export_Inspector {
 		if ( ! $fh ) {
 			return '';
 		}
-		fputcsv( $fh, array( 'url', 'type', 'status', 'http_status', 'message', 'attempts', 'origin', 'fingerprint' ) );
+		fputcsv( $fh, array( 'url', 'type', 'status', 'http_status', 'message', 'attempts', 'origin', 'fingerprint' ), ',', '"', '\\' );
 		foreach ( $rows as $row ) {
-			fputcsv( $fh, array( $row['source_url'], $row['item_type'], $row['status'], $row['http_status'], $row['message'], $row['attempts'], $row['origin_url'], $row['fingerprint'] ) );
+			fputcsv( $fh, array( $row['source_url'], $row['item_type'], $row['status'], $row['http_status'], $row['message'], $row['attempts'], $row['origin_url'], $row['fingerprint'] ), ',', '"', '\\' );
 		}
 		rewind( $fh );
 		$csv = (string) stream_get_contents( $fh );
@@ -990,16 +990,28 @@ class AOUWAL_Export_Inspector {
 			$path = ( '.' === $dir ? '' : $dir . '/' ) . $path;
 		}
 
-		// Normalise "." and ".." before matching, so "./" and "about/../"
-		// resolve to a real exported file instead of a false broken link.
-		$path = '/' . ltrim( $path, '/' );
-		$path = (string) preg_replace( '~/\./~', '/', $path );
-		while ( preg_match( '~/[^/]+/\.\.(?=/|$)~', $path ) ) {
-			$path = (string) preg_replace( '~/[^/]+/\.\.(?=/|$)~', '', $path );
+		// Resolve "." and ".." one segment at a time. A single preg_replace
+		// pass matches "/10/.." and then "../.." in the same string, so
+		// "blog/page/10/../../../sample-page/" lost one level too many and
+		// paginated archive links were reported as broken.
+		$trailing = '/' === substr( $path, -1 );
+		$stack    = array();
+		foreach ( explode( '/', $path ) as $segment ) {
+			if ( '' === $segment || '.' === $segment ) {
+				continue;
+			}
+			if ( '..' === $segment ) {
+				array_pop( $stack );
+				continue;
+			}
+			$stack[] = $segment;
 		}
-		$path = (string) preg_replace( '~/\.\.(/|$)~', '/', $path );
-		$path = ltrim( $path, '/' );
 
-		return '' === $path ? 'index.html' : $path;
+		$path = implode( '/', $stack );
+		if ( '' === $path ) {
+			return 'index.html';
+		}
+
+		return $trailing ? $path . '/' : $path;
 	}
 }

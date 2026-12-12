@@ -132,7 +132,7 @@ class AOUWAL_Admin_Operations {
 			array(
 				'active_job' => $job_id,
 				'active_at'  => isset( $result['restored_at'] ) ? (int) $result['restored_at'] : 0,
-				'message'    => __( 'Export restored. Static mode now serves this snapshot.', 'aouwal-static-site-export' ),
+				'message'    => __( 'Export restored. It is now the active snapshot.', 'aouwal-static-site-export' ),
 			)
 		);
 	}

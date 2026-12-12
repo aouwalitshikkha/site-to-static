@@ -124,7 +124,8 @@ class AOUWAL_External_Assets {
 			if ( $host === $allowed ) {
 				return true;
 			}
-			if ( '.' === substr( $host, -strlen( '.' . $allowed ) ) && strlen( $host ) > strlen( $allowed ) + 1 ) {
+			$suffix = '.' . $allowed;
+			if ( strlen( $host ) > strlen( $suffix ) && substr( $host, -strlen( $suffix ) ) === $suffix ) {
 				return true;
 			}
 		}

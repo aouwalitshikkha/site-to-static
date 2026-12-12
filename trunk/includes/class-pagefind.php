@@ -504,10 +504,11 @@ class AOUWAL_Pagefind {
 				continue;
 			}
 
-			$depth  = substr_count( $relative, '/' );
-			$prefix = $depth > 0 ? str_repeat( '../', $depth ) : '';
-			$css    = esc_url( $prefix . 'pagefind/pagefind-ui.css' );
-			$js     = esc_url( $prefix . 'pagefind/pagefind-ui.js' );
+			// The writer keeps the URL style of the rest of the export and
+			// escapes the attribute. esc_url() would turn a relative path
+			// into http://pagefind/..., which breaks the widget.
+			$css = esc_attr( $writer->href( $relative, 'pagefind/pagefind-ui.css' ) );
+			$js  = esc_attr( $writer->href( $relative, 'pagefind/pagefind-ui.js' ) );
 
 			$head_pos = stripos( $html, '</head>' );
 			if ( false !== $head_pos ) {
