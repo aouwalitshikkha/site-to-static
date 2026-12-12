@@ -9,7 +9,7 @@ Template and current state for the QA branch. Copy this file into the release no
 | Branch | `feature/qa-harness` |
 | Plugin version | 2.3.0 plus the QA fixes listed below |
 | Report date | 2026-12-12 |
-| Tested commit | `08e180a` (last commit with the shipped code; the PHP changes are `be21923`) |
+| Tested commit | `2635167` (the commit this report was completed against; the shipped code is `be21923`, unchanged since `08e180a`) |
 | Latest QA run | [#48969460485](https://github.com/aouwalitshikkha/site-to-static/actions/runs/48969460485) on `74f7a77`, 18/18 jobs successful (coverage-reference job, PHP 8.6 lint, ESLint over `admin/assets`, `assets` and `tests/js`). `74f7a77` differs from the tested commit only in documentation. |
 | Merge status | Not merged; `main` stays at `aa3e95a` (2.3.0) until approval |
 
@@ -19,7 +19,7 @@ Template and current state for the QA branch. Copy this file into the release no
 - Automated: 65 unit, 449 WordPress integration (2,511 assertions, 3 Windows-only symlink skips), 80 JavaScript, PHPCS 0/0, ESLint 0, `npm audit` 0.
 - Manual: every executed check passed; the GitHub re-push rollback and an export above 1,000 URLs were not run. Netlify's deployment was attempted and rejected its expired token.
 - Live providers: GitHub Pages and Cloudflare Pages deployed and verified; Netlify rejected its expired token (recorded as failed).
-- Large export: not run above 1,000 URLs; the measured local run is recorded below.
+- Large export: attempted with 900 bulk posts (1,364 URLs discovered, 114 processed at 36/min, 0 errors) and cancelled to keep the window bounded; the bulk posts were deleted. A completed 1,000+ URL run is a known gap, not a pass.
 - SVN: not run; the release is not approved and nothing was published.
 - Verdict: the code is ready for a release-candidate review. The remaining gates are the two unexercised manual rows, the live provider deployments and the SVN tree check, none of which can be completed without accounts or release approval.
 
@@ -209,16 +209,27 @@ Run on 2026-12-12 with environments enabled and the staging profile active:
 
 ## Large export validation
 
-Not run above 1,000 URLs. The measured runs on the local site:
+Attempted on 2026-12-12; **not completed**, so this row is a limitation, not a pass.
+
+| Step | Result |
+|---|---|
+| Bulk content | 900 published posts created in 50.1 s (each with a `_qa_bulk` marker); the site then held 99 normal posts plus the new ones |
+| Discovery | The export discovered **1,364 URLs** (posts, archives, assets) |
+| Crawl | 114 processed, 0 errors; measured throughput 36 URLs/min (78 → 114 in 60 s) |
+| Outcome | Cancelled after the measured interval to keep the QA window bounded; the 900 bulk posts were deleted afterwards (99 posts remain) |
+| Memory | Not captured: the run was cancelled before the measurement script printed its totals |
+
+Measured runs that did complete on the local site:
 
 | Run | URLs | Result |
 |---|---|---|
 | Full export via the browser (2026-12-11) | 200 pages / 206 files | 200 done, 0 failed; ZIP 2,038,272 bytes, 399 entries, 144 HTML pages |
 | Full export via WP-CLI, `--batch=1` (2026-12-11) | 200 pages / 206 files | exit 0, no warnings; ZIP 2,038,257 bytes |
 | Controlled failure + retry (2026-12-11) | 200 pages + 1 broken extra URL | 200 done, 1 failed (`HTTP 404`); retry re-queued only the failed row and rebuilt the ZIP; exit 1 as documented |
+| Staging export and promotion (2026-12-12) | 200 pages | 200 done, 0 errors; promoted to production without a crawl |
 | Weekly stress workflow | 200 posts | 220 done, 0 errors, 2.07 s, 52 MB peak (last recorded local run) |
 
-The chunked discovery and resumable finalize are covered by integration tests, but a site with more than 1,000 URLs has not been exported end to end here. To close this row: export a 1,000+ URL site and record URL count, peak memory, per-batch time and ZIP time.
+Limitation: a 1,000+ URL export has not been run to completion. At the measured 36 URLs/min, the 1,364-URL run needs about 38 minutes on this host. To close this row: rerun it without a time box and record the URL count, peak memory, per-batch time and ZIP time.
 
 ## SVN trunk validation
 
@@ -234,7 +245,7 @@ Not run. Nothing was merged or published: `main` is unchanged and no release was
 - [x] `promote_export` from a finished staging build, including the admin-post redirect.
 - [ ] Netlify deployment: the stored token expired on 2026-12-09; a new token and one deployment are needed.
 - [ ] The GitHub re-push rollback.
-- [ ] Export a site with more than 1,000 URLs and record memory, batch time and ZIP time.
+- [ ] Export a site with more than 1,000 URLs and record memory, batch time and ZIP time (attempted on 2026-12-12: 1,364 URLs discovered, run cancelled at 114 processed, 36/min).
 - [ ] Confirm Plugin Check and PHPCS on the exact SVN trunk tree, then commit trunk and tag.
 
 ## Sign-off
