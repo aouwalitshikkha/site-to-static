@@ -7,7 +7,7 @@ Template and current state for the QA branch. Copy this file into the release no
 | Item | Value |
 |---|---|
 | Branch | `feature/qa-harness` |
-| Plugin version | 2.3.0 plus the QA fixes listed below |
+| Plugin version | 2.4.0 (changelog and upgrade notice added; version consistent across the header, constant and readme) |
 | Report date | 2026-12-12 |
 | Tested commit | `2635167` (the commit this report was completed against; the shipped code is `be21923`, unchanged since `08e180a`) |
 | Latest QA run | [#48969460485](https://github.com/aouwalitshikkha/site-to-static/actions/runs/48969460485) on `74f7a77`, 18/18 jobs successful (coverage-reference job, PHP 8.6 lint, ESLint over `admin/assets`, `assets` and `tests/js`). `74f7a77` differs from the tested commit only in documentation. |
@@ -97,7 +97,7 @@ The inventory lists 937 entries: 710 PHP functions and methods plus 227 JavaScri
 | `operations.js` `panel("", type)` created no notice element, so the verify and audit panels never showed their pass/fail sentence or status class | The notice is created even with an empty message; the JS tests assert the sentence and `notice-success`/`notice-warning` |
 | A test aliased a global WooCommerce class, leaking `active() === true` into later tests, and the option cache survived a rolled-back row | The alias test runs in a separate process and `set_up()` clears the option and `alloptions` caches |
 
-Each needs a 2.4.0 changelog and upgrade-notice entry at release prep.
+The 2.4.0 changelog and upgrade-notice entries are in `readme.txt` and `changelog.md`.
 
 ## WordPress 7.2 readiness
 
@@ -146,7 +146,7 @@ Findings from this pass:
 The release candidate tree is verified before any SVN commit:
 
 - `git -c core.autocrlf=false archive --format=zip HEAD` produces the candidate. The archive contains 64 entries, no dotfiles and no development files: `.github/`, `phpcs.xml.dist`, `AGENTS.md`, `agent.md` and `changelog.md` are `export-ignore`d; `README.md` mirrors `readme.txt` and is shipped.
-- Version consistency: header `Version: 2.3.0`, `AOUWAL_VERSION` `2.3.0` and `readme.txt` `Stable tag: 2.3.0`.
+- Version consistency: header `Version: 2.4.0`, `AOUWAL_VERSION` `2.4.0` and `readme.txt` `Stable tag: 2.4.0` (the archive checks below ran on the 2.3.0 tree before the bump; the `QA gate` re-runs Plugin Check and PHPCS on 2.4.0).
 - Plugin Check on the exact extracted tree: 0 errors, 0 warnings.
 - PHPCS (WordPress + WordPress-Extra) on the exact extracted tree: 0 errors, 0 warnings, 45 files.
 - Export smoke test: the extracted tree is installed in `C:\xampp\htdocs\w\wp-content\plugins\aouwal-static-site-export` and `wp aouwal-static-export run --batch=1` runs the real command. Result: success, exit 0, no warnings; the ZIP has 399 entries and 144 HTML pages (2.0 MB). Home, about, 404, CSS and JS served from the copied output all return 200; `noindex` appears only in `404.html`.

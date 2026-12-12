@@ -4,7 +4,7 @@ Tags: static site generator, static html, cloudflare pages, jamstack, netlify
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 2.3.0
+Stable tag: 2.4.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -238,6 +238,14 @@ Yes. Pause keeps the queue and finished files, Resume continues from the same jo
 
 == Changelog ==
 
+= 2.4.0 =
+
+* Compatibility: tested with WordPress 7.2 and PHP 8.6 in the QA suite. The admin scripts no longer use the jQuery APIs removed in jQuery 4, and `Tested up to: 7.2` is now declared.
+* Fix: the export audit resolved relative links one path segment too far, so paginated archive links were reported as broken. Audit now resolves each segment once.
+* Fix: a job could stay in the finalize post stage forever when two finalize requests overlapped. The job now recovers to a finished state, releases its lock, and a finished job cannot be moved back into finalize.
+* Fix: restoring an older export now says it is the active snapshot instead of claiming Static mode serves it when Static mode is off.
+* New: an automated QA suite with unit, WordPress integration and JavaScript tests, a 937-entry function inventory, and a `QA gate` workflow that runs lint, PHPCS, Plugin Check, unit, integration, ESLint, Jest and the inventory check on every pull request.
+
 = 2.3.0 =
 
 * New: optional Pagefind search. Install the Pagefind binary, select Pagefind in Settings > Cleanup & output > Search, and the export runs it against the finished pages to build a compressed local index with its own UI. The built-in JSON index and Pagefind are mutually exclusive. A missing binary, disabled PHP process functions or a failed build is logged and never fails the export: partial output is deleted, and when no index exists the injected tags are removed. A rebuild runs in a temporary folder and only replaces `pagefind/` on success, so a failed rebuild keeps the previous working index and its references. The 404 page is excluded, and `wp aouwal-static-export pagefind` builds it later and adds the UI to pages exported without it. No binary or Node package is bundled.
@@ -254,6 +262,10 @@ Yes. Pause keeps the queue and finished files, Resume continues from the same jo
 Static search, staging and production environments, comments embeds, image optimization, external asset mirroring, ordered URL rules, Generic REST deployment, signed webhooks, a public REST API, a Diagnostics tab, custom headers and server rules, and memory-safe large exports. See changelog.md for the full list.
 
 == Upgrade Notice ==
+
+= 2.4.0 =
+
+WordPress 7.2 and PHP 8.6 compatibility, two export fixes (audit links and a finalize stall) and an automated QA suite. Settings and existing exports carry over.
 
 = 2.3.0 =
 

@@ -2,6 +2,14 @@
 
 Every release of Aouwal Static Site Export, newest first. The `readme.txt` changelog keeps the current and previous release; this file keeps the full history.
 
+## 2.4.0
+
+* Compatibility: tested with WordPress 7.2 and PHP 8.6. The admin scripts no longer use `jQuery.isArray` or `jQuery.trim`, both removed in jQuery 4, and `readme.txt` declares `Tested up to: 7.2`.
+* Fix: the export audit resolved relative links one segment too far and reported paginated archive links as broken. It now resolves each path segment once.
+* Fix: a job could remain in the finalize post stage when two finalize requests overlapped. Finalize now repairs a finished post stage to done, releases the lock, and refuses to move a done job back into finalize.
+* Fix: the restore notice no longer claims Static mode serves the snapshot when Static mode is off.
+* New: automated QA. Unit, WordPress integration and JavaScript suites, a 937-entry function inventory checked at generation time, and a single `QA gate` workflow with lint (PHP 7.4-8.6), PHPCS, Plugin Check, unit, integration (WordPress 6.0 and latest), ESLint, Jest and the inventory check.
+
 ## 2.3.0
 
 * New: optional Pagefind search. Install the Pagefind binary on the server, select Pagefind in Settings > Cleanup & output > Search, and the export runs it against the finished pages to build a compressed local index with its own UI. The built-in JSON index and Pagefind are mutually exclusive. A missing binary, disabled PHP process functions or a failed build is reported in the export log and never fails the export: partial output is deleted and, when no index exists, the injected asset tags are removed again. A rebuild runs in a temporary folder and only replaces `pagefind/` after it succeeds, so a failed rebuild keeps the previous working index and its references. The 404 page is excluded from the index, and `wp aouwal-static-export pagefind` builds the index later and adds the UI to pages exported without it. The plugin does not bundle the binary or any Node package.
