@@ -229,13 +229,17 @@ describe( 'operations.js', () => {
 
 	it( 'renders the audit result with JSON and CSV download links', async () => {
 		fixture( '<button class="aouwal-audit" data-job="job-2">Audit</button>' );
-		load( () => ( { success: true, data: { ok: true, job_id: 'job-2', pages: 1, files: 1, issues: [] } } ) );
+		load( () => ( { success: true, data: { ok: true, job_id: 'job-2', pages: 1, files: 1, issues: [], compat: [ { type: 'form_wp', path: 'contact/index.html', certainty: 'Confirmed', message: 'Replace the form.', count: 2 } ] } } ) );
 		await ready();
 
 		$( '.aouwal-audit' ).trigger( 'click' );
 
 		const panel = document.getElementById( 'aouwal-inspect' );
 		expect( panel.textContent ).toContain( i18n.audit_ok );
+		expect( panel.textContent ).toContain( 'Compatibility (1)' );
+		expect( panel.textContent ).toContain( 'contact/index.html' );
+		expect( panel.textContent ).toContain( 'Confirmed' );
+		expect( panel.textContent ).toContain( 'Replace the form. (2)' );
 
 		const links = Array.from( panel.querySelectorAll( 'a' ) ).map( ( link ) => link.getAttribute( 'href' ) );
 		expect( links ).toHaveLength( 2 );

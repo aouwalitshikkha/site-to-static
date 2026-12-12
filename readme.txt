@@ -177,6 +177,10 @@ Keep WordPress, or move those to hosted services first. Static export suits blog
 
 Install and activate the plugin, open Static Export, pick the post types and options, then run the export. The plugin crawls the site over loopback HTTP, localizes assets, rewrites links and packages a ZIP. It also writes sitemap.xml, robots.txt, a static 404 and llms.txt. Exports live under wp-content/uploads/aouwal-static-site-export/. Requirements are WordPress 6.0+, PHP 7.4+ and the zip, DOM and mbstring extensions.
 
+= How do I find features that will break before I publish? =
+
+Run Diagnostics before the first export, then Audit after an export. Diagnostics checks loopback, permalinks, the export folder and the PHP limits. Audit reports broken links, canonical hosts, sitemap and redirect targets, and a **Compatibility** table that lists dynamic features a static host cannot answer: forms that post back to WordPress, search forms without an index, WooCommerce and login links, AJAX or REST calls, and third-party embeds. Each row names the page, whether the finding is Confirmed or only Possible, and what to do. Crawl health lists every URL and asset that failed, with the reason and the page that referenced it.
+
 = Does it support custom post types, Elementor and WooCommerce? =
 
 Yes. Public custom post types appears in the post type list. Elementor pages keep their generated CSS and responsive layout. WooCommerce has a one-click preset that excludes cart, checkout and account pages.

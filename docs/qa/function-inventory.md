@@ -10,19 +10,19 @@ Every reference is resolved at generation time. PHP: the test class must exist, 
 
 | Metric | Count |
 |---|---|
-| Functions and methods | 710 |
-| Covered, direct | 510 |
+| Functions and methods | 711 |
+| Covered, direct | 511 |
 | Covered, indirect | 182 |
 | Partial | 0 |
 | Manual only | 18 |
 | Not tested | 0 |
 | Critical | 387 |
 | High | 195 |
-| Medium | 103 |
+| Medium | 104 |
 | Low | 25 |
-| JavaScript functions and handlers | 227 |
+| JavaScript functions and handlers | 229 |
 | JavaScript covered, direct | 137 |
-| JavaScript covered, indirect | 86 |
+| JavaScript covered, indirect | 88 |
 | JavaScript manual only | 4 |
 | JavaScript not tested | 0 |
 
@@ -32,7 +32,7 @@ Every reference is resolved at generation time. PHP: the test class must exist, 
 |---|---|
 | PHP test classes found | 94 |
 | JavaScript test files found | 7 |
-| Coverage entries declared | 850 |
+| Coverage entries declared | 851 |
 | Unresolved references | 0 |
 | Result | PASS |
 
@@ -362,23 +362,24 @@ Every reference is resolved at generation time. PHP: the test class must exist, 
 | `AOUWAL_Export_Inspector::compare` | 162 | public static | medium | covered | ExportInspectorReportTest::test_scan_and_compare |
 | `AOUWAL_Export_Inspector::integrity` | 225 | public static | medium | covered | ExportInspectorReportTest::test_integrity_and_health |
 | `AOUWAL_Export_Inspector::health` | 305 | public static | medium | covered | ExportInspectorReportTest::test_integrity_and_health |
-| `AOUWAL_Export_Inspector::compare_csv` | 550 | public static | medium | covered | ExportInspectorReportTest::test_scan_and_compare |
-| `AOUWAL_Export_Inspector::compare_json` | 577 | public static | medium | covered | ExportInspectorReportTest::test_scan_and_compare |
-| `AOUWAL_Export_Inspector::audit_json` | 587 | public static | medium | covered | ExportInspectorReportTest::test_integrity_and_health |
-| `AOUWAL_Export_Inspector::audit_csv` | 597 | public static | medium | covered | ExportInspectorReportTest::test_integrity_and_health |
-| `AOUWAL_Export_Inspector::report_rows` | 618 | public static | medium | covered | ExportInspectorReportTest::test_queue_reports |
-| `AOUWAL_Export_Inspector::report_csv` | 640 | public static | medium | covered | ExportInspectorReportTest::test_queue_reports |
-| `AOUWAL_Export_Inspector::report_json` | 662 | public static | medium | covered | ExportInspectorReportTest::test_queue_reports |
-| `AOUWAL_Export_Inspector::page_list` | 682 | public static | medium | covered | ExportInspectorReportTest::test_page_list |
-| `AOUWAL_Export_Inspector::page_paths` | 719 | public static | medium | covered | ExportInspectorReportTest::test_page_list |
-| `AOUWAL_Export_Inspector::content_type` | 729 | public static | medium | covered | ExportInspectorTest::test_content_type |
-| `AOUWAL_Export_Inspector::preview_url` | 773 | public static | medium | covered | ExportInspectorTest::test_preview_url |
-| `AOUWAL_Export_Inspector::rewrite_html` | 797 | public static | medium | covered | ExportInspectorReportTest::test_rewrite_html |
-| `AOUWAL_Export_Inspector::preview_attribute` | 861 | protected static | medium | covered (indirect) | ExportInspectorReportTest::test_rewrite_html |
-| `AOUWAL_Export_Inspector::rewrite_css` | 885 | public static | medium | covered | ExportInspectorReportTest::test_rewrite_css |
-| `AOUWAL_Export_Inspector::preview_file` | 919 | public static | medium | covered | ExportInspectorTest::test_preview_file_inside |
-| `AOUWAL_Export_Inspector::read_file` | 950 | protected static | medium | covered | ExportInspectorReportTest::test_read_file |
-| `AOUWAL_Export_Inspector::resolve` | 966 | protected static | medium | covered (indirect) | ExportInspectorReportTest::test_rewrite_html |
+| `AOUWAL_Export_Inspector::compat_findings` | 567 | protected static | medium | covered | ExportInspectorReportTest::test_health_reports_dynamic_features |
+| `AOUWAL_Export_Inspector::compare_csv` | 654 | public static | medium | covered | ExportInspectorReportTest::test_scan_and_compare |
+| `AOUWAL_Export_Inspector::compare_json` | 681 | public static | medium | covered | ExportInspectorReportTest::test_scan_and_compare |
+| `AOUWAL_Export_Inspector::audit_json` | 691 | public static | medium | covered | ExportInspectorReportTest::test_integrity_and_health |
+| `AOUWAL_Export_Inspector::audit_csv` | 701 | public static | medium | covered | ExportInspectorReportTest::test_integrity_and_health |
+| `AOUWAL_Export_Inspector::report_rows` | 725 | public static | medium | covered | ExportInspectorReportTest::test_queue_reports |
+| `AOUWAL_Export_Inspector::report_csv` | 747 | public static | medium | covered | ExportInspectorReportTest::test_queue_reports |
+| `AOUWAL_Export_Inspector::report_json` | 769 | public static | medium | covered | ExportInspectorReportTest::test_queue_reports |
+| `AOUWAL_Export_Inspector::page_list` | 789 | public static | medium | covered | ExportInspectorReportTest::test_page_list |
+| `AOUWAL_Export_Inspector::page_paths` | 826 | public static | medium | covered | ExportInspectorReportTest::test_page_list |
+| `AOUWAL_Export_Inspector::content_type` | 836 | public static | medium | covered | ExportInspectorTest::test_content_type |
+| `AOUWAL_Export_Inspector::preview_url` | 880 | public static | medium | covered | ExportInspectorTest::test_preview_url |
+| `AOUWAL_Export_Inspector::rewrite_html` | 904 | public static | medium | covered | ExportInspectorReportTest::test_rewrite_html |
+| `AOUWAL_Export_Inspector::preview_attribute` | 968 | protected static | medium | covered (indirect) | ExportInspectorReportTest::test_rewrite_html |
+| `AOUWAL_Export_Inspector::rewrite_css` | 992 | public static | medium | covered | ExportInspectorReportTest::test_rewrite_css |
+| `AOUWAL_Export_Inspector::preview_file` | 1026 | public static | medium | covered | ExportInspectorTest::test_preview_file_inside |
+| `AOUWAL_Export_Inspector::read_file` | 1057 | protected static | medium | covered | ExportInspectorReportTest::test_read_file |
+| `AOUWAL_Export_Inspector::resolve` | 1073 | protected static | medium | covered (indirect) | ExportInspectorReportTest::test_rewrite_html |
 
 ### includes/class-export-state.php
 
@@ -1070,50 +1071,52 @@ Parsed from `admin/assets` and `assets` with `@babel/parser`: every named functi
 | `table` | 61 | function | high | covered | operations.test.js::renders an integrity report with its issues |
 | `callback:table#1` | 68 | anonymous callback | high | covered (indirect) | operations.test.js::renders an integrity report with its issues |
 | `tableHtml` | 82 | function | high | covered | operations.test.js::renders an integrity report with its issues |
-| `renderVerify` | 86 | function | high | covered | operations.test.js::renders an integrity report with its issues |
-| `renderAudit` | 104 | function | high | covered | operations.test.js::renders the audit result with JSON and CSV download links |
-| `compareDownload` | 128 | function | high | covered | operations.test.js::renders a comparison summary and the download URLs |
-| `renderCompare` | 135 | function | high | covered | operations.test.js::renders a comparison summary and the download URLs |
-| `group` | 147 | function | high | covered | operations.test.js::renders a comparison summary and the download URLs |
-| `callback:group#1` | 155 | anonymous callback | high | covered (indirect) | operations.test.js::renders a comparison summary and the download URLs |
-| `loadPages` | 180 | function | high | covered | operations.test.js::loads the page list and preselects the home page |
-| `callback:loadPages#1` | 190 | anonymous callback | high | covered (indirect) | operations.test.js::loads the page list and preselects the home page |
-| `callback:callback:loadPages#1#1` | 195 | anonymous callback | high | covered (indirect) | operations.test.js::loads the page list and preselects the home page |
-| `previewUrl` | 207 | function | high | covered | operations.test.js::explains that a preview needs a page and fills both frames |
-| `setupSync` | 215 | function | high | manual | The scroll sync runs inside two same-origin preview iframes; the procedure is in the manual table |
-| `callback:setupSync#1` | 220 | anonymous callback | high | manual | The scroll sync runs inside two same-origin preview iframes; the procedure is in the manual table |
-| `listen:load:frame` | 222 | function | high | manual | Iframe load handler for the preview scroll sync; covered by the same manual procedure |
-| `listen:scroll:doc` | 224 | function | high | manual | Preview iframe scroll handler; covered by the same manual procedure |
-| `updatePreviewLabel` | 243 | function | high | covered | operations.test.js::explains that a preview needs a page and fills both frames |
-| `runPreview` | 248 | function | high | covered | operations.test.js::explains that a preview needs a page and fills both frames |
-| `ready` | 271 | function | high | covered | operations.test.js::restores a finished export and reloads |
-| `on:click:.aouwal-restore` | 272 | function | high | covered | operations.test.js::restores a finished export and reloads |
-| `callback:on:click:.aouwal-restore#1` | 279 | anonymous callback | high | covered (indirect) | operations.test.js::restores a finished export and reloads |
-| `callback:on:click:.aouwal-restore#2` | 288 | anonymous callback | high | covered (indirect) | operations.test.js::restores a finished export and reloads |
-| `on:click:#aouwal-restore-latest` | 294 | function | high | covered | operations.test.js::restores the newest export again |
-| `callback:on:click:#aouwal-restore-latest#1` | 298 | anonymous callback | high | covered (indirect) | operations.test.js::restores the newest export again |
-| `on:click:.aouwal-verify` | 308 | function | high | covered | operations.test.js::renders an integrity report with its issues |
-| `callback:on:click:.aouwal-verify#1` | 313 | anonymous callback | high | covered (indirect) | operations.test.js::renders an integrity report with its issues |
-| `callback:on:click:.aouwal-verify#2` | 321 | anonymous callback | high | covered (indirect) | operations.test.js::renders an integrity report with its issues |
-| `on:click:.aouwal-audit` | 327 | function | high | covered | operations.test.js::renders the audit result with JSON and CSV download links |
-| `callback:on:click:.aouwal-audit#1` | 332 | anonymous callback | high | covered (indirect) | operations.test.js::renders the audit result with JSON and CSV download links |
-| `callback:on:click:.aouwal-audit#2` | 340 | anonymous callback | high | covered (indirect) | operations.test.js::renders the audit result with JSON and CSV download links |
-| `on:click:#aouwal-compare` | 346 | function | high | covered | operations.test.js::renders a comparison summary and the download URLs |
-| `callback:on:click:#aouwal-compare#1` | 357 | anonymous callback | high | covered (indirect) | operations.test.js::renders a comparison summary and the download URLs |
-| `callback:on:click:#aouwal-compare#2` | 365 | anonymous callback | high | covered (indirect) | operations.test.js::renders a comparison summary and the download URLs |
-| `on:change:#aouwal-compare-a` | 373 | function | high | covered | operations.test.js::loads the page list and preselects the home page |
-| `on:change:#aouwal-preview-overlay` | 378 | function | high | covered | operations.test.js::explains that a preview needs a page and fills both frames |
-| `on:click:.aouwal-delete-export` | 386 | function | high | covered | operations.test.js::asks again with force when the export is a rollback candidate |
-| `send` | 401 | function | high | covered | operations.test.js::asks again with force when the export is a rollback candidate |
-| `callback:send#1` | 404 | anonymous callback | high | covered (indirect) | operations.test.js::asks again with force when the export is a rollback candidate |
-| `callback:send#2` | 417 | anonymous callback | high | covered (indirect) | operations.test.js::asks again with force when the export is a rollback candidate |
-| `on:click:#aouwal-delete-old` | 426 | function | high | covered | operations.test.js::deletes the other exports after confirmation |
-| `callback:on:click:#aouwal-delete-old#1` | 432 | anonymous callback | high | covered (indirect) | operations.test.js::deletes the other exports after confirmation |
-| `callback:on:click:#aouwal-delete-old#2` | 441 | anonymous callback | high | covered (indirect) | operations.test.js::deletes the other exports after confirmation |
-| `on:click:.aouwal-rollback` | 447 | function | high | covered | operations.test.js::rolls a publication back and reloads after the success toast |
-| `callback:on:click:.aouwal-rollback#1` | 456 | anonymous callback | high | covered (indirect) | operations.test.js::rolls a publication back and reloads after the success toast |
-| `callback:callback:on:click:.aouwal-rollback#1#1` | 465 | anonymous callback | high | covered (indirect) | operations.test.js::rolls a publication back and reloads after the success toast |
-| `callback:on:click:.aouwal-rollback#2` | 472 | anonymous callback | high | covered (indirect) | operations.test.js::rolls a publication back and reloads after the success toast |
+| `compatTable` | 87 | function | high | covered (indirect) | operations.test.js::restores a finished export and reloads |
+| `callback:compatTable#1` | 95 | anonymous callback | high | covered (indirect) | operations.test.js::restores a finished export and reloads |
+| `renderVerify` | 107 | function | high | covered | operations.test.js::renders an integrity report with its issues |
+| `renderAudit` | 125 | function | high | covered | operations.test.js::renders the audit result with JSON and CSV download links |
+| `compareDownload` | 152 | function | high | covered | operations.test.js::renders a comparison summary and the download URLs |
+| `renderCompare` | 159 | function | high | covered | operations.test.js::renders a comparison summary and the download URLs |
+| `group` | 171 | function | high | covered | operations.test.js::renders a comparison summary and the download URLs |
+| `callback:group#1` | 179 | anonymous callback | high | covered (indirect) | operations.test.js::renders a comparison summary and the download URLs |
+| `loadPages` | 204 | function | high | covered | operations.test.js::loads the page list and preselects the home page |
+| `callback:loadPages#1` | 214 | anonymous callback | high | covered (indirect) | operations.test.js::loads the page list and preselects the home page |
+| `callback:callback:loadPages#1#1` | 219 | anonymous callback | high | covered (indirect) | operations.test.js::loads the page list and preselects the home page |
+| `previewUrl` | 231 | function | high | covered | operations.test.js::explains that a preview needs a page and fills both frames |
+| `setupSync` | 239 | function | high | manual | The scroll sync runs inside two same-origin preview iframes; the procedure is in the manual table |
+| `callback:setupSync#1` | 244 | anonymous callback | high | manual | The scroll sync runs inside two same-origin preview iframes; the procedure is in the manual table |
+| `listen:load:frame` | 246 | function | high | manual | Iframe load handler for the preview scroll sync; covered by the same manual procedure |
+| `listen:scroll:doc` | 248 | function | high | manual | Preview iframe scroll handler; covered by the same manual procedure |
+| `updatePreviewLabel` | 267 | function | high | covered | operations.test.js::explains that a preview needs a page and fills both frames |
+| `runPreview` | 272 | function | high | covered | operations.test.js::explains that a preview needs a page and fills both frames |
+| `ready` | 295 | function | high | covered | operations.test.js::restores a finished export and reloads |
+| `on:click:.aouwal-restore` | 296 | function | high | covered | operations.test.js::restores a finished export and reloads |
+| `callback:on:click:.aouwal-restore#1` | 303 | anonymous callback | high | covered (indirect) | operations.test.js::restores a finished export and reloads |
+| `callback:on:click:.aouwal-restore#2` | 312 | anonymous callback | high | covered (indirect) | operations.test.js::restores a finished export and reloads |
+| `on:click:#aouwal-restore-latest` | 318 | function | high | covered | operations.test.js::restores the newest export again |
+| `callback:on:click:#aouwal-restore-latest#1` | 322 | anonymous callback | high | covered (indirect) | operations.test.js::restores the newest export again |
+| `on:click:.aouwal-verify` | 332 | function | high | covered | operations.test.js::renders an integrity report with its issues |
+| `callback:on:click:.aouwal-verify#1` | 337 | anonymous callback | high | covered (indirect) | operations.test.js::renders an integrity report with its issues |
+| `callback:on:click:.aouwal-verify#2` | 345 | anonymous callback | high | covered (indirect) | operations.test.js::renders an integrity report with its issues |
+| `on:click:.aouwal-audit` | 351 | function | high | covered | operations.test.js::renders the audit result with JSON and CSV download links |
+| `callback:on:click:.aouwal-audit#1` | 356 | anonymous callback | high | covered (indirect) | operations.test.js::renders the audit result with JSON and CSV download links |
+| `callback:on:click:.aouwal-audit#2` | 364 | anonymous callback | high | covered (indirect) | operations.test.js::renders the audit result with JSON and CSV download links |
+| `on:click:#aouwal-compare` | 370 | function | high | covered | operations.test.js::renders a comparison summary and the download URLs |
+| `callback:on:click:#aouwal-compare#1` | 381 | anonymous callback | high | covered (indirect) | operations.test.js::renders a comparison summary and the download URLs |
+| `callback:on:click:#aouwal-compare#2` | 389 | anonymous callback | high | covered (indirect) | operations.test.js::renders a comparison summary and the download URLs |
+| `on:change:#aouwal-compare-a` | 397 | function | high | covered | operations.test.js::loads the page list and preselects the home page |
+| `on:change:#aouwal-preview-overlay` | 402 | function | high | covered | operations.test.js::explains that a preview needs a page and fills both frames |
+| `on:click:.aouwal-delete-export` | 410 | function | high | covered | operations.test.js::asks again with force when the export is a rollback candidate |
+| `send` | 425 | function | high | covered | operations.test.js::asks again with force when the export is a rollback candidate |
+| `callback:send#1` | 428 | anonymous callback | high | covered (indirect) | operations.test.js::asks again with force when the export is a rollback candidate |
+| `callback:send#2` | 441 | anonymous callback | high | covered (indirect) | operations.test.js::asks again with force when the export is a rollback candidate |
+| `on:click:#aouwal-delete-old` | 450 | function | high | covered | operations.test.js::deletes the other exports after confirmation |
+| `callback:on:click:#aouwal-delete-old#1` | 456 | anonymous callback | high | covered (indirect) | operations.test.js::deletes the other exports after confirmation |
+| `callback:on:click:#aouwal-delete-old#2` | 465 | anonymous callback | high | covered (indirect) | operations.test.js::deletes the other exports after confirmation |
+| `on:click:.aouwal-rollback` | 471 | function | high | covered | operations.test.js::rolls a publication back and reloads after the success toast |
+| `callback:on:click:.aouwal-rollback#1` | 480 | anonymous callback | high | covered (indirect) | operations.test.js::rolls a publication back and reloads after the success toast |
+| `callback:callback:on:click:.aouwal-rollback#1#1` | 489 | anonymous callback | high | covered (indirect) | operations.test.js::rolls a publication back and reloads after the success toast |
+| `callback:on:click:.aouwal-rollback#2` | 496 | anonymous callback | high | covered (indirect) | operations.test.js::rolls a publication back and reloads after the success toast |
 
 ### admin/assets/rules.js
 

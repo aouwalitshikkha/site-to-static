@@ -974,309 +974,323 @@
 	},
 	{
 		"file": "admin/assets/operations.js",
+		"name": "compatTable",
+		"line": 87,
+		"kind": "function",
+		"parent": "iife"
+	},
+	{
+		"file": "admin/assets/operations.js",
+		"name": "callback:compatTable#1",
+		"line": 95,
+		"kind": "anonymous callback",
+		"parent": "compatTable"
+	},
+	{
+		"file": "admin/assets/operations.js",
 		"name": "renderVerify",
-		"line": 86,
+		"line": 107,
 		"kind": "function",
 		"parent": "iife"
 	},
 	{
 		"file": "admin/assets/operations.js",
 		"name": "renderAudit",
-		"line": 104,
+		"line": 125,
 		"kind": "function",
 		"parent": "iife"
 	},
 	{
 		"file": "admin/assets/operations.js",
 		"name": "compareDownload",
-		"line": 128,
+		"line": 152,
 		"kind": "function",
 		"parent": "iife"
 	},
 	{
 		"file": "admin/assets/operations.js",
 		"name": "renderCompare",
-		"line": 135,
+		"line": 159,
 		"kind": "function",
 		"parent": "iife"
 	},
 	{
 		"file": "admin/assets/operations.js",
 		"name": "group",
-		"line": 147,
+		"line": 171,
 		"kind": "function",
 		"parent": "renderCompare"
 	},
 	{
 		"file": "admin/assets/operations.js",
 		"name": "callback:group#1",
-		"line": 155,
+		"line": 179,
 		"kind": "anonymous callback",
 		"parent": "group"
 	},
 	{
 		"file": "admin/assets/operations.js",
 		"name": "loadPages",
-		"line": 180,
+		"line": 204,
 		"kind": "function",
 		"parent": "iife"
 	},
 	{
 		"file": "admin/assets/operations.js",
 		"name": "callback:loadPages#1",
-		"line": 190,
+		"line": 214,
 		"kind": "anonymous callback",
 		"parent": "loadPages"
 	},
 	{
 		"file": "admin/assets/operations.js",
 		"name": "callback:callback:loadPages#1#1",
-		"line": 195,
+		"line": 219,
 		"kind": "anonymous callback",
 		"parent": "callback:loadPages#1"
 	},
 	{
 		"file": "admin/assets/operations.js",
 		"name": "previewUrl",
-		"line": 207,
+		"line": 231,
 		"kind": "function",
 		"parent": "iife"
 	},
 	{
 		"file": "admin/assets/operations.js",
 		"name": "setupSync",
-		"line": 215,
+		"line": 239,
 		"kind": "function",
 		"parent": "iife"
 	},
 	{
 		"file": "admin/assets/operations.js",
 		"name": "callback:setupSync#1",
-		"line": 220,
+		"line": 244,
 		"kind": "anonymous callback",
 		"parent": "setupSync"
 	},
 	{
 		"file": "admin/assets/operations.js",
 		"name": "listen:load:frame",
-		"line": 222,
+		"line": 246,
 		"kind": "function",
 		"parent": "callback:setupSync#1"
 	},
 	{
 		"file": "admin/assets/operations.js",
 		"name": "listen:scroll:doc",
-		"line": 224,
+		"line": 248,
 		"kind": "function",
 		"parent": "listen:load:frame"
 	},
 	{
 		"file": "admin/assets/operations.js",
 		"name": "updatePreviewLabel",
-		"line": 243,
+		"line": 267,
 		"kind": "function",
 		"parent": "iife"
 	},
 	{
 		"file": "admin/assets/operations.js",
 		"name": "runPreview",
-		"line": 248,
+		"line": 272,
 		"kind": "function",
 		"parent": "iife"
 	},
 	{
 		"file": "admin/assets/operations.js",
 		"name": "ready",
-		"line": 271,
+		"line": 295,
 		"kind": "function",
 		"parent": "iife"
 	},
 	{
 		"file": "admin/assets/operations.js",
 		"name": "on:click:.aouwal-restore",
-		"line": 272,
+		"line": 296,
 		"kind": "function",
 		"parent": "ready"
 	},
 	{
 		"file": "admin/assets/operations.js",
 		"name": "callback:on:click:.aouwal-restore#1",
-		"line": 279,
+		"line": 303,
 		"kind": "anonymous callback",
 		"parent": "on:click:.aouwal-restore"
 	},
 	{
 		"file": "admin/assets/operations.js",
 		"name": "callback:on:click:.aouwal-restore#2",
-		"line": 288,
+		"line": 312,
 		"kind": "anonymous callback",
 		"parent": "on:click:.aouwal-restore"
 	},
 	{
 		"file": "admin/assets/operations.js",
 		"name": "on:click:#aouwal-restore-latest",
-		"line": 294,
+		"line": 318,
 		"kind": "function",
 		"parent": "ready"
 	},
 	{
 		"file": "admin/assets/operations.js",
 		"name": "callback:on:click:#aouwal-restore-latest#1",
-		"line": 298,
+		"line": 322,
 		"kind": "anonymous callback",
 		"parent": "on:click:#aouwal-restore-latest"
 	},
 	{
 		"file": "admin/assets/operations.js",
 		"name": "on:click:.aouwal-verify",
-		"line": 308,
+		"line": 332,
 		"kind": "function",
 		"parent": "ready"
 	},
 	{
 		"file": "admin/assets/operations.js",
 		"name": "callback:on:click:.aouwal-verify#1",
-		"line": 313,
+		"line": 337,
 		"kind": "anonymous callback",
 		"parent": "on:click:.aouwal-verify"
 	},
 	{
 		"file": "admin/assets/operations.js",
 		"name": "callback:on:click:.aouwal-verify#2",
-		"line": 321,
+		"line": 345,
 		"kind": "anonymous callback",
 		"parent": "on:click:.aouwal-verify"
 	},
 	{
 		"file": "admin/assets/operations.js",
 		"name": "on:click:.aouwal-audit",
-		"line": 327,
+		"line": 351,
 		"kind": "function",
 		"parent": "ready"
 	},
 	{
 		"file": "admin/assets/operations.js",
 		"name": "callback:on:click:.aouwal-audit#1",
-		"line": 332,
+		"line": 356,
 		"kind": "anonymous callback",
 		"parent": "on:click:.aouwal-audit"
 	},
 	{
 		"file": "admin/assets/operations.js",
 		"name": "callback:on:click:.aouwal-audit#2",
-		"line": 340,
+		"line": 364,
 		"kind": "anonymous callback",
 		"parent": "on:click:.aouwal-audit"
 	},
 	{
 		"file": "admin/assets/operations.js",
 		"name": "on:click:#aouwal-compare",
-		"line": 346,
+		"line": 370,
 		"kind": "function",
 		"parent": "ready"
 	},
 	{
 		"file": "admin/assets/operations.js",
 		"name": "callback:on:click:#aouwal-compare#1",
-		"line": 357,
+		"line": 381,
 		"kind": "anonymous callback",
 		"parent": "on:click:#aouwal-compare"
 	},
 	{
 		"file": "admin/assets/operations.js",
 		"name": "callback:on:click:#aouwal-compare#2",
-		"line": 365,
+		"line": 389,
 		"kind": "anonymous callback",
 		"parent": "on:click:#aouwal-compare"
 	},
 	{
 		"file": "admin/assets/operations.js",
 		"name": "on:change:#aouwal-compare-a",
-		"line": 373,
+		"line": 397,
 		"kind": "function",
 		"parent": "ready"
 	},
 	{
 		"file": "admin/assets/operations.js",
 		"name": "on:change:#aouwal-preview-overlay",
-		"line": 378,
+		"line": 402,
 		"kind": "function",
 		"parent": "ready"
 	},
 	{
 		"file": "admin/assets/operations.js",
 		"name": "on:click:.aouwal-delete-export",
-		"line": 386,
+		"line": 410,
 		"kind": "function",
 		"parent": "ready"
 	},
 	{
 		"file": "admin/assets/operations.js",
 		"name": "send",
-		"line": 401,
+		"line": 425,
 		"kind": "function",
 		"parent": "on:click:.aouwal-delete-export"
 	},
 	{
 		"file": "admin/assets/operations.js",
 		"name": "callback:send#1",
-		"line": 404,
+		"line": 428,
 		"kind": "anonymous callback",
 		"parent": "send"
 	},
 	{
 		"file": "admin/assets/operations.js",
 		"name": "callback:send#2",
-		"line": 417,
+		"line": 441,
 		"kind": "anonymous callback",
 		"parent": "send"
 	},
 	{
 		"file": "admin/assets/operations.js",
 		"name": "on:click:#aouwal-delete-old",
-		"line": 426,
+		"line": 450,
 		"kind": "function",
 		"parent": "ready"
 	},
 	{
 		"file": "admin/assets/operations.js",
 		"name": "callback:on:click:#aouwal-delete-old#1",
-		"line": 432,
+		"line": 456,
 		"kind": "anonymous callback",
 		"parent": "on:click:#aouwal-delete-old"
 	},
 	{
 		"file": "admin/assets/operations.js",
 		"name": "callback:on:click:#aouwal-delete-old#2",
-		"line": 441,
+		"line": 465,
 		"kind": "anonymous callback",
 		"parent": "on:click:#aouwal-delete-old"
 	},
 	{
 		"file": "admin/assets/operations.js",
 		"name": "on:click:.aouwal-rollback",
-		"line": 447,
+		"line": 471,
 		"kind": "function",
 		"parent": "ready"
 	},
 	{
 		"file": "admin/assets/operations.js",
 		"name": "callback:on:click:.aouwal-rollback#1",
-		"line": 456,
+		"line": 480,
 		"kind": "anonymous callback",
 		"parent": "on:click:.aouwal-rollback"
 	},
 	{
 		"file": "admin/assets/operations.js",
 		"name": "callback:callback:on:click:.aouwal-rollback#1#1",
-		"line": 465,
+		"line": 489,
 		"kind": "anonymous callback",
 		"parent": "callback:on:click:.aouwal-rollback#1"
 	},
 	{
 		"file": "admin/assets/operations.js",
 		"name": "callback:on:click:.aouwal-rollback#2",
-		"line": 472,
+		"line": 496,
 		"kind": "anonymous callback",
 		"parent": "on:click:.aouwal-rollback"
 	},
