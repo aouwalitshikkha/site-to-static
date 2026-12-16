@@ -17,3 +17,4 @@ nav:
       - Overview: screens/overview.md
       - Export: screens/export.md
       - Compare: screens/compare.md
+      - Log: screens/log.md

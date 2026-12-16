@@ -32,5 +32,6 @@ Each screen has its own page with a screenshot and a description of every card a
 - [Overview](screens/overview.md)
 - [Export](screens/export.md)
 - [Compare](screens/compare.md)
+- [Log](screens/log.md)
 
-More screens are added as their pages are written: Log, History, Settings, Deploy, Diagnostics, Help.
+More screens are added as their pages are written: History, Settings, Deploy, Diagnostics, Help.
