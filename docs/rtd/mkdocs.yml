@@ -19,3 +19,4 @@ nav:
       - Compare: screens/compare.md
       - Log: screens/log.md
       - History: screens/history.md
+      - Settings: screens/settings.md
