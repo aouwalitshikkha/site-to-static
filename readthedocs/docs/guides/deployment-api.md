@@ -44,6 +44,10 @@ GitHub → **Settings → Developer settings → Personal access tokens → Toke
 
 Press **Check connection** first: it verifies read/write access and loads your repositories; the settings save when the check passes. Then **Save**.
 
+![Configure GitHub](../images/deploy-github.png)
+
+*Deploy → Configure GitHub: username, access token and Check connection.*
+
 ### Publish with GitHub Pages (optional)
 
 In the repository: **Settings → Pages → Build and deployment → Source: Deploy from a branch**, choose the same branch (`gh-pages`) and `/ (root)`. The URL is `https://<user>.github.io/<repo>/`.
@@ -81,6 +85,10 @@ The Pages project must exist and must **not** be connected to Git (the plugin us
 
 **Check connection** verifies the token and lists projects. The published site is `https://<project>.pages.dev`.
 
+![Configure Cloudflare Pages](../images/deploy-cloudflare.png)
+
+*Deploy → Configure Cloudflare Pages: saved token, project, branch, optional zone and cache purge, deploy message and auto-deploy.*
+
 ---
 
 ## 3. Netlify
@@ -102,6 +110,10 @@ The Pages project must exist and must **not** be connected to Git (the plugin us
 | Enabled | Turns the target on. | Yes |
 
 **Check connection** reads the site. Netlify deployments send only files whose SHA1 is missing on Netlify, then publish atomically. A site protected by SSO or a site password returns 401 — that is a site setting, not a plugin error.
+
+![Configure Netlify](../images/deploy-netlify.png)
+
+*Deploy → Configure Netlify: enable the target, paste the personal access token and Check connection to load the site list.*
 
 ---
 
@@ -168,6 +180,10 @@ $event = json_decode( $raw, true );
 ```
 
 Delivery runs on WP-Cron, so a slow receiver never blocks an export.
+
+![Webhook endpoint form](../images/webhook-form.png)
+
+*Deploy → Configure webhooks → Add endpoint: endpoint URL, method, private-host toggle, events, signing secret, custom headers, timeout and retries.*
 
 ---
 

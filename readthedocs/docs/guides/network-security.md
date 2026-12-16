@@ -1,5 +1,11 @@
 # Network and security
 
+The options described here live on **Settings → Network**.
+
+![Settings → Network](../images/settings-network.png)
+
+*Settings → Network: timeout, delay, retries, batch size, crawl origin, TLS verification, CA bundle and HTTP Basic Auth.*
+
 ## How requests are made
 
 - Every crawl and asset request goes through the WordPress HTTP API (`wp_remote_get`). No direct sockets, `file_get_contents` or stream contexts.

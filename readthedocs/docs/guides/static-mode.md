@@ -4,6 +4,10 @@ Static mode lets WordPress itself serve the last finished export to anonymous vi
 
 Enable it on **Settings → Static mode → Serve anonymous page requests from the last finished export** (`serve_static`).
 
+![Settings → Static mode](../images/settings-static-mode.png)
+
+*Settings → Static mode: serve switch, maximum age and the last export being served.*
+
 ## What is served
 
 Only `GET` and `HEAD` requests with:

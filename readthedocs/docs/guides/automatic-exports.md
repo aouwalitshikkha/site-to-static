@@ -2,6 +2,10 @@
 
 **Settings → Automatic exports → Schedule** runs the export without a manual click.
 
+![Settings → Automatic exports](../images/settings-automatic-exports.png)
+
+*Settings → Automatic exports: schedule, custom interval, retention and Overview list sizes.*
+
 | Mode | Behaviour |
 |---|---|
 | **Off** | Manual only (default). |
