@@ -6,8 +6,8 @@ build:
     python: "3.12"
 
 mkdocs:
-  configuration: docs/rtd/mkdocs.yml
+  configuration: readthedocs/mkdocs.yml
 
 python:
   install:
-    - requirements: docs/rtd/requirements.txt
+    - requirements: readthedocs/requirements.txt
