@@ -30,5 +30,6 @@ A WordPress plugin that crawls your site over HTTP, rewrites links and assets, a
 Each screen has its own page with a screenshot and a description of every card and control.
 
 - [Overview](screens/overview.md)
+- [Export](screens/export.md)
 
-More screens are added as their pages are written: Export, Compare, Log, History, Settings, Deploy, Diagnostics, Help.
+More screens are added as their pages are written: Compare, Log, History, Settings, Deploy, Diagnostics, Help.
