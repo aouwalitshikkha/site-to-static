@@ -2,7 +2,7 @@
 
 The **Export** tab is where you start a build, watch it run, check what failed, and manage finished builds.
 
-![The Export tab](images/export.png)
+![The Export tab](../images/export.png)
 
 *The Export tab: Run export, Crawl health, Compare builds, Export log and the Previous exports table.*
 

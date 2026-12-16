@@ -2,7 +2,7 @@
 
 The **Deploy** tab pushes the finished export to a hosting provider and keeps the publication history for rollback. Targets are off by default, so nothing is sent anywhere until you enable one, test the connection and save a token.
 
-![The Deploy tab](images/deploy.png)
+![The Deploy tab](../images/deploy.png)
 
 *The Deploy tab: the latest build, the five deployment targets and the planned hosts.*
 

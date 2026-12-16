@@ -47,7 +47,7 @@ Import the repository on Read the Docs, pick the branch, and the build uses the 
 Screenshots live in `docs/images/` and are referenced relatively from the pages, for example:
 
 ```markdown
-![The Export tab](images/export.png)
+![The Export tab](../images/export.png)
 ```
 
 They are cropped to the plugin UI (no WordPress admin chrome). To replace one, capture the same screen at about 1440 px wide and overwrite the PNG with the same name.

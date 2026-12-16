@@ -2,7 +2,7 @@
 
 The **Diagnostics** tab runs quick, read-only checks on the server before your first export. They test the loopback request, permalinks, the export folder, the PHP extensions, the server limits and plugins that change how a static copy behaves.
 
-![The Diagnostics tab](images/diagnostics.png)
+![The Diagnostics tab](../images/diagnostics.png)
 
 *The Diagnostics tab after Run checks: nine checks passed, with the suggested batch size.*
 

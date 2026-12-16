@@ -2,7 +2,7 @@
 
 The **Help** tab collects the server rules, a hosting walkthrough and setup notes for the exported site, ready to copy.
 
-![The Help tab](images/help.png)
+![The Help tab](../images/help.png)
 
 *The Help tab: copyable Apache and nginx server rules, the Cloudflare Pages via GitHub guide and the hosting notes.*
 

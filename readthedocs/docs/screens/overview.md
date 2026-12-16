@@ -2,7 +2,7 @@
 
 The **Overview** tab is the landing screen. It answers "what is the state of my static site right now?" in one look: the last export, which build is active, whether exports are scheduled, whether Static mode is on, how many deploy targets are ready and how many builds are stored.
 
-![The Overview tab of Aouwal Static Site Export](images/overview.png)
+![The Overview tab of Aouwal Static Site Export](../images/overview.png)
 
 *The Overview tab: header with the plugin status pill, the tab navigation, the six status cards, and the Build and Publish cards.*
 

@@ -2,7 +2,7 @@
 
 The **Log** tab reads the output of the last export: the live session log, the notices written by the last run, and a per-URL build report with CSV and JSON downloads.
 
-![The Log tab](images/log.png)
+![The Log tab](../images/log.png)
 
 *The Log tab: live output for the current job, the last export notices and the per-URL report.*
 

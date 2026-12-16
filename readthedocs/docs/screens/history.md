@@ -2,7 +2,7 @@
 
 The **History** tab lists every stored export and every publication the plugin keeps for your deployment targets.
 
-![The History tab](images/history.png)
+![The History tab](../images/history.png)
 
 *History: the stored exports with ZIP and Restore actions, and the publication list with LIVE/SUPERSEDED states and Rollback.*
 

@@ -2,7 +2,7 @@
 
 The **Compare** tab shows what changed between two finished exports and opens the same page from both side by side in the browser, before you publish either one.
 
-![Compare files](images/compare.png)
+![Compare files](../images/compare.png)
 
 *Choosing two builds and listing file changes: Added, Changed with old and new size, Deleted.*
 
@@ -33,7 +33,7 @@ Paths are export-relative (`404.html`, `about/index.html`, `category/.../index.h
 
 ## Side-by-side preview
 
-![Side-by-side preview](images/compare-preview.png)
+![Side-by-side preview](../images/compare-preview.png)
 
 *The preview frames with the export labels, Sync scroll and Overlay toggles, and the page rendered at the chosen width.*
 
