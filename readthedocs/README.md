@@ -1,6 +1,8 @@
 # Read the Docs site
 
-This folder is only the documentation website. It is independent of the plugin code and is excluded from the plugin ZIP.
+This folder is the documentation website sources, kept in sync with the dedicated documentation repository **aouwalitshikkha/aouwal-static-site-export-docs** that Read the Docs builds from.
+
+**Published at: https://aouwal-static-site-export.readthedocs.io/**
 
 ```
 readthedocs/
@@ -9,17 +11,15 @@ readthedocs/
   docs/
     index.md          # home: overview, requirements, install, first export
     screens/          # one page per plugin screen
-      overview.md
-      export.md
-      compare.md
-      log.md
-      history.md
-      settings.md
-      deploy.md
-      diagnostics.md
-      help.md
-    images/           # screenshots used by the screen pages
+      overview.md ... help.md
+    guides/           # export lifecycle, changed-only, static mode, automation,
+                      # CLI, REST API, deployment APIs, generated files,
+                      # content processing, network & security, hooks,
+                      # compatibility, troubleshooting, FAQ, data, developer guide
+    images/           # screenshots used by the pages
 ```
+
+The repository root has `.readthedocs.yaml`, which points Read the Docs at this folder. Both `readthedocs/` and `.readthedocs.yaml` are export-ignored, so they never enter the plugin ZIP.
 
 ## Build locally
 
@@ -27,27 +27,3 @@ readthedocs/
 pip install -r readthedocs/requirements.txt
 mkdocs serve -f readthedocs/mkdocs.yml
 ```
-
-## Connect Read the Docs
-
-The repository root has `.readthedocs.yaml`, which points Read the Docs at this folder:
-
-```yaml
-mkdocs:
-  configuration: readthedocs/mkdocs.yml
-python:
-  install:
-    - requirements: readthedocs/requirements.txt
-```
-
-Import the repository on Read the Docs, pick the branch, and the build uses the `readthedocs` theme.
-
-## Images
-
-Screenshots live in `docs/images/` and are referenced relatively from the pages, for example:
-
-```markdown
-![The Export tab](../images/export.png)
-```
-
-They are cropped to the plugin UI (no WordPress admin chrome). To replace one, capture the same screen at about 1440 px wide and overwrite the PNG with the same name.
