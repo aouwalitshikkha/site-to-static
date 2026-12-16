@@ -23,3 +23,5 @@ nav:
       - Deploy: screens/deploy.md
       - Diagnostics: screens/diagnostics.md
       - Help: screens/help.md
+  - Guides:
+      - Deployment APIs and credentials: guides/deployment-api.md

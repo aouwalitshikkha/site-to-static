@@ -39,3 +39,6 @@ Each screen has its own page with a screenshot and a description of every card a
 - [Diagnostics](screens/diagnostics.md)
 - [Help](screens/help.md)
 
+## Guides
+
+- [Deployment APIs and credentials](guides/deployment-api.md) — how to get tokens for GitHub, Cloudflare Pages, Netlify and your own REST endpoint, which options to enable, webhooks, and the plugin's REST/CLI deploy calls.
