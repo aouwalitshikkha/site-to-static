@@ -21,3 +21,4 @@ nav:
       - History: screens/history.md
       - Settings: screens/settings.md
       - Deploy: screens/deploy.md
+      - Diagnostics: screens/diagnostics.md
