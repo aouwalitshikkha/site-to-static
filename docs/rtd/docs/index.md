@@ -37,5 +37,5 @@ Each screen has its own page with a screenshot and a description of every card a
 - [Settings](screens/settings.md)
 - [Deploy](screens/deploy.md)
 - [Diagnostics](screens/diagnostics.md)
+- [Help](screens/help.md)
 
-More screens are added as their pages are written: Help.

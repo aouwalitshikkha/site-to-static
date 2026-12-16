@@ -22,3 +22,4 @@ nav:
       - Settings: screens/settings.md
       - Deploy: screens/deploy.md
       - Diagnostics: screens/diagnostics.md
+      - Help: screens/help.md
