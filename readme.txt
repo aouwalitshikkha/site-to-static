@@ -245,6 +245,7 @@ Yes. Pause keeps the queue and finished files, Resume continues from the same jo
 * Fix: a job could stay in the finalize post stage forever when two finalize requests overlapped. The job now recovers to a finished state, releases its lock, and a finished job cannot be moved back into finalize.
 * Fix: restoring an older export now says it is the active snapshot instead of claiming Static mode serves it when Static mode is off.
 * New: an automated QA suite with unit, WordPress integration and JavaScript tests, a 937-entry function inventory, and a `QA gate` workflow that runs lint, PHPCS, Plugin Check, unit, integration, ESLint, Jest and the inventory check on every pull request.
+* Docs: full documentation, guides and FAQ at https://aouwal-static-site-export.readthedocs.io/.
 
 = 2.3.0 =
 
