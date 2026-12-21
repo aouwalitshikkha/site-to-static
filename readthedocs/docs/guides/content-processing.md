@@ -37,6 +37,19 @@ With `strip_wp_links` on (default):
 
 Canonical, hreflang, prev/next, author and feed links are kept.
 
+## SEO plugin tags
+
+Head tags written by SEO plugins (Yoast SEO, Rank Math and any other plugin) are copied **exactly as the plugin emitted them**:
+
+- `<meta name="robots">` is kept, including `noindex` and directives such as `max-image-preview:large` or `max-snippet:-1`;
+- `<link rel="canonical">`, `<link rel="prev">`, `<link rel="next">`, `<link rel="author">` and `<link rel="alternate" hreflang="…">` keep their exact `href` values, including the absolute URL and trailing slash the SEO plugin wrote;
+- Open Graph (`og:*`), Twitter card (`twitter:*`) and JSON-LD (`application/ld+json`) blocks are not rewritten;
+- `strip_wp_links` does not remove or edit canonical, hreflang, prev/next or author links.
+
+Body links are still rewritten to relative (or root-absolute) URLs for a portable static site.
+
+**URL host:** the export does not change the host inside these SEO tags. Yoast, Rank Math and WordPress build those URLs from the WordPress Site Address, so set **Settings → General → Site Address** to the production URL (or export from the production site) before exporting. A canonical that still points at `localhost` or a staging host is reported by **Audit** (`canonical_localhost` / `canonical_host`) so you can catch it before publishing.
+
 ## Feeds and date archives
 
 - Unchecking **RSS feeds** removes feed files and every feed link and autodiscovery tag.

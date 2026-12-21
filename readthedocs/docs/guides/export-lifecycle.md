@@ -32,7 +32,7 @@ When a finished export has failed items, **Retry failed (N)** (Export screen, CL
 ## Verify and audit
 
 - **Verify** compares the ZIP entries against the files on disk and reports missing or extra entries.
-- **Audit** walks every exported HTML page and reports broken internal links, canonical pointing at another host, invalid JSON-LD, duplicate or missing sitemap entries, redirect/headers targets that do not exist, missing generated files, and (on newer versions) a Compatibility table of dynamic features.
+- **Audit** walks every exported HTML page and reports broken internal links, canonical pointing at another host, invalid JSON-LD, duplicate or missing sitemap entries, redirect/headers targets that do not exist, missing generated files, and a **Compatibility** table of dynamic features (see [Compatibility report](compatibility-report.md)).
 - **Crawl health** groups failed URLs by reason with the referencing page and attempt count.
 
 ## History and restore

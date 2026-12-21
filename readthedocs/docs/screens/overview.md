@@ -58,7 +58,7 @@ A shortcut card describing the current run mode and batch size: **Full export** 
 
 ### Publish — Deploy
 
-A shortcut card for the first enabled target, for example *Ready to publish to Cloudflare Pages.* with **Deploy now** (deploys the latest export to the configured targets) and **Host settings** (opens the Deploy tab).
+A shortcut card for the first enabled target, for example *Ready to publish to Cloudflare Pages.* with **Deploy now** (reveals one **Deploy to …** button per ready host) and **Host settings** (opens the Deploy tab). Deploying from this panel shows the same progress bar, completion or failure message and per-target result list as the Deploy tab.
 
 ## Common tasks from this screen
 

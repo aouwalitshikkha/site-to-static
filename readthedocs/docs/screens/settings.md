@@ -2,11 +2,11 @@
 
 The **Settings** tab is where you choose what to export, how to crawl it, and how the static site behaves. It is split into a Staging/Production card, an Export mode card and collapsible sections, with a search box to filter them. Every option from the code is listed below with its default and what it does.
 
-![Settings: environments](images/settings.png)
+![Settings: environments](../images/settings.png)
 
 *The top of the Settings screen: the Staging and production card.*
 
-![Settings: export mode and sections](images/settings-panels.png)
+![Settings: export mode and sections](../images/settings-panels.png)
 
 *The settings search, the Export mode card, and the collapsible sections above the Save Changes button.*
 

@@ -6,9 +6,13 @@ A WordPress plugin that crawls your site over HTTP, rewrites links and assets, a
 
 - Pages, archives, pagination, authors and feeds discovered from WordPress.
 - Localized CSS, JS, images and fonts with relative links.
+- SEO plugin head tags (Yoast SEO, Rank Math and others) preserved exactly: robots meta including `noindex`, canonical, hreflang, Open Graph, Twitter and JSON-LD.
 - Generated `404.html`, `sitemap.xml`, `robots.txt`, `llms.txt`, `_headers` and optional `.htaccess`.
-- Optional Static mode (serve the export from WordPress), scheduled exports, changed-only exports and one-click deployments with rollback.
+- Audit with a **Compatibility report** that flags dynamic features before you publish.
+- Optional Static mode (serve the export from WordPress), scheduled exports, changed-only exports and one-click deployments with live progress, result messages and rollback.
 - WP-CLI, a REST API and webhooks for automation.
+
+These docs describe plugin version **2.5.0** (see [Release notes](release-notes.md)).
 
 ## Requirements
 
@@ -49,13 +53,15 @@ Each screen has its own page with a screenshot and a description of every card a
 - [WP-CLI](guides/cli.md) — every command and flag, exit codes, cron and CI examples.
 - [REST API](guides/rest-api.md) — routes, authentication, batch loop, deploy and rollback, errors.
 - [Generated files](guides/generated-files.md) — sitemap, robots, llms.txt, headers, redirects, 404.
-- [Content processing](guides/content-processing.md) — links, comments, search, API link stripping, images, external assets, WooCommerce, URL rules.
+- [Content processing](guides/content-processing.md) — links, SEO plugin tags, comments, search, API link stripping, images, external assets, WooCommerce, URL rules.
 - [Network and security](guides/network-security.md) — HTTP API, SSRF guard, retries, TLS, Basic Auth, secret storage.
 - [Hooks and filters](guides/hooks-filters.md) — actions and filters for extensions.
 - [Compatibility](guides/compatibility.md) — WordPress 7.2, PHP 8.6, supported features.
+- [Compatibility report](guides/compatibility-report.md) — Audit findings for dynamic features, certainty levels, CLI and REST output.
 - [Troubleshooting](guides/troubleshooting.md) — common symptoms and fixes.
 - [FAQ](guides/faq.md) — short answers to common questions.
 - [Data and uninstall](guides/data-uninstall.md) — options, tables, files and cleanup.
+- [Release notes](release-notes.md) — what changed in each plugin version.
 
 ## Developer
 

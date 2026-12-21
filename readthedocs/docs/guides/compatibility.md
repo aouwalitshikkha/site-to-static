@@ -34,6 +34,10 @@
 | Pagefind | Optional external binary; not bundled. |
 | Hosted comments | Disqus, Giscus, utterances, Isso or a custom embed. |
 
+## Compatibility report
+
+Audit includes a **Compatibility report** that flags dynamic features in the exported HTML before publishing (forms posting to WordPress, search forms without an index, WooCommerce and login links, AJAX/REST references, third-party embeds and external scripts/styles), with a **Confirmed** or **Possible** certainty and a suggestion. It is available in the admin Audit panel, `wp aouwal-static-export audit --format=json|csv`, `status --format=json|csv`, the JSON/CSV downloads and REST `/verify/{id}`. See the [Compatibility report](compatibility-report.md) guide.
+
 ## Browser support
 
 The admin screens use standard WordPress admin markup and vanilla/jQuery code that works in current Chrome, Firefox, Edge and Safari. The side-by-side preview uses same-origin iframes.

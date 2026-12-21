@@ -25,18 +25,18 @@ bin/install-wp-tests.sh         CI WordPress test library installer
 | `AOUWAL_Exporter` | `includes/class-exporter.php` | Job state machine: `start()`, `process_batch()`, `finalize()`, run controls, retry, restore, promote, verify, audit, records, health, status, lock. |
 | `AOUWAL_Settings` | `includes/class-settings.php` | Defaults, sanitize, runtime overrides, search engine accessor. |
 | `AOUWAL_Environment` | `includes/class-environment.php` | Two-profile mode (production/staging): option, scoped settings, job environment. |
-| `AOUWAL_URL_Discovery` | `includes/class-url-discovery.php` | Discovers posts, archives, feeds, additional URLs; chunked `discovery_tasks()` / `discover_chunk()`. |
+| `AOUWAL_URL_Discovery` | `includes/class-url-discovery.php` | Discovers posts, archives, feeds, additional URLs; chunked `discovery_tasks()` / `discover_chunk()`; primes post caches once per chunk. |
 | `AOUWAL_Crawler` | `includes/class-crawler.php` | Loopback HTTP, manual redirects, SSRF guard (`resolve_host`, `is_public_ip`), retries (`fetch_with_retry`), TLS/auth, `X-Aouwal-Crawl`. |
-| `AOUWAL_HTML_Processor` | `includes/class-html-processor.php` | DOM rewrite: links, assets, srcset, canonical, strip comments/search/API links, URL rules. |
+| `AOUWAL_HTML_Processor` | `includes/class-html-processor.php` | DOM rewrite: body links, assets, srcset, strip comments/search/API links, URL rules. SEO plugin head tags (robots incl. `noindex`, canonical, prev/next/author, hreflang alternates, Open Graph, Twitter, JSON-LD) are left exactly as emitted. |
 | `AOUWAL_Asset_Processor` | `includes/class-asset-processor.php` | Downloads assets, CSS `url()`/`@import` recursion, conditional GET, size cap, status >= 400 failure. |
 | `AOUWAL_External_Assets` | `includes/class-external-assets.php` | Allowlisted external host mirroring. |
 | `AOUWAL_Writer` | `includes/class-writer.php` | WP_Filesystem writes, path mapping, minify/gzip sidecars, copy_dir, delete_local, stats. |
 | `AOUWAL_Zip` | `includes/class-zip.php` | Manifest and chunked ZIP creation, verification, symlink skipping. |
 | `AOUWAL_Export_State` | `includes/class-export-state.php` | Changed-only state table, fingerprints, signature, adopt/baseline, orphans. |
-| `AOUWAL_Export_Inspector` | `includes/class-export-inspector.php` | `health()` audit, `integrity()` verify, compare, scan, preview, job reports. |
+| `AOUWAL_Export_Inspector` | `includes/class-export-inspector.php` | `health()` audit including `compat_findings()` compatibility rows (`compat`, `compat_by_type`), `integrity()` verify, compare, scan, preview, job reports. |
 | `AOUWAL_Static_Server` | `includes/class-static-server.php` | Static mode serving, ETag/304/gzip, TTL, purge, API header filtering. |
 | `AOUWAL_Scheduler` | `includes/class-scheduler.php` | Automatic exports (publish debounce, recurring, custom), `run_export()`. |
-| `AOUWAL_Deploy` | `includes/class-deploy.php` | Targets registry, GitHub/Cloudflare/Netlify/REST deploy, publications, rollback, credentials. |
+| `AOUWAL_Deploy` | `includes/class-deploy.php` | Targets registry, GitHub/Cloudflare/Netlify/REST deploy, publications, rollback, credentials, live progress (`set_progress()`, `get_progress()`, `clear_progress()` + AJAX `aouwal_deploy_progress`). |
 | `AOUWAL_Rest_Target` | `includes/class-rest-target.php` | Generic REST deployment payload/signing. |
 | `AOUWAL_Webhooks` | `includes/class-webhooks.php` | Signed event delivery, endpoints, retries. |
 | `AOUWAL_Network` | `includes/class-network.php` | Timeout, delay, origin, TLS, credentials, encryption. |
@@ -56,8 +56,10 @@ bin/install-wp-tests.sh         CI WordPress test library installer
 ## Data model
 
 - Options: `aouwal_settings`, `aouwal_deploy`, `aouwal_environments`, `aouwal_publications`, `aouwal_jobs`, `aouwal_active_job`, `aouwal_export_lock`, `aouwal_export_baseline`, `aouwal_db_version`.
+- Large options that are only needed on plugin screens, WP-CLI and export requests (`aouwal_jobs`, `aouwal_publications`, `aouwal_deploy_checks`, `aouwal_export_baseline`) are stored with **autoload off** by `aouwal_disable_option_autoload()` on activation and upgrade. New installs pass `false` to `update_option()` for `aouwal_jobs`.
 - Tables: `{prefix}aouwal_job_items` (queue) and `{prefix}aouwal_export_state` (changed-only fingerprints).
-- Schema changes go through `aouwal_maybe_upgrade()` on `plugins_loaded`, keyed on `aouwal_db_version` (activation hooks do not fire on update).
+- Schema changes go through `aouwal_maybe_upgrade()` on `plugins_loaded`, keyed on `aouwal_db_version` (current 4; activation hooks do not fire on update).
+- Transients: `aouwal_deploy_progress_<job>` for live deployment progress (15-minute TTL), plus the existing deployment lock and check keys.
 
 See [Data and uninstall](../guides/data-uninstall.md) for the full list.
 
@@ -71,6 +73,9 @@ See [Data and uninstall](../guides/data-uninstall.md) for the full list.
 - **Job phase** is the only run-control signal (`PHASE_DISCOVER`, `PHASE_CRAWL`, `PHASE_FINALIZE`, `PHASE_PAUSED`, `PHASE_DONE`, `PHASE_CANCELLED`).
 - **Changed-only** state lives only in the state table; every output-affecting setting must be in `signature()`.
 - **Secrets** encrypted at rest, never rendered, logged or stored in a job.
+- **SEO plugin head tags** are never rewritten or stripped: robots meta (including `noindex`), canonical, prev/next, author, hreflang alternates, Open Graph, Twitter and JSON-LD stay byte-for-byte as emitted; only body links are rewritten.
+- **Deployment progress** is throttled (at most one transient write per 0.4 s) and the final state always comes from the deploy response, never from a stale progress record.
+- **Performance boundaries:** a crawl batch writes the job option once (stats + heartbeat merged), `ensure_lock()` runs at entry and at most every 5 items/60 s, `forget_option_cache()` clears only the plugin option being changed (and clears `alloptions` only if that option is actually autoloaded), item status updates and state writes use direct prepared SQL to avoid `wpdb`'s per-table `SHOW FULL COLUMNS` metadata query, and `discover_chunk()` primes post caches with `_prime_post_caches()` instead of one `SELECT` per permalink.
 
 ## Testing
 
@@ -132,6 +137,7 @@ Pages are Markdown under `readthedocs/docs/`, images under `readthedocs/docs/ima
 
 1. Work on a `fix/*` or `feature/*` branch; keep the plugin tree an exact mirror of the SVN trunk (plugin files only).
 2. Bump `AOUWAL_VERSION`, the plugin header `Version:`, `readme.txt` `Stable tag`, the changelog and the upgrade notice; update `.pot`.
+   Update the user documentation in `aouwalitshikkha/aouwal-static-site-export-docs` (and mirror it in `readthedocs/`) for every user-visible change, and add a `docs/release-notes.md` entry.
 3. Verify: PHP lint, PHPCS, Plugin Check (static), unit/integration, `npm audit`/ESLint/Jest, export smoke test on a real WordPress site.
 4. Merge to `main` through a pull request with a green QA gate.
 5. Stage the `main` tree into the SVN working copy `trunk/`, hash-compare with `git archive main`, run Plugin Check and an export smoke test on that exact tree.

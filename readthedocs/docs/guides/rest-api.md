@@ -28,7 +28,7 @@ curl -u 'admin:xxxx xxxx xxxx xxxx xxxx xxxx' \
 | `GET` | `/exports?limit=20` | — | Recent exports with phase, mode, counts and size (no filesystem paths). |
 | `POST` | `/exports/{id}/deploy` | `{"target":"github"}`; omit `target` for every enabled target | Deploy a finished export. |
 | `POST` | `/exports/{id}/rollback` | `{"target":"github","publication":"<id>"}` | Roll back a publication. |
-| `GET` | `/verify/{id}` | — | Integrity report plus crawl health for the export. |
+| `GET` | `/verify/{id}` | — | Integrity report, crawl health and compatibility findings for the export. |
 
 `{id}` is the 20-character job id. `target` is `github`, `cloudflare`, `netlify` or `rest`.
 
@@ -90,6 +90,32 @@ curl -u 'admin:APP PASSWORD' -X POST \
   -d '{"target":"github","publication":"<20-char id>"}' \
   https://example.com/wp-json/aouwal-static-export/v1/exports/JOB_ID/rollback
 ```
+
+## Compatibility findings
+
+`GET /verify/{id}` returns `integrity` and `health`. The `health` object includes `compat` (one row per page and kind: `type`, `path`, `url`, `certainty`, `message`, `count`) and `compat_by_type` (row counts per kind). Example:
+
+```json
+{
+  "health": {
+    "issues": [],
+    "ok": true,
+    "compat": [
+      {
+        "type": "form_wp",
+        "path": "contact/index.html",
+        "url": "https://example.com/contact/",
+        "certainty": "Confirmed",
+        "message": "A form posts to a WordPress endpoint ...",
+        "count": 1
+      }
+    ],
+    "compat_by_type": { "form_wp": 1 }
+  }
+}
+```
+
+See the [Compatibility report](compatibility-report.md) guide for the full list of kinds and rules.
 
 ## Errors
 

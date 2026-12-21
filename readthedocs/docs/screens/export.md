@@ -36,7 +36,7 @@ A one-line summary of the last export: **N exported, N skipped, N failed.** Clic
 
 - Failed items grouped by reason (for example `HTTP 404`, `HTTP 503`, `timeout`), each with the URL, how many attempts were made and the page that referenced the asset.
 - **Retry failed (N)** re-queues only the failed rows, reuses the output folder and rebuilds the ZIP.
-- **Audit** walks the exported HTML and reports broken internal links, wrong canonical hosts, sitemap/redirect/header issues and a **Compatibility** table of dynamic features that stop working on a static host.
+- **Audit** walks the exported HTML and reports broken internal links, wrong canonical hosts, invalid JSON-LD, sitemap/redirect/header issues and a **Compatibility** table of dynamic features that stop working on a static host (Page, Kind, Certainty, What to do). The summary line includes the compatibility count, for example `1 compatibility finding(s)`. See the [Compatibility report](../guides/compatibility-report.md) guide.
 - **Verify** compares the ZIP with the files on disk.
 
 ## Compare builds

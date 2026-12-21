@@ -17,7 +17,7 @@ Under `wp-content/uploads/aouwal-static-site-export/<job-id>/` with `site/` (the
 ## Exporting
 
 **Does it work on large sites?**
-Yes. Discovery, crawl and ZIP packaging are chunked: each request handles one bounded batch. Use a batch size of 5–20, 256–512 MB of memory and WP-CLI or cron for unattended builds.
+Yes. Discovery, crawl and ZIP packaging are chunked: each request handles one bounded batch. Use a batch size of 5–20, 256–512 MB of memory and WP-CLI or cron for unattended builds. Database work is kept flat: discovery primes the post cache in one query, a crawl batch writes the job row once, the lock is refreshed once per batch, and the large job history option is stored with autoload off so it is not loaded on every front-end request.
 
 **How long does an export take?**
 Depends on page count, theme weight and host. A 200-page site with a typical theme takes a few minutes at batch size 5. Lower the batch size or add a request delay on slow shared hosting.
@@ -52,7 +52,10 @@ Server-side comments and search do not work on a static host, so the plugin remo
 A form posting to WordPress (Contact Form 7, WPForms, a theme form) needs PHP. Use a static form service or a hosted endpoint; forms posting directly to an external service still work.
 
 **How do I find features that will break before publishing?**
-Run **Diagnostics** before the export and **Audit** after it (broken links, canonical, sitemap, generated files, and the Compatibility table on newer versions for forms, search, WooCommerce/login links, AJAX/REST references and third-party embeds). Crawl health lists every URL and asset that failed. Use **Compare → Preview** or a local static server to test before deploying.
+Run **Diagnostics** before the export and **Audit** after it. Audit reports broken links, canonical hosts, sitemap/generated file problems and a **Compatibility** table listing dynamic features page by page: forms posting to WordPress or the site, search forms without an index, WooCommerce and login links, AJAX/REST references, third-party embeds and external scripts/styles. Each row is marked **Confirmed** (only WordPress can answer it) or **Possible** (a reference that may be harmless) with a one-line suggestion. The same findings are in `wp aouwal-static-export audit --format=json|csv`, `status --format=json|csv`, the JSON/CSV downloads and REST `/verify/{id}`. Crawl health lists every URL and asset that failed. See [Compatibility report](compatibility-report.md).
+
+**Does the export keep my SEO plugin tags (Yoast SEO, Rank Math)?**
+Yes — exactly as the plugin wrote them. `<meta name="robots">` is kept including `noindex`; canonical, prev/next, author and hreflang alternate `<link>` tags keep their exact absolute URLs; Open Graph, Twitter and JSON-LD blocks are not rewritten. Body links are still made relative. Because the URL host comes from the SEO plugin (built from the WordPress Site Address), set the Site Address to the production URL, or export from the production site; Audit warns if a canonical still points at `localhost` or another host. See [Content processing → SEO plugin tags](content-processing.md#seo-plugin-tags).
 
 ## Static mode
 
@@ -78,6 +81,9 @@ They are stored encrypted in a separate option (`aouwal_deploy`), never rendered
 
 **Can I deploy automatically after an export?**
 Yes — per-target **Deploy after export**. Manual deploys and rollbacks stay available.
+
+**Can I see whether a deployment is running or finished?**
+Yes. When you deploy from the Deploy tab, a target screen or the Overview deploy panel, a progress bar and live status line show the current stage (scanning, comparing, uploading *N of M* files, creating the commit). When it ends, the bar turns green with **Deployment complete** and a ✓ row per target with the provider message and a **View commit** link, or red with **Deployment failed** and the provider's error text. Reloading the page shows the same result in the target's **Last deploy** line.
 
 **Can I roll back?**
 Yes. Every successful deployment is a publication with a **Rollback** action in **History → All publications**. GitHub creates a forward commit whose tree is the old export (or re-pushes the files when no tree was stored), Cloudflare Pages uses its deployment rollback or re-uploads, Netlify restores the previous deploy.

@@ -7,7 +7,7 @@ All commands are under `wp aouwal-static-export`. Exit codes: **0** clean, **1**
 | Command | Purpose |
 |---|---|
 | `run` | Run a full or changed-only export from start to finish. |
-| `status` | Show the current job phase, counts, mode, last result and health. |
+| `status` | Show the current job phase, counts, mode, last result, stored audit and health. Supports `--format=table\|json\|csv`; JSON and CSV include the compatibility rows. |
 | `retry` | Retry the failed rows of the last finished export. |
 | `cancel` | Cancel the running or paused export (exits 1 so a pipeline stops). |
 | `resume` | Resume a paused export. |
@@ -17,7 +17,7 @@ All commands are under `wp aouwal-static-export`. Exit codes: **0** clean, **1**
 | `history` | List stored exports. |
 | `restore` | Make a finished export the active snapshot. |
 | `verify` | Integrity check of an export (ZIP vs files). |
-| `audit` | Health, SEO and link audit of an export. |
+| `audit` | Health, SEO and link audit of an export plus the compatibility findings. Supports `--format=table\|json\|csv`. |
 | `compare` | File differences between two exports. |
 | `pagefind` | Build the Pagefind index for the latest export. |
 | `delete` | Delete exports and their files. |
@@ -44,11 +44,14 @@ Path rules: absolute and normalized, no `..`, not `ABSPATH` or `WP_CONTENT_DIR`,
 |---|---|
 | `resume` | `--batch=<n>` |
 | `deploy` | `[<job>]` (defaults to latest finished), `--target=<github,cloudflare,netlify,rest>` (default: all enabled) |
+| `status` | `--format=table\|json\|csv` (JSON includes the stored audit report and compatibility rows) |
 | `publications` / `history` | `--format=table\|json\|csv` |
 | `restore` | `[<job>]`, `--latest` |
-| `verify` / `audit` / `compare` | `--format=table\|json\|csv` |
+| `verify` / `audit` / `compare` | `--format=table\|json\|csv` (`audit` JSON/CSV include the compatibility findings) |
 | `delete` | `[<job>]`, `--all-except-active`, `--force` |
 | `rollback` | `--target=<target>`, `--to=<publication-id>` or `--previous` |
+
+`audit --format=json` prints the full report as one JSON object (`issues`, `by_type`, `compat`, `compat_by_type`, `ok`). `audit --format=csv` prints the issue rows followed by the compatibility rows. The human `audit` output prints a summary count (`N issue(s), N compatibility finding(s)`) and one warning per issue and compatibility finding. In JSON/CSV mode nothing else is written to STDOUT, so the output can be piped to `jq` or saved as a file. Exit code 1 still means `ok` is false (link/SEO issues); compatibility findings alone do not fail the audit.
 
 ## Examples
 
@@ -67,6 +70,13 @@ wp aouwal-static-export deploy --target=github,cloudflare
 
 # Roll back the last GitHub publication
 wp aouwal-static-export rollback --target=github --previous
+
+# Audit in CI: save JSON and CSV reports including compatibility findings
+wp aouwal-static-export audit --format=json > audit.json
+wp aouwal-static-export audit --format=csv > audit.csv
+
+# Status as JSON (stored audit report and compatibility rows included)
+wp aouwal-static-export status --format=json | jq '.compat'
 ```
 
 System cron example (avoids browser-driven builds):

@@ -13,6 +13,7 @@ markdown_extensions:
       permalink: true
 nav:
   - Home: index.md
+  - Release notes: release-notes.md
   - Screens:
       - Overview: screens/overview.md
       - Export: screens/export.md
@@ -36,6 +37,7 @@ nav:
       - Network and security: guides/network-security.md
       - Hooks and filters: guides/hooks-filters.md
       - Compatibility: guides/compatibility.md
+      - Compatibility report: guides/compatibility-report.md
       - Troubleshooting: guides/troubleshooting.md
       - FAQ: guides/faq.md
       - Data and uninstall: guides/data-uninstall.md

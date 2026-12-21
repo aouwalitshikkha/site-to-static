@@ -29,6 +29,23 @@ Each target has a card with its state (**OFF** or **ENABLED**), a **Configure** 
 
 The **Last deploy** block on an enabled target shows the provider's message (for example *Deployed 0 file(s) to Cloudflare Pages project … 27 unchanged. <deployment URL>*) and links to the commit/deployment when the provider returned an id. A warning from a follow-up step, such as a cache-purge authentication error, is appended to the same message.
 
+### Deployment progress and result
+
+When you press **Deploy** and confirm, a **Deploying** card appears with a progress bar and a live status line. The screen polls the server while the deployment request is still running, so you can see:
+
+- **Starting deployment to GitHub…** and **Scanning export files…**;
+- **Comparing the export with GitHub…**;
+- **Uploading changes to GitHub: N of M files…** (the bar advances as files are uploaded);
+- **Creating the GitHub tree…**, **Creating the commit and updating the branch…**;
+- the same kind of stages for Cloudflare Pages and Netlify (for example *Uploading files to Netlify: N of M…* and *Waiting for Netlify to finish processing…*).
+
+When the request finishes:
+
+- **Deployment complete** turns the bar green with a ✓ row per target, the provider message (files pushed, commit hash, deployment URL) and a **View commit** link.
+- **Deployment failed** turns the bar red with a ✗ row and the provider's error text (for example `Bad credentials`). A rejected token also updates the target's status pill immediately; no reload is needed.
+- The same progress panel and result list are used on the main Deploy tab, on a target's configuration screen and in the **Deploy now** panel on the Overview tab.
+- Reloading the page shows the same result in the target's **Last deploy** line.
+
 ### Configuring a target
 
 Press **Configure …** to open the target's screen:
