@@ -13,6 +13,11 @@ A WordPress static site generator that crawls your own site, localizes every ass
 
 ---
 
+## What's new in 2.6.0 (in development)
+
+- **Multilingual export (WPML, Polylang, TranslatePress)**: exports every active language with the live path prefixes (`/de/`, `/fr/`), keeps translated slugs where the plugin provides them, writes one sitemap entry per language URL, and points hreflang alternates at the exported public URLs instead of localhost. Language switcher links work offline.
+- **Multisite support**: a Network Admin **Static Export** screen exports any subsite in its own blog context (correct domain, uploads folder and settings) or runs a **Network export** that puts every site in its own `site-<blog id>` subfolder with a combined `export-log.txt` / `export-log.json` and one downloadable ZIP. Subsite exports need `manage_options` on that site; network exports need `manage_network`. Single-site installs are unchanged.
+
 ## What's new in 2.5.0
 
 - **SEO plugin tags preserved exactly**: Yoast SEO, Rank Math and other plugins' robots meta (including `noindex`), canonical, hreflang, Open Graph, Twitter and JSON-LD are exported as written.
@@ -48,6 +53,8 @@ You keep WordPress as the editing tool and publish the result as a static site. 
 | Full export | Yes | Crawls every page and asset into static HTML. |
 | Changed-only export | Yes | Re-exports only modified posts, their archives and changed assets. |
 | URL discovery | Yes | Posts, pages, CPTs, taxonomy, author and date archives, extra URLs. |
+| Multilingual export | Yes | WPML, Polylang and TranslatePress: every language, live path prefixes, per-language sitemap entries, public hreflang alternates and offline language switcher links. |
+| Multisite export | Yes | Export any subsite from Network Admin, or run a network export with each site in its own subfolder, a combined log and one ZIP. |
 | Asset localization | Yes | Downloads CSS, JS, images and fonts, rewrites `url()`, `@import` and `srcset`. |
 | Uploads path rewrite | Yes | Serves media from a shorter folder instead of `/wp-content/uploads/`. |
 | HTML cleanup | Yes | Removes API links, generator tags, comment forms, disabled archive and feed links. |
@@ -114,6 +121,7 @@ git clone https://github.com/aouwalitshikkha/site-to-static.git aouwal-static-si
 | **Settings** | Export mode, assets and URLs, paths, network, performance, cleanup and output, automated exports, static mode. |
 | **Deploy** | Your last export and one card per host, each with its own configuration page. |
 | **Help** | Server rules, hosting guides and setup notes for the exported site. |
+| **Network Admin** | Multisite only: export any site in the network, or export all sites into separate subfolders with a combined log and one network ZIP. |
 
 ## Deploying
 
@@ -226,6 +234,12 @@ History > Rollback on the publication you want live. No crawl is involved.
 **Does it work with page builders like Elementor?**
 The plugin exports the rendered HTML, so builder output is included. Test your templates once; some widgets inject markup at runtime.
 
+**Does it work with WPML, Polylang or TranslatePress?**
+Yes. Every active language is discovered with the same path prefixes as the live site (`/de/`, `/fr/`), translated slugs are used where the plugin provides them, hreflang alternates point at the exported public URLs, and language switcher links work offline because the other-language pages are exported too. Sites without a multilingual plugin behave exactly as before.
+
+**Can I export a subsite or the whole multisite network?**
+Yes. In Network Admin open **Static Export**: **Export this site** runs a normal export for that subsite in its own blog context (its domain, uploads folder and settings) and shows live progress and a ZIP link; **Export all sites** needs `manage_network` and writes each site to `site-<blog id>/` inside one network folder with a combined log and ZIP. Single-site installs are untouched.
+
 ## Development
 
 - PHP 7.4+ only, no build step, no Composer dependency for the shipped plugin.
@@ -241,11 +255,13 @@ vendor/bin/phpcs --standard=phpcs.xml.dist .
 
 ```
 aouwal-static-site-export.php   Bootstrap, activation, schema
-admin/                          Screens, views, assets (8 tabs)
+admin/                          Screens, views, assets (8 tabs) plus the multisite network screen
 cli/                            WP-CLI commands
 includes/
   class-exporter.php            Job state machine (discover, crawl, finalize)
   class-url-discovery.php       URL set and pagination
+  class-multilingual.php        WPML, Polylang and TranslatePress language URLs
+  class-multisite.php           Subsite and network export orchestration
   class-crawler.php             Loopback HTTP with SSRF guard and retries
   class-html-processor.php      DOM rewrite and cleanup
   class-asset-processor.php     Asset download and CSS recursion
