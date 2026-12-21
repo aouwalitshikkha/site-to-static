@@ -765,7 +765,14 @@ class AOUWAL_CLI {
 
 		if ( '' === $state['job_id'] ) {
 			if ( 'json' === $format ) {
-				WP_CLI::line( (string) wp_json_encode( array( 'job_id' => '', 'compat' => array() ) ) );
+				WP_CLI::line(
+					(string) wp_json_encode(
+						array(
+							'job_id' => '',
+							'compat' => array(),
+						)
+					)
+				);
 			} elseif ( 'csv' === $format ) {
 				WP_CLI::line( 'type,path,certainty,message' );
 			} else {

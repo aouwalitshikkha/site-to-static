@@ -569,8 +569,8 @@ class AOUWAL_Export_Inspector {
 	 * @return array
 	 */
 	protected static function compat_findings( $page, $xpath, $host, $base_url = '' ) {
-		$rows          = array();
-		$permalink     = '';
+		$rows      = array();
+		$permalink = '';
 		if ( '' !== (string) $base_url ) {
 			$base = untrailingslashit( (string) $base_url );
 			if ( 'index.html' === $page ) {
@@ -581,7 +581,7 @@ class AOUWAL_Export_Inspector {
 				$permalink = $base . '/' . ltrim( $page, '/' );
 			}
 		}
-		$add           = static function ( $type, $certainty, $message ) use ( &$rows, $page, $permalink ) {
+		$add         = static function ( $type, $certainty, $message ) use ( &$rows, $page, $permalink ) {
 			if ( isset( $rows[ $type ] ) ) {
 				++$rows[ $type ]['count'];
 				return;
@@ -595,9 +595,9 @@ class AOUWAL_Export_Inspector {
 				'count'     => 1,
 			);
 		};
-		$search_on     = in_array( strtolower( (string) AOUWAL_Settings::get( 'search_engine', 'none' ) ), array( '', 'none' ), true );
-		$public_host   = strtolower( (string) wp_parse_url( (string) AOUWAL_Settings::get( 'public_url', '' ), PHP_URL_HOST ) );
-		$site_host     = strtolower( (string) wp_parse_url( home_url(), PHP_URL_HOST ) );
+		$search_on   = in_array( strtolower( (string) AOUWAL_Settings::get( 'search_engine', 'none' ) ), array( '', 'none' ), true );
+		$public_host = strtolower( (string) wp_parse_url( (string) AOUWAL_Settings::get( 'public_url', '' ), PHP_URL_HOST ) );
+		$site_host   = strtolower( (string) wp_parse_url( home_url(), PHP_URL_HOST ) );
 
 		foreach ( $xpath->query( '//form' ) as $form ) {
 			$action     = trim( (string) $form->getAttribute( 'action' ) );
