@@ -319,6 +319,190 @@
 		"status": "covered",
 		"tests": "FinalizeExtrasTest::test_builtin_search_index"
 	},
+	"admin/assets/multisite.js:iife": {
+		"status": "covered",
+		"tests": "multisite.test.js::exports one site with progress and result links"
+	},
+	"admin/assets/multisite.js:fmt": {
+		"status": "covered",
+		"tests": "multisite.test.js::exports one site with progress and result links"
+	},
+	"admin/assets/multisite.js:progress": {
+		"status": "covered",
+		"tests": "multisite.test.js::exports one site with progress and result links"
+	},
+	"admin/assets/multisite.js:clearResult": {
+		"status": "covered",
+		"tests": "multisite.test.js::exports one site with progress and result links"
+	},
+	"admin/assets/multisite.js:notice": {
+		"status": "covered",
+		"tests": "multisite.test.js::exports one site with progress and result links"
+	},
+	"admin/assets/multisite.js:busy": {
+		"status": "covered",
+		"tests": "multisite.test.js::exports one site with progress and result links"
+	},
+	"admin/assets/multisite.js:post": {
+		"status": "covered",
+		"tests": "multisite.test.js::exports one site with progress and result links"
+	},
+	"admin/assets/multisite.js:errorText": {
+		"status": "covered",
+		"tests": "multisite.test.js::reports a refused site export and transport failure"
+	},
+	"admin/assets/multisite.js:phaseLabel": {
+		"status": "covered",
+		"tests": "multisite.test.js::exports one site with progress and result links"
+	},
+	"admin/assets/multisite.js:percentFromCounts": {
+		"status": "covered",
+		"tests": "multisite.test.js::exports one site with progress and result links"
+	},
+	"admin/assets/multisite.js:finishSite": {
+		"status": "covered",
+		"tests": "multisite.test.js::exports one site with progress and result links"
+	},
+	"admin/assets/multisite.js:runSite": {
+		"status": "covered",
+		"tests": "multisite.test.js::exports one site with progress and result links"
+	},
+	"admin/assets/multisite.js:step": {
+		"status": "covered",
+		"tests": "multisite.test.js::exports one site with progress and result links"
+	},
+	"admin/assets/multisite.js:runNetwork": {
+		"status": "covered",
+		"tests": "multisite.test.js::runs a network export to completion"
+	},
+	"admin/assets/multisite.js:failNetwork": {
+		"status": "covered",
+		"tests": "multisite.test.js::reports a failed network export"
+	},
+	"admin/assets/multisite.js:finishNetwork": {
+		"status": "covered",
+		"tests": "multisite.test.js::runs a network export to completion"
+	},
+	"admin/assets/multisite.js:applyNetworkState": {
+		"status": "covered",
+		"tests": "multisite.test.js::runs a network export to completion"
+	},
+	"admin/assets/multisite.js:networkStep": {
+		"status": "covered",
+		"tests": "multisite.test.js::runs a network export to completion"
+	},
+	"admin/assets/multisite.js:on:click:.aouwal-ms-site-export": {
+		"status": "covered",
+		"tests": "multisite.test.js::exports one site with progress and result links"
+	},
+	"admin/assets/multisite.js:on:click:.aouwal-ms-network-export": {
+		"status": "covered",
+		"tests": "multisite.test.js::runs a network export to completion"
+	},
+	"includes/class-multisite.php:AOUWAL_Multisite::site_name": {
+		"status": "covered (indirect)",
+		"tests": "MultisiteTest::test_network_export_runs_and_writes_combined_log"
+	},
+	"includes/class-multisite.php:AOUWAL_Multisite::site_url": {
+		"status": "covered (indirect)",
+		"tests": "MultisiteTest::test_sites_folder_and_capabilities"
+	},
+	"includes/class-multisite.php:AOUWAL_Multisite::sites": {
+		"status": "covered",
+		"tests": "MultisiteTest::test_sites_folder_and_capabilities"
+	},
+	"includes/class-multisite.php:AOUWAL_Multisite::site_folder": {
+		"status": "covered",
+		"tests": "MultisiteTest::test_sites_folder_and_capabilities"
+	},
+	"includes/class-multisite.php:AOUWAL_Multisite::can_export_site": {
+		"status": "covered",
+		"tests": "MultisiteTest::test_sites_folder_and_capabilities"
+	},
+	"includes/class-multisite.php:AOUWAL_Multisite::step_site_export": {
+		"status": "covered (indirect)",
+		"tests": "MultisiteTest::test_network_export_runs_and_writes_combined_log"
+	},
+	"includes/class-multisite.php:AOUWAL_Multisite::state_defaults": {
+		"status": "covered",
+		"tests": "MultisiteTest::test_sites_folder_and_capabilities"
+	},
+	"includes/class-multisite.php:AOUWAL_Multisite::network_state": {
+		"status": "covered",
+		"tests": "MultisiteTest::test_network_export_runs_and_writes_combined_log"
+	},
+	"includes/class-multisite.php:AOUWAL_Multisite::network_start": {
+		"status": "covered",
+		"tests": "MultisiteTest::test_network_export_runs_and_writes_combined_log"
+	},
+	"includes/class-multisite.php:AOUWAL_Multisite::network_step": {
+		"status": "covered",
+		"tests": "MultisiteTest::test_network_export_runs_and_writes_combined_log"
+	},
+	"includes/class-multisite.php:AOUWAL_Multisite::site_entry": {
+		"status": "covered (indirect)",
+		"tests": "MultisiteTest::test_network_export_runs_and_writes_combined_log"
+	},
+	"includes/class-multisite.php:AOUWAL_Multisite::record_site_failure": {
+		"status": "covered",
+		"tests": "MultisiteTest::test_sites_folder_and_capabilities"
+	},
+	"includes/class-multisite.php:AOUWAL_Multisite::network_finalize": {
+		"status": "covered (indirect)",
+		"tests": "MultisiteTest::test_network_export_runs_and_writes_combined_log"
+	},
+	"includes/class-multisite.php:AOUWAL_Multisite::network_summary": {
+		"status": "covered",
+		"tests": "MultisiteTest::test_network_export_runs_and_writes_combined_log"
+	},
+	"includes/class-multisite.php:AOUWAL_Multisite::download_url": {
+		"status": "covered",
+		"tests": "MultisiteTest::test_network_export_runs_and_writes_combined_log"
+	},
+	"includes/class-multisite.php:AOUWAL_Multisite::download_file": {
+		"status": "covered",
+		"tests": "MultisiteTest::test_network_export_runs_and_writes_combined_log"
+	},
+	"includes/class-multisite.php:AOUWAL_Multisite::count_files": {
+		"status": "covered (indirect)",
+		"tests": "MultisiteTest::test_network_export_runs_and_writes_combined_log"
+	},
+	"admin/class-multisite-admin.php:AOUWAL_Multisite_Admin::__construct": {
+		"status": "manual",
+		"tests": "Manual multisite browser check: network admin screen loads with hooks registered (requires WordPress Multisite)"
+	},
+	"admin/class-multisite-admin.php:AOUWAL_Multisite_Admin::menu": {
+		"status": "manual",
+		"tests": "Manual multisite browser check: Static Export appears under Network Admin"
+	},
+	"admin/class-multisite-admin.php:AOUWAL_Multisite_Admin::assets": {
+		"status": "manual",
+		"tests": "Manual multisite browser check: admin.css and multisite.js load on the network screen"
+	},
+	"admin/class-multisite-admin.php:AOUWAL_Multisite_Admin::render": {
+		"status": "manual",
+		"tests": "Manual multisite browser check: network sites table and network export card render"
+	},
+	"admin/class-multisite-admin.php:AOUWAL_Multisite_Admin::ajax_site_start": {
+		"status": "manual",
+		"tests": "Manual multisite browser check: Export this site starts a job after the inline manage_options check"
+	},
+	"admin/class-multisite-admin.php:AOUWAL_Multisite_Admin::ajax_site_step": {
+		"status": "manual",
+		"tests": "Manual multisite browser check: site export progress advances through AJAX steps"
+	},
+	"admin/class-multisite-admin.php:AOUWAL_Multisite_Admin::ajax_network_start": {
+		"status": "manual",
+		"tests": "Manual multisite browser check: network export starts for manage_network users only"
+	},
+	"admin/class-multisite-admin.php:AOUWAL_Multisite_Admin::ajax_network_step": {
+		"status": "manual",
+		"tests": "Manual multisite browser check: network export progress advances through AJAX steps"
+	},
+	"admin/class-multisite-admin.php:AOUWAL_Multisite_Admin::download_network": {
+		"status": "manual",
+		"tests": "Manual multisite browser check: network ZIP and combined log download with a valid nonce"
+	},
 	"includes/class-url-discovery.php:AOUWAL_URL_Discovery::discovery_tasks": {
 		"status": "covered",
 		"tests": "DiscoveryTest::test_tasks"

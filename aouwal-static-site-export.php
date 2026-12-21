@@ -68,6 +68,7 @@ require_once AOUWAL_PLUGIN_DIR . 'includes/class-rest-api.php';
 require_once AOUWAL_PLUGIN_DIR . 'includes/class-scheduler.php';
 require_once AOUWAL_PLUGIN_DIR . 'includes/class-static-server.php';
 require_once AOUWAL_PLUGIN_DIR . 'includes/class-webhooks.php';
+require_once AOUWAL_PLUGIN_DIR . 'includes/class-multisite.php';
 
 AOUWAL_Scheduler::init();
 AOUWAL_Static_Server::init();
@@ -80,6 +81,11 @@ if ( is_admin() ) {
 	require_once AOUWAL_PLUGIN_DIR . 'admin/class-admin.php';
 	require_once AOUWAL_PLUGIN_DIR . 'admin/class-admin-operations.php';
 	AOUWAL_Admin_Operations::init();
+
+	if ( is_multisite() ) {
+		require_once AOUWAL_PLUGIN_DIR . 'admin/class-multisite-admin.php';
+		new AOUWAL_Multisite_Admin();
+	}
 }
 
 if ( defined( 'WP_CLI' ) && WP_CLI ) {

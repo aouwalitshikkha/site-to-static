@@ -945,6 +945,223 @@
 		"parent": "ready"
 	},
 	{
+		"file": "admin/assets/multisite.js",
+		"name": "iife",
+		"line": 2,
+		"kind": "function",
+		"parent": ""
+	},
+	{
+		"file": "admin/assets/multisite.js",
+		"name": "fmt",
+		"line": 8,
+		"kind": "function",
+		"parent": "iife"
+	},
+	{
+		"file": "admin/assets/multisite.js",
+		"name": "callback:fmt#1",
+		"line": 10,
+		"kind": "anonymous callback",
+		"parent": "fmt"
+	},
+	{
+		"file": "admin/assets/multisite.js",
+		"name": "progress",
+		"line": 16,
+		"kind": "function",
+		"parent": "iife"
+	},
+	{
+		"file": "admin/assets/multisite.js",
+		"name": "clearResult",
+		"line": 33,
+		"kind": "function",
+		"parent": "iife"
+	},
+	{
+		"file": "admin/assets/multisite.js",
+		"name": "notice",
+		"line": 37,
+		"kind": "function",
+		"parent": "iife"
+	},
+	{
+		"file": "admin/assets/multisite.js",
+		"name": "callback:notice#1",
+		"line": 47,
+		"kind": "anonymous callback",
+		"parent": "notice"
+	},
+	{
+		"file": "admin/assets/multisite.js",
+		"name": "busy",
+		"line": 60,
+		"kind": "function",
+		"parent": "iife"
+	},
+	{
+		"file": "admin/assets/multisite.js",
+		"name": "post",
+		"line": 64,
+		"kind": "function",
+		"parent": "iife"
+	},
+	{
+		"file": "admin/assets/multisite.js",
+		"name": "errorText",
+		"line": 68,
+		"kind": "function",
+		"parent": "iife"
+	},
+	{
+		"file": "admin/assets/multisite.js",
+		"name": "phaseLabel",
+		"line": 75,
+		"kind": "function",
+		"parent": "iife"
+	},
+	{
+		"file": "admin/assets/multisite.js",
+		"name": "percentFromCounts",
+		"line": 89,
+		"kind": "function",
+		"parent": "iife"
+	},
+	{
+		"file": "admin/assets/multisite.js",
+		"name": "finishSite",
+		"line": 99,
+		"kind": "function",
+		"parent": "iife"
+	},
+	{
+		"file": "admin/assets/multisite.js",
+		"name": "runSite",
+		"line": 118,
+		"kind": "function",
+		"parent": "iife"
+	},
+	{
+		"file": "admin/assets/multisite.js",
+		"name": "callback:runSite#1",
+		"line": 124,
+		"kind": "anonymous callback",
+		"parent": "runSite"
+	},
+	{
+		"file": "admin/assets/multisite.js",
+		"name": "step",
+		"line": 133,
+		"kind": "function",
+		"parent": "callback:runSite#1"
+	},
+	{
+		"file": "admin/assets/multisite.js",
+		"name": "callback:step#1",
+		"line": 135,
+		"kind": "anonymous callback",
+		"parent": "step"
+	},
+	{
+		"file": "admin/assets/multisite.js",
+		"name": "callback:step#2",
+		"line": 162,
+		"kind": "anonymous callback",
+		"parent": "step"
+	},
+	{
+		"file": "admin/assets/multisite.js",
+		"name": "callback:runSite#2",
+		"line": 171,
+		"kind": "anonymous callback",
+		"parent": "runSite"
+	},
+	{
+		"file": "admin/assets/multisite.js",
+		"name": "runNetwork",
+		"line": 178,
+		"kind": "function",
+		"parent": "iife"
+	},
+	{
+		"file": "admin/assets/multisite.js",
+		"name": "failNetwork",
+		"line": 186,
+		"kind": "function",
+		"parent": "runNetwork"
+	},
+	{
+		"file": "admin/assets/multisite.js",
+		"name": "finishNetwork",
+		"line": 192,
+		"kind": "function",
+		"parent": "runNetwork"
+	},
+	{
+		"file": "admin/assets/multisite.js",
+		"name": "applyNetworkState",
+		"line": 206,
+		"kind": "function",
+		"parent": "runNetwork"
+	},
+	{
+		"file": "admin/assets/multisite.js",
+		"name": "networkStep",
+		"line": 220,
+		"kind": "function",
+		"parent": "runNetwork"
+	},
+	{
+		"file": "admin/assets/multisite.js",
+		"name": "callback:networkStep#1",
+		"line": 222,
+		"kind": "anonymous callback",
+		"parent": "networkStep"
+	},
+	{
+		"file": "admin/assets/multisite.js",
+		"name": "callback:networkStep#2",
+		"line": 240,
+		"kind": "anonymous callback",
+		"parent": "networkStep"
+	},
+	{
+		"file": "admin/assets/multisite.js",
+		"name": "callback:runNetwork#1",
+		"line": 246,
+		"kind": "anonymous callback",
+		"parent": "runNetwork"
+	},
+	{
+		"file": "admin/assets/multisite.js",
+		"name": "callback:runNetwork#2",
+		"line": 254,
+		"kind": "anonymous callback",
+		"parent": "runNetwork"
+	},
+	{
+		"file": "admin/assets/multisite.js",
+		"name": "ready",
+		"line": 259,
+		"kind": "function",
+		"parent": "iife"
+	},
+	{
+		"file": "admin/assets/multisite.js",
+		"name": "on:click:.aouwal-ms-site-export",
+		"line": 260,
+		"kind": "function",
+		"parent": "ready"
+	},
+	{
+		"file": "admin/assets/multisite.js",
+		"name": "on:click:.aouwal-ms-network-export",
+		"line": 268,
+		"kind": "function",
+		"parent": "ready"
+	},
+	{
 		"file": "admin/assets/operations.js",
 		"name": "iife",
 		"line": 2,
