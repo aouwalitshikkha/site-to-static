@@ -631,6 +631,10 @@
 		"status": "covered",
 		"tests": "ExportInspectorTest::test_preview_file_inside"
 	},
+	"includes/class-export-inspector.php:AOUWAL_Export_Inspector::compat_findings": {
+		"status": "covered",
+		"tests": "ExportInspectorReportTest::test_health_reports_dynamic_features"
+	},
 	"includes/class-export-inspector.php:AOUWAL_Export_Inspector::preview_url": {
 		"status": "covered",
 		"tests": "ExportInspectorTest::test_preview_url"

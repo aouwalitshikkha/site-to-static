@@ -127,6 +127,92 @@ class ExportInspectorReportTest extends IntegrationTestCase {
 	}
 
 	/**
+	 * Dynamic features are reported per page with a certainty.
+	 *
+	 * A form posting to WordPress, a cart link, a login link, an AJAX/REST
+	 * reference and an external iframe are confirmed or possible; a newsletter
+	 * form pointing at an external service is not reported.
+	 *
+	 * @return void
+	 */
+	public function test_health_reports_dynamic_features() {
+		$dir = $this->job['output_dir'];
+		file_put_contents(
+			$dir . '/dynamic.html',
+			'<html><body>'
+			. '<form action="/wp-admin/admin-ajax.php"><input type="text" name="x"></form>'
+			. '<form action="https://example.us1.list-manage.com/subscribe"><input type="email" name="EMAIL"></form>'
+			. '<a href="/cart/">Cart</a>'
+			. '<a href="/wp-login.php">Log in</a>'
+			. '<script src="/wp-includes/js/wp-api.js"></script>'
+			. '<script>var u = "/wp-json/wp/v2/posts";</script>'
+			. '<iframe src="https://www.youtube.com/embed/abc"></iframe>'
+			. '</body></html>'
+		);
+
+		$health = AOUWAL_Export_Inspector::health( $this->job['id'] );
+		$rows   = array();
+		foreach ( (array) $health['compat'] as $row ) {
+			if ( 'dynamic.html' === $row['path'] ) {
+				$rows[ $row['type'] ] = $row;
+			}
+		}
+		$types = array_keys( $rows );
+		sort( $types );
+
+		$this->assertSame( array( 'ajax', 'embed', 'form_wp', 'login', 'woocommerce' ), $types );
+		$this->assertSame( 'Confirmed', $rows['form_wp']['certainty'] );
+		$this->assertSame( 'Confirmed', $rows['woocommerce']['certainty'] );
+		$this->assertSame( 'Confirmed', $rows['login']['certainty'] );
+		$this->assertSame( 'Possible', $rows['ajax']['certainty'] );
+		$this->assertSame( 'Possible', $rows['embed']['certainty'] );
+		$this->assertStringNotContainsString( 'list-manage', wp_json_encode( $rows ) );
+		$this->assertArrayHasKey( 'compat_by_type', $health );
+	}
+
+	/**
+	 * Compatibility findings skip the generated 404 page, deduplicate per
+	 * page and kind, report an external stylesheet and leave a clean page out.
+	 *
+	 * @return void
+	 */
+	public function test_health_compat_dedupes_and_skips_404() {
+		$dir = $this->job['output_dir'];
+		file_put_contents( $dir . '/404.html', '<html><body><a href="/wp-login.php">Log in</a></body></html>' );
+		file_put_contents(
+			$dir . '/shop.html',
+			'<html><body>'
+			. '<a href="/cart/">Cart</a><a href="/checkout/">Checkout</a>'
+			. '<form action="/wp-admin/admin-ajax.php"><input name="x"></form>'
+			. '<link rel="stylesheet" href="https://fonts.example.net/css?family=Inter" />'
+			. '</body></html>'
+		);
+		file_put_contents( $dir . '/clean.html', '<html><body><p>Static text</p><a href="/about.html">About</a></body></html>' );
+
+		$health = AOUWAL_Export_Inspector::health( $this->job['id'] );
+		$rows   = (array) $health['compat'];
+		$paths  = array_column( $rows, 'path' );
+
+		$this->assertNotContains( '404.html', $paths );
+		$this->assertNotContains( 'clean.html', $paths );
+
+		$shop = array_values(
+			array_filter(
+				$rows,
+				static function ( $row ) {
+					return 'shop.html' === $row['path'];
+				}
+			)
+		);
+		$by_type = array_column( $shop, null, 'type' );
+		$this->assertArrayHasKey( 'woocommerce', $by_type );
+		$this->assertSame( 2, $by_type['woocommerce']['count'] );
+		$this->assertSame( untrailingslashit( home_url() ) . '/shop.html', $by_type['woocommerce']['url'] );
+		$this->assertSame( 'Possible', $by_type['external_asset']['certainty'] );
+		$this->assertSame( 'Confirmed', $by_type['form_wp']['certainty'] );
+	}
+
+	/**
 	 * Integrity and health return readable arrays for a finished job.
 	 *
 	 * @return void

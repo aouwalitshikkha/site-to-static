@@ -83,6 +83,27 @@
 		return table( title, rows );
 	}
 
+	// Dynamic features that stop working once the site is static.
+	function compatTable( rows ) {
+		var $wrap = $( '<div class="aouwal-inspect-group"></div>' );
+		$wrap.append( $( '<h3></h3>' ).text( text( 'compatibility', 'Compatibility' ) + ' (' + rows.length + ')' ) );
+		var $table = $( '<table class="widefat striped"><thead><tr><th></th><th></th><th></th><th></th></tr></thead><tbody></tbody></table>' );
+		$table.find( 'thead tr' ).children().eq( 0 ).text( text( 'page', 'Page' ) );
+		$table.find( 'thead tr' ).children().eq( 1 ).text( text( 'kind', 'Kind' ) );
+		$table.find( 'thead tr' ).children().eq( 2 ).text( text( 'certainty', 'Certainty' ) );
+		$table.find( 'thead tr' ).children().eq( 3 ).text( text( 'what_to_do', 'What to do' ) );
+		rows.slice( 0, 300 ).forEach( function ( row ) {
+			var $tr = $( '<tr></tr>' );
+			$tr.append( $( '<td><code></code></td>' ).find( 'code' ).text( row.path || '' ).end() );
+			$tr.append( $( '<td></td>' ).text( row.type || '' ) );
+			$tr.append( $( '<td></td>' ).text( row.certainty || '' ) );
+			$tr.append( $( '<td></td>' ).text( ( row.message || '' ) + ( row.count > 1 ? ' (' + row.count + ')' : '' ) ) );
+			$table.find( 'tbody' ).append( $tr );
+		} );
+		$wrap.append( $table );
+		return $wrap;
+	}
+
 	function renderVerify( result ) {
 		var $panel = panel( '', result.ok ? 'notice-success' : 'notice-warning' );
 		if ( ! $panel ) {
@@ -109,12 +130,15 @@
 		$panel.find( '.notice p' ).text(
 			result.ok ? text( 'audit_ok', 'No health or SEO issues found.' ) : text( 'audit_fail', 'Audit found issues.' )
 		);
-		$panel.append(
-			$( '<p></p>' ).text(
-				( result.pages || 0 ) + ' pages, ' + ( result.files || 0 ) + ' files' + ( result.truncated ? ' (audit capped)' : '' )
-			)
-		);
+		var summary = ( result.pages || 0 ) + ' pages, ' + ( result.files || 0 ) + ' files' + ( result.truncated ? ' (audit capped)' : '' );
+		if ( result.compat && result.compat.length ) {
+			summary += ', ' + text( 'compat_count', '%s compatibility finding(s)' ).replace( '%s', result.compat.length );
+		}
+		$panel.append( $( '<p></p>' ).text( summary ) );
 		$panel.append( tableHtml( 'Issues', result.issues || [] ) );
+		if ( result.compat && result.compat.length ) {
+			$panel.append( compatTable( result.compat ) );
+		}
 
 		var base = ops().previewUrl + '?action=aouwal_audit_report&job_id=' + encodeURIComponent( result.job_id ) + '&_wpnonce=' + encodeURIComponent( ops().auditNonce );
 		$panel.append(
