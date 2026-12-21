@@ -171,4 +171,32 @@ class DeployStateTest extends IntegrationTestCase {
 		$this->assertSame( array(), AOUWAL_Deploy::deploy_job( $id, array() ) );
 		$this->assertFalse( AOUWAL_Deploy::is_deploying( $id ) );
 	}
+
+	/**
+	 * Deployment progress is stored, read back and cleared per job.
+	 *
+	 * @return void
+	 */
+	public function test_progress_round_trip() {
+		$id = str_repeat( 'e', 20 );
+
+		$idle = AOUWAL_Deploy::get_progress( $id );
+		$this->assertSame( 'idle', $idle['state'] );
+		$this->assertSame( 0, $idle['percent'] );
+		$this->assertSame( $id, $idle['job'] );
+
+		AOUWAL_Deploy::set_progress( $id, 40, 'Uploading files', 'running', true );
+		$running = AOUWAL_Deploy::get_progress( $id );
+		$this->assertSame( 40, $running['percent'] );
+		$this->assertSame( 'Uploading files', $running['message'] );
+		$this->assertSame( 'running', $running['state'] );
+		$this->assertGreaterThan( 0, $running['started'] );
+
+		AOUWAL_Deploy::set_progress( $id, 100, 'Deployment complete.', 'done', true );
+		$this->assertSame( 'done', AOUWAL_Deploy::get_progress( $id )['state'] );
+		$this->assertSame( 100, AOUWAL_Deploy::get_progress( $id )['percent'] );
+
+		AOUWAL_Deploy::clear_progress( $id );
+		$this->assertSame( 'idle', AOUWAL_Deploy::get_progress( $id )['state'] );
+	}
 }

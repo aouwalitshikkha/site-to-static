@@ -10,19 +10,19 @@ Every reference is resolved at generation time. PHP: the test class must exist, 
 
 | Metric | Count |
 |---|---|
-| Functions and methods | 715 |
-| Covered, direct | 514 |
-| Covered, indirect | 183 |
+| Functions and methods | 721 |
+| Covered, direct | 518 |
+| Covered, indirect | 185 |
 | Partial | 0 |
 | Manual only | 18 |
 | Not tested | 0 |
-| Critical | 391 |
+| Critical | 396 |
 | High | 195 |
-| Medium | 103 |
+| Medium | 104 |
 | Low | 26 |
-| JavaScript functions and handlers | 227 |
+| JavaScript functions and handlers | 236 |
 | JavaScript covered, direct | 137 |
-| JavaScript covered, indirect | 86 |
+| JavaScript covered, indirect | 95 |
 | JavaScript manual only | 4 |
 | JavaScript not tested | 0 |
 
@@ -32,7 +32,7 @@ Every reference is resolved at generation time. PHP: the test class must exist, 
 |---|---|
 | PHP test classes found | 94 |
 | JavaScript test files found | 7 |
-| Coverage entries declared | 855 |
+| Coverage entries declared | 861 |
 | Unresolved references | 0 |
 | Result | PASS |
 
@@ -44,53 +44,54 @@ Every reference is resolved at generation time. PHP: the test class must exist, 
 |---|---:|---|---|---|---|
 | `AOUWAL_Admin_Operations::init` | 20 | public static | high | covered | AdminShellTest::test_operations |
 | `AOUWAL_Admin_Operations::assets` | 43 | public static | high | covered | AdminShellTest::test_operations |
-| `AOUWAL_Admin_Operations::ajax_restore` | 104 | public static | critical | covered | AdminOperationsTest::test_restore |
-| `AOUWAL_Admin_Operations::ajax_verify` | 145 | public static | critical | covered | AdminOperationsTest::test_verify |
-| `AOUWAL_Admin_Operations::ajax_audit` | 170 | public static | critical | covered | AdminOperationsTest::test_audit |
-| `AOUWAL_Admin_Operations::ajax_compare` | 195 | public static | critical | covered | AdminOperationsTest::test_compare |
-| `AOUWAL_Admin_Operations::ajax_pages` | 221 | public static | critical | covered | AjaxOperationsTest::test_pages |
-| `AOUWAL_Admin_Operations::ajax_deploy_rollback` | 239 | public static | critical | covered | AdminOperationsTest::test_rollback |
-| `AOUWAL_Admin_Operations::ajax_delete_export` | 265 | public static | critical | covered | AjaxGuardTest::test_delete_export_requires_capability |
-| `AOUWAL_Admin_Operations::ajax_delete_old` | 300 | public static | critical | covered | AjaxOperationsTest::test_delete_old |
-| `AOUWAL_Admin_Operations::preview_export` | 322 | public static | high | manual | Browser: streams the preview file with headers and exits |
-| `AOUWAL_Admin_Operations::run_diagnostics` | 370 | public static | high | manual | Browser: admin-post form redirects and exits |
-| `AOUWAL_Admin_Operations::download_report` | 396 | public static | high | manual | Browser: streams the report with headers and exits |
-| `AOUWAL_Admin_Operations::download_compare_report` | 418 | public static | high | manual | Browser: streams the report with headers and exits |
-| `AOUWAL_Admin_Operations::download_audit_report` | 446 | public static | high | manual | Browser: streams the report with headers and exits |
-| `AOUWAL_Admin_Operations::send_download` | 476 | protected static | high | manual | Browser: sends download headers and exits |
+| `AOUWAL_Admin_Operations::ajax_restore` | 111 | public static | critical | covered | AdminOperationsTest::test_restore |
+| `AOUWAL_Admin_Operations::ajax_verify` | 152 | public static | critical | covered | AdminOperationsTest::test_verify |
+| `AOUWAL_Admin_Operations::ajax_audit` | 177 | public static | critical | covered | AdminOperationsTest::test_audit |
+| `AOUWAL_Admin_Operations::ajax_compare` | 202 | public static | critical | covered | AdminOperationsTest::test_compare |
+| `AOUWAL_Admin_Operations::ajax_pages` | 228 | public static | critical | covered | AjaxOperationsTest::test_pages |
+| `AOUWAL_Admin_Operations::ajax_deploy_rollback` | 246 | public static | critical | covered | AdminOperationsTest::test_rollback |
+| `AOUWAL_Admin_Operations::ajax_delete_export` | 272 | public static | critical | covered | AjaxGuardTest::test_delete_export_requires_capability |
+| `AOUWAL_Admin_Operations::ajax_delete_old` | 307 | public static | critical | covered | AjaxOperationsTest::test_delete_old |
+| `AOUWAL_Admin_Operations::preview_export` | 329 | public static | high | manual | Browser: streams the preview file with headers and exits |
+| `AOUWAL_Admin_Operations::run_diagnostics` | 377 | public static | high | manual | Browser: admin-post form redirects and exits |
+| `AOUWAL_Admin_Operations::download_report` | 403 | public static | high | manual | Browser: streams the report with headers and exits |
+| `AOUWAL_Admin_Operations::download_compare_report` | 425 | public static | high | manual | Browser: streams the report with headers and exits |
+| `AOUWAL_Admin_Operations::download_audit_report` | 453 | public static | high | manual | Browser: streams the report with headers and exits |
+| `AOUWAL_Admin_Operations::send_download` | 483 | protected static | high | manual | Browser: sends download headers and exits |
 
 ### admin/class-admin.php
 
 | Function | Line | Visibility | Risk | Status | Tests |
 |---|---:|---|---|---|---|
 | `AOUWAL_Admin::__construct` | 25 | public | high | covered | AdminShellTest::test_construct |
-| `AOUWAL_Admin::menu` | 64 | public | high | covered | AdminShellTest::test_menu |
-| `AOUWAL_Admin::register_settings` | 81 | public | high | covered | AdminShellTest::test_register_settings |
-| `AOUWAL_Admin::assets` | 119 | public | high | covered | AdminShellTest::test_assets |
-| `AOUWAL_Admin::render` | 258 | public | high | covered | AdminShellTest::test_render |
-| `AOUWAL_Admin::status_pill` | 438 | protected | high | covered | AdminShellTest::test_status_pill |
-| `AOUWAL_Admin::ajax_start` | 492 | public | critical | covered | AjaxGuardTest::test_start_requires_capability |
-| `AOUWAL_Admin::ajax_batch` | 510 | public | critical | covered | AdminExportFlowTest::test_ajax_export_loop |
-| `AOUWAL_Admin::ajax_finalize` | 531 | public | critical | covered | AdminExportFlowTest::test_ajax_export_loop |
-| `AOUWAL_Admin::ajax_pause` | 551 | public | critical | covered | AjaxGuardTest::test_every_ajax_action_requires_capability |
-| `AOUWAL_Admin::ajax_resume` | 574 | public | critical | covered | AjaxGuardTest::test_every_ajax_action_requires_capability |
-| `AOUWAL_Admin::ajax_cancel` | 597 | public | critical | covered | AjaxGuardTest::test_every_ajax_action_requires_capability |
-| `AOUWAL_Admin::ajax_status` | 620 | public | critical | covered | AjaxGuardTest::test_status_works_for_admin |
-| `AOUWAL_Admin::ajax_retry` | 635 | public | critical | covered | AjaxGuardTest::test_every_ajax_action_requires_capability |
-| `AOUWAL_Admin::posted_deploy_values` | 661 | protected | high | covered | AdminShellTest::test_posted_deploy_values |
-| `AOUWAL_Admin::ajax_deploy_github_account` | 682 | public | critical | covered | AdminDeployAccountTest::test_github_account_action |
-| `AOUWAL_Admin::ajax_deploy_cloudflare_account` | 712 | public | critical | covered | AdminDeployAccountTest::test_cloudflare_account_action |
-| `AOUWAL_Admin::ajax_deploy_netlify_account` | 739 | public | critical | covered | AdminDeployAccountTest::test_netlify_account_action |
-| `AOUWAL_Admin::ajax_deploy_test` | 769 | public | critical | covered | AjaxGuardTest::test_every_ajax_action_requires_capability |
-| `AOUWAL_Admin::ajax_deploy_run` | 812 | public | critical | covered | AjaxGuardTest::test_every_ajax_action_requires_capability |
-| `AOUWAL_Admin::purge_static_cache` | 863 | public | high | manual | Browser: admin-post form redirects and exits |
-| `AOUWAL_Admin::ajax_test_url_rules` | 887 | public | critical | covered | AjaxGuardTest::test_every_ajax_action_requires_capability |
-| `AOUWAL_Admin::switch_environment` | 930 | public | high | manual | Browser: admin-post form redirects and exits |
-| `AOUWAL_Admin::promote_export` | 967 | public | high | manual | Browser: admin-post form redirects and exits |
-| `AOUWAL_Admin::save_webhooks` | 1012 | public | high | manual | Browser: admin-post form redirects and exits |
-| `AOUWAL_Admin::delete_webhook` | 1073 | public | high | manual | Browser: admin-post form redirects and exits |
-| `AOUWAL_Admin::test_webhook` | 1107 | public | high | manual | Browser: admin-post form redirects and exits |
-| `AOUWAL_Admin::download_zip` | 1151 | public | high | manual | Browser: streams the ZIP with headers and exits |
+| `AOUWAL_Admin::menu` | 65 | public | high | covered | AdminShellTest::test_menu |
+| `AOUWAL_Admin::register_settings` | 82 | public | high | covered | AdminShellTest::test_register_settings |
+| `AOUWAL_Admin::assets` | 120 | public | high | covered | AdminShellTest::test_assets |
+| `AOUWAL_Admin::render` | 263 | public | high | covered | AdminShellTest::test_render |
+| `AOUWAL_Admin::status_pill` | 443 | protected | high | covered | AdminShellTest::test_status_pill |
+| `AOUWAL_Admin::ajax_start` | 497 | public | critical | covered | AjaxGuardTest::test_start_requires_capability |
+| `AOUWAL_Admin::ajax_batch` | 515 | public | critical | covered | AdminExportFlowTest::test_ajax_export_loop |
+| `AOUWAL_Admin::ajax_finalize` | 536 | public | critical | covered | AdminExportFlowTest::test_ajax_export_loop |
+| `AOUWAL_Admin::ajax_pause` | 556 | public | critical | covered | AjaxGuardTest::test_every_ajax_action_requires_capability |
+| `AOUWAL_Admin::ajax_resume` | 579 | public | critical | covered | AjaxGuardTest::test_every_ajax_action_requires_capability |
+| `AOUWAL_Admin::ajax_cancel` | 602 | public | critical | covered | AjaxGuardTest::test_every_ajax_action_requires_capability |
+| `AOUWAL_Admin::ajax_status` | 625 | public | critical | covered | AjaxGuardTest::test_status_works_for_admin |
+| `AOUWAL_Admin::ajax_retry` | 640 | public | critical | covered | AjaxGuardTest::test_every_ajax_action_requires_capability |
+| `AOUWAL_Admin::posted_deploy_values` | 666 | protected | high | covered | AdminShellTest::test_posted_deploy_values |
+| `AOUWAL_Admin::ajax_deploy_github_account` | 687 | public | critical | covered | AdminDeployAccountTest::test_github_account_action |
+| `AOUWAL_Admin::ajax_deploy_cloudflare_account` | 717 | public | critical | covered | AdminDeployAccountTest::test_cloudflare_account_action |
+| `AOUWAL_Admin::ajax_deploy_netlify_account` | 744 | public | critical | covered | AdminDeployAccountTest::test_netlify_account_action |
+| `AOUWAL_Admin::ajax_deploy_test` | 774 | public | critical | covered | AjaxGuardTest::test_every_ajax_action_requires_capability |
+| `AOUWAL_Admin::ajax_deploy_run` | 817 | public | critical | covered | AjaxGuardTest::test_every_ajax_action_requires_capability |
+| `AOUWAL_Admin::ajax_deploy_progress` | 872 | public | critical | covered (indirect) | AjaxGuardTest::test_every_ajax_action_requires_capability |
+| `AOUWAL_Admin::purge_static_cache` | 895 | public | high | manual | Browser: admin-post form redirects and exits |
+| `AOUWAL_Admin::ajax_test_url_rules` | 919 | public | critical | covered | AjaxGuardTest::test_every_ajax_action_requires_capability |
+| `AOUWAL_Admin::switch_environment` | 962 | public | high | manual | Browser: admin-post form redirects and exits |
+| `AOUWAL_Admin::promote_export` | 999 | public | high | manual | Browser: admin-post form redirects and exits |
+| `AOUWAL_Admin::save_webhooks` | 1044 | public | high | manual | Browser: admin-post form redirects and exits |
+| `AOUWAL_Admin::delete_webhook` | 1105 | public | high | manual | Browser: admin-post form redirects and exits |
+| `AOUWAL_Admin::test_webhook` | 1139 | public | high | manual | Browser: admin-post form redirects and exits |
+| `AOUWAL_Admin::download_zip` | 1183 | public | high | manual | Browser: streams the ZIP with headers and exits |
 
 ### aouwal-static-site-export.php
 
@@ -124,20 +125,20 @@ Every reference is resolved at generation time. PHP: the test class must exist, 
 | `AOUWAL_CLI::copy_tree_cli` | 616 | protected | high | covered (indirect) | CliCommandsTest::test_publish |
 | `AOUWAL_CLI::validate_target` | 653 | protected | high | covered | CliCommandsTest::test_validate_target |
 | `AOUWAL_CLI::report_cancelled` | 724 | protected | high | covered (indirect) | CliLifecycleTest::test_cancel_exit_one |
-| `AOUWAL_CLI::status` | 744 | public | high | covered | CliCommandsTest::test_status |
-| `AOUWAL_CLI::deploy` | 816 | public | high | covered | CliCommandsTest::test_deploy |
-| `AOUWAL_CLI::delete` | 907 | public | high | covered | CliCommandsTest::test_lifecycle_commands |
-| `AOUWAL_CLI::cancel` | 949 | public | high | covered | CliCommandsTest::test_lifecycle_commands |
-| `AOUWAL_CLI::resume` | 987 | public | high | covered | CliCommandsTest::test_retry_and_resume |
-| `AOUWAL_CLI::history` | 1025 | public | high | covered | CliCommandsTest::test_history |
-| `AOUWAL_CLI::restore` | 1075 | public | high | covered | CliCommandsTest::test_lifecycle_commands |
-| `AOUWAL_CLI::verify` | 1112 | public | high | covered | CliCommandsTest::test_verify_and_audit |
-| `AOUWAL_CLI::pagefind` | 1159 | public | high | covered | CliCommandsTest::test_pagefind_and_compare |
-| `AOUWAL_CLI::audit` | 1211 | public | high | covered | CliCommandsTest::test_verify_and_audit |
-| `AOUWAL_CLI::compare` | 1263 | public | high | covered | CliCommandsTest::test_pagefind_and_compare |
-| `AOUWAL_CLI::publications` | 1329 | public | high | covered | CliCommandsTest::test_publications_and_rollback |
-| `AOUWAL_CLI::rollback` | 1380 | public | high | covered | CliCommandsTest::test_publications_and_rollback |
-| `AOUWAL_CLI::default_job_id` | 1413 | protected | high | covered | CliCommandsTest::test_default_job_id |
+| `AOUWAL_CLI::status` | 756 | public | high | covered | CliCommandsTest::test_status |
+| `AOUWAL_CLI::deploy` | 906 | public | high | covered | CliCommandsTest::test_deploy |
+| `AOUWAL_CLI::delete` | 997 | public | high | covered | CliCommandsTest::test_lifecycle_commands |
+| `AOUWAL_CLI::cancel` | 1039 | public | high | covered | CliCommandsTest::test_lifecycle_commands |
+| `AOUWAL_CLI::resume` | 1077 | public | high | covered | CliCommandsTest::test_retry_and_resume |
+| `AOUWAL_CLI::history` | 1115 | public | high | covered | CliCommandsTest::test_history |
+| `AOUWAL_CLI::restore` | 1165 | public | high | covered | CliCommandsTest::test_lifecycle_commands |
+| `AOUWAL_CLI::verify` | 1209 | public | high | covered | CliCommandsTest::test_verify_and_audit |
+| `AOUWAL_CLI::pagefind` | 1276 | public | high | covered | CliCommandsTest::test_pagefind_and_compare |
+| `AOUWAL_CLI::audit` | 1335 | public | high | covered | CliCommandsTest::test_verify_and_audit |
+| `AOUWAL_CLI::compare` | 1411 | public | high | covered | CliCommandsTest::test_pagefind_and_compare |
+| `AOUWAL_CLI::publications` | 1477 | public | high | covered | CliCommandsTest::test_publications_and_rollback |
+| `AOUWAL_CLI::rollback` | 1528 | public | high | covered | CliCommandsTest::test_publications_and_rollback |
+| `AOUWAL_CLI::default_job_id` | 1561 | protected | high | covered | CliCommandsTest::test_default_job_id |
 
 ### includes/class-asset-processor.php
 
@@ -212,102 +213,106 @@ Every reference is resolved at generation time. PHP: the test class must exist, 
 
 | Function | Line | Visibility | Risk | Status | Tests |
 |---|---:|---|---|---|---|
-| `AOUWAL_Deploy::option_name` | 124 | public static | critical | covered | DeployStateTest::test_options |
-| `AOUWAL_Deploy::defaults` | 133 | public static | critical | covered | DeployStateTest::test_options |
-| `AOUWAL_Deploy::all` | 184 | public static | critical | covered | DeployStateTest::test_options |
-| `AOUWAL_Deploy::get` | 203 | public static | critical | covered | DeployStateTest::test_options |
-| `AOUWAL_Deploy::notice` | 215 | protected static | critical | covered (indirect) | DeployPublicationTest::test_token_keep_and_clear |
-| `AOUWAL_Deploy::sanitize` | 232 | public static | critical | covered | DeployPublicationTest::test_github_sanitize |
-| `AOUWAL_Deploy::sanitize_github` | 267 | protected static | critical | covered (indirect) | DeployPublicationTest::test_github_sanitize |
-| `AOUWAL_Deploy::sanitize_cloudflare` | 320 | protected static | critical | covered (indirect) | DeployHelpersTest::test_deploy_sanitize_targets |
-| `AOUWAL_Deploy::sanitize_netlify` | 371 | protected static | critical | covered (indirect) | DeployHelpersTest::test_deploy_sanitize_targets |
-| `AOUWAL_Deploy::sanitize_secret` | 398 | protected static | critical | covered (indirect) | DeployPublicationTest::test_token_keep_and_clear |
-| `AOUWAL_Deploy::sanitize_slug` | 444 | protected static | critical | covered (indirect) | DeployPublicationTest::test_github_sanitize |
-| `AOUWAL_Deploy::sanitize_path` | 455 | protected static | critical | covered (indirect) | DeployPublicationTest::test_github_sanitize |
-| `AOUWAL_Deploy::has_token` | 476 | public static | critical | covered | DeployPublicationTest::test_token_keep_and_clear |
-| `AOUWAL_Deploy::token` | 488 | public static | critical | covered | DeployPublicationTest::test_token_keep_and_clear |
-| `AOUWAL_Deploy::github_configured` | 501 | public static | critical | covered | GithubDeployTest::test_configured |
-| `AOUWAL_Deploy::has_cloudflare_token` | 512 | public static | critical | covered | DeployAccountTest::test_token_accessors |
-| `AOUWAL_Deploy::cloudflare_token` | 521 | public static | critical | covered | DeployAccountTest::test_token_accessors |
-| `AOUWAL_Deploy::cloudflare_configured` | 534 | public static | critical | covered | DeployScanTest::test_cloudflare_gating |
-| `AOUWAL_Deploy::has_netlify_token` | 545 | public static | critical | covered | DeployAccountTest::test_token_accessors |
-| `AOUWAL_Deploy::netlify_token` | 554 | public static | critical | covered | DeployAccountTest::test_token_accessors |
-| `AOUWAL_Deploy::netlify_configured` | 567 | public static | critical | covered | DeployScanTest::test_netlify_gating |
-| `AOUWAL_Deploy::publications` | 577 | public static | critical | covered | DeployPublicationTest::test_publication_history |
-| `AOUWAL_Deploy::publication` | 610 | public static | critical | covered | DeployPublicationTest::test_publication_history |
-| `AOUWAL_Deploy::publication_job_ids` | 625 | public static | critical | covered | DeployStateTest::test_publication_job_ids |
-| `AOUWAL_Deploy::record_publications` | 646 | public static | critical | covered | DeployPublicationTest::test_publication_history |
-| `AOUWAL_Deploy::trim_publications` | 728 | protected static | critical | covered (indirect) | DeployPublicationTest::test_publication_history |
-| `AOUWAL_Deploy::rollback` | 761 | public static | critical | covered (indirect) | AdminOperationsTest::test_rollback |
-| `AOUWAL_Deploy::rollback_github` | 810 | protected static | critical | covered | DeployRollbackTest::test_github_rollback |
-| `AOUWAL_Deploy::rollback_tree` | 923 | protected static | critical | covered | DeployRollbackTest::test_github_rollback |
-| `AOUWAL_Deploy::repush_export` | 990 | protected static | critical | manual | GitHub re-push fallback; delegates to deploy_github (DeployFlowTest) but needs a live repository to confirm |
-| `AOUWAL_Deploy::rollback_cloudflare` | 1007 | protected static | critical | covered | DeployRollbackTest::test_cloudflare_rollback |
-| `AOUWAL_Deploy::rollback_netlify` | 1044 | protected static | critical | covered | DeployRollbackTest::test_netlify_rollback |
-| `AOUWAL_Deploy::forget_job` | 1079 | public static | critical | covered | DeployPublicationTest::test_publication_history |
-| `AOUWAL_Deploy::targets` | 1108 | public static | critical | covered | DeployConfigTest::test_registry |
-| `AOUWAL_Deploy::callable_for` | 1161 | protected static | critical | covered | DeployHelpersTest::test_callable_for |
-| `AOUWAL_Deploy::planned_targets` | 1178 | public static | critical | covered | DeployConfigTest::test_registry |
-| `AOUWAL_Deploy::summary` | 1213 | public static | critical | covered | DeployStateTest::test_summary |
-| `AOUWAL_Deploy::status` | 1228 | public static | critical | covered | DeployConfigTest::test_status |
-| `AOUWAL_Deploy::checks` | 1280 | public static | critical | covered | DeployConfigTest::test_checks |
-| `AOUWAL_Deploy::check` | 1291 | public static | critical | covered | DeployConfigTest::test_checks |
-| `AOUWAL_Deploy::record_check` | 1320 | public static | critical | covered | DeployConfigTest::test_checks |
-| `AOUWAL_Deploy::clear_check` | 1339 | public static | critical | covered | DeployConfigTest::test_checks |
-| `AOUWAL_Deploy::fingerprint` | 1360 | public static | critical | covered | DeployStateTest::test_fingerprint |
-| `AOUWAL_Deploy::connection_unchanged` | 1389 | protected static | critical | covered | DeployHelpersTest::test_connection_unchanged |
-| `AOUWAL_Deploy::guard_save` | 1429 | public static | critical | covered | DeployHelpersTest::test_guard_save |
-| `AOUWAL_Deploy::github_summary` | 1496 | public static | critical | covered | DeployConfigTest::test_summary |
-| `AOUWAL_Deploy::cloudflare_summary` | 1510 | public static | critical | covered | DeployConfigTest::test_summary |
-| `AOUWAL_Deploy::netlify_summary` | 1519 | public static | critical | covered | DeployConfigTest::test_summary |
-| `AOUWAL_Deploy::target_label` | 1529 | public static | critical | covered | DeployConfigTest::test_registry |
-| `AOUWAL_Deploy::enabled_targets` | 1542 | public static | critical | covered | DeployConfigTest::test_enabled_and_auto_targets |
-| `AOUWAL_Deploy::auto_targets` | 1557 | public static | critical | covered | DeployConfigTest::test_enabled_and_auto_targets |
-| `AOUWAL_Deploy::auto_enabled` | 1572 | public static | critical | covered | DeployConfigTest::test_enabled_and_auto_targets |
-| `AOUWAL_Deploy::test_target` | 1588 | public static | critical | covered | DeployStateTest::test_unknown_target_test |
-| `AOUWAL_Deploy::lock_key` | 1637 | protected static | critical | covered (indirect) | DeployStateTest::test_deploying_state |
-| `AOUWAL_Deploy::is_deploying` | 1647 | public static | critical | covered | DeployStateTest::test_deploying_state |
-| `AOUWAL_Deploy::touch_lock` | 1661 | protected static | critical | covered (indirect) | DeployFlowTest::test_cloudflare_upload_flow |
-| `AOUWAL_Deploy::deploy_job` | 1682 | public static | critical | covered | DeployStateTest::test_deploy_job_without_targets |
-| `AOUWAL_Deploy::last_results` | 1777 | public static | critical | covered | DeployStateTest::test_deploying_state |
-| `AOUWAL_Deploy::test_targets` | 1786 | public static | critical | covered | DeployProviderTest::test_targets |
-| `AOUWAL_Deploy::github_account` | 1827 | public static | critical | covered | DeployAccountTest::test_github_account |
-| `AOUWAL_Deploy::github_repositories` | 1842 | protected static | critical | covered (indirect) | DeployAccountTest::test_github_account |
-| `AOUWAL_Deploy::test_github` | 1912 | public static | critical | covered | DeployProviderTest::test_github |
-| `AOUWAL_Deploy::test_cloudflare` | 1988 | public static | critical | covered | DeployProviderTest::test_cloudflare_and_netlify |
-| `AOUWAL_Deploy::cloudflare_account` | 2038 | public static | critical | covered | DeployAccountTest::test_cloudflare_account |
-| `AOUWAL_Deploy::cloudflare_projects` | 2053 | protected static | critical | covered (indirect) | DeployAccountTest::test_cloudflare_account |
-| `AOUWAL_Deploy::test_netlify` | 2131 | public static | critical | covered | DeployProviderTest::test_cloudflare_and_netlify |
-| `AOUWAL_Deploy::netlify_account` | 2166 | public static | critical | covered | DeployAccountTest::test_netlify_account |
-| `AOUWAL_Deploy::netlify_sites` | 2181 | protected static | critical | covered (indirect) | DeployAccountTest::test_netlify_account |
-| `AOUWAL_Deploy::deploy_netlify` | 2238 | public static | critical | covered | DeployFlowTest::test_netlify_upload_flow |
-| `AOUWAL_Deploy::deploy_cloudflare` | 2420 | public static | critical | covered | DeployFlowTest::test_cloudflare_upload_flow |
-| `AOUWAL_Deploy::deploy_github` | 2689 | public static | critical | covered | DeployFlowTest::test_github_new_branch_flow |
-| `AOUWAL_Deploy::repo_path` | 3089 | protected static | critical | covered | DeployHelpersTest::test_github_paths |
-| `AOUWAL_Deploy::repo_slug` | 3098 | protected static | critical | covered | DeployHelpersTest::test_github_paths |
-| `AOUWAL_Deploy::folder_tree` | 3114 | protected static | critical | covered | DeployRollbackTest::test_github_rollback |
-| `AOUWAL_Deploy::cloudflare_project_path` | 3153 | protected static | critical | covered | DeployRollbackTest::test_cloudflare_rollback |
-| `AOUWAL_Deploy::cloudflare_request` | 3170 | protected static | critical | covered (indirect) | DeployFlowTest::test_cloudflare_upload_flow |
-| `AOUWAL_Deploy::cloudflare_error` | 3250 | protected static | critical | covered (indirect) | DeployFlowTest::test_cloudflare_upload_flow |
-| `AOUWAL_Deploy::netlify_request` | 3265 | protected static | critical | covered (indirect) | DeployFlowTest::test_netlify_upload_flow |
-| `AOUWAL_Deploy::netlify_error` | 3337 | protected static | critical | covered (indirect) | DeployFlowTest::test_netlify_error_flow |
-| `AOUWAL_Deploy::scan_netlify_files` | 3350 | protected static | critical | covered | DeployScanTest::test_netlify_scan |
-| `AOUWAL_Deploy::scan_cloudflare_files` | 3391 | protected static | critical | covered | DeployScanTest::test_cloudflare_scan |
-| `AOUWAL_Deploy::content_type` | 3433 | protected static | critical | covered | DeployScanTest::test_content_type |
-| `AOUWAL_Deploy::multipart_body` | 3475 | protected static | critical | covered (indirect) | DeployFlowTest::test_cloudflare_upload_flow |
-| `AOUWAL_Deploy::encode_ref` | 3501 | protected static | critical | covered | DeployHelpersTest::test_github_paths |
-| `AOUWAL_Deploy::retry_request` | 3517 | protected static | critical | covered (indirect) | DeployFlowTest::test_github_rate_limit |
-| `AOUWAL_Deploy::is_rate_limited` | 3584 | protected static | critical | covered (indirect) | DeployFlowTest::test_github_rate_limit |
-| `AOUWAL_Deploy::rate_limit_wait_ms` | 3610 | protected static | critical | covered (indirect) | DeployFlowTest::test_github_rate_limit |
-| `AOUWAL_Deploy::rate_limit_until` | 3635 | protected static | critical | covered (indirect) | DeployFlowTest::test_github_rate_limit |
-| `AOUWAL_Deploy::request` | 3657 | protected static | critical | covered (indirect) | DeployFlowTest::test_github_unchanged_flow |
-| `AOUWAL_Deploy::error_status` | 3774 | protected static | critical | covered (indirect) | DeployProviderTest::test_github_write_failure |
-| `AOUWAL_Deploy::error_message` | 3788 | protected static | critical | covered (indirect) | DeployProviderTest::test_github_write_failure |
-| `AOUWAL_Deploy::scan_files` | 3804 | protected static | critical | covered | GithubDeployTest::test_scan_files_hashes |
-| `AOUWAL_Deploy::remote_path` | 3836 | protected static | critical | covered | GithubDeployTest::test_remote_path |
-| `AOUWAL_Deploy::commit_message` | 3847 | protected static | critical | covered | GithubDeployTest::test_commit_message |
-| `AOUWAL_Deploy::result` | 3863 | protected static | critical | covered | DeployHelpersTest::test_result_rows |
-| `AOUWAL_Deploy::fail_result` | 3884 | protected static | critical | covered | DeployHelpersTest::test_result_rows |
+| `AOUWAL_Deploy::option_name` | 159 | public static | critical | covered | DeployStateTest::test_options |
+| `AOUWAL_Deploy::defaults` | 168 | public static | critical | covered | DeployStateTest::test_options |
+| `AOUWAL_Deploy::all` | 219 | public static | critical | covered | DeployStateTest::test_options |
+| `AOUWAL_Deploy::get` | 238 | public static | critical | covered | DeployStateTest::test_options |
+| `AOUWAL_Deploy::notice` | 250 | protected static | critical | covered (indirect) | DeployPublicationTest::test_token_keep_and_clear |
+| `AOUWAL_Deploy::sanitize` | 267 | public static | critical | covered | DeployPublicationTest::test_github_sanitize |
+| `AOUWAL_Deploy::sanitize_github` | 302 | protected static | critical | covered (indirect) | DeployPublicationTest::test_github_sanitize |
+| `AOUWAL_Deploy::sanitize_cloudflare` | 355 | protected static | critical | covered (indirect) | DeployHelpersTest::test_deploy_sanitize_targets |
+| `AOUWAL_Deploy::sanitize_netlify` | 406 | protected static | critical | covered (indirect) | DeployHelpersTest::test_deploy_sanitize_targets |
+| `AOUWAL_Deploy::sanitize_secret` | 433 | protected static | critical | covered (indirect) | DeployPublicationTest::test_token_keep_and_clear |
+| `AOUWAL_Deploy::sanitize_slug` | 479 | protected static | critical | covered (indirect) | DeployPublicationTest::test_github_sanitize |
+| `AOUWAL_Deploy::sanitize_path` | 490 | protected static | critical | covered (indirect) | DeployPublicationTest::test_github_sanitize |
+| `AOUWAL_Deploy::has_token` | 511 | public static | critical | covered | DeployPublicationTest::test_token_keep_and_clear |
+| `AOUWAL_Deploy::token` | 523 | public static | critical | covered | DeployPublicationTest::test_token_keep_and_clear |
+| `AOUWAL_Deploy::github_configured` | 536 | public static | critical | covered | GithubDeployTest::test_configured |
+| `AOUWAL_Deploy::has_cloudflare_token` | 547 | public static | critical | covered | DeployAccountTest::test_token_accessors |
+| `AOUWAL_Deploy::cloudflare_token` | 556 | public static | critical | covered | DeployAccountTest::test_token_accessors |
+| `AOUWAL_Deploy::cloudflare_configured` | 569 | public static | critical | covered | DeployScanTest::test_cloudflare_gating |
+| `AOUWAL_Deploy::has_netlify_token` | 580 | public static | critical | covered | DeployAccountTest::test_token_accessors |
+| `AOUWAL_Deploy::netlify_token` | 589 | public static | critical | covered | DeployAccountTest::test_token_accessors |
+| `AOUWAL_Deploy::netlify_configured` | 602 | public static | critical | covered | DeployScanTest::test_netlify_gating |
+| `AOUWAL_Deploy::publications` | 612 | public static | critical | covered | DeployPublicationTest::test_publication_history |
+| `AOUWAL_Deploy::publication` | 645 | public static | critical | covered | DeployPublicationTest::test_publication_history |
+| `AOUWAL_Deploy::publication_job_ids` | 660 | public static | critical | covered | DeployStateTest::test_publication_job_ids |
+| `AOUWAL_Deploy::record_publications` | 681 | public static | critical | covered | DeployPublicationTest::test_publication_history |
+| `AOUWAL_Deploy::trim_publications` | 763 | protected static | critical | covered (indirect) | DeployPublicationTest::test_publication_history |
+| `AOUWAL_Deploy::rollback` | 796 | public static | critical | covered (indirect) | AdminOperationsTest::test_rollback |
+| `AOUWAL_Deploy::rollback_github` | 845 | protected static | critical | covered | DeployRollbackTest::test_github_rollback |
+| `AOUWAL_Deploy::rollback_tree` | 958 | protected static | critical | covered | DeployRollbackTest::test_github_rollback |
+| `AOUWAL_Deploy::repush_export` | 1025 | protected static | critical | manual | GitHub re-push fallback; delegates to deploy_github (DeployFlowTest) but needs a live repository to confirm |
+| `AOUWAL_Deploy::rollback_cloudflare` | 1042 | protected static | critical | covered | DeployRollbackTest::test_cloudflare_rollback |
+| `AOUWAL_Deploy::rollback_netlify` | 1079 | protected static | critical | covered | DeployRollbackTest::test_netlify_rollback |
+| `AOUWAL_Deploy::forget_job` | 1114 | public static | critical | covered | DeployPublicationTest::test_publication_history |
+| `AOUWAL_Deploy::targets` | 1143 | public static | critical | covered | DeployConfigTest::test_registry |
+| `AOUWAL_Deploy::callable_for` | 1196 | protected static | critical | covered | DeployHelpersTest::test_callable_for |
+| `AOUWAL_Deploy::planned_targets` | 1213 | public static | critical | covered | DeployConfigTest::test_registry |
+| `AOUWAL_Deploy::summary` | 1248 | public static | critical | covered | DeployStateTest::test_summary |
+| `AOUWAL_Deploy::status` | 1263 | public static | critical | covered | DeployConfigTest::test_status |
+| `AOUWAL_Deploy::checks` | 1315 | public static | critical | covered | DeployConfigTest::test_checks |
+| `AOUWAL_Deploy::check` | 1326 | public static | critical | covered | DeployConfigTest::test_checks |
+| `AOUWAL_Deploy::record_check` | 1355 | public static | critical | covered | DeployConfigTest::test_checks |
+| `AOUWAL_Deploy::clear_check` | 1374 | public static | critical | covered | DeployConfigTest::test_checks |
+| `AOUWAL_Deploy::fingerprint` | 1395 | public static | critical | covered | DeployStateTest::test_fingerprint |
+| `AOUWAL_Deploy::connection_unchanged` | 1424 | protected static | critical | covered | DeployHelpersTest::test_connection_unchanged |
+| `AOUWAL_Deploy::guard_save` | 1464 | public static | critical | covered | DeployHelpersTest::test_guard_save |
+| `AOUWAL_Deploy::github_summary` | 1531 | public static | critical | covered | DeployConfigTest::test_summary |
+| `AOUWAL_Deploy::cloudflare_summary` | 1545 | public static | critical | covered | DeployConfigTest::test_summary |
+| `AOUWAL_Deploy::netlify_summary` | 1554 | public static | critical | covered | DeployConfigTest::test_summary |
+| `AOUWAL_Deploy::target_label` | 1564 | public static | critical | covered | DeployConfigTest::test_registry |
+| `AOUWAL_Deploy::enabled_targets` | 1577 | public static | critical | covered | DeployConfigTest::test_enabled_and_auto_targets |
+| `AOUWAL_Deploy::auto_targets` | 1592 | public static | critical | covered | DeployConfigTest::test_enabled_and_auto_targets |
+| `AOUWAL_Deploy::auto_enabled` | 1607 | public static | critical | covered | DeployConfigTest::test_enabled_and_auto_targets |
+| `AOUWAL_Deploy::test_target` | 1623 | public static | critical | covered | DeployStateTest::test_unknown_target_test |
+| `AOUWAL_Deploy::lock_key` | 1672 | protected static | critical | covered (indirect) | DeployStateTest::test_deploying_state |
+| `AOUWAL_Deploy::is_deploying` | 1682 | public static | critical | covered | DeployStateTest::test_deploying_state |
+| `AOUWAL_Deploy::touch_lock` | 1696 | protected static | critical | covered (indirect) | DeployFlowTest::test_cloudflare_upload_flow |
+| `AOUWAL_Deploy::progress_key` | 1716 | protected static | critical | covered (indirect) | DeployStateTest::test_progress_round_trip |
+| `AOUWAL_Deploy::set_progress` | 1735 | public static | critical | covered | DeployStateTest::test_progress_round_trip |
+| `AOUWAL_Deploy::get_progress` | 1776 | public static | critical | covered | DeployStateTest::test_progress_round_trip |
+| `AOUWAL_Deploy::clear_progress` | 1798 | public static | critical | covered | DeployStateTest::test_progress_round_trip |
+| `AOUWAL_Deploy::deploy_job` | 1809 | public static | critical | covered | DeployStateTest::test_deploy_job_without_targets |
+| `AOUWAL_Deploy::last_results` | 1944 | public static | critical | covered | DeployStateTest::test_deploying_state |
+| `AOUWAL_Deploy::test_targets` | 1953 | public static | critical | covered | DeployProviderTest::test_targets |
+| `AOUWAL_Deploy::github_account` | 1994 | public static | critical | covered | DeployAccountTest::test_github_account |
+| `AOUWAL_Deploy::github_repositories` | 2009 | protected static | critical | covered (indirect) | DeployAccountTest::test_github_account |
+| `AOUWAL_Deploy::test_github` | 2079 | public static | critical | covered | DeployProviderTest::test_github |
+| `AOUWAL_Deploy::test_cloudflare` | 2155 | public static | critical | covered | DeployProviderTest::test_cloudflare_and_netlify |
+| `AOUWAL_Deploy::cloudflare_account` | 2205 | public static | critical | covered | DeployAccountTest::test_cloudflare_account |
+| `AOUWAL_Deploy::cloudflare_projects` | 2220 | protected static | critical | covered (indirect) | DeployAccountTest::test_cloudflare_account |
+| `AOUWAL_Deploy::test_netlify` | 2298 | public static | critical | covered | DeployProviderTest::test_cloudflare_and_netlify |
+| `AOUWAL_Deploy::netlify_account` | 2333 | public static | critical | covered | DeployAccountTest::test_netlify_account |
+| `AOUWAL_Deploy::netlify_sites` | 2348 | protected static | critical | covered (indirect) | DeployAccountTest::test_netlify_account |
+| `AOUWAL_Deploy::deploy_netlify` | 2405 | public static | critical | covered | DeployFlowTest::test_netlify_upload_flow |
+| `AOUWAL_Deploy::deploy_cloudflare` | 2618 | public static | critical | covered | DeployFlowTest::test_cloudflare_upload_flow |
+| `AOUWAL_Deploy::deploy_github` | 2922 | public static | critical | covered | DeployFlowTest::test_github_new_branch_flow |
+| `AOUWAL_Deploy::repo_path` | 3368 | protected static | critical | covered | DeployHelpersTest::test_github_paths |
+| `AOUWAL_Deploy::repo_slug` | 3377 | protected static | critical | covered | DeployHelpersTest::test_github_paths |
+| `AOUWAL_Deploy::folder_tree` | 3393 | protected static | critical | covered | DeployRollbackTest::test_github_rollback |
+| `AOUWAL_Deploy::cloudflare_project_path` | 3432 | protected static | critical | covered | DeployRollbackTest::test_cloudflare_rollback |
+| `AOUWAL_Deploy::cloudflare_request` | 3449 | protected static | critical | covered (indirect) | DeployFlowTest::test_cloudflare_upload_flow |
+| `AOUWAL_Deploy::cloudflare_error` | 3529 | protected static | critical | covered (indirect) | DeployFlowTest::test_cloudflare_upload_flow |
+| `AOUWAL_Deploy::netlify_request` | 3544 | protected static | critical | covered (indirect) | DeployFlowTest::test_netlify_upload_flow |
+| `AOUWAL_Deploy::netlify_error` | 3616 | protected static | critical | covered (indirect) | DeployFlowTest::test_netlify_error_flow |
+| `AOUWAL_Deploy::scan_netlify_files` | 3629 | protected static | critical | covered | DeployScanTest::test_netlify_scan |
+| `AOUWAL_Deploy::scan_cloudflare_files` | 3670 | protected static | critical | covered | DeployScanTest::test_cloudflare_scan |
+| `AOUWAL_Deploy::content_type` | 3712 | protected static | critical | covered | DeployScanTest::test_content_type |
+| `AOUWAL_Deploy::multipart_body` | 3754 | protected static | critical | covered (indirect) | DeployFlowTest::test_cloudflare_upload_flow |
+| `AOUWAL_Deploy::encode_ref` | 3780 | protected static | critical | covered | DeployHelpersTest::test_github_paths |
+| `AOUWAL_Deploy::retry_request` | 3796 | protected static | critical | covered (indirect) | DeployFlowTest::test_github_rate_limit |
+| `AOUWAL_Deploy::is_rate_limited` | 3863 | protected static | critical | covered (indirect) | DeployFlowTest::test_github_rate_limit |
+| `AOUWAL_Deploy::rate_limit_wait_ms` | 3889 | protected static | critical | covered (indirect) | DeployFlowTest::test_github_rate_limit |
+| `AOUWAL_Deploy::rate_limit_until` | 3914 | protected static | critical | covered (indirect) | DeployFlowTest::test_github_rate_limit |
+| `AOUWAL_Deploy::request` | 3936 | protected static | critical | covered (indirect) | DeployFlowTest::test_github_unchanged_flow |
+| `AOUWAL_Deploy::error_status` | 4053 | protected static | critical | covered (indirect) | DeployProviderTest::test_github_write_failure |
+| `AOUWAL_Deploy::error_message` | 4067 | protected static | critical | covered (indirect) | DeployProviderTest::test_github_write_failure |
+| `AOUWAL_Deploy::scan_files` | 4083 | protected static | critical | covered | GithubDeployTest::test_scan_files_hashes |
+| `AOUWAL_Deploy::remote_path` | 4115 | protected static | critical | covered | GithubDeployTest::test_remote_path |
+| `AOUWAL_Deploy::commit_message` | 4126 | protected static | critical | covered | GithubDeployTest::test_commit_message |
+| `AOUWAL_Deploy::result` | 4142 | protected static | critical | covered | DeployHelpersTest::test_result_rows |
+| `AOUWAL_Deploy::fail_result` | 4163 | protected static | critical | covered | DeployHelpersTest::test_result_rows |
 
 ### includes/class-diagnostics.php
 
@@ -363,23 +368,24 @@ Every reference is resolved at generation time. PHP: the test class must exist, 
 | `AOUWAL_Export_Inspector::compare` | 162 | public static | medium | covered | ExportInspectorReportTest::test_scan_and_compare |
 | `AOUWAL_Export_Inspector::integrity` | 225 | public static | medium | covered | ExportInspectorReportTest::test_integrity_and_health |
 | `AOUWAL_Export_Inspector::health` | 305 | public static | medium | covered | ExportInspectorReportTest::test_integrity_and_health |
-| `AOUWAL_Export_Inspector::compare_csv` | 550 | public static | medium | covered | ExportInspectorReportTest::test_scan_and_compare |
-| `AOUWAL_Export_Inspector::compare_json` | 577 | public static | medium | covered | ExportInspectorReportTest::test_scan_and_compare |
-| `AOUWAL_Export_Inspector::audit_json` | 587 | public static | medium | covered | ExportInspectorReportTest::test_integrity_and_health |
-| `AOUWAL_Export_Inspector::audit_csv` | 597 | public static | medium | covered | ExportInspectorReportTest::test_integrity_and_health |
-| `AOUWAL_Export_Inspector::report_rows` | 618 | public static | medium | covered | ExportInspectorReportTest::test_queue_reports |
-| `AOUWAL_Export_Inspector::report_csv` | 640 | public static | medium | covered | ExportInspectorReportTest::test_queue_reports |
-| `AOUWAL_Export_Inspector::report_json` | 662 | public static | medium | covered | ExportInspectorReportTest::test_queue_reports |
-| `AOUWAL_Export_Inspector::page_list` | 682 | public static | medium | covered | ExportInspectorReportTest::test_page_list |
-| `AOUWAL_Export_Inspector::page_paths` | 719 | public static | medium | covered | ExportInspectorReportTest::test_page_list |
-| `AOUWAL_Export_Inspector::content_type` | 729 | public static | medium | covered | ExportInspectorTest::test_content_type |
-| `AOUWAL_Export_Inspector::preview_url` | 773 | public static | medium | covered | ExportInspectorTest::test_preview_url |
-| `AOUWAL_Export_Inspector::rewrite_html` | 797 | public static | medium | covered | ExportInspectorReportTest::test_rewrite_html |
-| `AOUWAL_Export_Inspector::preview_attribute` | 861 | protected static | medium | covered (indirect) | ExportInspectorReportTest::test_rewrite_html |
-| `AOUWAL_Export_Inspector::rewrite_css` | 885 | public static | medium | covered | ExportInspectorReportTest::test_rewrite_css |
-| `AOUWAL_Export_Inspector::preview_file` | 919 | public static | medium | covered | ExportInspectorTest::test_preview_file_inside |
-| `AOUWAL_Export_Inspector::read_file` | 950 | protected static | medium | covered | ExportInspectorReportTest::test_read_file |
-| `AOUWAL_Export_Inspector::resolve` | 966 | protected static | medium | covered (indirect) | ExportInspectorReportTest::test_rewrite_html |
+| `AOUWAL_Export_Inspector::compat_findings` | 571 | protected static | medium | covered | ExportInspectorReportTest::test_health_reports_dynamic_features |
+| `AOUWAL_Export_Inspector::compare_csv` | 701 | public static | medium | covered | ExportInspectorReportTest::test_scan_and_compare |
+| `AOUWAL_Export_Inspector::compare_json` | 728 | public static | medium | covered | ExportInspectorReportTest::test_scan_and_compare |
+| `AOUWAL_Export_Inspector::audit_json` | 738 | public static | medium | covered | ExportInspectorReportTest::test_integrity_and_health |
+| `AOUWAL_Export_Inspector::audit_csv` | 748 | public static | medium | covered | ExportInspectorReportTest::test_integrity_and_health |
+| `AOUWAL_Export_Inspector::report_rows` | 772 | public static | medium | covered | ExportInspectorReportTest::test_queue_reports |
+| `AOUWAL_Export_Inspector::report_csv` | 794 | public static | medium | covered | ExportInspectorReportTest::test_queue_reports |
+| `AOUWAL_Export_Inspector::report_json` | 816 | public static | medium | covered | ExportInspectorReportTest::test_queue_reports |
+| `AOUWAL_Export_Inspector::page_list` | 836 | public static | medium | covered | ExportInspectorReportTest::test_page_list |
+| `AOUWAL_Export_Inspector::page_paths` | 873 | public static | medium | covered | ExportInspectorReportTest::test_page_list |
+| `AOUWAL_Export_Inspector::content_type` | 883 | public static | medium | covered | ExportInspectorTest::test_content_type |
+| `AOUWAL_Export_Inspector::preview_url` | 927 | public static | medium | covered | ExportInspectorTest::test_preview_url |
+| `AOUWAL_Export_Inspector::rewrite_html` | 951 | public static | medium | covered | ExportInspectorReportTest::test_rewrite_html |
+| `AOUWAL_Export_Inspector::preview_attribute` | 1015 | protected static | medium | covered (indirect) | ExportInspectorReportTest::test_rewrite_html |
+| `AOUWAL_Export_Inspector::rewrite_css` | 1039 | public static | medium | covered | ExportInspectorReportTest::test_rewrite_css |
+| `AOUWAL_Export_Inspector::preview_file` | 1073 | public static | medium | covered | ExportInspectorTest::test_preview_file_inside |
+| `AOUWAL_Export_Inspector::read_file` | 1104 | protected static | medium | covered | ExportInspectorReportTest::test_read_file |
+| `AOUWAL_Export_Inspector::resolve` | 1120 | protected static | medium | covered (indirect) | ExportInspectorReportTest::test_rewrite_html |
 
 ### includes/class-export-state.php
 
@@ -542,18 +548,18 @@ Every reference is resolved at generation time. PHP: the test class must exist, 
 | `AOUWAL_HTML_Processor::normalise_void_elements` | 426 | protected | high | covered (indirect) | HtmlProcessorTest::test_void_elements_stay_void |
 | `AOUWAL_HTML_Processor::strip_void_end_tags` | 462 | protected | high | covered (indirect) | HtmlProcessorTest::test_void_elements_stay_void |
 | `AOUWAL_HTML_Processor::remove_dynamic` | 486 | protected | high | covered (indirect) | HtmlProcessorTest::test_comment_area_is_stripped |
-| `AOUWAL_HTML_Processor::unwrap_wp_json_anchors` | 613 | protected | high | covered (indirect) | HtmlProcessorTest::test_api_links_are_stripped |
-| `AOUWAL_HTML_Processor::strip_disabled_archive_links` | 648 | protected | high | covered (indirect) | HtmlProcessorTest::test_feed_links_are_stripped_when_disabled |
-| `AOUWAL_HTML_Processor::strip_disabled_feed_links` | 727 | protected | high | covered | HtmlProcessorTest::test_feed_links_are_stripped_when_disabled |
-| `AOUWAL_HTML_Processor::is_feed_url` | 781 | protected | high | covered (indirect) | HtmlProcessorTest::test_feed_links_are_stripped_when_disabled |
-| `AOUWAL_HTML_Processor::rewrite_urls` | 824 | protected | high | covered (indirect) | HtmlProcessorTest::test_internal_link_is_relative |
-| `AOUWAL_HTML_Processor::process_url` | 904 | protected | high | covered (indirect) | HtmlProcessorTest::test_internal_link_is_relative |
-| `AOUWAL_HTML_Processor::classify` | 981 | protected | high | covered (indirect) | HtmlProcessorTest::test_internal_link_is_relative |
-| `AOUWAL_HTML_Processor::rewrite_srcset` | 1032 | protected | high | covered (indirect) | HtmlProcessorTest::test_srcset_style_and_query_are_rewritten |
-| `AOUWAL_HTML_Processor::rewrite_css_urls` | 1083 | protected | high | covered (indirect) | HtmlProcessorTest::test_srcset_style_and_query_are_rewritten |
-| `AOUWAL_HTML_Processor::strip_query` | 1121 | protected | high | covered (indirect) | HtmlProcessorTest::test_srcset_style_and_query_are_rewritten |
-| `AOUWAL_HTML_Processor::resolve_url` | 1142 | protected | high | covered (indirect) | HtmlProcessorTest::test_external_link_is_kept |
-| `AOUWAL_HTML_Processor::normalize_path` | 1186 | protected | high | covered (indirect) | HtmlProcessorTest::test_nested_page_link_prefix |
+| `AOUWAL_HTML_Processor::unwrap_wp_json_anchors` | 612 | protected | high | covered (indirect) | HtmlProcessorTest::test_api_links_are_stripped |
+| `AOUWAL_HTML_Processor::strip_disabled_archive_links` | 647 | protected | high | covered (indirect) | HtmlProcessorTest::test_feed_links_are_stripped_when_disabled |
+| `AOUWAL_HTML_Processor::strip_disabled_feed_links` | 726 | protected | high | covered | HtmlProcessorTest::test_feed_links_are_stripped_when_disabled |
+| `AOUWAL_HTML_Processor::is_feed_url` | 780 | protected | high | covered (indirect) | HtmlProcessorTest::test_feed_links_are_stripped_when_disabled |
+| `AOUWAL_HTML_Processor::rewrite_urls` | 823 | protected | high | covered (indirect) | HtmlProcessorTest::test_internal_link_is_relative |
+| `AOUWAL_HTML_Processor::process_url` | 903 | protected | high | covered (indirect) | HtmlProcessorTest::test_internal_link_is_relative |
+| `AOUWAL_HTML_Processor::classify` | 993 | protected | high | covered (indirect) | HtmlProcessorTest::test_internal_link_is_relative |
+| `AOUWAL_HTML_Processor::rewrite_srcset` | 1044 | protected | high | covered (indirect) | HtmlProcessorTest::test_srcset_style_and_query_are_rewritten |
+| `AOUWAL_HTML_Processor::rewrite_css_urls` | 1095 | protected | high | covered (indirect) | HtmlProcessorTest::test_srcset_style_and_query_are_rewritten |
+| `AOUWAL_HTML_Processor::strip_query` | 1133 | protected | high | covered (indirect) | HtmlProcessorTest::test_srcset_style_and_query_are_rewritten |
+| `AOUWAL_HTML_Processor::resolve_url` | 1154 | protected | high | covered (indirect) | HtmlProcessorTest::test_external_link_is_kept |
+| `AOUWAL_HTML_Processor::normalize_path` | 1198 | protected | high | covered (indirect) | HtmlProcessorTest::test_nested_page_link_prefix |
 
 ### includes/class-image-optimizer.php
 
@@ -930,87 +936,94 @@ Parsed from `admin/assets` and `assets` with `@babel/parser`: every named functi
 | `fmt` | 8 | function | high | covered | deploy.test.js::loads the repositories, verifies the selection and saves it |
 | `show` | 12 | function | high | covered | deploy.test.js::tests the target, unlocks saving and updates the status |
 | `showResults` | 24 | function | high | covered | deploy.test.js::deploys the finished export after confirmation |
-| `callback:showResults#1` | 27 | anonymous callback | high | covered (indirect) | deploy.test.js::deploys the finished export after confirmation |
-| `busy` | 38 | function | high | covered | deploy.test.js::deploys the finished export after confirmation |
-| `lockSave` | 43 | function | high | covered | deploy.test.js::locks saving when a connection value changes |
-| `setStatus` | 50 | function | high | covered | deploy.test.js::tests the target, unlocks saving and updates the status |
-| `progress` | 60 | function | high | covered | deploy.test.js::loads the repositories, verifies the selection and saves it |
-| `progressWaiting` | 73 | function | high | covered | deploy.test.js::loads the repositories, verifies the selection and saves it |
-| `progressDone` | 77 | function | high | covered | deploy.test.js::loads the repositories, verifies the selection and saves it |
-| `progressError` | 83 | function | high | covered | deploy.test.js::reports a refused GitHub account check |
-| `repoSelect` | 87 | function | high | covered | deploy.test.js::loads the repositories, verifies the selection and saves it |
-| `syncRepoFields` | 92 | function | high | covered | deploy.test.js::syncs the owner and branch when another repository is selected |
-| `fillRepos` | 114 | function | high | covered | deploy.test.js::keeps a stored repository the token can no longer see |
-| `callback:fillRepos#1` | 131 | anonymous callback | high | covered (indirect) | deploy.test.js::keeps a stored repository the token can no longer see |
-| `callback:fillRepos#2` | 139 | anonymous callback | high | covered (indirect) | deploy.test.js::keeps a stored repository the token can no longer see |
-| `testBox` | 185 | function | high | covered | deploy.test.js::tests the target, unlocks saving and updates the status |
-| `runTest` | 197 | function | high | covered | deploy.test.js::tests the target, unlocks saving and updates the status |
-| `callback:runTest#1` | 219 | anonymous callback | high | covered (indirect) | deploy.test.js::tests the target, unlocks saving and updates the status |
-| `callback:runTest#2` | 241 | anonymous callback | high | covered (indirect) | deploy.test.js::tests the target, unlocks saving and updates the status |
-| `callback:runTest#3` | 246 | anonymous callback | high | covered (indirect) | deploy.test.js::tests the target, unlocks saving and updates the status |
-| `verifyRepo` | 254 | function | high | covered | deploy.test.js::loads the repositories, verifies the selection and saves it |
-| `callback:verifyRepo#1` | 260 | anonymous callback | high | covered (indirect) | deploy.test.js::loads the repositories, verifies the selection and saves it |
-| `autoSave` | 275 | function | high | covered | deploy.test.js::loads the repositories, verifies the selection and saves it |
-| `hasStepTwo` | 285 | function | high | covered | deploy.test.js::loads the repositories, verifies the selection and saves it |
-| `revealCredentials` | 290 | function | high | covered | deploy.test.js::reveals the credential fields for each provider |
-| `ready` | 296 | function | high | covered | deploy.test.js::locks saving when a connection value changes |
-| `on:change:form.aouwal-deploy-target-form input[type="checkbox"][id$="_enabled"]` | 297 | function | high | covered | deploy.test.js::follows the enabled checkbox in the status pill |
-| `on:input change:form.aouwal-deploy-target-form .aouwal-connection-field` | 311 | function | high | covered | deploy.test.js::locks saving when a connection value changes |
-| `on:click:.aouwal-deploy-test-target` | 315 | function | high | covered | deploy.test.js::tests the target, unlocks saving and updates the status |
-| `on:click:.aouwal-deploy-github-check` | 320 | function | high | covered | deploy.test.js::loads the repositories, verifies the selection and saves it |
-| `callback:on:click:.aouwal-deploy-github-check#1` | 334 | anonymous callback | high | covered (indirect) | deploy.test.js::loads the repositories, verifies the selection and saves it |
-| `callback:on:click:.aouwal-deploy-github-check#2` | 364 | anonymous callback | high | covered (indirect) | deploy.test.js::loads the repositories, verifies the selection and saves it |
-| `callback:on:click:.aouwal-deploy-github-check#3` | 367 | anonymous callback | high | covered (indirect) | deploy.test.js::loads the repositories, verifies the selection and saves it |
-| `on:change:#aouwal_github_repo` | 374 | function | high | covered | deploy.test.js::syncs the owner and branch when another repository is selected |
-| `on:change:#aouwal_github_branch` | 380 | function | high | covered | deploy.test.js::syncs the owner and branch when another repository is selected |
-| `on:click:.aouwal-github-change-credentials` | 387 | function | high | covered | deploy.test.js::reveals the credential fields for each provider |
-| `syncPrune` | 395 | function | high | covered | deploy.test.js::only enables pruning inside a repository folder |
-| `cfSelect` | 409 | function | high | covered | deploy.test.js::fills the Cloudflare projects and opens step two |
-| `cfProgress` | 413 | function | high | covered | deploy.test.js::fills the Cloudflare projects and opens step two |
-| `fillProjects` | 430 | function | high | covered | deploy.test.js::fills the Cloudflare projects and opens step two |
-| `callback:fillProjects#1` | 444 | anonymous callback | high | covered (indirect) | deploy.test.js::fills the Cloudflare projects and opens step two |
-| `verifyProject` | 469 | function | high | covered | deploy.test.js::fills the Cloudflare projects and opens step two |
-| `callback:verifyProject#1` | 475 | anonymous callback | high | covered (indirect) | deploy.test.js::fills the Cloudflare projects and opens step two |
-| `on:click:.aouwal-deploy-cloudflare-check` | 488 | function | high | covered | deploy.test.js::fills the Cloudflare projects and opens step two |
-| `callback:on:click:.aouwal-deploy-cloudflare-check#1` | 502 | anonymous callback | high | covered (indirect) | deploy.test.js::fills the Cloudflare projects and opens step two |
-| `callback:on:click:.aouwal-deploy-cloudflare-check#2` | 524 | anonymous callback | high | covered (indirect) | deploy.test.js::fills the Cloudflare projects and opens step two |
-| `callback:on:click:.aouwal-deploy-cloudflare-check#3` | 527 | anonymous callback | high | covered (indirect) | deploy.test.js::fills the Cloudflare projects and opens step two |
-| `on:change:#aouwal_cloudflare_project` | 533 | function | high | covered | deploy.test.js::fills the Cloudflare projects and opens step two |
-| `on:change:#aouwal_cloudflare_branch` | 537 | function | high | covered | deploy.test.js::fills the Cloudflare projects and opens step two |
-| `on:click:.aouwal-cloudflare-project-toggle` | 543 | function | high | covered | deploy.test.js::switches the Cloudflare project field to manual entry and back |
-| `callback:on:click:.aouwal-cloudflare-project-toggle#1` | 560 | anonymous callback | high | covered (indirect) | deploy.test.js::switches the Cloudflare project field to manual entry and back |
-| `on:click:.aouwal-cloudflare-change-credentials` | 577 | function | high | covered | deploy.test.js::reveals the credential fields for each provider |
-| `callback:ready#1` | 593 | anonymous callback | high | covered (indirect) | deploy.test.js::locks saving when a connection value changes |
-| `nfSelect` | 603 | function | high | covered | deploy.test.js::loads the Netlify sites and verifies the selection |
-| `nfProgress` | 607 | function | high | covered | deploy.test.js::loads the Netlify sites and verifies the selection |
-| `fillSites` | 622 | function | high | covered | deploy.test.js::loads the Netlify sites and verifies the selection |
-| `callback:fillSites#1` | 636 | anonymous callback | high | covered (indirect) | deploy.test.js::loads the Netlify sites and verifies the selection |
-| `verifySite` | 662 | function | high | covered | deploy.test.js::loads the Netlify sites and verifies the selection |
-| `callback:verifySite#1` | 668 | anonymous callback | high | covered (indirect) | deploy.test.js::loads the Netlify sites and verifies the selection |
-| `on:click:.aouwal-deploy-netlify-check` | 680 | function | high | covered | deploy.test.js::loads the Netlify sites and verifies the selection |
-| `callback:on:click:.aouwal-deploy-netlify-check#1` | 694 | anonymous callback | high | covered (indirect) | deploy.test.js::loads the Netlify sites and verifies the selection |
-| `callback:on:click:.aouwal-deploy-netlify-check#2` | 716 | anonymous callback | high | covered (indirect) | deploy.test.js::loads the Netlify sites and verifies the selection |
-| `callback:on:click:.aouwal-deploy-netlify-check#3` | 719 | anonymous callback | high | covered (indirect) | deploy.test.js::loads the Netlify sites and verifies the selection |
-| `on:change:#aouwal_netlify_site_id` | 725 | function | high | covered | deploy.test.js::loads the Netlify sites and verifies the selection |
-| `on:change:#aouwal_netlify_site_manual` | 732 | function | high | covered | deploy.test.js::rejects a bare Netlify site name |
-| `callback:on:change:#aouwal_netlify_site_manual#1` | 746 | anonymous callback | high | covered (indirect) | deploy.test.js::rejects a bare Netlify site name |
-| `on:click:.aouwal-netlify-site-toggle` | 765 | function | high | covered | deploy.test.js::switches the Netlify site field to manual entry and back |
-| `callback:on:click:.aouwal-netlify-site-toggle#1` | 782 | anonymous callback | high | covered (indirect) | deploy.test.js::switches the Netlify site field to manual entry and back |
-| `on:click:.aouwal-netlify-change-credentials` | 799 | function | high | covered | deploy.test.js::reveals the credential fields for each provider |
-| `callback:ready#2` | 814 | anonymous callback | high | covered (indirect) | deploy.test.js::locks saving when a connection value changes |
-| `on:change:#aouwal_github_repo_manual` | 823 | function | high | covered | deploy.test.js::accepts owner/repository in the manual repository field |
-| `on:click:.aouwal-github-repo-toggle` | 837 | function | high | covered | deploy.test.js::accepts owner/repository in the manual repository field |
-| `callback:on:click:.aouwal-github-repo-toggle#1` | 852 | anonymous callback | high | covered (indirect) | deploy.test.js::accepts owner/repository in the manual repository field |
-| `callback:ready#3` | 876 | anonymous callback | high | covered (indirect) | deploy.test.js::locks saving when a connection value changes |
-| `deploy` | 884 | function | high | covered | deploy.test.js::deploys the finished export after confirmation |
-| `callback:deploy#1` | 899 | anonymous callback | high | covered (indirect) | deploy.test.js::deploys the finished export after confirmation |
-| `callback:deploy#2` | 910 | anonymous callback | high | covered (indirect) | deploy.test.js::deploys the finished export after confirmation |
-| `callback:deploy#3` | 912 | anonymous callback | high | covered (indirect) | deploy.test.js::deploys the finished export after confirmation |
-| `on:click:.aouwal-overview-deploy-toggle` | 918 | function | high | covered | deploy.test.js::toggles the overview deploy panel |
-| `on:click:.aouwal-deploy-target` | 926 | function | high | covered | deploy.test.js::deploys the finished export after confirmation |
-| `on:click:.aouwal-copy` | 932 | function | high | covered | deploy.test.js::copies server rules and confirms with a toast |
-| `done` | 939 | function | high | covered | deploy.test.js::copies server rules and confirms with a toast |
-| `callback:done#1` | 945 | anonymous callback | high | covered (indirect) | deploy.test.js::copies server rules and confirms with a toast |
+| `callback:showResults#1` | 29 | anonymous callback | high | covered (indirect) | deploy.test.js::deploys the finished export after confirmation |
+| `callback:showResults#2` | 55 | anonymous callback | high | covered (indirect) | deploy.test.js::deploys the finished export after confirmation |
+| `busy` | 79 | function | high | covered | deploy.test.js::deploys the finished export after confirmation |
+| `runProgress` | 84 | function | high | covered (indirect) | deploy.test.js::locks saving when a connection value changes |
+| `lockSave` | 102 | function | high | covered | deploy.test.js::locks saving when a connection value changes |
+| `setStatus` | 109 | function | high | covered | deploy.test.js::tests the target, unlocks saving and updates the status |
+| `progress` | 119 | function | high | covered | deploy.test.js::loads the repositories, verifies the selection and saves it |
+| `progressWaiting` | 132 | function | high | covered | deploy.test.js::loads the repositories, verifies the selection and saves it |
+| `progressDone` | 136 | function | high | covered | deploy.test.js::loads the repositories, verifies the selection and saves it |
+| `progressError` | 142 | function | high | covered | deploy.test.js::reports a refused GitHub account check |
+| `repoSelect` | 146 | function | high | covered | deploy.test.js::loads the repositories, verifies the selection and saves it |
+| `syncRepoFields` | 151 | function | high | covered | deploy.test.js::syncs the owner and branch when another repository is selected |
+| `fillRepos` | 173 | function | high | covered | deploy.test.js::keeps a stored repository the token can no longer see |
+| `callback:fillRepos#1` | 190 | anonymous callback | high | covered (indirect) | deploy.test.js::keeps a stored repository the token can no longer see |
+| `callback:fillRepos#2` | 198 | anonymous callback | high | covered (indirect) | deploy.test.js::keeps a stored repository the token can no longer see |
+| `testBox` | 244 | function | high | covered | deploy.test.js::tests the target, unlocks saving and updates the status |
+| `runTest` | 256 | function | high | covered | deploy.test.js::tests the target, unlocks saving and updates the status |
+| `callback:runTest#1` | 278 | anonymous callback | high | covered (indirect) | deploy.test.js::tests the target, unlocks saving and updates the status |
+| `callback:runTest#2` | 300 | anonymous callback | high | covered (indirect) | deploy.test.js::tests the target, unlocks saving and updates the status |
+| `callback:runTest#3` | 305 | anonymous callback | high | covered (indirect) | deploy.test.js::tests the target, unlocks saving and updates the status |
+| `verifyRepo` | 313 | function | high | covered | deploy.test.js::loads the repositories, verifies the selection and saves it |
+| `callback:verifyRepo#1` | 319 | anonymous callback | high | covered (indirect) | deploy.test.js::loads the repositories, verifies the selection and saves it |
+| `autoSave` | 334 | function | high | covered | deploy.test.js::loads the repositories, verifies the selection and saves it |
+| `hasStepTwo` | 344 | function | high | covered | deploy.test.js::loads the repositories, verifies the selection and saves it |
+| `revealCredentials` | 349 | function | high | covered | deploy.test.js::reveals the credential fields for each provider |
+| `ready` | 355 | function | high | covered | deploy.test.js::locks saving when a connection value changes |
+| `on:change:form.aouwal-deploy-target-form input[type="checkbox"][id$="_enabled"]` | 356 | function | high | covered | deploy.test.js::follows the enabled checkbox in the status pill |
+| `on:input change:form.aouwal-deploy-target-form .aouwal-connection-field` | 370 | function | high | covered | deploy.test.js::locks saving when a connection value changes |
+| `on:click:.aouwal-deploy-test-target` | 374 | function | high | covered | deploy.test.js::tests the target, unlocks saving and updates the status |
+| `on:click:.aouwal-deploy-github-check` | 379 | function | high | covered | deploy.test.js::loads the repositories, verifies the selection and saves it |
+| `callback:on:click:.aouwal-deploy-github-check#1` | 393 | anonymous callback | high | covered (indirect) | deploy.test.js::loads the repositories, verifies the selection and saves it |
+| `callback:on:click:.aouwal-deploy-github-check#2` | 423 | anonymous callback | high | covered (indirect) | deploy.test.js::loads the repositories, verifies the selection and saves it |
+| `callback:on:click:.aouwal-deploy-github-check#3` | 426 | anonymous callback | high | covered (indirect) | deploy.test.js::loads the repositories, verifies the selection and saves it |
+| `on:change:#aouwal_github_repo` | 433 | function | high | covered | deploy.test.js::syncs the owner and branch when another repository is selected |
+| `on:change:#aouwal_github_branch` | 439 | function | high | covered | deploy.test.js::syncs the owner and branch when another repository is selected |
+| `on:click:.aouwal-github-change-credentials` | 446 | function | high | covered | deploy.test.js::reveals the credential fields for each provider |
+| `syncPrune` | 454 | function | high | covered | deploy.test.js::only enables pruning inside a repository folder |
+| `cfSelect` | 468 | function | high | covered | deploy.test.js::fills the Cloudflare projects and opens step two |
+| `cfProgress` | 472 | function | high | covered | deploy.test.js::fills the Cloudflare projects and opens step two |
+| `fillProjects` | 489 | function | high | covered | deploy.test.js::fills the Cloudflare projects and opens step two |
+| `callback:fillProjects#1` | 503 | anonymous callback | high | covered (indirect) | deploy.test.js::fills the Cloudflare projects and opens step two |
+| `verifyProject` | 528 | function | high | covered | deploy.test.js::fills the Cloudflare projects and opens step two |
+| `callback:verifyProject#1` | 534 | anonymous callback | high | covered (indirect) | deploy.test.js::fills the Cloudflare projects and opens step two |
+| `on:click:.aouwal-deploy-cloudflare-check` | 547 | function | high | covered | deploy.test.js::fills the Cloudflare projects and opens step two |
+| `callback:on:click:.aouwal-deploy-cloudflare-check#1` | 561 | anonymous callback | high | covered (indirect) | deploy.test.js::fills the Cloudflare projects and opens step two |
+| `callback:on:click:.aouwal-deploy-cloudflare-check#2` | 583 | anonymous callback | high | covered (indirect) | deploy.test.js::fills the Cloudflare projects and opens step two |
+| `callback:on:click:.aouwal-deploy-cloudflare-check#3` | 586 | anonymous callback | high | covered (indirect) | deploy.test.js::fills the Cloudflare projects and opens step two |
+| `on:change:#aouwal_cloudflare_project` | 592 | function | high | covered | deploy.test.js::fills the Cloudflare projects and opens step two |
+| `on:change:#aouwal_cloudflare_branch` | 596 | function | high | covered | deploy.test.js::fills the Cloudflare projects and opens step two |
+| `on:click:.aouwal-cloudflare-project-toggle` | 602 | function | high | covered | deploy.test.js::switches the Cloudflare project field to manual entry and back |
+| `callback:on:click:.aouwal-cloudflare-project-toggle#1` | 619 | anonymous callback | high | covered (indirect) | deploy.test.js::switches the Cloudflare project field to manual entry and back |
+| `on:click:.aouwal-cloudflare-change-credentials` | 636 | function | high | covered | deploy.test.js::reveals the credential fields for each provider |
+| `callback:ready#1` | 652 | anonymous callback | high | covered (indirect) | deploy.test.js::locks saving when a connection value changes |
+| `nfSelect` | 662 | function | high | covered | deploy.test.js::loads the Netlify sites and verifies the selection |
+| `nfProgress` | 666 | function | high | covered | deploy.test.js::loads the Netlify sites and verifies the selection |
+| `fillSites` | 681 | function | high | covered | deploy.test.js::loads the Netlify sites and verifies the selection |
+| `callback:fillSites#1` | 695 | anonymous callback | high | covered (indirect) | deploy.test.js::loads the Netlify sites and verifies the selection |
+| `verifySite` | 721 | function | high | covered | deploy.test.js::loads the Netlify sites and verifies the selection |
+| `callback:verifySite#1` | 727 | anonymous callback | high | covered (indirect) | deploy.test.js::loads the Netlify sites and verifies the selection |
+| `on:click:.aouwal-deploy-netlify-check` | 739 | function | high | covered | deploy.test.js::loads the Netlify sites and verifies the selection |
+| `callback:on:click:.aouwal-deploy-netlify-check#1` | 753 | anonymous callback | high | covered (indirect) | deploy.test.js::loads the Netlify sites and verifies the selection |
+| `callback:on:click:.aouwal-deploy-netlify-check#2` | 775 | anonymous callback | high | covered (indirect) | deploy.test.js::loads the Netlify sites and verifies the selection |
+| `callback:on:click:.aouwal-deploy-netlify-check#3` | 778 | anonymous callback | high | covered (indirect) | deploy.test.js::loads the Netlify sites and verifies the selection |
+| `on:change:#aouwal_netlify_site_id` | 784 | function | high | covered | deploy.test.js::loads the Netlify sites and verifies the selection |
+| `on:change:#aouwal_netlify_site_manual` | 791 | function | high | covered | deploy.test.js::rejects a bare Netlify site name |
+| `callback:on:change:#aouwal_netlify_site_manual#1` | 805 | anonymous callback | high | covered (indirect) | deploy.test.js::rejects a bare Netlify site name |
+| `on:click:.aouwal-netlify-site-toggle` | 824 | function | high | covered | deploy.test.js::switches the Netlify site field to manual entry and back |
+| `callback:on:click:.aouwal-netlify-site-toggle#1` | 841 | anonymous callback | high | covered (indirect) | deploy.test.js::switches the Netlify site field to manual entry and back |
+| `on:click:.aouwal-netlify-change-credentials` | 858 | function | high | covered | deploy.test.js::reveals the credential fields for each provider |
+| `callback:ready#2` | 873 | anonymous callback | high | covered (indirect) | deploy.test.js::locks saving when a connection value changes |
+| `on:change:#aouwal_github_repo_manual` | 882 | function | high | covered | deploy.test.js::accepts owner/repository in the manual repository field |
+| `on:click:.aouwal-github-repo-toggle` | 896 | function | high | covered | deploy.test.js::accepts owner/repository in the manual repository field |
+| `callback:on:click:.aouwal-github-repo-toggle#1` | 911 | anonymous callback | high | covered (indirect) | deploy.test.js::accepts owner/repository in the manual repository field |
+| `callback:ready#3` | 935 | anonymous callback | high | covered (indirect) | deploy.test.js::locks saving when a connection value changes |
+| `deploy` | 943 | function | high | covered | deploy.test.js::deploys the finished export after confirmation |
+| `stopPolling` | 958 | function | high | covered (indirect) | deploy.test.js::deploys the finished export after confirmation |
+| `pollProgress` | 965 | function | high | covered (indirect) | deploy.test.js::deploys the finished export after confirmation |
+| `callback:pollProgress#1` | 973 | anonymous callback | high | covered (indirect) | deploy.test.js::deploys the finished export after confirmation |
+| `callback:pollProgress#2` | 984 | anonymous callback | high | covered (indirect) | deploy.test.js::deploys the finished export after confirmation |
+| `callback:deploy#1` | 998 | anonymous callback | high | covered (indirect) | deploy.test.js::deploys the finished export after confirmation |
+| `callback:callback:deploy#1#1` | 1004 | anonymous callback | high | covered (indirect) | deploy.test.js::deploys the finished export after confirmation |
+| `callback:deploy#2` | 1024 | anonymous callback | high | covered (indirect) | deploy.test.js::deploys the finished export after confirmation |
+| `callback:deploy#3` | 1029 | anonymous callback | high | covered (indirect) | deploy.test.js::deploys the finished export after confirmation |
+| `on:click:.aouwal-overview-deploy-toggle` | 1035 | function | high | covered | deploy.test.js::toggles the overview deploy panel |
+| `on:click:.aouwal-deploy-target` | 1043 | function | high | covered | deploy.test.js::deploys the finished export after confirmation |
+| `on:click:.aouwal-copy` | 1049 | function | high | covered | deploy.test.js::copies server rules and confirms with a toast |
+| `done` | 1056 | function | high | covered | deploy.test.js::copies server rules and confirms with a toast |
+| `callback:done#1` | 1062 | anonymous callback | high | covered (indirect) | deploy.test.js::copies server rules and confirms with a toast |
 
 ### admin/assets/export.js
 
@@ -1075,50 +1088,52 @@ Parsed from `admin/assets` and `assets` with `@babel/parser`: every named functi
 | `table` | 61 | function | high | covered | operations.test.js::renders an integrity report with its issues |
 | `callback:table#1` | 68 | anonymous callback | high | covered (indirect) | operations.test.js::renders an integrity report with its issues |
 | `tableHtml` | 82 | function | high | covered | operations.test.js::renders an integrity report with its issues |
-| `renderVerify` | 86 | function | high | covered | operations.test.js::renders an integrity report with its issues |
-| `renderAudit` | 104 | function | high | covered | operations.test.js::renders the audit result with JSON and CSV download links |
-| `compareDownload` | 128 | function | high | covered | operations.test.js::renders a comparison summary and the download URLs |
-| `renderCompare` | 135 | function | high | covered | operations.test.js::renders a comparison summary and the download URLs |
-| `group` | 147 | function | high | covered | operations.test.js::renders a comparison summary and the download URLs |
-| `callback:group#1` | 155 | anonymous callback | high | covered (indirect) | operations.test.js::renders a comparison summary and the download URLs |
-| `loadPages` | 180 | function | high | covered | operations.test.js::loads the page list and preselects the home page |
-| `callback:loadPages#1` | 190 | anonymous callback | high | covered (indirect) | operations.test.js::loads the page list and preselects the home page |
-| `callback:callback:loadPages#1#1` | 195 | anonymous callback | high | covered (indirect) | operations.test.js::loads the page list and preselects the home page |
-| `previewUrl` | 207 | function | high | covered | operations.test.js::explains that a preview needs a page and fills both frames |
-| `setupSync` | 215 | function | high | manual | The scroll sync runs inside two same-origin preview iframes; the procedure is in the manual table |
-| `callback:setupSync#1` | 220 | anonymous callback | high | manual | The scroll sync runs inside two same-origin preview iframes; the procedure is in the manual table |
-| `listen:load:frame` | 222 | function | high | manual | Iframe load handler for the preview scroll sync; covered by the same manual procedure |
-| `listen:scroll:doc` | 224 | function | high | manual | Preview iframe scroll handler; covered by the same manual procedure |
-| `updatePreviewLabel` | 243 | function | high | covered | operations.test.js::explains that a preview needs a page and fills both frames |
-| `runPreview` | 248 | function | high | covered | operations.test.js::explains that a preview needs a page and fills both frames |
-| `ready` | 271 | function | high | covered | operations.test.js::restores a finished export and reloads |
-| `on:click:.aouwal-restore` | 272 | function | high | covered | operations.test.js::restores a finished export and reloads |
-| `callback:on:click:.aouwal-restore#1` | 279 | anonymous callback | high | covered (indirect) | operations.test.js::restores a finished export and reloads |
-| `callback:on:click:.aouwal-restore#2` | 288 | anonymous callback | high | covered (indirect) | operations.test.js::restores a finished export and reloads |
-| `on:click:#aouwal-restore-latest` | 294 | function | high | covered | operations.test.js::restores the newest export again |
-| `callback:on:click:#aouwal-restore-latest#1` | 298 | anonymous callback | high | covered (indirect) | operations.test.js::restores the newest export again |
-| `on:click:.aouwal-verify` | 308 | function | high | covered | operations.test.js::renders an integrity report with its issues |
-| `callback:on:click:.aouwal-verify#1` | 313 | anonymous callback | high | covered (indirect) | operations.test.js::renders an integrity report with its issues |
-| `callback:on:click:.aouwal-verify#2` | 321 | anonymous callback | high | covered (indirect) | operations.test.js::renders an integrity report with its issues |
-| `on:click:.aouwal-audit` | 327 | function | high | covered | operations.test.js::renders the audit result with JSON and CSV download links |
-| `callback:on:click:.aouwal-audit#1` | 332 | anonymous callback | high | covered (indirect) | operations.test.js::renders the audit result with JSON and CSV download links |
-| `callback:on:click:.aouwal-audit#2` | 340 | anonymous callback | high | covered (indirect) | operations.test.js::renders the audit result with JSON and CSV download links |
-| `on:click:#aouwal-compare` | 346 | function | high | covered | operations.test.js::renders a comparison summary and the download URLs |
-| `callback:on:click:#aouwal-compare#1` | 357 | anonymous callback | high | covered (indirect) | operations.test.js::renders a comparison summary and the download URLs |
-| `callback:on:click:#aouwal-compare#2` | 365 | anonymous callback | high | covered (indirect) | operations.test.js::renders a comparison summary and the download URLs |
-| `on:change:#aouwal-compare-a` | 373 | function | high | covered | operations.test.js::loads the page list and preselects the home page |
-| `on:change:#aouwal-preview-overlay` | 378 | function | high | covered | operations.test.js::explains that a preview needs a page and fills both frames |
-| `on:click:.aouwal-delete-export` | 386 | function | high | covered | operations.test.js::asks again with force when the export is a rollback candidate |
-| `send` | 401 | function | high | covered | operations.test.js::asks again with force when the export is a rollback candidate |
-| `callback:send#1` | 404 | anonymous callback | high | covered (indirect) | operations.test.js::asks again with force when the export is a rollback candidate |
-| `callback:send#2` | 417 | anonymous callback | high | covered (indirect) | operations.test.js::asks again with force when the export is a rollback candidate |
-| `on:click:#aouwal-delete-old` | 426 | function | high | covered | operations.test.js::deletes the other exports after confirmation |
-| `callback:on:click:#aouwal-delete-old#1` | 432 | anonymous callback | high | covered (indirect) | operations.test.js::deletes the other exports after confirmation |
-| `callback:on:click:#aouwal-delete-old#2` | 441 | anonymous callback | high | covered (indirect) | operations.test.js::deletes the other exports after confirmation |
-| `on:click:.aouwal-rollback` | 447 | function | high | covered | operations.test.js::rolls a publication back and reloads after the success toast |
-| `callback:on:click:.aouwal-rollback#1` | 456 | anonymous callback | high | covered (indirect) | operations.test.js::rolls a publication back and reloads after the success toast |
-| `callback:callback:on:click:.aouwal-rollback#1#1` | 465 | anonymous callback | high | covered (indirect) | operations.test.js::rolls a publication back and reloads after the success toast |
-| `callback:on:click:.aouwal-rollback#2` | 472 | anonymous callback | high | covered (indirect) | operations.test.js::rolls a publication back and reloads after the success toast |
+| `compatTable` | 87 | function | high | covered (indirect) | operations.test.js::restores a finished export and reloads |
+| `callback:compatTable#1` | 95 | anonymous callback | high | covered (indirect) | operations.test.js::restores a finished export and reloads |
+| `renderVerify` | 107 | function | high | covered | operations.test.js::renders an integrity report with its issues |
+| `renderAudit` | 125 | function | high | covered | operations.test.js::renders the audit result with JSON and CSV download links |
+| `compareDownload` | 152 | function | high | covered | operations.test.js::renders a comparison summary and the download URLs |
+| `renderCompare` | 159 | function | high | covered | operations.test.js::renders a comparison summary and the download URLs |
+| `group` | 171 | function | high | covered | operations.test.js::renders a comparison summary and the download URLs |
+| `callback:group#1` | 179 | anonymous callback | high | covered (indirect) | operations.test.js::renders a comparison summary and the download URLs |
+| `loadPages` | 204 | function | high | covered | operations.test.js::loads the page list and preselects the home page |
+| `callback:loadPages#1` | 214 | anonymous callback | high | covered (indirect) | operations.test.js::loads the page list and preselects the home page |
+| `callback:callback:loadPages#1#1` | 219 | anonymous callback | high | covered (indirect) | operations.test.js::loads the page list and preselects the home page |
+| `previewUrl` | 231 | function | high | covered | operations.test.js::explains that a preview needs a page and fills both frames |
+| `setupSync` | 239 | function | high | manual | The scroll sync runs inside two same-origin preview iframes; the procedure is in the manual table |
+| `callback:setupSync#1` | 244 | anonymous callback | high | manual | The scroll sync runs inside two same-origin preview iframes; the procedure is in the manual table |
+| `listen:load:frame` | 246 | function | high | manual | Iframe load handler for the preview scroll sync; covered by the same manual procedure |
+| `listen:scroll:doc` | 248 | function | high | manual | Preview iframe scroll handler; covered by the same manual procedure |
+| `updatePreviewLabel` | 267 | function | high | covered | operations.test.js::explains that a preview needs a page and fills both frames |
+| `runPreview` | 272 | function | high | covered | operations.test.js::explains that a preview needs a page and fills both frames |
+| `ready` | 295 | function | high | covered | operations.test.js::restores a finished export and reloads |
+| `on:click:.aouwal-restore` | 296 | function | high | covered | operations.test.js::restores a finished export and reloads |
+| `callback:on:click:.aouwal-restore#1` | 303 | anonymous callback | high | covered (indirect) | operations.test.js::restores a finished export and reloads |
+| `callback:on:click:.aouwal-restore#2` | 312 | anonymous callback | high | covered (indirect) | operations.test.js::restores a finished export and reloads |
+| `on:click:#aouwal-restore-latest` | 318 | function | high | covered | operations.test.js::restores the newest export again |
+| `callback:on:click:#aouwal-restore-latest#1` | 322 | anonymous callback | high | covered (indirect) | operations.test.js::restores the newest export again |
+| `on:click:.aouwal-verify` | 332 | function | high | covered | operations.test.js::renders an integrity report with its issues |
+| `callback:on:click:.aouwal-verify#1` | 337 | anonymous callback | high | covered (indirect) | operations.test.js::renders an integrity report with its issues |
+| `callback:on:click:.aouwal-verify#2` | 345 | anonymous callback | high | covered (indirect) | operations.test.js::renders an integrity report with its issues |
+| `on:click:.aouwal-audit` | 351 | function | high | covered | operations.test.js::renders the audit result with JSON and CSV download links |
+| `callback:on:click:.aouwal-audit#1` | 356 | anonymous callback | high | covered (indirect) | operations.test.js::renders the audit result with JSON and CSV download links |
+| `callback:on:click:.aouwal-audit#2` | 364 | anonymous callback | high | covered (indirect) | operations.test.js::renders the audit result with JSON and CSV download links |
+| `on:click:#aouwal-compare` | 370 | function | high | covered | operations.test.js::renders a comparison summary and the download URLs |
+| `callback:on:click:#aouwal-compare#1` | 381 | anonymous callback | high | covered (indirect) | operations.test.js::renders a comparison summary and the download URLs |
+| `callback:on:click:#aouwal-compare#2` | 389 | anonymous callback | high | covered (indirect) | operations.test.js::renders a comparison summary and the download URLs |
+| `on:change:#aouwal-compare-a` | 397 | function | high | covered | operations.test.js::loads the page list and preselects the home page |
+| `on:change:#aouwal-preview-overlay` | 402 | function | high | covered | operations.test.js::explains that a preview needs a page and fills both frames |
+| `on:click:.aouwal-delete-export` | 410 | function | high | covered | operations.test.js::asks again with force when the export is a rollback candidate |
+| `send` | 425 | function | high | covered | operations.test.js::asks again with force when the export is a rollback candidate |
+| `callback:send#1` | 428 | anonymous callback | high | covered (indirect) | operations.test.js::asks again with force when the export is a rollback candidate |
+| `callback:send#2` | 441 | anonymous callback | high | covered (indirect) | operations.test.js::asks again with force when the export is a rollback candidate |
+| `on:click:#aouwal-delete-old` | 450 | function | high | covered | operations.test.js::deletes the other exports after confirmation |
+| `callback:on:click:#aouwal-delete-old#1` | 456 | anonymous callback | high | covered (indirect) | operations.test.js::deletes the other exports after confirmation |
+| `callback:on:click:#aouwal-delete-old#2` | 465 | anonymous callback | high | covered (indirect) | operations.test.js::deletes the other exports after confirmation |
+| `on:click:.aouwal-rollback` | 471 | function | high | covered | operations.test.js::rolls a publication back and reloads after the success toast |
+| `callback:on:click:.aouwal-rollback#1` | 480 | anonymous callback | high | covered (indirect) | operations.test.js::rolls a publication back and reloads after the success toast |
+| `callback:callback:on:click:.aouwal-rollback#1#1` | 489 | anonymous callback | high | covered (indirect) | operations.test.js::rolls a publication back and reloads after the success toast |
+| `callback:on:click:.aouwal-rollback#2` | 496 | anonymous callback | high | covered (indirect) | operations.test.js::rolls a publication back and reloads after the success toast |
 
 ### admin/assets/rules.js
 

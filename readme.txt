@@ -8,14 +8,16 @@ Stable tag: 2.5.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Static site generator for WordPress: export pages, CSS, JS and images to static HTML, then deploy to Netlify, Cloudflare Pages or GitHub Pages.
+WordPress static site generator plugin: export pages, CSS, JS and images to static HTML, then deploy to Cloudflare Pages, GitHub Pages or Netlify.
 
 == Description ==
 
 
-Aouwal Static Site Export is a WordPress static site generator that converts a dynamic WordPress site into a static HTML site. It exports complete pages including CSS, JavaScript, images, fonts, sitemap.xml and robots.txt, ready for Netlify, Cloudflare Pages, GitHub Pages or any static web server.
+Are you looking for a static site generator WordPress plugin? Aouwal Static Site Export is a WordPress static site export plugin that converts your dynamic WordPress site into a static HTML site, ready for Cloudflare Pages, GitHub Pages, Netlify or any static web server.
 
-The export is a plain folder of HTML files and assets. You can commit it to GitHub, upload it to a CDN, or serve it from WordPress itself. No WordPress, PHP or database is needed to serve it.
+The WordPress static site generator crawls your own site over loopback HTTP, exports every page with its CSS, JavaScript, images, fonts, sitemap.xml, robots.txt and llms.txt, localizes the assets, rewrites internal links to relative URLs and packages the result as one ZIP. It works with Yoast SEO, Rank Math, WooCommerce, Elementor and custom post types, making it a complete WordPress to static HTML solution for blogs, documentation, portfolios and business websites.
+
+The export is a plain folder of HTML files and assets. You can commit it to GitHub, upload it to a CDN, deploy it with the built-in Netlify, Cloudflare Pages and GitHub deployment targets, or serve it from WordPress itself. No WordPress, PHP or database is needed to serve the static site.
 
 Author: [Abdul Aouwal](https://abdulaouwal.com), Technical SEO Consultant.
 
@@ -47,6 +49,7 @@ You keep WordPress as the editing tool and publish the result as a static site.
 * **Comments embed**: Optional Disqus, Giscus, utterances, Isso or custom code on exported posts, loaded only near the viewport.
 * **Minify and gzip**: Conservative HTML minifier and `.gz` sidecars.
 * **Deploy to GitHub**: Verified setup, one commit per deployment, optional prune.
+* **Deploy progress**: A live progress bar and stage messages while deploying, then a clear Deployment complete or Deployment failed result per target with a View commit link.
 * **Deploy to Cloudflare Pages**: Direct upload, changed assets only, optional zone cache purge.
 * **Deploy to Netlify**: Digest deploy, uploads only what Netlify lacks.
 * **Deploy to your own endpoint**: Send a JSON manifest, the finished ZIP or custom JSON to a REST endpoint, with encrypted auth, custom headers, retries and a test.
@@ -56,7 +59,7 @@ You keep WordPress as the editing tool and publish the result as a static site.
 * **Export history**: Every kept export with its ZIP and status.
 * **Restore**: Makes an older export the active snapshot without crawling.
 * **Verify**: Checks the output folder against the ZIP manifest.
-* **Audit**: Reports broken links, missing assets and redirect problems.
+* **Audit and compatibility report**: Reports broken links, missing assets, redirect problems and dynamic features that stop working on a static host (forms, search, WooCommerce and login links, AJAX/REST references, third-party embeds and external scripts), marked Confirmed or Possible.
 * **Compare**: File diff and side-by-side preview of two exports.
 * **Diagnostics**: Read-only pre-flight checks for loopback, permalinks, uploads, PHP limits and plugin conflicts, also shown in Site Health.
 * **Scheduled exports**: Publish-triggered, hourly, twice daily, daily or every 1-168 hours.
@@ -75,7 +78,7 @@ You keep WordPress as the editing tool and publish the result as a static site.
 * **Responsive images**: `srcset`, `sizes` and `picture`/`source` kept and rewritten.
 * **Image optimization**: Optionally compress JPEG/PNG in place or write WebP siblings with rewritten `img`, `srcset` and `picture` sources.
 * **External assets**: Optionally mirror Google Fonts, CDN files and Gravatars from an allowlist, with local CSS `@import` and `url()` recursion.
-* **SEO tags kept**: Canonical, hreflang, Open Graph, Twitter cards and JSON-LD survive the export.
+* **SEO plugin tags preserved**: Robots meta including noindex, canonical, prev/next, hreflang alternates, Open Graph, Twitter cards and JSON-LD are exported exactly as Yoast SEO, Rank Math or WordPress wrote them.
 * **Export lock**: A second run cannot start while one is running.
 * **Network controls**: Timeout, delay between requests, TLS mode, custom origin and Basic Auth.
 * **SSRF guard**: Every redirect hop and resolved A/AAAA record is validated before a fetch.
@@ -179,7 +182,11 @@ Install and activate the plugin, open Static Export, pick the post types and opt
 
 = How do I find features that will break before I publish? =
 
-Run Diagnostics before the first export, then Audit after an export. Diagnostics checks loopback, permalinks, the export folder and the PHP limits. Audit reports broken links, canonical hosts, sitemap and redirect targets, and a **Compatibility** table that lists dynamic features a static host cannot answer: forms that post back to WordPress, search forms without an index, WooCommerce and login links, AJAX or REST calls, and third-party embeds. Each row names the page, whether the finding is Confirmed or only Possible, and what to do. Crawl health lists every URL and asset that failed, with the reason and the page that referenced it.
+Run Diagnostics before the first export, then Audit after an export. Diagnostics checks loopback, permalinks, the export folder and the PHP limits. Audit reports broken links, canonical hosts, sitemap and redirect targets, and a Compatibility table that lists dynamic features a static host cannot answer: forms that post back to WordPress or the site, search forms without an index, WooCommerce and login links, AJAX or REST calls, third-party embeds and external scripts or styles. Each row names the page, whether the finding is Confirmed or only Possible, and what to do. Compatibility findings are also in the Audit JSON/CSV downloads, WP-CLI audit/status/verify --format=json or csv, and the REST verify response. Crawl health lists every URL and asset that failed, with the reason and the page that referenced it.
+
+= Does the export keep Yoast SEO and Rank Math tags? =
+
+Yes, exactly as the SEO plugin wrote them. robots meta is kept including noindex, canonical, prev/next, author and hreflang alternate links keep their exact absolute URLs, and Open Graph, Twitter card and JSON-LD blocks are not rewritten. Body links are still made relative for a portable static site. The URLs come from the WordPress Site Address, so set it to the production domain or export from the production site; Audit warns when a canonical still points at localhost or another host.
 
 = Does it support custom post types, Elementor and WooCommerce? =
 
@@ -199,7 +206,7 @@ Yes. Settings > Assets & URLs > URL rules takes one rule per line: include or ex
 
 = Can I export only changed pages or a large site? =
 
-Yes. Changed-only mode copies the previous export and re-exports edited posts, the archives that contain them, the home page and changed assets; a 304 keeps the copied file. Large sites use chunked discovery and a resumable finalize, so one request never has to hold every URL or the whole ZIP in memory.
+Yes. Changed-only mode copies the previous export and re-exports edited posts, the archives that contain them, the home page and changed assets; a 304 keeps the copied file. Large sites use chunked discovery and a resumable finalize, so one request never has to hold every URL or the whole ZIP in memory. Discovery primes the post cache in one query, a crawl batch writes the job row once, and the large job history option is stored with autoload off so it is not loaded on every front-end request.
 
 = Can I schedule exports and serve the static site from WordPress? =
 
@@ -208,6 +215,10 @@ Yes. Automatic exports can run on publish, hourly, twice daily, daily or every 1
 = Can I deploy to GitHub, Cloudflare Pages, Netlify or my own endpoint? =
 
 Yes. GitHub pushes one commit with only the changed files. Cloudflare Pages uses direct upload with the documented asset hash. Netlify uploads only missing file hashes. The Generic REST target sends a JSON manifest, the ZIP or custom JSON to an HTTPS endpoint with encrypted auth. Tokens are encrypted and never rendered.
+
+= Can I see deploy progress and whether a deployment finished? =
+
+Yes. Deploying shows a progress bar and live status line (starting, scanning, comparing, uploading N of M files, creating the commit), then a green Deployment complete list with one row per target, the provider message and a View commit link, or a red Deployment failed row with the provider error text. The same panel appears on the Deploy tab, target screens and the Overview deploy panel, and the Last deploy line keeps the result after a reload.
 
 = Can I keep staging and production separate? =
 
@@ -244,11 +255,11 @@ Yes. Pause keeps the queue and finished files, Resume continues from the same jo
 
 = 2.5.0 =
 
-* New: SEO plugin head tags are preserved exactly as written. Yoast SEO, Rank Math and other plugins' robots meta (including `noindex`), canonical, prev/next/author and hreflang alternate links keep their exact absolute URLs; Open Graph, Twitter and JSON-LD blocks are untouched while body links stay relative. Previously `noindex` robots meta was removed and canonical/hreflang links were rewritten.
-* New: the Deploy screen shows a live progress bar and status line while deploying (GitHub, Cloudflare Pages, Netlify), then a clear **Deployment complete** or **Deployment failed** result with one row per target, the provider message and a **View commit** link, on the Deploy tab, target screens and the Overview deploy panel.
-* New: Audit includes a **Compatibility report** listing dynamic features that stop working on a static host: forms posting to WordPress or the site, search forms without an index, WooCommerce and login links, AJAX/REST references, third-party embeds and external scripts/styles, each marked Confirmed or Possible with a suggestion. One row per page and kind, at most 10 per page, `404.html` and external form actions skipped. Included in the Audit JSON/CSV downloads, CLI `audit`, `status` and `verify` (`--format=json|csv`) and REST `/verify/{id}`.
-* Performance: discovery primes the post cache once per chunk (discovery queries 192 → 27), cache invalidation clears only the changed plugin option instead of reloading every autoloaded option, `aouwal_jobs` and the other large plugin options are stored with autoload off (DB version 4 upgrade, no data change), a crawl batch writes the job row once, lock refreshes are throttled and queue/state writes use direct prepared SQL. Total queries fell 1,681 → 1,040 (−38%) and finalize 151 → 76 on the same 184-URL benchmark with identical output.
-* Docs: updated documentation at https://aouwal-static-site-export.readthedocs.io/ with a compatibility report guide, release notes, SEO plugin tags, deploy progress, CLI/REST output and the performance profile.
+* New: Yoast SEO, Rank Math and other SEO plugin head tags are preserved exactly: robots meta including noindex, canonical, prev/next, hreflang, Open Graph, Twitter and JSON-LD; body links stay relative.
+* New: Deploy shows a live progress bar and status line, then Deployment complete or Deployment failed with a per-target message and View commit link.
+* New: Audit adds a Compatibility report for forms, search, WooCommerce/login links, AJAX/REST references, embeds and external scripts, marked Confirmed or Possible. Included in the JSON/CSV downloads, WP-CLI and REST output.
+* Performance: fewer export queries (total 1,681 → 1,040; discovery 192 → 27; finalize 151 → 76) and large job options stored with autoload off (DB version 4 upgrade, no data change).
+* Docs: updated documentation at https://aouwal-static-site-export.readthedocs.io/.
 
 = 2.4.0 =
 
