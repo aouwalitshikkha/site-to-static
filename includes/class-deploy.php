@@ -1881,8 +1881,8 @@ class AOUWAL_Deploy {
 			}
 		);
 
-		$results              = array();
-		$map                  = self::targets();
+		$results                = array();
+		$map                    = self::targets();
 		self::$progress_count   = max( 1, count( $targets ) );
 		self::$progress_index   = 0;
 		self::$progress_at      = 0.0;
