@@ -13,6 +13,13 @@ A WordPress static site generator that crawls your own site, localizes every ass
 
 ---
 
+## What's new in 2.5.0
+
+- **SEO plugin tags preserved exactly**: Yoast SEO, Rank Math and other plugins' robots meta (including `noindex`), canonical, hreflang, Open Graph, Twitter and JSON-LD are exported as written.
+- **Deploy progress and results**: a live progress bar and stage messages while deploying, then a clear **Deployment complete** or **Deployment failed** result per target with a **View commit** link.
+- **Compatibility report**: Audit lists forms, search, WooCommerce/login links, AJAX/REST references, embeds and external scripts that may stop working on a static host, marked Confirmed or Possible, in the admin, CLI and REST API.
+- **Faster exports**: 38% fewer database queries on the 2.5.0 benchmark (discovery 192 → 27, finalize 151 → 76) with identical output.
+
 ## What's new
 
 - **Rebuilt admin**: nine screens (Overview, Export, Compare, Log, History, Settings, Deploy, Diagnostics, Help) built around cards, with a working Overview hub.

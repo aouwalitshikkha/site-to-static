@@ -162,4 +162,35 @@ class DiscoveryTest extends IntegrationTestCase {
 		$this->assertNotEmpty( preg_grep( '~/page/2/?$~', $urls ), wp_json_encode( $urls ) );
 		$this->assertNotEmpty( preg_grep( '~/\d{4}/\d{2}/?$~', $urls ), wp_json_encode( $urls ) );
 	}
+
+	/**
+	 * A posts chunk primes the post cache in one query instead of running a
+	 * SELECT per permalink.
+	 *
+	 * @return void
+	 */
+	public function test_posts_chunk_primes_post_cache() {
+		$ids = array();
+		for ( $i = 1; $i <= 12; $i++ ) {
+			$ids[] = self::factory()->post->create(
+				array(
+					'post_title'  => 'Primed ' . $i,
+					'post_status' => 'publish',
+				)
+			);
+		}
+		wp_cache_flush();
+
+		global $wpdb;
+		$before = (int) $wpdb->num_queries;
+		$chunk  = ( new AOUWAL_URL_Discovery() )->discover_chunk( array( 'type' => 'posts', 'post_type' => 'post' ), 0, 50 );
+		$delta  = (int) $wpdb->num_queries - $before;
+
+		$this->assertGreaterThanOrEqual( 12, count( $chunk['items'] ) );
+		// Without priming this needed at least one SELECT per post.
+		$this->assertLessThan( 12, $delta );
+		foreach ( $ids as $id ) {
+			$this->assertNotFalse( wp_cache_get( $id, 'posts' ) );
+		}
+	}
 }

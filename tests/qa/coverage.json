@@ -43,6 +43,10 @@
 		"status": "covered",
 		"tests": "ActivationTest::test_schema_tables_exist"
 	},
+	"aouwal-static-site-export.php:aouwal_disable_option_autoload": {
+		"status": "covered (indirect)",
+		"tests": "UpgradeTest::test_maybe_upgrade_disables_jobs_autoload"
+	},
 	"aouwal-static-site-export.php:aouwal_activate": {
 		"status": "covered",
 		"tests": "ActivationTest::test_activation_sets_db_version"
@@ -575,6 +579,10 @@
 		"status": "covered",
 		"tests": "AjaxGuardTest::test_every_ajax_action_requires_capability"
 	},
+	"admin/class-admin.php:AOUWAL_Admin::ajax_deploy_progress": {
+		"status": "covered (indirect)",
+		"tests": "AjaxGuardTest::test_every_ajax_action_requires_capability"
+	},
 	"includes/class-exporter.php:AOUWAL_Exporter::retry_failed": {
 		"status": "covered",
 		"tests": "ExporterLifecycleTest::test_retry_failed"
@@ -630,6 +638,10 @@
 	"includes/class-export-inspector.php:AOUWAL_Export_Inspector::preview_file": {
 		"status": "covered",
 		"tests": "ExportInspectorTest::test_preview_file_inside"
+	},
+	"includes/class-export-inspector.php:AOUWAL_Export_Inspector::compat_findings": {
+		"status": "covered",
+		"tests": "ExportInspectorReportTest::test_health_reports_dynamic_features"
 	},
 	"includes/class-export-inspector.php:AOUWAL_Export_Inspector::preview_url": {
 		"status": "covered",
@@ -1010,6 +1022,22 @@
 	"includes/class-deploy.php:AOUWAL_Deploy::is_deploying": {
 		"status": "covered",
 		"tests": "DeployStateTest::test_deploying_state"
+	},
+	"includes/class-deploy.php:AOUWAL_Deploy::progress_key": {
+		"status": "covered (indirect)",
+		"tests": "DeployStateTest::test_progress_round_trip"
+	},
+	"includes/class-deploy.php:AOUWAL_Deploy::set_progress": {
+		"status": "covered",
+		"tests": "DeployStateTest::test_progress_round_trip"
+	},
+	"includes/class-deploy.php:AOUWAL_Deploy::get_progress": {
+		"status": "covered",
+		"tests": "DeployStateTest::test_progress_round_trip"
+	},
+	"includes/class-deploy.php:AOUWAL_Deploy::clear_progress": {
+		"status": "covered",
+		"tests": "DeployStateTest::test_progress_round_trip"
 	},
 	"includes/class-deploy.php:AOUWAL_Deploy::last_results": {
 		"status": "covered",
@@ -2546,6 +2574,22 @@
 	"includes/class-exporter.php:AOUWAL_Exporter::merge_image_stats": {
 		"status": "covered (indirect)",
 		"tests": "ExporterReportingTest::test_counts"
+	},
+	"includes/class-exporter.php:AOUWAL_Exporter::apply_writer_stats": {
+		"status": "covered",
+		"tests": "ExporterReportingTest::test_batch_stats_and_option_cache_helpers"
+	},
+	"includes/class-exporter.php:AOUWAL_Exporter::apply_image_stats": {
+		"status": "covered",
+		"tests": "ExporterReportingTest::test_batch_stats_and_option_cache_helpers"
+	},
+	"includes/class-exporter.php:AOUWAL_Exporter::reset_batch_stats": {
+		"status": "covered",
+		"tests": "ExporterReportingTest::test_batch_stats_and_option_cache_helpers"
+	},
+	"includes/class-exporter.php:AOUWAL_Exporter::forget_option_cache": {
+		"status": "covered",
+		"tests": "ExporterReportingTest::test_batch_stats_and_option_cache_helpers"
 	},
 	"includes/class-exporter.php:AOUWAL_Exporter::empty_counts": {
 		"status": "covered (indirect)",

@@ -2,6 +2,14 @@
 
 Every release of Aouwal Static Site Export, newest first. The `readme.txt` changelog keeps the current and previous release; this file keeps the full history.
 
+## 2.5.0
+
+* New: SEO plugin head tags are preserved exactly as written — robots meta (including `noindex`), canonical, prev/next/author and hreflang alternate links, Open Graph, Twitter and JSON-LD. Body links are still rewritten relative.
+* New: the Deploy screen shows a live progress bar and stage messages, then a clear Deployment complete or Deployment failed result per target with a View commit link.
+* New: Audit includes a Compatibility report for dynamic features (forms, search, WooCommerce/login links, AJAX/REST references, embeds, external scripts/styles), with Confirmed/Possible certainty; also in CLI `audit`, `status` and `verify` (`--format=json|csv`) and REST `/verify/{id}`.
+* Performance: query count 1,681 → 1,040 on the 184-URL benchmark (discovery 192 → 27, finalize 151 → 76) via post-cache priming in discovery, one job write per batch, targeted option-cache invalidation, autoload off for large options (DB 4) and direct prepared queue/state writes.
+* Docs: Read the Docs updated for all 2.5.0 changes (compatibility report guide, release notes, SEO tags, deploy progress, performance profile).
+
 ## 2.4.0
 
 * Compatibility: tested with WordPress 7.2 and PHP 8.6. The admin scripts no longer use `jQuery.isArray` or `jQuery.trim`, both removed in jQuery 4, and `readme.txt` declares `Tested up to: 7.2`.

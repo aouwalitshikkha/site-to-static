@@ -8,6 +8,7 @@
 namespace Aouwal\Tests\Integration;
 
 use AOUWAL_Exporter;
+use AOUWAL_Image_Optimizer;
 
 /**
  * Covers counts, status, health, download URLs and recorded results.
@@ -138,5 +139,64 @@ class ExporterReportingTest extends IntegrationTestCase {
 		$this->assertTrue( $job['verify']['ok'] );
 		$this->assertSame( 3, $job['verify']['pages'] );
 		$this->assertFalse( $job['audit']['ok'] );
+	}
+
+	/**
+	 * Batch stat deltas merge into a job array and the option cache helper
+	 * clears only the requested option when it is not autoloaded.
+	 *
+	 * @return void
+	 */
+	public function test_batch_stats_and_option_cache_helpers() {
+		$exporter = new AOUWAL_Exporter();
+		$job      = array( 'stats' => array( 'html_in' => 5 ) );
+
+		$job = $this->call(
+			$exporter,
+			'apply_writer_stats',
+			array(
+				$job,
+				array(
+					'html_in'    => 7,
+					'html_out'   => 3,
+					'gzip_files' => 1,
+					'gzip_bytes' => 20,
+				),
+			)
+		);
+		$this->assertSame( 12, $job['stats']['html_in'] );
+		$this->assertSame( 3, $job['stats']['html_out'] );
+
+		// An empty delta leaves the job untouched.
+		$this->assertSame( $job, $this->call( $exporter, 'apply_writer_stats', array( $job, array() ) ) );
+
+		$job = $this->call(
+			$exporter,
+			'apply_image_stats',
+			array(
+				$job,
+				array(
+					'converted' => 2,
+					'skipped'   => 1,
+					'bytes_in'  => 300,
+					'bytes_out' => 100,
+					'reasons'   => array( 'webp' => 1 ),
+					'budget'    => true,
+				),
+			)
+		);
+		$this->assertSame( 2, $job['stats']['images_converted'] );
+		$this->assertSame( 1, $job['stats']['images_budget'] );
+		$this->assertSame( 1, $job['stats']['images_reasons']['webp'] );
+
+		$this->call( $exporter, 'reset_batch_stats' );
+		$this->assertSame( 0, AOUWAL_Image_Optimizer::stats()['converted'] );
+
+		update_option( 'aouwal_jobs', array( 'kept' => 1 ), false );
+		wp_cache_set( 'alloptions', array( 'blogname' => 'Test' ), 'options' );
+		wp_cache_set( 'aouwal_jobs', array( 'kept' => 1 ), 'options' );
+		$this->call( $exporter, 'forget_option_cache', array( 'aouwal_jobs' ) );
+		$this->assertFalse( wp_cache_get( 'aouwal_jobs', 'options' ) );
+		$this->assertIsArray( wp_cache_get( 'alloptions', 'options' ) );
 	}
 }

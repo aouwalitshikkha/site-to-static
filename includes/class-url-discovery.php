@@ -181,6 +181,12 @@ class AOUWAL_URL_Discovery {
 			$ids       = array_map( 'intval', (array) $ids );
 			$modified  = $this->modified_times( $ids );
 
+			// One query primes every post in the chunk; without it get_permalink()
+			// runs SELECT * FROM wp_posts WHERE ID = N once per post.
+			if ( ! empty( $ids ) ) {
+				_prime_post_caches( $ids, false, true );
+			}
+
 			foreach ( $ids as $id ) {
 				$link = ( 'attachment' === $post_type ) ? get_attachment_link( $id ) : get_permalink( $id );
 				if ( ! $link ) {

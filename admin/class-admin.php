@@ -41,6 +41,7 @@ class AOUWAL_Admin {
 		add_action( 'wp_ajax_aouwal_deploy_cloudflare_account', array( $this, 'ajax_deploy_cloudflare_account' ) );
 		add_action( 'wp_ajax_aouwal_deploy_netlify_account', array( $this, 'ajax_deploy_netlify_account' ) );
 		add_action( 'wp_ajax_aouwal_deploy_run', array( $this, 'ajax_deploy_run' ) );
+		add_action( 'wp_ajax_aouwal_deploy_progress', array( $this, 'ajax_deploy_progress' ) );
 		add_action( 'admin_post_aouwal_purge_static', array( $this, 'purge_static_cache' ) );
 		add_action( 'admin_post_aouwal_download', array( $this, 'download_zip' ) );
 		add_action( 'admin_post_aouwal_environment_switch', array( $this, 'switch_environment' ) );
@@ -226,6 +227,10 @@ class AOUWAL_Admin {
 					'tested'         => __( 'Connection verified. Save the settings to keep these values.', 'aouwal-static-site-export' ),
 					'testFail'       => __( 'The connection test failed. Fix the values and test again.', 'aouwal-static-site-export' ),
 					'deploying'      => __( 'Deploying…', 'aouwal-static-site-export' ),
+					'starting'       => __( 'Starting deployment…', 'aouwal-static-site-export' ),
+					'complete'       => __( 'Deployment complete', 'aouwal-static-site-export' ),
+					'deployFailed'   => __( 'Deployment failed', 'aouwal-static-site-export' ),
+					'viewCommit'     => __( 'View commit', 'aouwal-static-site-export' ),
 					'confirm'        => __( 'Deploy the last export to every enabled target now?', 'aouwal-static-site-export' ),
 					'error'          => __( 'The request did not reach the server. Try again.', 'aouwal-static-site-export' ),
 					'done'           => __( 'Deployment finished.', 'aouwal-static-site-export' ),
@@ -851,6 +856,33 @@ class AOUWAL_Admin {
 				// Lets the card label change from Enabled to Bad configuration
 				// without a reload when the host rejects the credentials.
 				'status'  => '' !== $target ? AOUWAL_Deploy::status( $target ) : null,
+			)
+		);
+	}
+
+	/**
+	 * AJAX: latest progress of a running deployment.
+	 *
+	 * The deployment request runs in its own PHP request; the Deploy screen
+	 * polls this endpoint to paint the progress bar and status line while the
+	 * upload is still in flight.
+	 *
+	 * @return void
+	 */
+	public function ajax_deploy_progress() {
+		check_ajax_referer( 'aouwal_ajax', 'nonce' );
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_send_json_error( array( 'message' => __( 'Permission denied.', 'aouwal-static-site-export' ) ), 403 );
+		}
+		$job_id = isset( $_REQUEST['job_id'] ) ? sanitize_text_field( wp_unslash( $_REQUEST['job_id'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- The nonce is checked above.
+		if ( 1 !== preg_match( '/^[a-f0-9]{20}$/', $job_id ) ) {
+			wp_send_json_error( array( 'message' => __( 'Export job not found.', 'aouwal-static-site-export' ) ), 404 );
+		}
+
+		wp_send_json_success(
+			array(
+				'progress'  => AOUWAL_Deploy::get_progress( $job_id ),
+				'deploying' => AOUWAL_Deploy::is_deploying( $job_id ),
 			)
 		);
 	}

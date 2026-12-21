@@ -735,23 +735,97 @@ class AOUWAL_CLI {
 	/**
 	 * Show the state of the newest export.
 	 *
+	 * ## OPTIONS
+	 *
+	 * [--format=<format>]
+	 * : table, json or csv. JSON includes the stored audit report; JSON and
+	 * CSV include the compatibility findings.
+	 * ---
+	 * default: table
+	 * ---
+	 *
 	 * ## EXAMPLES
 	 *
 	 *     wp aouwal-static-export status
+	 *     wp aouwal-static-export status --format=json
 	 *
+	 * @param array $args       Positional args.
+	 * @param array $assoc_args Associative args.
 	 * @return void
 	 */
-	public function status() {
+	public function status( $args = array(), $assoc_args = array() ) {
+		unset( $args );
+		$format = isset( $assoc_args['format'] ) ? strtolower( (string) $assoc_args['format'] ) : 'table';
+		if ( ! in_array( $format, array( 'table', 'json', 'csv' ), true ) ) {
+			WP_CLI::error( 'Invalid --format. Use "table", "json" or "csv".' );
+		}
+
 		$exporter = new AOUWAL_Exporter();
 		$state    = $exporter->status();
 
 		if ( '' === $state['job_id'] ) {
-			WP_CLI::log( 'No export has run yet.' );
+			if ( 'json' === $format ) {
+				WP_CLI::line(
+					(string) wp_json_encode(
+						array(
+							'job_id' => '',
+							'compat' => array(),
+						)
+					)
+				);
+			} elseif ( 'csv' === $format ) {
+				WP_CLI::line( 'type,path,certainty,message' );
+			} else {
+				WP_CLI::log( 'No export has run yet.' );
+			}
 			return;
 		}
 
 		$counts = $state['counts'];
 		$job    = $exporter->get_job( $state['job_id'] );
+		$audit  = ( $job && ! empty( $job['audit'] ) && is_array( $job['audit'] ) ) ? $job['audit'] : null;
+		$compat = ( $audit && ! empty( $audit['compat'] ) && is_array( $audit['compat'] ) ) ? array_values( $audit['compat'] ) : array();
+
+		if ( 'json' === $format ) {
+			WP_CLI::line(
+				(string) wp_json_encode(
+					array_merge(
+						(array) $state,
+						array(
+							'mode'   => ( $job && isset( $job['mode'] ) ) ? (string) $job['mode'] : 'full',
+							'audit'  => $audit,
+							'compat' => $compat,
+						)
+					)
+				)
+			);
+			return;
+		}
+
+		if ( 'csv' === $format ) {
+			$fh = fopen( 'php://temp', 'r+' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen -- In-memory CSV generation, no file access.
+			if ( $fh ) {
+				fputcsv( $fh, array( 'type', 'path', 'certainty', 'message' ), ',', '"', '\\' );
+				foreach ( $compat as $row ) {
+					fputcsv(
+						$fh,
+						array(
+							(string) ( $row['type'] ?? '' ),
+							(string) ( $row['path'] ?? '' ),
+							(string) ( $row['certainty'] ?? '' ),
+							(string) ( $row['message'] ?? '' ),
+						),
+						',',
+						'"',
+						'\\'
+					);
+				}
+				rewind( $fh );
+				WP_CLI::line( rtrim( (string) stream_get_contents( $fh ), "\r\n" ) );
+				fclose( $fh ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose -- In-memory stream.
+			}
+			return;
+		}
 		WP_CLI::log( sprintf( 'Job:       %s', $state['job_id'] ) );
 		WP_CLI::log( sprintf( 'Mode:      %s', ( $job && isset( $job['mode'] ) ) ? $job['mode'] : 'full' ) );
 		if ( ! empty( $state['active_job'] ) ) {
@@ -776,6 +850,22 @@ class AOUWAL_CLI {
 
 		foreach ( (array) $state['notice'] as $line ) {
 			WP_CLI::log( 'Notice:    ' . $line );
+		}
+
+		if ( is_array( $audit ) ) {
+			$issue_count = isset( $audit['issues'] ) && is_array( $audit['issues'] ) ? count( $audit['issues'] ) : 0;
+			WP_CLI::log( sprintf( 'Audit:     %d issue(s), %d compatibility finding(s)', $issue_count, count( $compat ) ) );
+			foreach ( $compat as $row ) {
+				WP_CLI::log(
+					sprintf(
+						'Compat:    %s [%s] %s: %s',
+						isset( $row['type'] ) ? (string) $row['type'] : '',
+						isset( $row['certainty'] ) ? (string) $row['certainty'] : '',
+						isset( $row['path'] ) ? (string) $row['path'] : '',
+						isset( $row['message'] ) ? (string) $row['message'] : ''
+					)
+				);
+			}
 		}
 
 		if ( $counts['error'] > 0 ) {
@@ -1100,17 +1190,27 @@ class AOUWAL_CLI {
 	 * [<job-id>]
 	 * : Export ID. Defaults to the active or newest finished export.
 	 *
+	 * [--format=<format>]
+	 * : table, json or csv.
+	 * ---
+	 * default: table
+	 * ---
+	 *
 	 * ## EXAMPLES
 	 *
 	 *     wp aouwal-static-export verify
 	 *     wp aouwal-static-export verify 0123456789abcdef0123
+	 *     wp aouwal-static-export verify --format=json
 	 *
 	 * @param array $args       Positional args.
 	 * @param array $assoc_args Associative args.
 	 * @return void
 	 */
 	public function verify( $args, $assoc_args ) {
-		unset( $assoc_args );
+		$format = isset( $assoc_args['format'] ) ? strtolower( (string) $assoc_args['format'] ) : 'table';
+		if ( ! in_array( $format, array( 'table', 'json', 'csv' ), true ) ) {
+			WP_CLI::error( 'Invalid --format. Use "table", "json" or "csv".' );
+		}
 		$job_id = isset( $args[0] ) ? sanitize_text_field( (string) $args[0] ) : $this->default_job_id();
 		if ( '' === $job_id ) {
 			WP_CLI::error( 'No finished export to verify.' );
@@ -1124,15 +1224,32 @@ class AOUWAL_CLI {
 		$exporter = new AOUWAL_Exporter();
 		$exporter->record_verify( $job_id, $result );
 
-		WP_CLI::log( sprintf( '%d pages, %d files, %d issue(s).', (int) $result['pages'], (int) $result['files'], count( $result['issues'] ) ) );
-		foreach ( $result['issues'] as $issue ) {
-			WP_CLI::warning( sprintf( '%s: %s (%s)', $issue['type'], $issue['path'], $issue['message'] ) );
+		if ( 'json' === $format ) {
+			WP_CLI::line( (string) wp_json_encode( $result, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES ) );
+		} elseif ( 'csv' === $format ) {
+			$fh = fopen( 'php://temp', 'r+' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen -- In-memory CSV generation, no file access.
+			if ( $fh ) {
+				fputcsv( $fh, array( 'type', 'path', 'message' ), ',', '"', '\\' );
+				foreach ( (array) $result['issues'] as $issue ) {
+					fputcsv( $fh, array( (string) $issue['type'], (string) $issue['path'], (string) $issue['message'] ), ',', '"', '\\' );
+				}
+				rewind( $fh );
+				WP_CLI::line( rtrim( (string) stream_get_contents( $fh ), "\r\n" ) );
+				fclose( $fh ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose -- In-memory stream.
+			}
+		} else {
+			WP_CLI::log( sprintf( '%d pages, %d files, %d issue(s).', (int) $result['pages'], (int) $result['files'], count( $result['issues'] ) ) );
+			foreach ( $result['issues'] as $issue ) {
+				WP_CLI::warning( sprintf( '%s: %s (%s)', $issue['type'], $issue['path'], $issue['message'] ) );
+			}
 		}
 
 		if ( empty( $result['ok'] ) ) {
 			WP_CLI::halt( 1 );
 		}
-		WP_CLI::success( 'Integrity check passed.' );
+		if ( 'table' === $format ) {
+			WP_CLI::success( 'Integrity check passed.' );
+		}
 	}
 
 	/**
@@ -1200,16 +1317,26 @@ class AOUWAL_CLI {
 	 * [<job-id>]
 	 * : Export ID. Defaults to the active or newest finished export.
 	 *
+	 * [--format=<format>]
+	 * : table, json or csv. JSON and CSV include the compatibility findings.
+	 * ---
+	 * default: table
+	 * ---
+	 *
 	 * ## EXAMPLES
 	 *
 	 *     wp aouwal-static-export audit
+	 *     wp aouwal-static-export audit --format=json
 	 *
 	 * @param array $args       Positional args.
 	 * @param array $assoc_args Associative args.
 	 * @return void
 	 */
 	public function audit( $args, $assoc_args ) {
-		unset( $assoc_args );
+		$format = isset( $assoc_args['format'] ) ? strtolower( (string) $assoc_args['format'] ) : 'table';
+		if ( ! in_array( $format, array( 'table', 'json', 'csv' ), true ) ) {
+			WP_CLI::error( 'Invalid --format. Use "table", "json" or "csv".' );
+		}
 		$job_id = isset( $args[0] ) ? sanitize_text_field( (string) $args[0] ) : $this->default_job_id();
 		if ( '' === $job_id ) {
 			WP_CLI::error( 'No finished export to audit.' );
@@ -1223,15 +1350,36 @@ class AOUWAL_CLI {
 		$exporter = new AOUWAL_Exporter();
 		$exporter->record_audit( $job_id, $result );
 
-		WP_CLI::log( sprintf( '%d pages, %d files, %d issue(s).', (int) $result['pages'], (int) $result['files'], count( $result['issues'] ) ) );
-		foreach ( $result['issues'] as $issue ) {
-			WP_CLI::warning( sprintf( '%s: %s (%s)', $issue['type'], $issue['path'], $issue['message'] ) );
+		$compat = isset( $result['compat'] ) && is_array( $result['compat'] ) ? $result['compat'] : array();
+
+		if ( 'json' === $format ) {
+			WP_CLI::line( AOUWAL_Export_Inspector::audit_json( $result ) );
+		} elseif ( 'csv' === $format ) {
+			WP_CLI::line( rtrim( AOUWAL_Export_Inspector::audit_csv( $result ), "\r\n" ) );
+		} else {
+			WP_CLI::log( sprintf( '%d pages, %d files, %d issue(s), %d compatibility finding(s).', (int) $result['pages'], (int) $result['files'], count( $result['issues'] ), count( $compat ) ) );
+			foreach ( $result['issues'] as $issue ) {
+				WP_CLI::warning( sprintf( '%s: %s (%s)', $issue['type'], $issue['path'], $issue['message'] ) );
+			}
+			foreach ( $compat as $row ) {
+				WP_CLI::warning(
+					sprintf(
+						'%s [%s]: %s (%s)',
+						isset( $row['type'] ) ? (string) $row['type'] : '',
+						isset( $row['certainty'] ) ? (string) $row['certainty'] : '',
+						isset( $row['path'] ) ? (string) $row['path'] : '',
+						isset( $row['message'] ) ? (string) $row['message'] : ''
+					)
+				);
+			}
 		}
 
 		if ( empty( $result['ok'] ) ) {
 			WP_CLI::halt( 1 );
 		}
-		WP_CLI::success( 'No health or SEO issues found.' );
+		if ( 'table' === $format ) {
+			WP_CLI::success( 'No health or SEO issues found.' );
+		}
 	}
 
 	/**

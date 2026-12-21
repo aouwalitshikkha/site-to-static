@@ -1472,6 +1472,44 @@
 	font-size: 12px;
 }
 
+.aouwal-deploy-run-result {
+	margin: 0 0 12px;
+}
+
+.aouwal-deploy-run-summary {
+	margin: 0 0 6px;
+}
+
+.aouwal-deploy-run-list {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.aouwal-deploy-run-list li {
+	margin: 4px 0;
+	line-height: 1.5;
+}
+
+.aouwal-deploy-run-list li a {
+	margin-left: 6px;
+}
+
+.aouwal-deploy-run-mark {
+	display: inline-block;
+	width: 16px;
+	margin-right: 4px;
+	font-weight: 700;
+}
+
+.aouwal-deploy-run-list .is-ok .aouwal-deploy-run-mark {
+	color: #059669;
+}
+
+.aouwal-deploy-run-list .is-error .aouwal-deploy-run-mark {
+	color: #dc2626;
+}
+
 @keyframes aouwal-progress-waiting {
 	from {
 		background-position: -40% 0;
