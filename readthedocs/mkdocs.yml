@@ -1,0 +1,45 @@
+site_name: Aouwal Static Site Export
+site_url: https://aouwal-aouwal-static-site-export.readthedocs-hosted.com/
+docs_dir: docs
+theme:
+  name: readthedocs
+  navigation_depth: 3
+markdown_extensions:
+  - admonition
+  - tables
+  - attr_list
+  - md_in_html
+  - toc:
+      permalink: true
+nav:
+  - Home: index.md
+  - Release notes: release-notes.md
+  - Screens:
+      - Overview: screens/overview.md
+      - Export: screens/export.md
+      - Compare: screens/compare.md
+      - Log: screens/log.md
+      - History: screens/history.md
+      - Settings: screens/settings.md
+      - Deploy: screens/deploy.md
+      - Diagnostics: screens/diagnostics.md
+      - Help: screens/help.md
+  - Guides:
+      - Deployment APIs and credentials: guides/deployment-api.md
+      - Export lifecycle: guides/export-lifecycle.md
+      - Changed-only exports: guides/changed-only.md
+      - Static mode: guides/static-mode.md
+      - Automatic exports: guides/automatic-exports.md
+      - WP-CLI: guides/cli.md
+      - REST API: guides/rest-api.md
+      - Generated files: guides/generated-files.md
+      - Content processing: guides/content-processing.md
+      - Network and security: guides/network-security.md
+      - Hooks and filters: guides/hooks-filters.md
+      - Compatibility: guides/compatibility.md
+      - Compatibility report: guides/compatibility-report.md
+      - Troubleshooting: guides/troubleshooting.md
+      - FAQ: guides/faq.md
+      - Data and uninstall: guides/data-uninstall.md
+  - Developer:
+      - Developer guide: guides/developer-guide.md
