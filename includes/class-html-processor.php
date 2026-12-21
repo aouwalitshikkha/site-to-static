@@ -118,6 +118,7 @@ class AOUWAL_HTML_Processor {
 		$this->strip_disabled_feed_links( $xpath, $source_url );
 		$crawler = new AOUWAL_Crawler();
 		$this->rewrite_urls( $doc, $xpath, $source_url, $local_path, $assets, $crawler );
+		$this->rewrite_multilingual_hreflang( $doc, $xpath, $source_url );
 		$this->add_static_search( $doc, $xpath, $local_path );
 
 		$include_credit = AOUWAL_Brand::should_include();
@@ -979,6 +980,47 @@ class AOUWAL_HTML_Processor {
 		$is_dir = (bool) preg_match( '~(^|/)index\.html$~', $target );
 
 		return $this->writer->href( $local_path, $target, $is_dir ) . $fragment;
+	}
+
+	/**
+	 * Point hreflang alternates at the exported public site when the site is
+	 * multilingual.
+	 *
+	 * SEO plugins and multilingual plugins emit absolute alternate links for
+	 * the live site. On a multilingual export those URLs must resolve to the
+	 * exported counterparts (for example /fr/ and /de/ folders) on the public
+	 * URL, not to localhost or to the WordPress origin. Single-language sites
+	 * keep these links exactly as emitted.
+	 *
+	 * @param DOMDocument $doc        Document.
+	 * @param DOMXPath    $xpath      XPath.
+	 * @param string      $source_url Source URL of the page.
+	 * @return void
+	 */
+	protected function rewrite_multilingual_hreflang( DOMDocument $doc, DOMXPath $xpath, $source_url ) {
+		if ( ! class_exists( 'AOUWAL_Multilingual' ) || ! AOUWAL_Multilingual::is_active() ) {
+			return;
+		}
+
+		$links = $xpath->query( '//link[@hreflang][@href]' );
+		if ( ! $links ) {
+			return;
+		}
+
+		foreach ( $links as $node ) {
+			$href = trim( (string) $node->getAttribute( 'href' ) );
+			if ( '' === $href ) {
+				continue;
+			}
+			$abs = $this->resolve_url( $source_url, $href );
+			if ( '' === $abs ) {
+				continue;
+			}
+			$rewritten = AOUWAL_Multilingual::localize_hreflang( $abs );
+			if ( '' !== $rewritten && $rewritten !== $href ) {
+				$node->setAttribute( 'href', $rewritten );
+			}
+		}
 	}
 
 	/**

@@ -32,48 +32,48 @@ class AOUWAL_URL_Discovery {
 	 * @return string[]
 	 */
 	public function discover() {
-		$urls = array();
+		$urls  = array();
+		$codes = $this->multilingual_codes();
+		$langs = empty( $codes ) ? array( '' ) : $codes;
 
-		$urls[] = home_url( '/' );
-		$urls   = array_merge( $urls, $this->discover_home_pagination() );
+		foreach ( $langs as $lang ) {
+			$urls[] = '' === $lang ? home_url( '/' ) : AOUWAL_Multilingual::home( $lang );
+			$urls   = array_merge( $urls, $this->discover_home_pagination( $lang ) );
 
-		$post_types = (array) AOUWAL_Settings::get( 'post_types', array( 'post', 'page' ) );
-		if ( AOUWAL_Settings::get( 'include_attachments' ) ) {
-			$post_types[] = 'attachment';
-		}
+			$post_types = (array) AOUWAL_Settings::get( 'post_types', array( 'post', 'page' ) );
+			if ( AOUWAL_Settings::get( 'include_attachments' ) ) {
+				$post_types[] = 'attachment';
+			}
 
-		foreach ( array_unique( $post_types ) as $post_type ) {
-			if ( 'attachment' === $post_type ) {
-				foreach ( $this->get_post_ids( 'attachment' ) as $id ) {
-					$link = get_attachment_link( $id );
+			foreach ( array_unique( $post_types ) as $post_type ) {
+				foreach ( $this->get_post_ids( $post_type ) as $id ) {
+					if ( '' === $lang ) {
+						$link = ( 'attachment' === $post_type ) ? get_attachment_link( $id ) : get_permalink( $id );
+					} else {
+						$target = AOUWAL_Multilingual::post_target( $id, $post_type, $lang );
+						$link   = $target['url'];
+					}
 					if ( $link ) {
 						$urls[] = $link;
 					}
 				}
-				continue;
 			}
-			foreach ( $this->get_post_ids( $post_type ) as $id ) {
-				$link = get_permalink( $id );
-				if ( $link ) {
-					$urls[] = $link;
-				}
+
+			if ( AOUWAL_Settings::get( 'include_taxonomies' ) ) {
+				$urls = array_merge( $urls, $this->discover_taxonomies( $lang ) );
 			}
-		}
 
-		if ( AOUWAL_Settings::get( 'include_taxonomies' ) ) {
-			$urls = array_merge( $urls, $this->discover_taxonomies() );
-		}
+			if ( AOUWAL_Settings::get( 'include_authors' ) ) {
+				$urls = array_merge( $urls, $this->discover_authors( $lang ) );
+			}
 
-		if ( AOUWAL_Settings::get( 'include_authors' ) ) {
-			$urls = array_merge( $urls, $this->discover_authors() );
-		}
+			if ( AOUWAL_Settings::get( 'include_dates' ) ) {
+				$urls = array_merge( $urls, $this->discover_dates( $lang ) );
+			}
 
-		if ( AOUWAL_Settings::get( 'include_dates' ) ) {
-			$urls = array_merge( $urls, $this->discover_dates() );
-		}
-
-		if ( AOUWAL_Settings::get( 'include_feeds' ) ) {
-			$urls = array_merge( $urls, $this->discover_feeds() );
+			if ( AOUWAL_Settings::get( 'include_feeds' ) ) {
+				$urls = array_merge( $urls, $this->discover_feeds( $lang ) );
+			}
 		}
 
 		$urls = array_merge( $urls, AOUWAL_Settings::additional_urls() );
@@ -85,6 +85,18 @@ class AOUWAL_URL_Discovery {
 		$urls = array_values( array_unique( $urls ) );
 
 		return array_values( array_filter( $urls, array( $this, 'is_allowed' ) ) );
+	}
+
+	/**
+	 * Language codes active on this site, empty when no multilingual plugin is active.
+	 *
+	 * @return string[]
+	 */
+	protected function multilingual_codes() {
+		if ( ! class_exists( 'AOUWAL_Multilingual' ) ) {
+			return array();
+		}
+		return array_map( 'strval', array_keys( AOUWAL_Multilingual::languages() ) );
 	}
 
 	/**
@@ -133,16 +145,37 @@ class AOUWAL_URL_Discovery {
 			$post_types[] = 'attachment';
 		}
 		$post_types = array_values( array_unique( array_filter( $post_types ) ) );
+		$codes      = $this->multilingual_codes();
+		$langs      = empty( $codes ) ? array( '' ) : $codes;
 
-		foreach ( $post_types as $post_type ) {
-			$tasks[] = array(
-				'type'      => 'posts',
-				'post_type' => (string) $post_type,
-			);
+		foreach ( $langs as $lang ) {
+			foreach ( $post_types as $post_type ) {
+				$task = array(
+					'type'      => 'posts',
+					'post_type' => (string) $post_type,
+				);
+				if ( '' !== $lang ) {
+					$task['lang'] = (string) $lang;
+				}
+				$tasks[] = $task;
+			}
 		}
 
-		$tasks[] = array( 'type' => 'archives' );
-		$tasks[] = array( 'type' => 'always' );
+		foreach ( $langs as $lang ) {
+			$task = array( 'type' => 'archives' );
+			if ( '' !== $lang ) {
+				$task['lang'] = (string) $lang;
+			}
+			$tasks[] = $task;
+		}
+
+		foreach ( $langs as $lang ) {
+			$task = array( 'type' => 'always' );
+			if ( '' !== $lang ) {
+				$task['lang'] = (string) $lang;
+			}
+			$tasks[] = $task;
+		}
 
 		return $tasks;
 	}
@@ -160,6 +193,7 @@ class AOUWAL_URL_Discovery {
 		$cursor = max( 0, (int) $cursor );
 		$items  = array();
 		$type   = isset( $task['type'] ) ? (string) $task['type'] : '';
+		$lang   = isset( $task['lang'] ) ? (string) $task['lang'] : '';
 
 		$this->rules->reset_stats();
 
@@ -188,11 +222,21 @@ class AOUWAL_URL_Discovery {
 			}
 
 			foreach ( $ids as $id ) {
-				$link = ( 'attachment' === $post_type ) ? get_attachment_link( $id ) : get_permalink( $id );
+				$target_id = $id;
+				if ( '' === $lang ) {
+					$link = ( 'attachment' === $post_type ) ? get_attachment_link( $id ) : get_permalink( $id );
+				} else {
+					$target    = AOUWAL_Multilingual::post_target( $id, $post_type, $lang );
+					$link      = $target['url'];
+					$target_id = $target['id'];
+				}
 				if ( ! $link ) {
 					continue;
 				}
-				$item = $this->make_item( $link, 'post', isset( $modified[ $id ] ) ? (string) $modified[ $id ] : '' );
+				$fingerprint = isset( $modified[ $target_id ] )
+					? (string) $modified[ $target_id ]
+					: ( isset( $modified[ $id ] ) ? (string) $modified[ $id ] : '' );
+				$item        = $this->make_item( $link, 'post', $fingerprint );
 				if ( $item ) {
 					$items[ $item['url'] ] = $item;
 				}
@@ -209,16 +253,16 @@ class AOUWAL_URL_Discovery {
 		if ( 'archives' === $type ) {
 			$urls = array();
 			if ( AOUWAL_Settings::get( 'include_taxonomies' ) ) {
-				$urls = array_merge( $urls, $this->discover_taxonomies() );
+				$urls = array_merge( $urls, $this->discover_taxonomies( $lang ) );
 			}
 			if ( AOUWAL_Settings::get( 'include_authors' ) ) {
-				$urls = array_merge( $urls, $this->discover_authors() );
+				$urls = array_merge( $urls, $this->discover_authors( $lang ) );
 			}
 			if ( AOUWAL_Settings::get( 'include_dates' ) ) {
-				$urls = array_merge( $urls, $this->discover_dates() );
+				$urls = array_merge( $urls, $this->discover_dates( $lang ) );
 			}
 
-			$fingerprints = $this->archive_fingerprints();
+			$fingerprints = $this->archive_fingerprints( $lang );
 			foreach ( $urls as $url ) {
 				$key = $this->archive_parent( $this->normalize( $url ) );
 				$fp  = '';
@@ -242,7 +286,7 @@ class AOUWAL_URL_Discovery {
 		}
 
 		if ( 'always' === $type ) {
-			foreach ( $this->always_urls() as $url ) {
+			foreach ( $this->always_urls( $lang ) as $url ) {
 				$item = $this->make_item( $url, 'always', '' );
 				if ( $item ) {
 					$items[ $item['url'] ] = $item;
@@ -273,34 +317,44 @@ class AOUWAL_URL_Discovery {
 	 * @return int
 	 */
 	public function estimate_total() {
-		$total = count( $this->always_urls() );
+		$codes = $this->multilingual_codes();
+		$langs = empty( $codes ) ? array( '' ) : $codes;
+		$total = 0;
 
-		$post_types = (array) AOUWAL_Settings::get( 'post_types', array( 'post', 'page' ) );
-		if ( AOUWAL_Settings::get( 'include_attachments' ) ) {
-			$post_types[] = 'attachment';
-		}
-		foreach ( array_unique( array_filter( $post_types ) ) as $post_type ) {
-			$counts = wp_count_posts( $post_type );
-			$total += isset( $counts->publish ) ? (int) $counts->publish : 0;
-		}
+		foreach ( $langs as $lang ) {
+			$total += count( $this->always_urls( $lang ) );
 
-		if ( AOUWAL_Settings::get( 'include_taxonomies' ) ) {
-			foreach ( get_taxonomies( array( 'public' => true ), 'names' ) as $taxonomy ) {
-				$count  = wp_count_terms(
-					array(
-						'taxonomy'   => $taxonomy,
-						'hide_empty' => true,
-					)
-				);
-				$total += is_wp_error( $count ) ? 0 : (int) $count;
+			$post_types = (array) AOUWAL_Settings::get( 'post_types', array( 'post', 'page' ) );
+			if ( AOUWAL_Settings::get( 'include_attachments' ) ) {
+				$post_types[] = 'attachment';
 			}
-		}
-		if ( AOUWAL_Settings::get( 'include_authors' ) ) {
-			$users  = count_users();
-			$total += isset( $users['total_users'] ) ? (int) $users['total_users'] : 0;
-		}
-		if ( AOUWAL_Settings::get( 'include_dates' ) ) {
-			$total += count( $this->date_counts() );
+			foreach ( array_unique( array_filter( $post_types ) ) as $post_type ) {
+				if ( '' === $lang ) {
+					$counts = wp_count_posts( $post_type );
+					$total += isset( $counts->publish ) ? (int) $counts->publish : 0;
+				} else {
+					$total += AOUWAL_Multilingual::post_count( $post_type, $lang );
+				}
+			}
+
+			if ( AOUWAL_Settings::get( 'include_taxonomies' ) ) {
+				foreach ( get_taxonomies( array( 'public' => true ), 'names' ) as $taxonomy ) {
+					$count  = wp_count_terms(
+						array(
+							'taxonomy'   => $taxonomy,
+							'hide_empty' => true,
+						)
+					);
+					$total += is_wp_error( $count ) ? 0 : (int) $count;
+				}
+			}
+			if ( AOUWAL_Settings::get( 'include_authors' ) ) {
+				$users  = count_users();
+				$total += isset( $users['total_users'] ) ? (int) $users['total_users'] : 0;
+			}
+			if ( AOUWAL_Settings::get( 'include_dates' ) ) {
+				$total += count( $this->date_counts() );
+			}
 		}
 
 		return max( 0, $total );
@@ -370,25 +424,33 @@ class AOUWAL_URL_Discovery {
 	 * any page. Feeds and additional URLs are treated the same way: there is
 	 * no reliable fingerprint for them.
 	 *
+	 * @param string $lang Language code, empty for the current site.
 	 * @return string[]
 	 */
-	protected function always_urls() {
-		$urls = array( home_url( '/' ) );
-		$urls = array_merge( $urls, $this->discover_home_pagination() );
+	protected function always_urls( $lang = '' ) {
+		$urls = array( '' === $lang ? home_url( '/' ) : AOUWAL_Multilingual::home( $lang ) );
+		$urls = array_merge( $urls, $this->discover_home_pagination( $lang ) );
 
 		$posts_page = (int) get_option( 'page_for_posts' );
 		if ( $posts_page > 0 ) {
-			$link = get_permalink( $posts_page );
+			if ( '' === $lang ) {
+				$link = get_permalink( $posts_page );
+			} else {
+				$target = AOUWAL_Multilingual::post_target( $posts_page, 'page', $lang );
+				$link   = $target['url'];
+			}
 			if ( $link ) {
 				$urls[] = $link;
 			}
 		}
 
 		if ( AOUWAL_Settings::get( 'include_feeds' ) ) {
-			$urls = array_merge( $urls, $this->discover_feeds() );
+			$urls = array_merge( $urls, $this->discover_feeds( $lang ) );
 		}
 
-		$urls = array_merge( $urls, AOUWAL_Settings::additional_urls() );
+		if ( '' === $lang || AOUWAL_Multilingual::default_code() === $lang ) {
+			$urls = array_merge( $urls, AOUWAL_Settings::additional_urls() );
+		}
 
 		return array_values( array_filter( array_map( array( $this, 'normalize' ), $urls ) ) );
 	}
@@ -452,27 +514,30 @@ class AOUWAL_URL_Discovery {
 	 * re-exports "the archives that contain it". The newest modification is
 	 * carried so sitemap.xml can emit lastmod without an extra query.
 	 *
+	 * @param string $lang Language code, empty for the current site.
 	 * @return array<string,string>
 	 */
-	protected function archive_fingerprints() {
+	protected function archive_fingerprints( $lang = '' ) {
 		$map = array();
 
 		if ( AOUWAL_Settings::get( 'include_taxonomies' ) ) {
 			$sums = $this->term_sums();
 			foreach ( get_taxonomies( array( 'public' => true ), 'names' ) as $taxonomy ) {
-				$terms = get_terms(
-					array(
-						'taxonomy'   => $taxonomy,
-						'hide_empty' => true,
-						'number'     => 0,
+				$terms = '' === $lang
+					? get_terms(
+						array(
+							'taxonomy'   => $taxonomy,
+							'hide_empty' => true,
+							'number'     => 0,
+						)
 					)
-				);
+					: AOUWAL_Multilingual::terms_for_language( $taxonomy, $lang );
 				if ( is_wp_error( $terms ) ) {
 					continue;
 				}
-				foreach ( $terms as $term ) {
-					$link = get_term_link( $term );
-					if ( is_wp_error( $link ) ) {
+				foreach ( (array) $terms as $term ) {
+					$link = '' === $lang ? get_term_link( $term ) : AOUWAL_Multilingual::term_url( $term, $taxonomy, $lang );
+					if ( is_wp_error( $link ) || ! $link ) {
 						continue;
 					}
 					$key                              = $taxonomy . ':' . (int) $term->term_id;
@@ -491,6 +556,9 @@ class AOUWAL_URL_Discovery {
 			);
 			foreach ( $users as $user_id ) {
 				$link = get_author_posts_url( (int) $user_id );
+				if ( $link && '' !== $lang ) {
+					$link = AOUWAL_Multilingual::localize_url( $link, $lang, 'author' );
+				}
 				if ( ! $link ) {
 					continue;
 				}
@@ -512,6 +580,9 @@ class AOUWAL_URL_Discovery {
 			);
 			if ( preg_match_all( '#href=["\']([^"\']+)["\']#i', (string) $years, $m ) ) {
 				foreach ( $m[1] as $link ) {
+					if ( '' !== $lang ) {
+						$link = AOUWAL_Multilingual::localize_url( $link, $lang, 'date' );
+					}
 					if ( ! preg_match( '#/(\d{4})/?$#', $link, $year ) || ! isset( $counts['year'][ $year[1] ] ) ) {
 						continue;
 					}
@@ -528,6 +599,9 @@ class AOUWAL_URL_Discovery {
 			);
 			if ( preg_match_all( '#href=["\']([^"\']+)["\']#i', (string) $months, $m2 ) ) {
 				foreach ( $m2[1] as $link ) {
+					if ( '' !== $lang ) {
+						$link = AOUWAL_Multilingual::localize_url( $link, $lang, 'date' );
+					}
 					if ( ! preg_match( '#/(\d{4})/(\d{2})/?$#', $link, $ym ) ) {
 						continue;
 					}
@@ -648,15 +722,21 @@ class AOUWAL_URL_Discovery {
 	/**
 	 * Discover pagination for the blog index (home or the posts page).
 	 *
+	 * @param string $lang Language code, empty for the current site.
 	 * @return string[]
 	 */
-	protected function discover_home_pagination() {
+	protected function discover_home_pagination( $lang = '' ) {
 		$posts_page = (int) get_option( 'page_for_posts' );
 
 		if ( $posts_page > 0 ) {
-			$base = get_permalink( $posts_page );
+			if ( '' === $lang ) {
+				$base = get_permalink( $posts_page );
+			} else {
+				$target = AOUWAL_Multilingual::post_target( $posts_page, 'page', $lang );
+				$base   = $target['url'];
+			}
 		} elseif ( 'posts' === get_option( 'show_on_front' ) ) {
-			$base = home_url( '/' );
+			$base = '' === $lang ? home_url( '/' ) : AOUWAL_Multilingual::home( $lang );
 		} else {
 			// A static front page has no posts to paginate.
 			return array();
@@ -666,10 +746,14 @@ class AOUWAL_URL_Discovery {
 			return array();
 		}
 
-		$counts = wp_count_posts( 'post' );
-		$total  = isset( $counts->publish ) ? (int) $counts->publish : 0;
+		if ( '' === $lang ) {
+			$counts = wp_count_posts( 'post' );
+			$total  = isset( $counts->publish ) ? (int) $counts->publish : 0;
+		} else {
+			$total = AOUWAL_Multilingual::post_count( 'post', $lang );
+		}
 
-		return $this->paginate( $base, $total );
+		return $this->paginate( $base, $total, 0, $lang );
 	}
 
 	/**
@@ -681,9 +765,10 @@ class AOUWAL_URL_Discovery {
 	 * @param string $base     Archive URL (page 1).
 	 * @param int    $count    Published items in the archive.
 	 * @param int    $per_page Items per page, 0 to use the site setting.
+	 * @param string $lang     Language code, empty for the current site.
 	 * @return string[]
 	 */
-	protected function paginate( $base, $count, $per_page = 0 ) {
+	protected function paginate( $base, $count, $per_page = 0, $lang = '' ) {
 		$count = (int) $count;
 		if ( $count < 1 ) {
 			return array();
@@ -711,7 +796,7 @@ class AOUWAL_URL_Discovery {
 
 		global $wp_rewrite;
 		$base = untrailingslashit( (string) $base );
-		$home = untrailingslashit( home_url() );
+		$home = untrailingslashit( '' === $lang ? home_url() : AOUWAL_Multilingual::home( $lang ) );
 
 		$path = $base;
 		$path = AOUWAL_Writer::strip_path_base( $path, $home );
@@ -811,28 +896,31 @@ class AOUWAL_URL_Discovery {
 	/**
 	 * Discover taxonomy archive URLs.
 	 *
+	 * @param string $lang Language code, empty for the current site.
 	 * @return string[]
 	 */
-	protected function discover_taxonomies() {
+	protected function discover_taxonomies( $lang = '' ) {
 		$urls       = array();
 		$taxonomies = get_taxonomies( array( 'public' => true ), 'names' );
 
 		foreach ( $taxonomies as $taxonomy ) {
-			$terms = get_terms(
-				array(
-					'taxonomy'   => $taxonomy,
-					'hide_empty' => true,
-					'number'     => 0,
+			$terms = '' === $lang
+				? get_terms(
+					array(
+						'taxonomy'   => $taxonomy,
+						'hide_empty' => true,
+						'number'     => 0,
+					)
 				)
-			);
+				: AOUWAL_Multilingual::terms_for_language( $taxonomy, $lang );
 			if ( is_wp_error( $terms ) ) {
 				continue;
 			}
-			foreach ( $terms as $term ) {
-				$link = get_term_link( $term );
-				if ( ! is_wp_error( $link ) ) {
+			foreach ( (array) $terms as $term ) {
+				$link = '' === $lang ? get_term_link( $term ) : AOUWAL_Multilingual::term_url( $term, $taxonomy, $lang );
+				if ( ! is_wp_error( $link ) && $link ) {
 					$urls[] = $link;
-					$urls   = array_merge( $urls, $this->paginate( $link, (int) $term->count ) );
+					$urls   = array_merge( $urls, $this->paginate( $link, (int) $term->count, 0, $lang ) );
 				}
 			}
 		}
@@ -842,9 +930,10 @@ class AOUWAL_URL_Discovery {
 	/**
 	 * Discover author archive URLs.
 	 *
+	 * @param string $lang Language code, empty for the current site.
 	 * @return string[]
 	 */
-	protected function discover_authors() {
+	protected function discover_authors( $lang = '' ) {
 		$urls  = array();
 		$users = get_users(
 			array(
@@ -854,9 +943,16 @@ class AOUWAL_URL_Discovery {
 		);
 		foreach ( $users as $user_id ) {
 			$link = get_author_posts_url( (int) $user_id );
+			if ( $link && '' !== $lang ) {
+				$link = AOUWAL_Multilingual::localize_url( $link, $lang, 'author' );
+			}
 			if ( $link ) {
 				$urls[] = $link;
-				$urls   = array_merge( $urls, $this->paginate( $link, (int) count_user_posts( (int) $user_id, 'post', true ) ) );
+				$count  = (int) count_user_posts( (int) $user_id, 'post', true );
+				if ( '' !== $lang ) {
+					$count = (int) apply_filters( 'aouwal_multilingual_author_count', $count, (int) $user_id, $lang );
+				}
+				$urls = array_merge( $urls, $this->paginate( $link, $count, 0, $lang ) );
 			}
 		}
 		return $urls;
@@ -865,9 +961,10 @@ class AOUWAL_URL_Discovery {
 	/**
 	 * Discover date archive URLs (yearly + monthly).
 	 *
+	 * @param string $lang Language code, empty for the current site.
 	 * @return string[]
 	 */
-	protected function discover_dates() {
+	protected function discover_dates( $lang = '' ) {
 		$urls   = array();
 		$counts = $this->date_counts();
 
@@ -880,9 +977,12 @@ class AOUWAL_URL_Discovery {
 		);
 		if ( preg_match_all( '#href=["\']([^"\']+)["\']#i', (string) $years, $m ) ) {
 			foreach ( $m[1] as $link ) {
+				if ( '' !== $lang ) {
+					$link = AOUWAL_Multilingual::localize_url( $link, $lang, 'date' );
+				}
 				$urls[] = $link;
 				if ( preg_match( '#/(\d{4})/?$#', $link, $year ) && ! empty( $counts['year'][ $year[1] ] ) ) {
-					$urls = array_merge( $urls, $this->paginate( $link, (int) $counts['year'][ $year[1] ] ) );
+					$urls = array_merge( $urls, $this->paginate( $link, (int) $counts['year'][ $year[1] ], 0, $lang ) );
 				}
 			}
 		}
@@ -896,13 +996,16 @@ class AOUWAL_URL_Discovery {
 		);
 		if ( preg_match_all( '#href=["\']([^"\']+)["\']#i', (string) $months, $m2 ) ) {
 			foreach ( $m2[1] as $link ) {
+				if ( '' !== $lang ) {
+					$link = AOUWAL_Multilingual::localize_url( $link, $lang, 'date' );
+				}
 				$urls[] = $link;
 				if ( ! preg_match( '#/(\d{4})/(\d{2})/?$#', $link, $ym ) ) {
 					continue;
 				}
 				$key = $ym[1] . '-' . $ym[2];
 				if ( ! empty( $counts['month'][ $key ] ) ) {
-					$urls = array_merge( $urls, $this->paginate( $link, (int) $counts['month'][ $key ] ) );
+					$urls = array_merge( $urls, $this->paginate( $link, (int) $counts['month'][ $key ], 0, $lang ) );
 				}
 			}
 		}
@@ -913,32 +1016,35 @@ class AOUWAL_URL_Discovery {
 	/**
 	 * Discover feed URLs.
 	 *
+	 * @param string $lang Language code, empty for the current site.
 	 * @return string[]
 	 */
-	protected function discover_feeds() {
+	protected function discover_feeds( $lang = '' ) {
 		$urls = array();
 
 		$main = get_feed_link();
 		if ( $main ) {
-			$urls[] = $main;
+			$urls[] = '' === $lang ? $main : AOUWAL_Multilingual::localize_url( $main, $lang, 'feed' );
 		}
 
 		$taxonomies = get_taxonomies( array( 'public' => true ), 'names' );
 		foreach ( $taxonomies as $taxonomy ) {
-			$terms = get_terms(
-				array(
-					'taxonomy'   => $taxonomy,
-					'hide_empty' => true,
-					'number'     => 0,
+			$terms = '' === $lang
+				? get_terms(
+					array(
+						'taxonomy'   => $taxonomy,
+						'hide_empty' => true,
+						'number'     => 0,
+					)
 				)
-			);
+				: AOUWAL_Multilingual::terms_for_language( $taxonomy, $lang );
 			if ( is_wp_error( $terms ) ) {
 				continue;
 			}
-			foreach ( $terms as $term ) {
+			foreach ( (array) $terms as $term ) {
 				$feed = get_term_feed_link( $term->term_id, $taxonomy );
 				if ( $feed && ! is_wp_error( $feed ) ) {
-					$urls[] = $feed;
+					$urls[] = '' === $lang ? $feed : AOUWAL_Multilingual::localize_url( $feed, $lang, 'feed' );
 				}
 			}
 		}
@@ -953,7 +1059,7 @@ class AOUWAL_URL_Discovery {
 			foreach ( $users as $user_id ) {
 				$feed = get_author_feed_link( (int) $user_id );
 				if ( $feed && ! is_wp_error( $feed ) ) {
-					$urls[] = $feed;
+					$urls[] = '' === $lang ? $feed : AOUWAL_Multilingual::localize_url( $feed, $lang, 'feed' );
 				}
 			}
 		}
