@@ -488,7 +488,6 @@ class AOUWAL_HTML_Processor {
 			'//*[@id="wpadminbar"]',
 			'//*[contains(@id,"wp-emoji")]',
 			'//meta[@name="generator"]',
-			'//meta[@name="robots"][contains(@content,"noindex")]',
 			'//base',
 			'//script[contains(@src,"wp-emoji")]',
 			'//script[contains(@src,"wp-includes/js/wp-embed")]',
@@ -915,6 +914,19 @@ class AOUWAL_HTML_Processor {
 
 		$tag = $node instanceof DOMElement ? strtolower( $node->tagName ) : '';
 		$rel = $node instanceof DOMElement ? strtolower( $node->getAttribute( 'rel' ) ) : '';
+
+		if ( 'link' === $tag && '' !== $rel ) {
+			$tokens = preg_split( '/\s+/', $rel );
+			// SEO plugin head tags (canonical, prev/next, author, hreflang
+			// alternates) are copied exactly as the plugin emitted them, just
+			// like robots, Open Graph, Twitter and schema tags are left alone.
+			if ( array_intersect( $tokens, array( 'canonical', 'next', 'prev', 'author' ) ) ) {
+				return null;
+			}
+			if ( in_array( 'alternate', $tokens, true ) && $node->hasAttribute( 'hreflang' ) ) {
+				return null;
+			}
+		}
 
 		if ( 'a' === $tag && preg_match( '~/(?:wp-admin|wp-login\.php|wp-json)(?:/|\?|$)~i', $resolved ) ) {
 			return '#';
