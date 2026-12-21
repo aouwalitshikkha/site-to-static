@@ -166,6 +166,7 @@ class AOUWAL_Multilingual {
 		$order     = 0;
 
 		foreach ( $raw as $key => $data ) {
+			$code = '';
 			if ( is_string( $data ) ) {
 				$code = is_string( $key ) ? (string) $key : self::code_from_home( $data );
 				$data = array( 'home' => $data );
@@ -173,7 +174,9 @@ class AOUWAL_Multilingual {
 			if ( ! is_array( $data ) ) {
 				continue;
 			}
-			$code = isset( $data['code'] ) ? (string) $data['code'] : ( is_string( $key ) ? (string) $key : '' );
+			if ( '' === $code ) {
+				$code = isset( $data['code'] ) ? (string) $data['code'] : ( is_string( $key ) ? (string) $key : '' );
+			}
 			if ( '' === $code ) {
 				$code = isset( $data['slug'] ) ? (string) $data['slug'] : '';
 			}

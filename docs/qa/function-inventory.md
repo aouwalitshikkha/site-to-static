@@ -98,15 +98,15 @@ Every reference is resolved at generation time. PHP: the test class must exist, 
 | Function | Line | Visibility | Risk | Status | Tests |
 |---|---:|---|---|---|---|
 | `aouwal_asset_version` | 37 | public | low | covered | UtilitiesTest::test_asset_version |
-| `aouwal_job_items_schema` | 99 | public | low | covered | UtilitiesTest::test_schemas |
-| `aouwal_export_state_schema` | 133 | public | low | covered | UtilitiesTest::test_schemas |
-| `aouwal_install_schema` | 161 | public | low | covered | ActivationTest::test_schema_tables_exist |
-| `aouwal_disable_option_autoload` | 180 | public | low | covered (indirect) | UpgradeTest::test_maybe_upgrade_disables_jobs_autoload |
-| `aouwal_activate` | 200 | public | low | covered | ActivationTest::test_activation_sets_db_version |
-| `aouwal_maybe_upgrade` | 237 | public | low | covered | UpgradeTest::test_maybe_upgrade_installs_current_schema |
-| `aouwal_migrate_job_table` | 251 | public | low | covered | UtilitiesTest::test_migrate_job_table |
-| `aouwal_remove_legacy_data` | 277 | public | low | covered | UpgradeTest::test_legacy_options_are_removed |
-| `aouwal_deactivate` | 301 | public | low | covered | ActivationTest::test_deactivation_clears_scheduled_events |
+| `aouwal_job_items_schema` | 100 | public | low | covered | UtilitiesTest::test_schemas |
+| `aouwal_export_state_schema` | 134 | public | low | covered | UtilitiesTest::test_schemas |
+| `aouwal_install_schema` | 162 | public | low | covered | ActivationTest::test_schema_tables_exist |
+| `aouwal_disable_option_autoload` | 181 | public | low | covered (indirect) | UpgradeTest::test_maybe_upgrade_disables_jobs_autoload |
+| `aouwal_activate` | 201 | public | low | covered | ActivationTest::test_activation_sets_db_version |
+| `aouwal_maybe_upgrade` | 238 | public | low | covered | UpgradeTest::test_maybe_upgrade_installs_current_schema |
+| `aouwal_migrate_job_table` | 252 | public | low | covered | UtilitiesTest::test_migrate_job_table |
+| `aouwal_remove_legacy_data` | 278 | public | low | covered | UpgradeTest::test_legacy_options_are_removed |
+| `aouwal_deactivate` | 302 | public | low | covered | ActivationTest::test_deactivation_clears_scheduled_events |
 
 ### cli/class-cli.php
 
@@ -596,17 +596,17 @@ Every reference is resolved at generation time. PHP: the test class must exist, 
 | `AOUWAL_Multilingual::plugin` | 58 | public static | low | covered | MultilingualTest::test_languages_and_url_localization |
 | `AOUWAL_Multilingual::languages` | 71 | public static | low | covered | MultilingualTest::test_languages_and_url_localization |
 | `AOUWAL_Multilingual::normalize_languages` | 164 | protected static | low | covered (indirect) | MultilingualTest::test_list_languages_are_normalized |
-| `AOUWAL_Multilingual::code_from_home` | 241 | protected static | low | covered (indirect) | MultilingualTest::test_list_languages_are_normalized |
-| `AOUWAL_Multilingual::default_code` | 257 | public static | low | covered | MultilingualTest::test_languages_and_url_localization |
-| `AOUWAL_Multilingual::home` | 274 | public static | low | covered | MultilingualTest::test_languages_and_url_localization |
-| `AOUWAL_Multilingual::hosts` | 287 | public static | low | covered | MultilingualTest::test_languages_and_url_localization |
-| `AOUWAL_Multilingual::localize_url` | 305 | public static | low | covered | MultilingualTest::test_languages_and_url_localization |
-| `AOUWAL_Multilingual::switch_prefix` | 332 | protected static | low | covered (indirect) | MultilingualTest::test_languages_and_url_localization |
-| `AOUWAL_Multilingual::post_target` | 439 | public static | low | covered | MultilingualTest::test_post_target_filter_and_fingerprint |
-| `AOUWAL_Multilingual::post_count` | 536 | public static | low | covered (indirect) | MultilingualTest::test_discovery_exports_every_language |
-| `AOUWAL_Multilingual::terms_for_language` | 556 | public static | low | covered | MultilingualTest::test_terms_and_term_urls |
-| `AOUWAL_Multilingual::term_url` | 615 | public static | low | covered | MultilingualTest::test_terms_and_term_urls |
-| `AOUWAL_Multilingual::localize_hreflang` | 631 | public static | low | covered | MultilingualTest::test_hreflang_rewrites_to_public_url |
+| `AOUWAL_Multilingual::code_from_home` | 244 | protected static | low | covered (indirect) | MultilingualTest::test_list_languages_are_normalized |
+| `AOUWAL_Multilingual::default_code` | 260 | public static | low | covered | MultilingualTest::test_languages_and_url_localization |
+| `AOUWAL_Multilingual::home` | 277 | public static | low | covered | MultilingualTest::test_languages_and_url_localization |
+| `AOUWAL_Multilingual::hosts` | 290 | public static | low | covered | MultilingualTest::test_languages_and_url_localization |
+| `AOUWAL_Multilingual::localize_url` | 308 | public static | low | covered | MultilingualTest::test_languages_and_url_localization |
+| `AOUWAL_Multilingual::switch_prefix` | 335 | protected static | low | covered (indirect) | MultilingualTest::test_languages_and_url_localization |
+| `AOUWAL_Multilingual::post_target` | 442 | public static | low | covered | MultilingualTest::test_post_target_filter_and_fingerprint |
+| `AOUWAL_Multilingual::post_count` | 539 | public static | low | covered (indirect) | MultilingualTest::test_discovery_exports_every_language |
+| `AOUWAL_Multilingual::terms_for_language` | 559 | public static | low | covered | MultilingualTest::test_terms_and_term_urls |
+| `AOUWAL_Multilingual::term_url` | 618 | public static | low | covered | MultilingualTest::test_terms_and_term_urls |
+| `AOUWAL_Multilingual::localize_hreflang` | 634 | public static | low | covered | MultilingualTest::test_hreflang_rewrites_to_public_url |
 
 ### includes/class-network.php
 
