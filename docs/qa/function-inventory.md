@@ -44,20 +44,20 @@ Every reference is resolved at generation time. PHP: the test class must exist, 
 |---|---:|---|---|---|---|
 | `AOUWAL_Admin_Operations::init` | 20 | public static | high | covered | AdminShellTest::test_operations |
 | `AOUWAL_Admin_Operations::assets` | 43 | public static | high | covered | AdminShellTest::test_operations |
-| `AOUWAL_Admin_Operations::ajax_restore` | 104 | public static | critical | covered | AdminOperationsTest::test_restore |
-| `AOUWAL_Admin_Operations::ajax_verify` | 145 | public static | critical | covered | AdminOperationsTest::test_verify |
-| `AOUWAL_Admin_Operations::ajax_audit` | 170 | public static | critical | covered | AdminOperationsTest::test_audit |
-| `AOUWAL_Admin_Operations::ajax_compare` | 195 | public static | critical | covered | AdminOperationsTest::test_compare |
-| `AOUWAL_Admin_Operations::ajax_pages` | 221 | public static | critical | covered | AjaxOperationsTest::test_pages |
-| `AOUWAL_Admin_Operations::ajax_deploy_rollback` | 239 | public static | critical | covered | AdminOperationsTest::test_rollback |
-| `AOUWAL_Admin_Operations::ajax_delete_export` | 265 | public static | critical | covered | AjaxGuardTest::test_delete_export_requires_capability |
-| `AOUWAL_Admin_Operations::ajax_delete_old` | 300 | public static | critical | covered | AjaxOperationsTest::test_delete_old |
-| `AOUWAL_Admin_Operations::preview_export` | 322 | public static | high | manual | Browser: streams the preview file with headers and exits |
-| `AOUWAL_Admin_Operations::run_diagnostics` | 370 | public static | high | manual | Browser: admin-post form redirects and exits |
-| `AOUWAL_Admin_Operations::download_report` | 396 | public static | high | manual | Browser: streams the report with headers and exits |
-| `AOUWAL_Admin_Operations::download_compare_report` | 418 | public static | high | manual | Browser: streams the report with headers and exits |
-| `AOUWAL_Admin_Operations::download_audit_report` | 446 | public static | high | manual | Browser: streams the report with headers and exits |
-| `AOUWAL_Admin_Operations::send_download` | 476 | protected static | high | manual | Browser: sends download headers and exits |
+| `AOUWAL_Admin_Operations::ajax_restore` | 111 | public static | critical | covered | AdminOperationsTest::test_restore |
+| `AOUWAL_Admin_Operations::ajax_verify` | 152 | public static | critical | covered | AdminOperationsTest::test_verify |
+| `AOUWAL_Admin_Operations::ajax_audit` | 177 | public static | critical | covered | AdminOperationsTest::test_audit |
+| `AOUWAL_Admin_Operations::ajax_compare` | 202 | public static | critical | covered | AdminOperationsTest::test_compare |
+| `AOUWAL_Admin_Operations::ajax_pages` | 228 | public static | critical | covered | AjaxOperationsTest::test_pages |
+| `AOUWAL_Admin_Operations::ajax_deploy_rollback` | 246 | public static | critical | covered | AdminOperationsTest::test_rollback |
+| `AOUWAL_Admin_Operations::ajax_delete_export` | 272 | public static | critical | covered | AjaxGuardTest::test_delete_export_requires_capability |
+| `AOUWAL_Admin_Operations::ajax_delete_old` | 307 | public static | critical | covered | AjaxOperationsTest::test_delete_old |
+| `AOUWAL_Admin_Operations::preview_export` | 329 | public static | high | manual | Browser: streams the preview file with headers and exits |
+| `AOUWAL_Admin_Operations::run_diagnostics` | 377 | public static | high | manual | Browser: admin-post form redirects and exits |
+| `AOUWAL_Admin_Operations::download_report` | 403 | public static | high | manual | Browser: streams the report with headers and exits |
+| `AOUWAL_Admin_Operations::download_compare_report` | 425 | public static | high | manual | Browser: streams the report with headers and exits |
+| `AOUWAL_Admin_Operations::download_audit_report` | 453 | public static | high | manual | Browser: streams the report with headers and exits |
+| `AOUWAL_Admin_Operations::send_download` | 483 | protected static | high | manual | Browser: sends download headers and exits |
 
 ### admin/class-admin.php
 
@@ -123,20 +123,20 @@ Every reference is resolved at generation time. PHP: the test class must exist, 
 | `AOUWAL_CLI::copy_tree_cli` | 616 | protected | high | covered (indirect) | CliCommandsTest::test_publish |
 | `AOUWAL_CLI::validate_target` | 653 | protected | high | covered | CliCommandsTest::test_validate_target |
 | `AOUWAL_CLI::report_cancelled` | 724 | protected | high | covered (indirect) | CliLifecycleTest::test_cancel_exit_one |
-| `AOUWAL_CLI::status` | 744 | public | high | covered | CliCommandsTest::test_status |
-| `AOUWAL_CLI::deploy` | 816 | public | high | covered | CliCommandsTest::test_deploy |
-| `AOUWAL_CLI::delete` | 907 | public | high | covered | CliCommandsTest::test_lifecycle_commands |
-| `AOUWAL_CLI::cancel` | 949 | public | high | covered | CliCommandsTest::test_lifecycle_commands |
-| `AOUWAL_CLI::resume` | 987 | public | high | covered | CliCommandsTest::test_retry_and_resume |
-| `AOUWAL_CLI::history` | 1025 | public | high | covered | CliCommandsTest::test_history |
-| `AOUWAL_CLI::restore` | 1075 | public | high | covered | CliCommandsTest::test_lifecycle_commands |
-| `AOUWAL_CLI::verify` | 1112 | public | high | covered | CliCommandsTest::test_verify_and_audit |
-| `AOUWAL_CLI::pagefind` | 1159 | public | high | covered | CliCommandsTest::test_pagefind_and_compare |
-| `AOUWAL_CLI::audit` | 1211 | public | high | covered | CliCommandsTest::test_verify_and_audit |
-| `AOUWAL_CLI::compare` | 1263 | public | high | covered | CliCommandsTest::test_pagefind_and_compare |
-| `AOUWAL_CLI::publications` | 1329 | public | high | covered | CliCommandsTest::test_publications_and_rollback |
-| `AOUWAL_CLI::rollback` | 1380 | public | high | covered | CliCommandsTest::test_publications_and_rollback |
-| `AOUWAL_CLI::default_job_id` | 1413 | protected | high | covered | CliCommandsTest::test_default_job_id |
+| `AOUWAL_CLI::status` | 756 | public | high | covered | CliCommandsTest::test_status |
+| `AOUWAL_CLI::deploy` | 899 | public | high | covered | CliCommandsTest::test_deploy |
+| `AOUWAL_CLI::delete` | 990 | public | high | covered | CliCommandsTest::test_lifecycle_commands |
+| `AOUWAL_CLI::cancel` | 1032 | public | high | covered | CliCommandsTest::test_lifecycle_commands |
+| `AOUWAL_CLI::resume` | 1070 | public | high | covered | CliCommandsTest::test_retry_and_resume |
+| `AOUWAL_CLI::history` | 1108 | public | high | covered | CliCommandsTest::test_history |
+| `AOUWAL_CLI::restore` | 1158 | public | high | covered | CliCommandsTest::test_lifecycle_commands |
+| `AOUWAL_CLI::verify` | 1195 | public | high | covered | CliCommandsTest::test_verify_and_audit |
+| `AOUWAL_CLI::pagefind` | 1242 | public | high | covered | CliCommandsTest::test_pagefind_and_compare |
+| `AOUWAL_CLI::audit` | 1301 | public | high | covered | CliCommandsTest::test_verify_and_audit |
+| `AOUWAL_CLI::compare` | 1377 | public | high | covered | CliCommandsTest::test_pagefind_and_compare |
+| `AOUWAL_CLI::publications` | 1443 | public | high | covered | CliCommandsTest::test_publications_and_rollback |
+| `AOUWAL_CLI::rollback` | 1494 | public | high | covered | CliCommandsTest::test_publications_and_rollback |
+| `AOUWAL_CLI::default_job_id` | 1527 | protected | high | covered | CliCommandsTest::test_default_job_id |
 
 ### includes/class-asset-processor.php
 
@@ -362,24 +362,24 @@ Every reference is resolved at generation time. PHP: the test class must exist, 
 | `AOUWAL_Export_Inspector::compare` | 162 | public static | medium | covered | ExportInspectorReportTest::test_scan_and_compare |
 | `AOUWAL_Export_Inspector::integrity` | 225 | public static | medium | covered | ExportInspectorReportTest::test_integrity_and_health |
 | `AOUWAL_Export_Inspector::health` | 305 | public static | medium | covered | ExportInspectorReportTest::test_integrity_and_health |
-| `AOUWAL_Export_Inspector::compat_findings` | 567 | protected static | medium | covered | ExportInspectorReportTest::test_health_reports_dynamic_features |
-| `AOUWAL_Export_Inspector::compare_csv` | 654 | public static | medium | covered | ExportInspectorReportTest::test_scan_and_compare |
-| `AOUWAL_Export_Inspector::compare_json` | 681 | public static | medium | covered | ExportInspectorReportTest::test_scan_and_compare |
-| `AOUWAL_Export_Inspector::audit_json` | 691 | public static | medium | covered | ExportInspectorReportTest::test_integrity_and_health |
-| `AOUWAL_Export_Inspector::audit_csv` | 701 | public static | medium | covered | ExportInspectorReportTest::test_integrity_and_health |
-| `AOUWAL_Export_Inspector::report_rows` | 725 | public static | medium | covered | ExportInspectorReportTest::test_queue_reports |
-| `AOUWAL_Export_Inspector::report_csv` | 747 | public static | medium | covered | ExportInspectorReportTest::test_queue_reports |
-| `AOUWAL_Export_Inspector::report_json` | 769 | public static | medium | covered | ExportInspectorReportTest::test_queue_reports |
-| `AOUWAL_Export_Inspector::page_list` | 789 | public static | medium | covered | ExportInspectorReportTest::test_page_list |
-| `AOUWAL_Export_Inspector::page_paths` | 826 | public static | medium | covered | ExportInspectorReportTest::test_page_list |
-| `AOUWAL_Export_Inspector::content_type` | 836 | public static | medium | covered | ExportInspectorTest::test_content_type |
-| `AOUWAL_Export_Inspector::preview_url` | 880 | public static | medium | covered | ExportInspectorTest::test_preview_url |
-| `AOUWAL_Export_Inspector::rewrite_html` | 904 | public static | medium | covered | ExportInspectorReportTest::test_rewrite_html |
-| `AOUWAL_Export_Inspector::preview_attribute` | 968 | protected static | medium | covered (indirect) | ExportInspectorReportTest::test_rewrite_html |
-| `AOUWAL_Export_Inspector::rewrite_css` | 992 | public static | medium | covered | ExportInspectorReportTest::test_rewrite_css |
-| `AOUWAL_Export_Inspector::preview_file` | 1026 | public static | medium | covered | ExportInspectorTest::test_preview_file_inside |
-| `AOUWAL_Export_Inspector::read_file` | 1057 | protected static | medium | covered | ExportInspectorReportTest::test_read_file |
-| `AOUWAL_Export_Inspector::resolve` | 1073 | protected static | medium | covered (indirect) | ExportInspectorReportTest::test_rewrite_html |
+| `AOUWAL_Export_Inspector::compat_findings` | 571 | protected static | medium | covered | ExportInspectorReportTest::test_health_reports_dynamic_features |
+| `AOUWAL_Export_Inspector::compare_csv` | 701 | public static | medium | covered | ExportInspectorReportTest::test_scan_and_compare |
+| `AOUWAL_Export_Inspector::compare_json` | 728 | public static | medium | covered | ExportInspectorReportTest::test_scan_and_compare |
+| `AOUWAL_Export_Inspector::audit_json` | 738 | public static | medium | covered | ExportInspectorReportTest::test_integrity_and_health |
+| `AOUWAL_Export_Inspector::audit_csv` | 748 | public static | medium | covered | ExportInspectorReportTest::test_integrity_and_health |
+| `AOUWAL_Export_Inspector::report_rows` | 772 | public static | medium | covered | ExportInspectorReportTest::test_queue_reports |
+| `AOUWAL_Export_Inspector::report_csv` | 794 | public static | medium | covered | ExportInspectorReportTest::test_queue_reports |
+| `AOUWAL_Export_Inspector::report_json` | 816 | public static | medium | covered | ExportInspectorReportTest::test_queue_reports |
+| `AOUWAL_Export_Inspector::page_list` | 836 | public static | medium | covered | ExportInspectorReportTest::test_page_list |
+| `AOUWAL_Export_Inspector::page_paths` | 873 | public static | medium | covered | ExportInspectorReportTest::test_page_list |
+| `AOUWAL_Export_Inspector::content_type` | 883 | public static | medium | covered | ExportInspectorTest::test_content_type |
+| `AOUWAL_Export_Inspector::preview_url` | 927 | public static | medium | covered | ExportInspectorTest::test_preview_url |
+| `AOUWAL_Export_Inspector::rewrite_html` | 951 | public static | medium | covered | ExportInspectorReportTest::test_rewrite_html |
+| `AOUWAL_Export_Inspector::preview_attribute` | 1015 | protected static | medium | covered (indirect) | ExportInspectorReportTest::test_rewrite_html |
+| `AOUWAL_Export_Inspector::rewrite_css` | 1039 | public static | medium | covered | ExportInspectorReportTest::test_rewrite_css |
+| `AOUWAL_Export_Inspector::preview_file` | 1073 | public static | medium | covered | ExportInspectorTest::test_preview_file_inside |
+| `AOUWAL_Export_Inspector::read_file` | 1104 | protected static | medium | covered | ExportInspectorReportTest::test_read_file |
+| `AOUWAL_Export_Inspector::resolve` | 1120 | protected static | medium | covered (indirect) | ExportInspectorReportTest::test_rewrite_html |
 
 ### includes/class-export-state.php
 

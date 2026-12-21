@@ -426,7 +426,10 @@ class AOUWAL_Export_Inspector {
 				}
 			}
 
-			$compat = array_merge( $compat, self::compat_findings( $page, $xpath, $host ) );
+			// The generated 404 page is not part of the site content.
+			if ( '404.html' !== $page ) {
+				$compat = array_merge( $compat, self::compat_findings( $page, $xpath, $host, $public ) );
+			}
 		}
 
 		$sitemap = $dir . '/sitemap.xml';
@@ -559,14 +562,26 @@ class AOUWAL_Export_Inspector {
 	 * static host cannot answer are reported, so a newsletter form posting to
 	 * an external service is left alone.
 	 *
-	 * @param string   $page  Page-relative path.
-	 * @param DOMXPath $xpath Page document.
-	 * @param string   $host  Public host name.
+	 * @param string   $page     Page-relative path.
+	 * @param DOMXPath $xpath    Page document.
+	 * @param string   $host     Public host name.
+	 * @param string   $base_url Public base URL used to build the page permalink.
 	 * @return array
 	 */
-	protected static function compat_findings( $page, $xpath, $host ) {
-		$rows      = array();
-		$add       = static function ( $type, $certainty, $message ) use ( &$rows, $page ) {
+	protected static function compat_findings( $page, $xpath, $host, $base_url = '' ) {
+		$rows          = array();
+		$permalink     = '';
+		if ( '' !== (string) $base_url ) {
+			$base = untrailingslashit( (string) $base_url );
+			if ( 'index.html' === $page ) {
+				$permalink = $base . '/';
+			} elseif ( '/index.html' === substr( $page, -11 ) ) {
+				$permalink = $base . '/' . substr( $page, 0, -10 );
+			} else {
+				$permalink = $base . '/' . ltrim( $page, '/' );
+			}
+		}
+		$add           = static function ( $type, $certainty, $message ) use ( &$rows, $page, $permalink ) {
 			if ( isset( $rows[ $type ] ) ) {
 				++$rows[ $type ]['count'];
 				return;
@@ -574,16 +589,22 @@ class AOUWAL_Export_Inspector {
 			$rows[ $type ] = array(
 				'type'      => $type,
 				'path'      => $page,
+				'url'       => $permalink,
 				'certainty' => $certainty,
 				'message'   => $message,
 				'count'     => 1,
 			);
 		};
-		$search_on = in_array( strtolower( (string) AOUWAL_Settings::get( 'search_engine', 'none' ) ), array( '', 'none' ), true );
+		$search_on     = in_array( strtolower( (string) AOUWAL_Settings::get( 'search_engine', 'none' ) ), array( '', 'none' ), true );
+		$public_host   = strtolower( (string) wp_parse_url( (string) AOUWAL_Settings::get( 'public_url', '' ), PHP_URL_HOST ) );
+		$site_host     = strtolower( (string) wp_parse_url( home_url(), PHP_URL_HOST ) );
 
 		foreach ( $xpath->query( '//form' ) as $form ) {
-			$action    = trim( (string) $form->getAttribute( 'action' ) );
-			$is_search = $xpath->query( './/input[translate(@type,"ABCDEFGHIJKLMNOPQRSTUVWXYZ","abcdefghijklmnopqrstuvwxyz")="search" or @name="s"]', $form )->length > 0;
+			$action     = trim( (string) $form->getAttribute( 'action' ) );
+			$form_class = strtolower( (string) $form->getAttribute( 'class' ) );
+			$is_search  = $xpath->query( './/input[translate(@type,"ABCDEFGHIJKLMNOPQRSTUVWXYZ","abcdefghijklmnopqrstuvwxyz")="search" or @name="s"]', $form )->length > 0
+				|| 'search' === strtolower( trim( (string) $form->getAttribute( 'role' ) ) )
+				|| false !== strpos( $form_class, 'search' );
 			if ( $is_search && $search_on ) {
 				$add( 'search', 'Confirmed', __( 'A search form remains but no search index is enabled. Remove it or enable the built-in index (or Pagefind).', 'aouwal-static-site-export' ) );
 				continue;
@@ -591,7 +612,7 @@ class AOUWAL_Export_Inspector {
 
 			$path      = (string) wp_parse_url( $action, PHP_URL_PATH );
 			$form_host = strtolower( (string) wp_parse_url( $action, PHP_URL_HOST ) );
-			if ( '' !== $form_host && $host !== $form_host && strtolower( (string) wp_parse_url( (string) AOUWAL_Settings::get( 'public_url', '' ), PHP_URL_HOST ) ) !== $form_host ) {
+			if ( '' !== $form_host && $host !== $form_host && $public_host !== $form_host && $site_host !== $form_host ) {
 				continue; // External endpoint (newsletter, Formspree) usually keeps working.
 			}
 			if ( preg_match( '~/(admin-ajax|wp-login|xmlrpc)\.php$~', $path ) || 0 === strpos( $path, '/wp-admin/' ) ) {
@@ -642,7 +663,33 @@ class AOUWAL_Export_Inspector {
 			}
 		}
 
-		return array_values( $rows );
+		foreach ( $xpath->query( '//script[@src] | //link[@href]' ) as $node ) {
+			$tag = strtolower( (string) $node->tagName ); // phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase
+			if ( 'link' === $tag ) {
+				$rel = strtolower( (string) $node->getAttribute( 'rel' ) );
+				if ( false === strpos( $rel, 'stylesheet' ) ) {
+					continue;
+				}
+				$src = trim( (string) $node->getAttribute( 'href' ) );
+			} else {
+				$src = trim( (string) $node->getAttribute( 'src' ) );
+			}
+			$asset_host = strtolower( (string) wp_parse_url( $src, PHP_URL_HOST ) );
+			if ( '' !== $asset_host && $asset_host !== $host && $asset_host !== $public_host && $asset_host !== $site_host ) {
+				$add(
+					'external_asset',
+					'Possible',
+					sprintf(
+						/* translators: %s: external asset host name. */
+						__( 'A script or stylesheet loads from %s. Confirm the host allows embedding and is not rate-limited.', 'aouwal-static-site-export' ),
+						$asset_host
+					)
+				);
+				break;
+			}
+		}
+
+		return array_slice( array_values( $rows ), 0, 10 );
 	}
 
 	/**

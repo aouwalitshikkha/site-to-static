@@ -130,11 +130,11 @@
 		$panel.find( '.notice p' ).text(
 			result.ok ? text( 'audit_ok', 'No health or SEO issues found.' ) : text( 'audit_fail', 'Audit found issues.' )
 		);
-		$panel.append(
-			$( '<p></p>' ).text(
-				( result.pages || 0 ) + ' pages, ' + ( result.files || 0 ) + ' files' + ( result.truncated ? ' (audit capped)' : '' )
-			)
-		);
+		var summary = ( result.pages || 0 ) + ' pages, ' + ( result.files || 0 ) + ' files' + ( result.truncated ? ' (audit capped)' : '' );
+		if ( result.compat && result.compat.length ) {
+			summary += ', ' + text( 'compat_count', '%s compatibility finding(s)' ).replace( '%s', result.compat.length );
+		}
+		$panel.append( $( '<p></p>' ).text( summary ) );
 		$panel.append( tableHtml( 'Issues', result.issues || [] ) );
 		if ( result.compat && result.compat.length ) {
 			$panel.append( compatTable( result.compat ) );

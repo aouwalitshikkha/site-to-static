@@ -68,6 +68,13 @@ class AOUWAL_Admin_Operations {
 					'auditing'           => __( 'Auditing export…', 'aouwal-static-site-export' ),
 					'audit_ok'           => __( 'No health or SEO issues found.', 'aouwal-static-site-export' ),
 					'audit_fail'         => __( 'Audit found issues.', 'aouwal-static-site-export' ),
+					/* translators: %s: number of compatibility findings. */
+					'compat_count'       => __( '%s compatibility finding(s)', 'aouwal-static-site-export' ),
+					'compatibility'      => __( 'Compatibility', 'aouwal-static-site-export' ),
+					'page'               => __( 'Page', 'aouwal-static-site-export' ),
+					'kind'               => __( 'Kind', 'aouwal-static-site-export' ),
+					'certainty'          => __( 'Certainty', 'aouwal-static-site-export' ),
+					'what_to_do'         => __( 'What to do', 'aouwal-static-site-export' ),
 					'comparing'          => __( 'Comparing exports…', 'aouwal-static-site-export' ),
 					'loading_pages'      => __( 'Loading pages…', 'aouwal-static-site-export' ),
 					'rollback_confirm'   => __( 'Restore this publication on the live target?', 'aouwal-static-site-export' ),

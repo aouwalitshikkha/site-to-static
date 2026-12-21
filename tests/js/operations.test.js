@@ -236,6 +236,7 @@ describe( 'operations.js', () => {
 
 		const panel = document.getElementById( 'aouwal-inspect' );
 		expect( panel.textContent ).toContain( i18n.audit_ok );
+		expect( panel.textContent ).toContain( '1 compatibility finding(s)' );
 		expect( panel.textContent ).toContain( 'Compatibility (1)' );
 		expect( panel.textContent ).toContain( 'contact/index.html' );
 		expect( panel.textContent ).toContain( 'Confirmed' );
