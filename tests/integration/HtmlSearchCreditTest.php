@@ -127,6 +127,34 @@ class HtmlSearchCreditTest extends IntegrationTestCase {
 	}
 
 	/**
+	 * The Fuse.js engine adds the bundled runtime, the Fuse UI script and the
+	 * stylesheet once.
+	 *
+	 * @return void
+	 */
+	public function test_fuse_search_assets() {
+		update_option( 'aouwal_settings', array( 'search_engine' => 'fuse' ) );
+		$processor = $this->processor();
+
+		list( $doc, $xpath ) = $this->document( '<p>text</p>' );
+		$processor->probe( 'add_static_search', array( $doc, $xpath, 'index.html' ) );
+
+		$this->assertSame( 1, $xpath->query( '//*[@data-aouwal-search]' )->length );
+		$this->assertSame( 1, $xpath->query( '//link[@data-aouwal-search-assets]' )->length );
+		$this->assertSame( 'assets/aouwal-search.css', $xpath->query( '//link[@data-aouwal-search-assets]' )->item( 0 )->getAttribute( 'href' ) );
+
+		$scripts = $xpath->query( '//script[@data-aouwal-search-assets]' );
+		$this->assertSame( 2, $scripts->length );
+		$this->assertSame( 'assets/aouwal-fuse.js', $scripts->item( 0 )->getAttribute( 'src' ) );
+		$this->assertSame( 'assets/aouwal-search.js', $scripts->item( 1 )->getAttribute( 'src' ) );
+		$this->assertSame( 'search-index.json', $scripts->item( 1 )->getAttribute( 'data-index' ) );
+
+		// A second pass adds nothing.
+		$processor->probe( 'add_static_search', array( $doc, $xpath, 'index.html' ) );
+		$this->assertSame( 2, $xpath->query( '//script[@data-aouwal-search-assets]' )->length );
+	}
+
+	/**
 	 * Pagefind searches only when the binary is available.
 	 *
 	 * @return void

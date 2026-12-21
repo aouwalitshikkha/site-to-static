@@ -141,6 +141,67 @@ class FinalizeExtrasTest extends IntegrationTestCase {
 	}
 
 	/**
+	 * The Fuse.js engine writes the index with the language field and copies
+	 * the bundled runtime, UI script and stylesheet into the ZIP.
+	 *
+	 * @return void
+	 */
+	public function test_fuse_search_index_and_assets() {
+		update_option(
+			'aouwal_settings',
+			array(
+				'search_engine'       => 'fuse',
+				'search_index_max_mb' => 1,
+			)
+		);
+
+		$language = static function () {
+			return 'fr';
+		};
+		add_filter( 'aouwal_search_page_language', $language );
+
+		$id  = str_repeat( 'f', 20 );
+		$job = $this->make_job( $id, AOUWAL_Exporter::PHASE_FINALIZE );
+
+		global $wpdb;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- Test fixture on the plugin table.
+		$wpdb->insert(
+			$wpdb->prefix . 'aouwal_job_items',
+			array(
+				'job_id'     => $id,
+				'item_type'  => 'page',
+				'source_url' => home_url( '/fr/' ),
+				'url_hash'   => md5( 'page|' . home_url( '/fr/' ) ),
+				'local_path' => 'fr/index.html',
+				'status'     => 'done',
+				'created_at' => current_time( 'mysql' ),
+			)
+		);
+		wp_mkdir_p( $job['output_dir'] . '/fr' );
+		file_put_contents(
+			$job['output_dir'] . '/fr/index.html',
+			'<html><head><title>Accueil</title></head><body><h2>Bonjour</h2><p>Contenu francais</p></body></html>'
+		);
+
+		$this->stage( $id, 'search' );
+		remove_filter( 'aouwal_search_page_language', $language );
+
+		$raw = (string) file_get_contents( $job['output_dir'] . '/search-index.json' );
+		$index = json_decode( $raw, true );
+		$this->assertIsArray( $index );
+		$this->assertCount( 1, $index['pages'] );
+		$this->assertSame( 'Accueil', $index['pages'][0]['title'] );
+		$this->assertSame( 'fr', $index['pages'][0]['language'] );
+		$this->assertContains( 'Bonjour', $index['pages'][0]['headings'] );
+
+		$this->assertFileExists( $job['output_dir'] . '/assets/aouwal-fuse.js' );
+		$this->assertFileExists( $job['output_dir'] . '/assets/aouwal-search.js' );
+		$this->assertFileExists( $job['output_dir'] . '/assets/aouwal-search.css' );
+		$this->assertStringContainsString( 'Fuse.js v7.1.0', (string) file_get_contents( $job['output_dir'] . '/assets/aouwal-fuse.js' ) );
+		$this->assertStringContainsString( 'window.Fuse', (string) file_get_contents( $job['output_dir'] . '/assets/aouwal-search.js' ) );
+	}
+
+	/**
 	 * A failed Pagefind build strips the markup when no bundle exists.
 	 *
 	 * @return void

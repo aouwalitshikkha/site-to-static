@@ -2,6 +2,10 @@
 
 Every release of Aouwal Static Site Export, newest first. The `readme.txt` changelog keeps the current and previous release; this file keeps the full history.
 
+## Unreleased
+
+* New: optional Fuse.js fuzzy search (issue #101) as a fourth Search engine choice (`search_engine = fuse`). `search-index.json` entries now include `language` alongside URL, title, excerpt, headings and text. The export bundles a pinned Fuse.js 7.1.0 runtime (`assets/vendor/fuse.min.js`, Apache-2.0) and a small offline Fuse search UI inside the ZIP with no CDN or external requests; the index size cap and truncation log note apply to Fuse.js too, and Pagefind remains mutually exclusive. `strip_search` and the default engines are unchanged.
+
 ## 2.5.0
 
 * New: SEO plugin head tags are preserved exactly as written — robots meta (including `noindex`), canonical, prev/next/author and hreflang alternate links, Open Graph, Twitter and JSON-LD. Body links are still rewritten relative.

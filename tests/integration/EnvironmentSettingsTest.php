@@ -328,6 +328,25 @@ class EnvironmentSettingsTest extends IntegrationTestCase {
 	}
 
 	/**
+	 * The Fuse.js engine is accepted by the accessor and sanitizer, and keeps
+	 * the legacy static_search flag on for JSON-index engines only.
+	 *
+	 * @return void
+	 */
+	public function test_fuse_search_engine_setting() {
+		update_option( AOUWAL_Settings::OPTION, array( 'search_engine' => 'fuse' ), false );
+		$this->assertSame( 'fuse', AOUWAL_Settings::search_engine() );
+
+		$sanitized = AOUWAL_Settings::sanitize( array( 'search_engine' => 'fuse' ) );
+		$this->assertSame( 'fuse', $sanitized['search_engine'] );
+		$this->assertSame( 1, $sanitized['static_search'] );
+
+		$pagefind = AOUWAL_Settings::sanitize( array( 'search_engine' => 'pagefind' ) );
+		$this->assertSame( 'pagefind', $pagefind['search_engine'] );
+		$this->assertSame( 0, $pagefind['static_search'] );
+	}
+
+	/**
 	 * all() merges defaults; search_engine and uploads_target normalize.
 	 *
 	 * @return void

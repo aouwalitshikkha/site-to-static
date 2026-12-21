@@ -162,7 +162,7 @@ class AOUWAL_HTML_Processor {
 			return;
 		}
 
-		if ( 'builtin' !== $engine ) {
+		if ( ! in_array( $engine, array( 'builtin', 'fuse' ), true ) ) {
 			return;
 		}
 
@@ -193,6 +193,14 @@ class AOUWAL_HTML_Processor {
 		$link->setAttribute( 'href', $this->writer->href( $local_path, 'assets/aouwal-search.css', false ) );
 		$link->setAttribute( 'data-aouwal-search-assets', '' );
 		$head->appendChild( $link );
+
+		if ( 'fuse' === $engine ) {
+			$fuse = $doc->createElement( 'script' );
+			$fuse->setAttribute( 'src', $this->writer->href( $local_path, 'assets/aouwal-fuse.js', false ) );
+			$fuse->setAttribute( 'defer', 'defer' );
+			$fuse->setAttribute( 'data-aouwal-search-assets', '' );
+			$head->appendChild( $fuse );
+		}
 
 		$script = $doc->createElement( 'script' );
 		$script->setAttribute( 'src', $this->writer->href( $local_path, 'assets/aouwal-search.js', false ) );

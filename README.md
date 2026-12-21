@@ -61,6 +61,7 @@ You keep WordPress as the editing tool and publish the result as a static site. 
 | Deploy to GitHub | Yes | Verified setup, one commit per deployment, optional prune. |
 | Deploy to Cloudflare Pages | Yes | Direct upload, only changed assets, optional zone cache purge. |
 | Deploy to Netlify | Yes | Digest deploy, uploads only what Netlify does not already have. |
+| Fuse.js search | Yes | Opt-in fuzzy search with a pinned Fuse.js runtime bundled in the ZIP (no CDN), a language field in the index, and an offline search box injected into exported pages. |
 | Rollback | Yes | Restores an earlier publication on its host. |
 | Export history | Yes | Every kept export with its ZIP and status. |
 | Restore | Yes | Makes an older export the active snapshot without crawling. |

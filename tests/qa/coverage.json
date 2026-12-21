@@ -2555,6 +2555,34 @@
 		"status": "covered",
 		"tests": "ExporterHelpersTest::test_next_finalize_stage"
 	},
+	"assets/search-fuse.js:iife": {
+		"status": "covered",
+		"tests": "search-fuse.test.js::builds the controls, creates Fuse with weighted keys and loads the index on focus"
+	},
+	"assets/search-fuse.js:load": {
+		"status": "covered",
+		"tests": "search-fuse.test.js::builds the controls, creates Fuse with weighted keys and loads the index on focus"
+	},
+	"assets/search-fuse.js:linkFor": {
+		"status": "covered",
+		"tests": "search-fuse.test.js::renders fuzzy matches with links, excerpts and the capped note"
+	},
+	"assets/search-fuse.js:render": {
+		"status": "covered",
+		"tests": "search-fuse.test.js::renders fuzzy matches with links, excerpts and the capped note"
+	},
+	"assets/search-fuse.js:run": {
+		"status": "covered",
+		"tests": "search-fuse.test.js::renders fuzzy matches with links, excerpts and the capped note"
+	},
+	"assets/search-fuse.js:listen:input:input": {
+		"status": "covered",
+		"tests": "search-fuse.test.js::renders fuzzy matches with links, excerpts and the capped note"
+	},
+	"includes/class-exporter.php:AOUWAL_Exporter::search_page_language": {
+		"status": "covered (indirect)",
+		"tests": "FinalizeExtrasTest::test_fuse_search_index_and_assets"
+	},
 	"includes/class-exporter.php:AOUWAL_Exporter::search_page_data": {
 		"status": "covered (indirect)",
 		"tests": "FinalizeExtrasTest::test_builtin_search_index"
