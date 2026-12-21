@@ -210,9 +210,12 @@ class MultisiteTest extends IntegrationTestCase {
 		$this->assertFileExists( $state['log_json'] );
 		$this->assertFileExists( $state['site_dir'] . '/' . AOUWAL_Multisite::site_folder( $blog_id ) . '/index.html' );
 
+		$blog_name = (string) get_option( 'blogname' );
+		$this->assertNotSame( '', $blog_name );
+
 		$log = (string) file_get_contents( $state['log_path'] );
 		$this->assertStringContainsString( 'Network static export', $log );
-		$this->assertStringContainsString( 'Primary Site', $log );
+		$this->assertStringContainsString( $blog_name, $log );
 		$this->assertStringContainsString( 'Finished', $log );
 
 		$json = json_decode( (string) file_get_contents( $state['log_json'] ), true );
@@ -220,6 +223,7 @@ class MultisiteTest extends IntegrationTestCase {
 		$this->assertSame( 'done', $json['status'] );
 		$this->assertCount( 1, $json['sites'] );
 		$this->assertSame( 'done', $json['sites'][0]['status'] );
+		$this->assertSame( $blog_name, $json['sites'][0]['name'] );
 		$this->assertSame( 'site-' . $blog_id, $json['sites'][0]['folder'] );
 
 		$this->assertSame( $state['zip_path'], AOUWAL_Multisite::download_file( 'zip' ) );
