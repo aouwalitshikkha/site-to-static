@@ -117,23 +117,6 @@ class AOUWAL_Diagnostics {
 	}
 
 	/**
-	 * Whether a host is a local development host.
-	 *
-	 * @param string $host Host name.
-	 * @return bool
-	 */
-	protected static function is_local_host( $host ) {
-		$host = strtolower( (string) $host );
-		if ( in_array( $host, array( 'localhost', '127.0.0.1', '::1' ), true ) ) {
-			return true;
-		}
-		if ( strlen( $host ) > 6 && '.local' === substr( $host, -6 ) ) {
-			return true;
-		}
-		return strlen( $host ) > 5 && '.test' === substr( $host, -5 );
-	}
-
-	/**
 	 * Loopback request to the site itself.
 	 *
 	 * @return array
@@ -145,7 +128,7 @@ class AOUWAL_Diagnostics {
 		$args = array(
 			'timeout'     => 5,
 			'redirection' => 2,
-			'sslverify'   => AOUWAL_Network::verify_tls( self::is_local_host( $host ) ),
+			'sslverify'   => AOUWAL_Network::verify_tls( AOUWAL_Network::is_local_host( $host ) ),
 			'headers'     => array( 'X-Aouwal-Crawl' => '1' ),
 			'user-agent'  => 'aouwal-static-site-export/' . AOUWAL_VERSION . '; compatibility-check',
 		);

@@ -303,7 +303,10 @@ class AOUWAL_HTML_Processor {
 	 * @return void
 	 */
 	protected function add_footer_comment( DOMDocument $doc, $job_id ) {
-		$comment = $doc->createComment( "\n  " . implode( "\n  ", AOUWAL_Brand::footer_lines( $job_id ) ) . "\n" );
+		// Reuse the shared comment builder, stripping the <!-- and --> wrapper
+		// because the DOM adds them back around the comment data.
+		$markup  = AOUWAL_Brand::html_footer_comment( $job_id );
+		$comment = $doc->createComment( (string) substr( $markup, 4, -3 ) );
 
 		$bodies = $doc->getElementsByTagName( 'body' );
 		if ( $bodies->length ) {
@@ -1186,29 +1189,6 @@ class AOUWAL_HTML_Processor {
 		$dir      = substr( $path, 0, strrpos( $path, '/' ) + 1 );
 		$combined = $dir . $rel;
 
-		return $origin . $this->normalize_path( $combined );
-	}
-
-	/**
-	 * Resolve ./ and ../ segments in a path.
-	 *
-	 * @param string $path Path.
-	 * @return string
-	 */
-	protected function normalize_path( $path ) {
-		$is_abs   = ( 0 === strpos( $path, '/' ) );
-		$segments = explode( '/', $path );
-		$out      = array();
-		foreach ( $segments as $seg ) {
-			if ( '' === $seg || '.' === $seg ) {
-				continue;
-			}
-			if ( '..' === $seg ) {
-				array_pop( $out );
-				continue;
-			}
-			$out[] = $seg;
-		}
-		return ( $is_abs ? '/' : '' ) . implode( '/', $out );
+		return $origin . AOUWAL_Writer::normalize_path( $combined );
 	}
 }

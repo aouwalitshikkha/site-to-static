@@ -596,7 +596,7 @@ class AOUWAL_Webhooks {
 	 * @return bool
 	 */
 	protected static function url_allowed( $url, $allow_private ) {
-		return false !== self::url_target( $url, $allow_private );
+		return AOUWAL_Network::outbound_url_allowed( $url, (bool) $allow_private );
 	}
 
 	/**
@@ -607,24 +607,6 @@ class AOUWAL_Webhooks {
 	 * @return array{ip:string,host:string,port:int}|false
 	 */
 	protected static function url_target( $url, $allow_private ) {
-		$parts = wp_parse_url( $url );
-		if ( ! is_array( $parts ) || empty( $parts['scheme'] ) || empty( $parts['host'] ) ) {
-			return false;
-		}
-		if ( ! in_array( strtolower( $parts['scheme'] ), array( 'http', 'https' ), true ) ) {
-			return false;
-		}
-		if ( ! empty( $parts['user'] ) || ! empty( $parts['pass'] ) ) {
-			return false;
-		}
-
-		$host  = strtolower( trim( $parts['host'], '[]' ) );
-		$local = in_array( $host, array( 'localhost', '127.0.0.1', '::1' ), true );
-		if ( 'http' === strtolower( $parts['scheme'] ) && ! $local ) {
-			return false;
-		}
-
-		$target = AOUWAL_Network::resolve_target( $url, $local || $allow_private );
-		return is_wp_error( $target ) ? false : $target;
+		return AOUWAL_Network::outbound_target( $url, (bool) $allow_private );
 	}
 }

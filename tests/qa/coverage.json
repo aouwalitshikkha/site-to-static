@@ -447,6 +447,14 @@
 		"status": "covered",
 		"tests": "OutboundTargetsTest::test_public_https_resolves"
 	},
+	"includes/class-network.php:AOUWAL_Network::outbound_target": {
+		"status": "covered (indirect)",
+		"tests": "OutboundTargetsTest::test_rest_url_rules"
+	},
+	"includes/class-network.php:AOUWAL_Network::outbound_url_allowed": {
+		"status": "covered",
+		"tests": "DeployHelpersTest::test_webhook_urls"
+	},
 	"includes/class-external-assets.php:AOUWAL_External_Assets::hosts": {
 		"status": "covered",
 		"tests": "ExternalAssetsTest::test_custom_hosts"
@@ -731,6 +739,10 @@
 		"status": "covered",
 		"tests": "NetworkSettingsTest::test_tls"
 	},
+	"includes/class-network.php:AOUWAL_Network::is_local_host": {
+		"status": "covered",
+		"tests": "CrawlerInternalsTest::test_hosts"
+	},
 	"includes/class-network.php:AOUWAL_Network::has_password": {
 		"status": "covered",
 		"tests": "NetworkSettingsTest::test_credentials"
@@ -794,6 +806,10 @@
 	"includes/class-writer.php:AOUWAL_Writer::strip_path_base": {
 		"status": "covered",
 		"tests": "WriterHelpersTest::test_strip_path_base"
+	},
+	"includes/class-writer.php:AOUWAL_Writer::normalize_path": {
+		"status": "covered (indirect)",
+		"tests": "AssetProcessorTest::test_css_is_rewritten"
 	},
 	"includes/class-writer.php:AOUWAL_Writer::exists": {
 		"status": "covered",
@@ -1127,10 +1143,6 @@
 		"status": "covered",
 		"tests": "CrawlerInternalsTest::test_hosts"
 	},
-	"includes/class-crawler.php:AOUWAL_Crawler::is_local_host": {
-		"status": "covered",
-		"tests": "CrawlerInternalsTest::test_hosts"
-	},
 	"includes/class-crawler.php:AOUWAL_Crawler::resolve_host": {
 		"status": "covered",
 		"tests": "CrawlerInternalsTest::test_hosts"
@@ -1367,10 +1379,6 @@
 		"status": "covered (indirect)",
 		"tests": "AssetProcessorTest::test_css_is_rewritten"
 	},
-	"includes/class-asset-processor.php:AOUWAL_Asset_Processor::normalize_path": {
-		"status": "covered (indirect)",
-		"tests": "AssetProcessorTest::test_css_is_rewritten"
-	},
 	"includes/class-html-processor.php:AOUWAL_HTML_Processor::__construct": {
 		"status": "covered",
 		"tests": "ExportEngineWiringTest::test_constructors"
@@ -1434,10 +1442,6 @@
 	"includes/class-html-processor.php:AOUWAL_HTML_Processor::resolve_url": {
 		"status": "covered (indirect)",
 		"tests": "HtmlProcessorTest::test_external_link_is_kept"
-	},
-	"includes/class-html-processor.php:AOUWAL_HTML_Processor::normalize_path": {
-		"status": "covered (indirect)",
-		"tests": "HtmlProcessorTest::test_nested_page_link_prefix"
 	},
 	"includes/class-url-discovery.php:AOUWAL_URL_Discovery::__construct": {
 		"status": "covered",
@@ -1668,18 +1672,6 @@
 		"tests": "ContentConfigTest::test_redirect_import_empty"
 	},
 	"includes/class-redirects.php:AOUWAL_Redirects::count": {
-		"status": "covered",
-		"tests": "ContentConfigTest::test_redirect_import_empty"
-	},
-	"includes/class-redirects.php:AOUWAL_Redirects::cloudflare_lines": {
-		"status": "covered",
-		"tests": "ContentConfigTest::test_redirect_import_empty"
-	},
-	"includes/class-redirects.php:AOUWAL_Redirects::apache_lines": {
-		"status": "covered",
-		"tests": "ContentConfigTest::test_redirect_import_empty"
-	},
-	"includes/class-redirects.php:AOUWAL_Redirects::nginx_lines": {
 		"status": "covered",
 		"tests": "ContentConfigTest::test_redirect_import_empty"
 	},
@@ -2020,10 +2012,6 @@
 		"tests": "DiagnosticsBranchesTest::test_site_health"
 	},
 	"includes/class-diagnostics.php:AOUWAL_Diagnostics::row": {
-		"status": "covered",
-		"tests": "DiagnosticsBranchesTest::test_row_and_local_host"
-	},
-	"includes/class-diagnostics.php:AOUWAL_Diagnostics::is_local_host": {
 		"status": "covered",
 		"tests": "DiagnosticsBranchesTest::test_row_and_local_host"
 	},

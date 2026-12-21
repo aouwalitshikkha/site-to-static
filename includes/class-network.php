@@ -257,6 +257,41 @@ class AOUWAL_Network {
 	}
 
 	/**
+	 * Whether a URL or host is a local development host.
+	 *
+	 * Accepts a full URL or a bare host name so the crawler and diagnostics
+	 * judge local hosts with the same rules: localhost, loopback literals and
+	 * the .local, .localhost, .test and .invalid suffixes. TLS verification is
+	 * only relaxed for these hosts in the automatic mode.
+	 *
+	 * @param string $value URL or host name.
+	 * @return bool
+	 */
+	public static function is_local_host( $value ) {
+		$value = trim( (string) $value );
+		$host  = $value;
+		if ( false !== strpos( $value, '://' ) ) {
+			$host = (string) wp_parse_url( $value, PHP_URL_HOST );
+		} elseif ( false !== strpos( $value, '/' ) ) {
+			$host = trim( $value, '/' );
+		}
+
+		$host = strtolower( trim( $host, '[]' ) );
+		if ( '' === $host ) {
+			return false;
+		}
+		if ( in_array( $host, array( 'localhost', '127.0.0.1', '::1' ), true ) ) {
+			return true;
+		}
+		foreach ( array( '.local', '.localhost', '.test', '.invalid' ) as $suffix ) {
+			if ( strlen( $host ) > strlen( $suffix ) && substr( $host, -strlen( $suffix ) ) === $suffix ) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/**
 	 * Stored username, or an empty string.
 	 *
 	 * @return string
@@ -663,6 +698,61 @@ class AOUWAL_Network {
 			'aouwal_pin_blocked',
 			__( 'The endpoint resolved to an address that is not allowed. The request was not sent.', 'aouwal-static-site-export' )
 		);
+	}
+
+	/**
+	 * Validate an administrator-configured outbound URL and resolve its target.
+	 *
+	 * Shared by the REST deployment target and webhooks so both apply the same
+	 * rules: HTTP or HTTPS only, no embedded credentials, HTTPS outside
+	 * loopback, and the resolved address must pass is_allowed_ip(). Loopback
+	 * hosts are allowed and private ranges only when the caller opted in.
+	 *
+	 * @param string        $url           URL.
+	 * @param bool|callable $allow_private Private ranges allowed, or a callback
+	 *                                     returning that flag. A callback is only
+	 *                                     invoked for valid non-loopback URLs, so
+	 *                                     callers can read a setting lazily.
+	 * @return array{ip:string,host:string,port:int}|false
+	 */
+	public static function outbound_target( $url, $allow_private = false ) {
+		$parts = wp_parse_url( (string) $url );
+		if ( ! is_array( $parts ) || empty( $parts['scheme'] ) || empty( $parts['host'] ) ) {
+			return false;
+		}
+
+		$scheme = strtolower( (string) $parts['scheme'] );
+		if ( ! in_array( $scheme, array( 'http', 'https' ), true ) ) {
+			return false;
+		}
+		if ( ! empty( $parts['user'] ) || ! empty( $parts['pass'] ) ) {
+			return false;
+		}
+
+		$host  = strtolower( trim( (string) $parts['host'], '[]' ) );
+		$local = in_array( $host, array( 'localhost', '127.0.0.1', '::1' ), true );
+		if ( 'http' === $scheme && ! $local ) {
+			return false;
+		}
+
+		$private = (bool) $local;
+		if ( ! $private ) {
+			$private = is_callable( $allow_private ) ? (bool) call_user_func( $allow_private ) : (bool) $allow_private;
+		}
+
+		$target = self::resolve_target( $url, $private );
+		return is_wp_error( $target ) ? false : $target;
+	}
+
+	/**
+	 * Whether an administrator-configured outbound URL passes the safety check.
+	 *
+	 * @param string        $url           URL.
+	 * @param bool|callable $allow_private Private ranges allowed, or a callback.
+	 * @return bool
+	 */
+	public static function outbound_url_allowed( $url, $allow_private = false ) {
+		return false !== self::outbound_target( $url, $allow_private );
 	}
 
 	/**

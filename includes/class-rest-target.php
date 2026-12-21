@@ -593,29 +593,19 @@ class AOUWAL_REST_Target {
 	/**
 	 * Resolve the endpoint to the validated address that must be pinned.
 	 *
+	 * The private-host opt-in is read lazily so loopback and rejected URLs do
+	 * not need the deploy settings store.
+	 *
 	 * @param string $url URL.
 	 * @return array{ip:string,host:string,port:int}|false
 	 */
 	protected static function url_target( $url ) {
-		$parts = wp_parse_url( $url );
-		if ( ! is_array( $parts ) || empty( $parts['scheme'] ) || empty( $parts['host'] ) ) {
-			return false;
-		}
-		if ( ! in_array( strtolower( $parts['scheme'] ), array( 'http', 'https' ), true ) ) {
-			return false;
-		}
-		if ( ! empty( $parts['user'] ) || ! empty( $parts['pass'] ) ) {
-			return false;
-		}
-
-		$host  = strtolower( trim( $parts['host'], '[]' ) );
-		$local = in_array( $host, array( 'localhost', '127.0.0.1', '::1' ), true );
-		if ( 'http' === strtolower( $parts['scheme'] ) && ! $local ) {
-			return false;
-		}
-
-		$target = AOUWAL_Network::resolve_target( $url, $local || (bool) self::setting( 'private', 0 ) );
-		return is_wp_error( $target ) ? false : $target;
+		return AOUWAL_Network::outbound_target(
+			$url,
+			static function () {
+				return (bool) self::setting( 'private', 0 );
+			}
+		);
 	}
 
 	/**

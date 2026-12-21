@@ -340,29 +340,6 @@ class AOUWAL_Asset_Processor {
 		$dir      = substr( $path, 0, strrpos( $path, '/' ) + 1 );
 		$combined = $dir . $rel;
 
-		return $origin . $this->normalize_path( $combined );
-	}
-
-	/**
-	 * Normalize ./ and ../ segments.
-	 *
-	 * @param string $path Path.
-	 * @return string
-	 */
-	protected function normalize_path( $path ) {
-		$is_abs   = ( 0 === strpos( $path, '/' ) );
-		$segments = explode( '/', $path );
-		$out      = array();
-		foreach ( $segments as $seg ) {
-			if ( '' === $seg || '.' === $seg ) {
-				continue;
-			}
-			if ( '..' === $seg ) {
-				array_pop( $out );
-				continue;
-			}
-			$out[] = $seg;
-		}
-		return ( $is_abs ? '/' : '' ) . implode( '/', $out );
+		return $origin . AOUWAL_Writer::normalize_path( $combined );
 	}
 }

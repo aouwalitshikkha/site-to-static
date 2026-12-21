@@ -113,7 +113,7 @@ class AOUWAL_Crawler {
 
 			// TLS policy is per hop as well, so a local origin is judged on its
 			// own host rather than on the site URL that was mapped to it.
-			$args['sslverify'] = AOUWAL_Network::verify_tls( $this->is_local_host( $current ) );
+			$args['sslverify'] = AOUWAL_Network::verify_tls( AOUWAL_Network::is_local_host( $current ) );
 
 			$response = wp_remote_get( $current, $args );
 
@@ -736,28 +736,5 @@ class AOUWAL_Crawler {
 			$hosts = array_values( array_unique( $hosts ) );
 		}
 		return $hosts;
-	}
-
-	/**
-	 * Whether a URL points to a local development host.
-	 * SSL verification is only relaxed for these hosts.
-	 *
-	 * @param string $url URL.
-	 * @return bool
-	 */
-	protected function is_local_host( $url ) {
-		$host = strtolower( (string) wp_parse_url( $url, PHP_URL_HOST ) );
-		if ( '' === $host ) {
-			return true;
-		}
-		if ( in_array( $host, array( 'localhost', '127.0.0.1', '::1' ), true ) ) {
-			return true;
-		}
-		foreach ( array( '.local', '.localhost', '.test', '.invalid' ) as $suffix ) {
-			if ( substr( $host, -strlen( $suffix ) ) === $suffix ) {
-				return true;
-			}
-		}
-		return false;
 	}
 }

@@ -16,6 +16,7 @@ delete_option( 'aouwal_export_baseline' );
 delete_option( 'aouwal_deploy' );
 delete_option( 'aouwal_deploy_staging' );
 delete_option( 'aouwal_environments' );
+delete_option( 'aouwal_webhooks' );
 delete_option( 'aouwal_deploy_checks' );
 delete_option( 'aouwal_active_job' );
 delete_option( 'aouwal_publications' );
