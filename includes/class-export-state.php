@@ -133,11 +133,24 @@ class AOUWAL_Export_State {
 			'updated_at'    => current_time( 'mysql' ),
 		);
 
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,PluginCheck.Security.DirectDB.UnescapedDBParameter -- Custom state table; REPLACE() escapes values via the format array. No caching applies to writes.
-		$wpdb->replace(
-			self::table(),
-			$row,
-			array( '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%d', '%s' )
+		$table = self::table();
+		// A direct prepared REPLACE matches wpdb::replace() without its per-table
+		// SHOW FULL COLUMNS lookup, which added one metadata query per batch.
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,PluginCheck.Security.DirectDB.UnescapedDBParameter -- Custom state table; values are prepared. No caching applies to writes.
+		$wpdb->query(
+			$wpdb->prepare(
+				"REPLACE INTO {$table} (url_hash, job_id, item_type, source_url, local_path, fingerprint, etag, last_modified, bytes, updated_at) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %d, %s)", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+				$row['url_hash'],
+				$row['job_id'],
+				$row['item_type'],
+				$row['source_url'],
+				$row['local_path'],
+				$row['fingerprint'],
+				$row['etag'],
+				$row['last_modified'],
+				$row['bytes'],
+				$row['updated_at']
+			)
 		);
 	}
 

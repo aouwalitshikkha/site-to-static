@@ -246,9 +246,29 @@ class AOUWAL_Exporter {
 	 * @return void
 	 */
 	protected function forget_lock_cache() {
-		wp_cache_delete( self::LOCK_OPTION, 'options' );
+		$this->forget_option_cache( self::LOCK_OPTION );
+	}
+
+	/**
+	 * Drop cached copies of one plugin option after a cross-request write.
+	 *
+	 * The plugin options are stored with autoload off, so deleting the
+	 * per-option cache entry (and the "notoptions" entry) is enough. Clearing
+	 * alloptions would force the next get_option() call to reload every
+	 * autoloaded option on the site. On an install where an older version
+	 * left the option autoloaded, the alloptions cache is cleared as well so
+	 * the stale copy cannot win.
+	 *
+	 * @param string $option Option name.
+	 * @return void
+	 */
+	protected function forget_option_cache( $option ) {
+		wp_cache_delete( $option, 'options' );
 		wp_cache_delete( 'notoptions', 'options' );
-		wp_cache_delete( 'alloptions', 'options' );
+		$alloptions = wp_cache_get( 'alloptions', 'options' );
+		if ( is_array( $alloptions ) && array_key_exists( $option, $alloptions ) ) {
+			wp_cache_delete( 'alloptions', 'options' );
+		}
 	}
 
 	/**
@@ -302,8 +322,7 @@ class AOUWAL_Exporter {
 			)
 		);
 		// phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-		wp_cache_delete( self::LOCK_OPTION, 'options' );
-		wp_cache_delete( 'alloptions', 'options' );
+		$this->forget_option_cache( self::LOCK_OPTION );
 
 		if ( 1 === (int) $updated ) {
 			return true;
@@ -333,8 +352,7 @@ class AOUWAL_Exporter {
 			)
 		);
 		// phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-		wp_cache_delete( self::LOCK_OPTION, 'options' );
-		wp_cache_delete( 'alloptions', 'options' );
+		$this->forget_option_cache( self::LOCK_OPTION );
 
 		if ( 1 === (int) $deleted ) {
 			return true;
@@ -928,7 +946,9 @@ class AOUWAL_Exporter {
 		foreach ( $items as $item ) {
 			// A batch can run for minutes when retries and long timeouts are
 			// configured. Refresh ownership while it works, not only at entry.
-			if ( 0 === $processed % 5 || ( time() - $last_lock ) >= 60 ) {
+			// The lock was already verified on entry; refresh every five items
+			// (after the first) and at least once a minute.
+			if ( ( $processed > 0 && 0 === $processed % 5 ) || ( time() - $last_lock ) >= 60 ) {
 				if ( ! $this->ensure_lock( $job_id ) ) {
 					return new WP_Error(
 						'aouwal_export_lock_lost',
@@ -953,8 +973,8 @@ class AOUWAL_Exporter {
 			);
 		}
 
-		$this->merge_writer_stats( $job_id );
-		$this->merge_image_stats( $job_id );
+		$writer_delta = $this->writer->get_stats();
+		$image_delta  = class_exists( 'AOUWAL_Image_Optimizer' ) ? AOUWAL_Image_Optimizer::stats() : array();
 
 		$counts = $this->counts( $job_id );
 
@@ -977,6 +997,11 @@ class AOUWAL_Exporter {
 		}
 
 		if ( $fresh && self::PHASE_PAUSED === $fresh['phase'] ) {
+			// Keep the stats of the work that finished before the pause.
+			$fresh = $this->apply_writer_stats( $fresh, $writer_delta );
+			$fresh = $this->apply_image_stats( $fresh, $image_delta );
+			$this->save_job_safe( $job_id, $fresh );
+			$this->reset_batch_stats();
 			return array(
 				'done'   => false,
 				'paused' => true,
@@ -986,9 +1011,14 @@ class AOUWAL_Exporter {
 		}
 
 		if ( $fresh ) {
+			// Merge stats and the heartbeat into one job write instead of two
+			// serialized option updates per batch.
+			$fresh              = $this->apply_writer_stats( $fresh, $writer_delta );
+			$fresh              = $this->apply_image_stats( $fresh, $image_delta );
 			$fresh['heartbeat'] = time();
 			$this->save_job( $fresh, is_array( $raw_jobs ) ? maybe_serialize( $raw_jobs ) : '' );
 		}
+		$this->reset_batch_stats();
 
 		return array(
 			'done'   => ( $counts['pending'] < 1 ),
@@ -1102,8 +1132,9 @@ class AOUWAL_Exporter {
 			return $this->stopped_result( $job_id );
 		}
 
-		$budget   = max( 1, (int) apply_filters( 'aouwal_finalize_budget', 15, $job_id ) );
-		$deadline = time() + $budget;
+		$budget    = max( 1, (int) apply_filters( 'aouwal_finalize_budget', 15, $job_id ) );
+		$deadline  = time() + $budget;
+		$last_lock = time();
 
 		do {
 			$job = $this->get_job( $job_id );
@@ -1153,11 +1184,16 @@ class AOUWAL_Exporter {
 				break;
 			}
 
-			if ( ! $this->ensure_lock( $job_id ) ) {
-				return new WP_Error(
-					'aouwal_export_lock_lost',
-					__( 'This export lost its lock to another request. Reload the Export screen and check the job status before continuing.', 'aouwal-static-site-export' )
-				);
+			// The lock was refreshed on entry; a finalize request is capped by
+			// the budget, so re-check once a minute for unusually slow steps.
+			if ( ( time() - $last_lock ) >= 60 ) {
+				if ( ! $this->ensure_lock( $job_id ) ) {
+					return new WP_Error(
+						'aouwal_export_lock_lost',
+						__( 'This export lost its lock to another request. Reload the Export screen and check the job status before continuing.', 'aouwal-static-site-export' )
+					);
+				}
+				$last_lock = time();
 			}
 
 			$step = $this->finalize_step( $job_id, $job );
@@ -1169,10 +1205,23 @@ class AOUWAL_Exporter {
 			}
 		} while ( time() < $deadline );
 
-		$this->merge_writer_stats( $job_id );
-		$this->merge_image_stats( $job_id );
+		$writer_delta = $this->writer->get_stats();
+		$image_delta  = class_exists( 'AOUWAL_Image_Optimizer' ) ? AOUWAL_Image_Optimizer::stats() : array();
+		$stats_dirty  = ( ! empty( $writer_delta ) && 0 !== array_sum( $writer_delta ) )
+			|| ! empty( $image_delta['converted'] ) || ! empty( $image_delta['skipped'] ) || ! empty( $image_delta['budget'] );
 
-		$job    = $this->get_job( $job_id );
+		$job = $this->get_job( $job_id );
+		if ( $job && $stats_dirty ) {
+			$job = $this->apply_writer_stats( $job, $writer_delta );
+			$job = $this->apply_image_stats( $job, $image_delta );
+			$this->save_job_safe( $job_id, $job );
+			$fresh = $this->get_job( $job_id );
+			if ( $fresh ) {
+				$job = $fresh;
+			}
+		}
+		$this->reset_batch_stats();
+
 		$counts = $this->counts( $job_id );
 		$done   = $job && self::PHASE_DONE === $job['phase'];
 
@@ -2087,10 +2136,36 @@ class AOUWAL_Exporter {
 
 
 	/**
+	 * Add a writer statistics delta to a job array without saving it.
+	 *
+	 * @param array $job   Job data.
+	 * @param array $delta Writer counters from the current request.
+	 * @return array Job data with the merged counters.
+	 */
+	protected function apply_writer_stats( array $job, array $delta ) {
+		if ( empty( $delta ) || 0 === array_sum( $delta ) ) {
+			return $job;
+		}
+
+		$stats = isset( $job['stats'] ) && is_array( $job['stats'] ) ? $job['stats'] : array(
+			'html_in'    => 0,
+			'html_out'   => 0,
+			'gzip_files' => 0,
+			'gzip_bytes' => 0,
+		);
+		foreach ( array( 'html_in', 'html_out', 'gzip_files', 'gzip_bytes' ) as $key ) {
+			$stats[ $key ] = ( isset( $stats[ $key ] ) ? (int) $stats[ $key ] : 0 ) + ( isset( $delta[ $key ] ) ? (int) $delta[ $key ] : 0 );
+		}
+		$job['stats'] = $stats;
+		return $job;
+	}
+
+	/**
 	 * Merge the writer's per-request statistics into the job row.
 	 *
 	 * The exporter runs one batch per request, so totals have to live on the
-	 * job to survive AJAX requests. Called once per batch and in finalize().
+	 * job to survive AJAX requests. Called in finalize(); process_batch()
+	 * applies the delta before its single end-of-batch job write.
 	 *
 	 * @param string $job_id Job ID.
 	 * @return void
@@ -2106,39 +2181,33 @@ class AOUWAL_Exporter {
 			return;
 		}
 
-		$stats = isset( $job['stats'] ) && is_array( $job['stats'] ) ? $job['stats'] : array(
-			'html_in'    => 0,
-			'html_out'   => 0,
-			'gzip_files' => 0,
-			'gzip_bytes' => 0,
-		);
-		foreach ( array( 'html_in', 'html_out', 'gzip_files', 'gzip_bytes' ) as $key ) {
-			$stats[ $key ] = ( isset( $stats[ $key ] ) ? (int) $stats[ $key ] : 0 ) + ( isset( $delta[ $key ] ) ? (int) $delta[ $key ] : 0 );
-		}
-		$job['stats'] = $stats;
+		$job = $this->apply_writer_stats( $job, $delta );
 		$this->save_job_safe( $job_id, $job );
 		$this->writer->reset_stats();
 	}
 
 	/**
-	 * Merge the image optimizer counters into the job row.
+	 * Reset the per-batch writer and image counters.
 	 *
-	 * @param string $job_id Job ID.
 	 * @return void
 	 */
-	protected function merge_image_stats( $job_id ) {
-		if ( ! class_exists( 'AOUWAL_Image_Optimizer' ) ) {
-			return;
+	protected function reset_batch_stats() {
+		$this->writer->reset_stats();
+		if ( class_exists( 'AOUWAL_Image_Optimizer' ) ) {
+			AOUWAL_Image_Optimizer::reset_stats();
 		}
+	}
 
-		$delta = AOUWAL_Image_Optimizer::stats();
+	/**
+	 * Add an image optimizer statistics delta to a job array without saving it.
+	 *
+	 * @param array $job   Job data.
+	 * @param array $delta Image optimizer counters from the current request.
+	 * @return array Job data with the merged counters.
+	 */
+	protected function apply_image_stats( array $job, array $delta ) {
 		if ( empty( $delta['converted'] ) && empty( $delta['skipped'] ) && empty( $delta['budget'] ) ) {
-			return;
-		}
-
-		$job = $this->get_job( $job_id );
-		if ( ! $job ) {
-			return;
+			return $job;
 		}
 
 		$stats  = isset( $job['stats'] ) && is_array( $job['stats'] ) ? $job['stats'] : array();
@@ -2163,6 +2232,31 @@ class AOUWAL_Exporter {
 		}
 
 		$job['stats'] = $stats;
+		return $job;
+	}
+
+	/**
+	 * Merge the image optimizer counters into the job row.
+	 *
+	 * @param string $job_id Job ID.
+	 * @return void
+	 */
+	protected function merge_image_stats( $job_id ) {
+		if ( ! class_exists( 'AOUWAL_Image_Optimizer' ) ) {
+			return;
+		}
+
+		$delta = AOUWAL_Image_Optimizer::stats();
+		if ( empty( $delta['converted'] ) && empty( $delta['skipped'] ) && empty( $delta['budget'] ) ) {
+			return;
+		}
+
+		$job = $this->get_job( $job_id );
+		if ( ! $job ) {
+			return;
+		}
+
+		$job = $this->apply_image_stats( $job, $delta );
 		$this->save_job_safe( $job_id, $job );
 		AOUWAL_Image_Optimizer::reset_stats();
 	}
@@ -2621,7 +2715,7 @@ class AOUWAL_Exporter {
 		$jobs = get_option( self::JOBS_OPTION, array() );
 		if ( is_array( $jobs ) && isset( $jobs[ $job_id ] ) ) {
 			unset( $jobs[ $job_id ] );
-			update_option( self::JOBS_OPTION, $jobs );
+			update_option( self::JOBS_OPTION, $jobs, false );
 		}
 
 		return array(
@@ -3494,18 +3588,17 @@ class AOUWAL_Exporter {
 	 */
 	protected function mark( $id, $status, $http_status, $message, $attempts = 0 ) {
 		global $wpdb;
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,PluginCheck.Security.DirectDB.UnescapedDBParameter -- Custom job-queue table; $wpdb->update() escapes values via format arrays. No caching applies to writes.
-		$wpdb->update(
-			$this->table(),
-			array(
-				'status'      => $status,
-				'http_status' => (int) $http_status,
-				'message'     => $message,
-				'attempts'    => max( 0, (int) $attempts ),
-			),
-			array( 'id' => (int) $id ),
-			array( '%s', '%d', '%s', '%d' ),
-			array( '%d' )
+		$table = $this->table();
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,PluginCheck.Security.DirectDB.UnescapedDBParameter -- Custom job-queue table; a prepared UPDATE avoids wpdb::update()'s per-table SHOW FULL COLUMNS query on every item. No caching applies to writes.
+		$wpdb->query(
+			$wpdb->prepare(
+				"UPDATE {$table} SET status = %s, http_status = %d, message = %s, attempts = %d WHERE id = %d", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+				(string) $status,
+				(int) $http_status,
+				(string) $message,
+				max( 0, (int) $attempts ),
+				(int) $id
+			)
 		);
 	}
 
@@ -3563,21 +3656,29 @@ class AOUWAL_Exporter {
 				)
 			);
 			// phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-			wp_cache_delete( self::JOBS_OPTION, 'options' );
-			wp_cache_delete( 'alloptions', 'options' );
 
+			// Cache the value that was just written (what update_option() does)
+			// so the next get_job() in this request is a cache hit instead of
+			// another SELECT. A lost race falls through to a fresh read below.
 			if ( 1 === (int) $updated ) {
+				wp_cache_set( self::JOBS_OPTION, $jobs, 'options' );
 				return true;
 			}
+
+			$this->forget_jobs_cache();
 
 			// MySQL reports 0 affected rows when the new value is identical to
 			// the stored one. That is still a successful write, so compare the
 			// values instead of reporting a lost race.
 			$current = get_option( self::JOBS_OPTION, array() );
-			return is_array( $current ) && maybe_serialize( $current ) === maybe_serialize( $jobs );
+			if ( is_array( $current ) && maybe_serialize( $current ) === maybe_serialize( $jobs ) ) {
+				wp_cache_set( self::JOBS_OPTION, $jobs, 'options' );
+				return true;
+			}
+			return false;
 		}
 
-		update_option( self::JOBS_OPTION, $jobs );
+		update_option( self::JOBS_OPTION, $jobs, false );
 		return true;
 	}
 
@@ -3640,8 +3741,7 @@ class AOUWAL_Exporter {
 	 * @return void
 	 */
 	protected function forget_jobs_cache() {
-		wp_cache_delete( self::JOBS_OPTION, 'options' );
-		wp_cache_delete( 'alloptions', 'options' );
+		$this->forget_option_cache( self::JOBS_OPTION );
 	}
 
 	/**
