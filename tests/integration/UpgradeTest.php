@@ -50,6 +50,26 @@ class UpgradeTest extends IntegrationTestCase {
 	}
 
 	/**
+	 * The upgrade stores the large job history option with autoload off.
+	 *
+	 * @return void
+	 */
+	public function test_maybe_upgrade_disables_jobs_autoload() {
+		global $wpdb;
+		update_option( 'aouwal_jobs', array( 'history' => array() ), false );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Simulate an older install that left the option autoloaded.
+		$wpdb->query( $wpdb->prepare( "UPDATE {$wpdb->options} SET autoload = 'yes' WHERE option_name = %s", 'aouwal_jobs' ) );
+		wp_cache_delete( 'alloptions', 'options' );
+		update_option( 'aouwal_db_version', '3' );
+
+		aouwal_maybe_upgrade();
+
+		$autoload = $wpdb->get_var( $wpdb->prepare( "SELECT autoload FROM {$wpdb->options} WHERE option_name = %s", 'aouwal_jobs' ) );
+		$this->assertContains( $autoload, array( 'off', 'no' ) );
+		$this->assertSame( AOUWAL_DB_VERSION, get_option( 'aouwal_db_version' ) );
+	}
+
+	/**
 	 * Pre-release options are removed.
 	 *
 	 * @return void
