@@ -10,15 +10,15 @@ Every reference is resolved at generation time. PHP: the test class must exist, 
 
 | Metric | Count |
 |---|---|
-| Functions and methods | 721 |
-| Covered, direct | 518 |
+| Functions and methods | 718 |
+| Covered, direct | 515 |
 | Covered, indirect | 185 |
 | Partial | 0 |
 | Manual only | 18 |
 | Not tested | 0 |
-| Critical | 396 |
-| High | 195 |
-| Medium | 104 |
+| Critical | 399 |
+| High | 190 |
+| Medium | 103 |
 | Low | 26 |
 | JavaScript functions and handlers | 236 |
 | JavaScript covered, direct | 137 |
@@ -32,7 +32,7 @@ Every reference is resolved at generation time. PHP: the test class must exist, 
 |---|---|
 | PHP test classes found | 94 |
 | JavaScript test files found | 7 |
-| Coverage entries declared | 861 |
+| Coverage entries declared | 858 |
 | Unresolved references | 0 |
 | Result | PASS |
 
@@ -152,7 +152,6 @@ Every reference is resolved at generation time. PHP: the test class must exist, 
 | `AOUWAL_Asset_Processor::prepend_css_credit` | 273 | protected | high | covered | MediaUtilitiesTest::test_css_credit |
 | `AOUWAL_Asset_Processor::strip_query` | 295 | protected | high | covered (indirect) | AssetProcessorTest::test_css_is_rewritten |
 | `AOUWAL_Asset_Processor::resolve_url` | 314 | protected | high | covered (indirect) | AssetProcessorTest::test_css_is_rewritten |
-| `AOUWAL_Asset_Processor::normalize_path` | 352 | protected | high | covered (indirect) | AssetProcessorTest::test_css_is_rewritten |
 
 ### includes/class-brand.php
 
@@ -207,7 +206,6 @@ Every reference is resolved at generation time. PHP: the test class must exist, 
 | `AOUWAL_Crawler::is_link_local` | 639 | protected | critical | covered | CrawlerInternalsTest::test_ip_policy |
 | `AOUWAL_Crawler::resolve_host` | 684 | protected | critical | covered | CrawlerInternalsTest::test_hosts |
 | `AOUWAL_Crawler::site_hosts` | 726 | protected | critical | covered | CrawlerInternalsTest::test_hosts |
-| `AOUWAL_Crawler::is_local_host` | 748 | protected | critical | covered | CrawlerInternalsTest::test_hosts |
 
 ### includes/class-deploy.php
 
@@ -324,17 +322,16 @@ Every reference is resolved at generation time. PHP: the test class must exist, 
 | `AOUWAL_Diagnostics::cached` | 78 | public static | medium | covered | DiagnosticsTest::test_cache |
 | `AOUWAL_Diagnostics::run_and_cache` | 88 | public static | medium | covered | DiagnosticsTest::test_cache |
 | `AOUWAL_Diagnostics::row` | 109 | protected static | medium | covered | DiagnosticsBranchesTest::test_row_and_local_host |
-| `AOUWAL_Diagnostics::is_local_host` | 125 | protected static | medium | covered | DiagnosticsBranchesTest::test_row_and_local_host |
-| `AOUWAL_Diagnostics::check_loopback` | 141 | protected static | medium | covered | DiagnosticsBranchesTest::test_loopback_statuses |
-| `AOUWAL_Diagnostics::check_permalinks` | 215 | protected static | medium | covered | DiagnosticsBranchesTest::test_permalinks |
-| `AOUWAL_Diagnostics::check_uploads` | 241 | protected static | medium | covered | DiagnosticsBranchesTest::test_uploads_folder |
-| `AOUWAL_Diagnostics::check_extensions` | 309 | protected static | medium | covered (indirect) | DiagnosticsTest::test_run_reports_sections |
-| `AOUWAL_Diagnostics::check_memory` | 332 | protected static | medium | covered (indirect) | DiagnosticsTest::test_run_reports_sections |
-| `AOUWAL_Diagnostics::check_execution` | 378 | protected static | medium | covered (indirect) | DiagnosticsTest::test_run_reports_sections |
-| `AOUWAL_Diagnostics::check_batch` | 410 | protected static | medium | covered | DiagnosticsBranchesTest::test_batch |
-| `AOUWAL_Diagnostics::check_plugins` | 446 | protected static | medium | covered | DiagnosticsBranchesTest::test_plugins |
-| `AOUWAL_Diagnostics::to_bytes` | 522 | protected static | medium | covered | DiagnosticsBranchesTest::test_to_bytes |
-| `AOUWAL_Diagnostics::site_health_test` | 554 | public static | medium | covered | DiagnosticsBranchesTest::test_site_health |
+| `AOUWAL_Diagnostics::check_loopback` | 124 | protected static | medium | covered | DiagnosticsBranchesTest::test_loopback_statuses |
+| `AOUWAL_Diagnostics::check_permalinks` | 198 | protected static | medium | covered | DiagnosticsBranchesTest::test_permalinks |
+| `AOUWAL_Diagnostics::check_uploads` | 224 | protected static | medium | covered | DiagnosticsBranchesTest::test_uploads_folder |
+| `AOUWAL_Diagnostics::check_extensions` | 292 | protected static | medium | covered (indirect) | DiagnosticsTest::test_run_reports_sections |
+| `AOUWAL_Diagnostics::check_memory` | 315 | protected static | medium | covered (indirect) | DiagnosticsTest::test_run_reports_sections |
+| `AOUWAL_Diagnostics::check_execution` | 361 | protected static | medium | covered (indirect) | DiagnosticsTest::test_run_reports_sections |
+| `AOUWAL_Diagnostics::check_batch` | 393 | protected static | medium | covered | DiagnosticsBranchesTest::test_batch |
+| `AOUWAL_Diagnostics::check_plugins` | 429 | protected static | medium | covered | DiagnosticsBranchesTest::test_plugins |
+| `AOUWAL_Diagnostics::to_bytes` | 505 | protected static | medium | covered | DiagnosticsBranchesTest::test_to_bytes |
+| `AOUWAL_Diagnostics::site_health_test` | 537 | public static | medium | covered | DiagnosticsBranchesTest::test_site_health |
 
 ### includes/class-environment.php
 
@@ -542,24 +539,23 @@ Every reference is resolved at generation time. PHP: the test class must exist, 
 | `AOUWAL_HTML_Processor::add_pagefind_search` | 217 | protected | high | covered | HtmlSearchCreditTest::test_pagefind_search |
 | `AOUWAL_HTML_Processor::add_brand_comment` | 270 | protected | high | covered | HtmlSearchCreditTest::test_brand_comment |
 | `AOUWAL_HTML_Processor::add_footer_comment` | 305 | protected | high | covered | HtmlSearchCreditTest::test_footer_comment |
-| `AOUWAL_HTML_Processor::load` | 342 | protected | high | covered (indirect) | HtmlProcessorTest::test_void_elements_stay_void |
-| `AOUWAL_HTML_Processor::protect_scripts` | 381 | protected | high | covered (indirect) | HtmlProcessorTest::test_script_body_is_protected |
-| `AOUWAL_HTML_Processor::restore_scripts` | 406 | protected | high | covered (indirect) | HtmlProcessorTest::test_script_body_is_protected |
-| `AOUWAL_HTML_Processor::normalise_void_elements` | 426 | protected | high | covered (indirect) | HtmlProcessorTest::test_void_elements_stay_void |
-| `AOUWAL_HTML_Processor::strip_void_end_tags` | 462 | protected | high | covered (indirect) | HtmlProcessorTest::test_void_elements_stay_void |
-| `AOUWAL_HTML_Processor::remove_dynamic` | 486 | protected | high | covered (indirect) | HtmlProcessorTest::test_comment_area_is_stripped |
-| `AOUWAL_HTML_Processor::unwrap_wp_json_anchors` | 612 | protected | high | covered (indirect) | HtmlProcessorTest::test_api_links_are_stripped |
-| `AOUWAL_HTML_Processor::strip_disabled_archive_links` | 647 | protected | high | covered (indirect) | HtmlProcessorTest::test_feed_links_are_stripped_when_disabled |
-| `AOUWAL_HTML_Processor::strip_disabled_feed_links` | 726 | protected | high | covered | HtmlProcessorTest::test_feed_links_are_stripped_when_disabled |
-| `AOUWAL_HTML_Processor::is_feed_url` | 780 | protected | high | covered (indirect) | HtmlProcessorTest::test_feed_links_are_stripped_when_disabled |
-| `AOUWAL_HTML_Processor::rewrite_urls` | 823 | protected | high | covered (indirect) | HtmlProcessorTest::test_internal_link_is_relative |
-| `AOUWAL_HTML_Processor::process_url` | 903 | protected | high | covered (indirect) | HtmlProcessorTest::test_internal_link_is_relative |
-| `AOUWAL_HTML_Processor::classify` | 993 | protected | high | covered (indirect) | HtmlProcessorTest::test_internal_link_is_relative |
-| `AOUWAL_HTML_Processor::rewrite_srcset` | 1044 | protected | high | covered (indirect) | HtmlProcessorTest::test_srcset_style_and_query_are_rewritten |
-| `AOUWAL_HTML_Processor::rewrite_css_urls` | 1095 | protected | high | covered (indirect) | HtmlProcessorTest::test_srcset_style_and_query_are_rewritten |
-| `AOUWAL_HTML_Processor::strip_query` | 1133 | protected | high | covered (indirect) | HtmlProcessorTest::test_srcset_style_and_query_are_rewritten |
-| `AOUWAL_HTML_Processor::resolve_url` | 1154 | protected | high | covered (indirect) | HtmlProcessorTest::test_external_link_is_kept |
-| `AOUWAL_HTML_Processor::normalize_path` | 1198 | protected | high | covered (indirect) | HtmlProcessorTest::test_nested_page_link_prefix |
+| `AOUWAL_HTML_Processor::load` | 345 | protected | high | covered (indirect) | HtmlProcessorTest::test_void_elements_stay_void |
+| `AOUWAL_HTML_Processor::protect_scripts` | 384 | protected | high | covered (indirect) | HtmlProcessorTest::test_script_body_is_protected |
+| `AOUWAL_HTML_Processor::restore_scripts` | 409 | protected | high | covered (indirect) | HtmlProcessorTest::test_script_body_is_protected |
+| `AOUWAL_HTML_Processor::normalise_void_elements` | 429 | protected | high | covered (indirect) | HtmlProcessorTest::test_void_elements_stay_void |
+| `AOUWAL_HTML_Processor::strip_void_end_tags` | 465 | protected | high | covered (indirect) | HtmlProcessorTest::test_void_elements_stay_void |
+| `AOUWAL_HTML_Processor::remove_dynamic` | 489 | protected | high | covered (indirect) | HtmlProcessorTest::test_comment_area_is_stripped |
+| `AOUWAL_HTML_Processor::unwrap_wp_json_anchors` | 615 | protected | high | covered (indirect) | HtmlProcessorTest::test_api_links_are_stripped |
+| `AOUWAL_HTML_Processor::strip_disabled_archive_links` | 650 | protected | high | covered (indirect) | HtmlProcessorTest::test_feed_links_are_stripped_when_disabled |
+| `AOUWAL_HTML_Processor::strip_disabled_feed_links` | 729 | protected | high | covered | HtmlProcessorTest::test_feed_links_are_stripped_when_disabled |
+| `AOUWAL_HTML_Processor::is_feed_url` | 783 | protected | high | covered (indirect) | HtmlProcessorTest::test_feed_links_are_stripped_when_disabled |
+| `AOUWAL_HTML_Processor::rewrite_urls` | 826 | protected | high | covered (indirect) | HtmlProcessorTest::test_internal_link_is_relative |
+| `AOUWAL_HTML_Processor::process_url` | 906 | protected | high | covered (indirect) | HtmlProcessorTest::test_internal_link_is_relative |
+| `AOUWAL_HTML_Processor::classify` | 996 | protected | high | covered (indirect) | HtmlProcessorTest::test_internal_link_is_relative |
+| `AOUWAL_HTML_Processor::rewrite_srcset` | 1047 | protected | high | covered (indirect) | HtmlProcessorTest::test_srcset_style_and_query_are_rewritten |
+| `AOUWAL_HTML_Processor::rewrite_css_urls` | 1098 | protected | high | covered (indirect) | HtmlProcessorTest::test_srcset_style_and_query_are_rewritten |
+| `AOUWAL_HTML_Processor::strip_query` | 1136 | protected | high | covered (indirect) | HtmlProcessorTest::test_srcset_style_and_query_are_rewritten |
+| `AOUWAL_HTML_Processor::resolve_url` | 1157 | protected | high | covered (indirect) | HtmlProcessorTest::test_external_link_is_kept |
 
 ### includes/class-image-optimizer.php
 
@@ -603,24 +599,27 @@ Every reference is resolved at generation time. PHP: the test class must exist, 
 | `AOUWAL_Network::tls_mode` | 221 | public static | critical | covered | NetworkSettingsTest::test_tls |
 | `AOUWAL_Network::ca_file` | 231 | public static | critical | covered | NetworkSettingsTest::test_tls |
 | `AOUWAL_Network::verify_tls` | 251 | public static | critical | covered | NetworkSettingsTest::test_tls |
-| `AOUWAL_Network::username` | 264 | public static | critical | covered | NetworkTransportTest::test_loopback_and_user |
-| `AOUWAL_Network::has_password` | 277 | public static | critical | covered | NetworkSettingsTest::test_credentials |
-| `AOUWAL_Network::has_credentials` | 289 | public static | critical | covered | NetworkSettingsTest::test_credentials |
-| `AOUWAL_Network::credentials` | 298 | public static | critical | covered | NetworkSettingsTest::test_credentials |
-| `AOUWAL_Network::encrypt` | 328 | public static | critical | covered | SecuritySecretsTest::test_encryption |
-| `AOUWAL_Network::decrypt` | 372 | public static | critical | covered | SecuritySecretsTest::test_encryption |
-| `AOUWAL_Network::resolve_ip` | 418 | public static | critical | covered | NetworkTransportTest::test_resolution |
-| `AOUWAL_Network::resolve_ips` | 429 | public static | critical | covered | NetworkTransportTest::test_resolution |
-| `AOUWAL_Network::is_allowed_ip` | 473 | public static | critical | covered | NetworkIpTest::test_is_allowed_ip |
-| `AOUWAL_Network::normalize_ip` | 510 | protected static | critical | covered (indirect) | NetworkIpTest::test_is_allowed_ip (mapped-address cases) |
-| `AOUWAL_Network::is_loopback_ip` | 537 | protected static | critical | covered (indirect) | NetworkIpTest::test_is_allowed_ip (loopback cases) |
-| `AOUWAL_Network::is_metadata_ip` | 555 | protected static | critical | covered (indirect) | NetworkIpTest::test_is_allowed_ip (metadata cases) |
-| `AOUWAL_Network::selected_transport` | 584 | public static | critical | covered | NetworkTransportTest::test_transport_selection |
-| `AOUWAL_Network::transport_can_pin` | 621 | public static | critical | covered | NetworkTransportTest::test_transport_selection |
-| `AOUWAL_Network::resolve_target` | 636 | public static | critical | covered | OutboundTargetsTest::test_public_https_resolves |
-| `AOUWAL_Network::is_loopback_target` | 674 | public static | critical | covered | NetworkTransportTest::test_loopback_and_user |
-| `AOUWAL_Network::pin_curl` | 697 | public static | critical | covered | NetworkTransportTest::test_pin_curl |
-| `AOUWAL_Network::key` | 732 | protected static | critical | covered (indirect) | SecuritySecretsTest::test_encryption |
+| `AOUWAL_Network::is_local_host` | 270 | public static | critical | covered | CrawlerInternalsTest::test_hosts |
+| `AOUWAL_Network::username` | 299 | public static | critical | covered | NetworkTransportTest::test_loopback_and_user |
+| `AOUWAL_Network::has_password` | 312 | public static | critical | covered | NetworkSettingsTest::test_credentials |
+| `AOUWAL_Network::has_credentials` | 324 | public static | critical | covered | NetworkSettingsTest::test_credentials |
+| `AOUWAL_Network::credentials` | 333 | public static | critical | covered | NetworkSettingsTest::test_credentials |
+| `AOUWAL_Network::encrypt` | 363 | public static | critical | covered | SecuritySecretsTest::test_encryption |
+| `AOUWAL_Network::decrypt` | 407 | public static | critical | covered | SecuritySecretsTest::test_encryption |
+| `AOUWAL_Network::resolve_ip` | 453 | public static | critical | covered | NetworkTransportTest::test_resolution |
+| `AOUWAL_Network::resolve_ips` | 464 | public static | critical | covered | NetworkTransportTest::test_resolution |
+| `AOUWAL_Network::is_allowed_ip` | 508 | public static | critical | covered | NetworkIpTest::test_is_allowed_ip |
+| `AOUWAL_Network::normalize_ip` | 545 | protected static | critical | covered (indirect) | NetworkIpTest::test_is_allowed_ip (mapped-address cases) |
+| `AOUWAL_Network::is_loopback_ip` | 572 | protected static | critical | covered (indirect) | NetworkIpTest::test_is_allowed_ip (loopback cases) |
+| `AOUWAL_Network::is_metadata_ip` | 590 | protected static | critical | covered (indirect) | NetworkIpTest::test_is_allowed_ip (metadata cases) |
+| `AOUWAL_Network::selected_transport` | 619 | public static | critical | covered | NetworkTransportTest::test_transport_selection |
+| `AOUWAL_Network::transport_can_pin` | 656 | public static | critical | covered | NetworkTransportTest::test_transport_selection |
+| `AOUWAL_Network::resolve_target` | 671 | public static | critical | covered | OutboundTargetsTest::test_public_https_resolves |
+| `AOUWAL_Network::outbound_target` | 715 | public static | critical | covered (indirect) | OutboundTargetsTest::test_rest_url_rules |
+| `AOUWAL_Network::outbound_url_allowed` | 746 | public static | critical | covered | OutboundTargetsTest::test_rest_url_rules |
+| `AOUWAL_Network::is_loopback_target` | 756 | public static | critical | covered | NetworkTransportTest::test_loopback_and_user |
+| `AOUWAL_Network::pin_curl` | 779 | public static | critical | covered | NetworkTransportTest::test_pin_curl |
+| `AOUWAL_Network::key` | 814 | protected static | critical | covered (indirect) | SecuritySecretsTest::test_encryption |
 
 ### includes/class-pagefind.php
 
@@ -655,21 +654,18 @@ Every reference is resolved at generation time. PHP: the test class must exist, 
 | `AOUWAL_Redirects::skipped` | 128 | public static | high | covered | ContentConfigTest::test_redirect_import_empty |
 | `AOUWAL_Redirects::summary` | 139 | public static | high | covered | ContentConfigTest::test_redirect_import_empty |
 | `AOUWAL_Redirects::count` | 155 | public static | high | covered | ContentConfigTest::test_redirect_import_empty |
-| `AOUWAL_Redirects::cloudflare_lines` | 164 | public static | high | covered | ContentConfigTest::test_redirect_import_empty |
-| `AOUWAL_Redirects::apache_lines` | 193 | public static | high | covered | ContentConfigTest::test_redirect_import_empty |
-| `AOUWAL_Redirects::nginx_lines` | 219 | public static | high | covered | ContentConfigTest::test_redirect_import_empty |
-| `AOUWAL_Redirects::custom_rules` | 240 | public static | high | covered | ContentConfigTest::test_custom_groups |
-| `AOUWAL_Redirects::old_slug_rules` | 275 | public static | high | covered (indirect) | ContentConfigTest::test_custom_groups (disabled early return) |
-| `AOUWAL_Redirects::groups` | 335 | public static | high | covered | ContentConfigTest::test_custom_groups |
-| `AOUWAL_Redirects::cloudflare_extra_lines` | 367 | public static | high | covered | RedirectsTest::test_generated_output |
-| `AOUWAL_Redirects::apache_extra_lines` | 397 | public static | high | covered | RedirectsTest::test_generated_output |
-| `AOUWAL_Redirects::nginx_extra_lines` | 425 | public static | high | covered | RedirectsTest::test_generated_output |
-| `AOUWAL_Redirects::apache_rule` | 449 | protected static | high | covered (indirect) | RedirectsTest::test_apache_rule |
-| `AOUWAL_Redirects::sanitize_text` | 467 | public static | high | covered | RedirectsTest::test_sanitize_text |
-| `AOUWAL_Redirects::normalize_manual` | 526 | protected static | high | covered (indirect) | RedirectsTest::test_normalize_manual |
-| `AOUWAL_Redirects::normalize` | 576 | protected static | high | covered (indirect) | RedirectsTest::test_normalize_manual |
-| `AOUWAL_Redirects::strip_base` | 653 | protected static | high | covered (indirect) | RedirectsTest::test_normalize_manual |
-| `AOUWAL_Redirects::site_host` | 675 | protected static | high | covered (indirect) | RedirectsTest::test_normalize_manual |
+| `AOUWAL_Redirects::custom_rules` | 164 | public static | high | covered | ContentConfigTest::test_custom_groups |
+| `AOUWAL_Redirects::old_slug_rules` | 199 | public static | high | covered (indirect) | ContentConfigTest::test_custom_groups (disabled early return) |
+| `AOUWAL_Redirects::groups` | 259 | public static | high | covered | ContentConfigTest::test_custom_groups |
+| `AOUWAL_Redirects::cloudflare_extra_lines` | 291 | public static | high | covered | RedirectsTest::test_generated_output |
+| `AOUWAL_Redirects::apache_extra_lines` | 321 | public static | high | covered | RedirectsTest::test_generated_output |
+| `AOUWAL_Redirects::nginx_extra_lines` | 349 | public static | high | covered | RedirectsTest::test_generated_output |
+| `AOUWAL_Redirects::apache_rule` | 373 | protected static | high | covered (indirect) | RedirectsTest::test_apache_rule |
+| `AOUWAL_Redirects::sanitize_text` | 391 | public static | high | covered | RedirectsTest::test_sanitize_text |
+| `AOUWAL_Redirects::normalize_manual` | 450 | protected static | high | covered (indirect) | RedirectsTest::test_normalize_manual |
+| `AOUWAL_Redirects::normalize` | 500 | protected static | high | covered (indirect) | RedirectsTest::test_normalize_manual |
+| `AOUWAL_Redirects::strip_base` | 577 | protected static | high | covered (indirect) | RedirectsTest::test_normalize_manual |
+| `AOUWAL_Redirects::site_host` | 599 | protected static | high | covered (indirect) | RedirectsTest::test_normalize_manual |
 
 ### includes/class-rest-api.php
 
@@ -712,7 +708,7 @@ Every reference is resolved at generation time. PHP: the test class must exist, 
 | `AOUWAL_REST_Target::custom_body` | 563 | protected static | critical | covered | RestDeployTest::test_custom_payload |
 | `AOUWAL_REST_Target::url_allowed` | 589 | public static | critical | covered | OutboundTargetsTest::test_rest_url_rules |
 | `AOUWAL_REST_Target::url_target` | 599 | protected static | critical | covered (indirect) | RestUrlTest::test_url_allowed |
-| `AOUWAL_REST_Target::sanitize` | 630 | public static | critical | covered | RestTargetConfigTest::test_sanitize |
+| `AOUWAL_REST_Target::sanitize` | 612 | public static | critical | covered | RestTargetConfigTest::test_sanitize |
 
 ### includes/class-scheduler.php
 
@@ -889,28 +885,29 @@ Every reference is resolved at generation time. PHP: the test class must exist, 
 | `AOUWAL_Writer::is_internal_host` | 119 | public | critical | covered | WriterHelpersTest::test_internal_hosts |
 | `AOUWAL_Writer::is_internal_url` | 133 | public | critical | covered | WriterHelpersTest::test_internal_hosts |
 | `AOUWAL_Writer::strip_path_base` | 164 | public static | critical | covered | WriterHelpersTest::test_strip_path_base |
-| `AOUWAL_Writer::strip_base` | 192 | protected | critical | covered (indirect) | WriterInternalsTest::test_clean_path |
-| `AOUWAL_Writer::rewrite_uploads_path` | 219 | protected | critical | covered | WriterInternalsTest::test_rewrite_uploads_path |
-| `AOUWAL_Writer::url_to_local_path` | 246 | public | critical | covered | WriterPathsTest::test_page_paths |
-| `AOUWAL_Writer::file_extensions` | 330 | protected | critical | covered | WriterInternalsTest::test_extensions |
-| `AOUWAL_Writer::looks_like_feed` | 395 | protected | critical | covered | WriterInternalsTest::test_feed_detection |
-| `AOUWAL_Writer::clean_path` | 414 | protected | critical | covered | WriterInternalsTest::test_clean_path |
-| `AOUWAL_Writer::relative_href` | 441 | public | critical | covered (indirect) | WriterPathsTest::test_relative_href |
-| `AOUWAL_Writer::href` | 479 | public | critical | covered | WriterPathsTest::test_relative_href |
-| `AOUWAL_Writer::ensure_dir_for` | 500 | public | critical | covered | WriterInternalsTest::test_ensure_dir_and_filesystem |
-| `AOUWAL_Writer::gzip_available` | 513 | public static | critical | covered | WriterHelpersTest::test_stats_and_gzip_filter |
-| `AOUWAL_Writer::reset_stats` | 529 | public | critical | covered | WriterHelpersTest::test_stats_and_gzip_filter |
-| `AOUWAL_Writer::get_stats` | 543 | public | critical | covered | WriterHelpersTest::test_stats_and_gzip_filter |
-| `AOUWAL_Writer::is_html_path` | 553 | protected | critical | covered | WriterInternalsTest::test_extensions |
-| `AOUWAL_Writer::is_gzip_extension` | 563 | protected | critical | covered | WriterInternalsTest::test_extensions |
-| `AOUWAL_Writer::write` | 582 | public | critical | covered | WriterPathsTest::test_write_and_gzip_sidecar |
-| `AOUWAL_Writer::is_within_output_dir` | 628 | protected | critical | covered (indirect) | WriterPathsTest::test_refuses_traversal_and_control_characters |
-| `AOUWAL_Writer::filesystem` | 681 | protected | critical | covered (indirect) | FilesystemBootstrapTest::test_writer_bootstrap |
-| `AOUWAL_Writer::filesystem_instance` | 693 | public static | critical | covered | WriterInternalsTest::test_ensure_dir_and_filesystem |
-| `AOUWAL_Writer::exists` | 716 | public | critical | covered | WriterHelpersTest::test_paths_and_exists |
-| `AOUWAL_Writer::copy_dir` | 731 | public | critical | covered | WriterHelpersTest::test_copy_dir |
-| `AOUWAL_Writer::copy_tree` | 765 | protected | critical | covered (indirect) | WriterHelpersTest::test_copy_dir |
-| `AOUWAL_Writer::delete_local` | 809 | public | critical | covered | WriterPathsTest::test_refuses_traversal_and_control_characters |
+| `AOUWAL_Writer::normalize_path` | 189 | public static | critical | covered (indirect) | AssetProcessorTest::test_css_is_rewritten |
+| `AOUWAL_Writer::strip_base` | 215 | protected | critical | covered (indirect) | WriterInternalsTest::test_clean_path |
+| `AOUWAL_Writer::rewrite_uploads_path` | 242 | protected | critical | covered | WriterInternalsTest::test_rewrite_uploads_path |
+| `AOUWAL_Writer::url_to_local_path` | 269 | public | critical | covered | WriterPathsTest::test_page_paths |
+| `AOUWAL_Writer::file_extensions` | 353 | protected | critical | covered | WriterInternalsTest::test_extensions |
+| `AOUWAL_Writer::looks_like_feed` | 418 | protected | critical | covered | WriterInternalsTest::test_feed_detection |
+| `AOUWAL_Writer::clean_path` | 437 | protected | critical | covered | WriterInternalsTest::test_clean_path |
+| `AOUWAL_Writer::relative_href` | 464 | public | critical | covered (indirect) | WriterPathsTest::test_relative_href |
+| `AOUWAL_Writer::href` | 502 | public | critical | covered | WriterPathsTest::test_relative_href |
+| `AOUWAL_Writer::ensure_dir_for` | 523 | public | critical | covered | WriterInternalsTest::test_ensure_dir_and_filesystem |
+| `AOUWAL_Writer::gzip_available` | 536 | public static | critical | covered | WriterHelpersTest::test_stats_and_gzip_filter |
+| `AOUWAL_Writer::reset_stats` | 552 | public | critical | covered | WriterHelpersTest::test_stats_and_gzip_filter |
+| `AOUWAL_Writer::get_stats` | 566 | public | critical | covered | WriterHelpersTest::test_stats_and_gzip_filter |
+| `AOUWAL_Writer::is_html_path` | 576 | protected | critical | covered | WriterInternalsTest::test_extensions |
+| `AOUWAL_Writer::is_gzip_extension` | 586 | protected | critical | covered | WriterInternalsTest::test_extensions |
+| `AOUWAL_Writer::write` | 605 | public | critical | covered | WriterPathsTest::test_write_and_gzip_sidecar |
+| `AOUWAL_Writer::is_within_output_dir` | 651 | protected | critical | covered (indirect) | WriterPathsTest::test_refuses_traversal_and_control_characters |
+| `AOUWAL_Writer::filesystem` | 704 | protected | critical | covered (indirect) | FilesystemBootstrapTest::test_writer_bootstrap |
+| `AOUWAL_Writer::filesystem_instance` | 716 | public static | critical | covered | WriterInternalsTest::test_ensure_dir_and_filesystem |
+| `AOUWAL_Writer::exists` | 739 | public | critical | covered | WriterHelpersTest::test_paths_and_exists |
+| `AOUWAL_Writer::copy_dir` | 754 | public | critical | covered | WriterHelpersTest::test_copy_dir |
+| `AOUWAL_Writer::copy_tree` | 788 | protected | critical | covered (indirect) | WriterHelpersTest::test_copy_dir |
+| `AOUWAL_Writer::delete_local` | 832 | public | critical | covered | WriterPathsTest::test_refuses_traversal_and_control_characters |
 
 ### includes/class-zip.php
 

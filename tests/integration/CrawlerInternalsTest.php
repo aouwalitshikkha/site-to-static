@@ -8,6 +8,7 @@
 namespace Aouwal\Tests\Integration;
 
 use AOUWAL_Crawler;
+use AOUWAL_Network;
 
 /**
  * Covers the small helpers used by fetch().
@@ -96,9 +97,12 @@ class CrawlerInternalsTest extends IntegrationTestCase {
 		$hosts   = $this->crawler_call( $crawler, 'site_hosts', array() );
 
 		$this->assertContains( strtolower( (string) wp_parse_url( home_url(), PHP_URL_HOST ) ), $hosts );
-		$this->assertTrue( $this->crawler_call( $crawler, 'is_local_host', array( 'http://localhost/' ) ) );
-		$this->assertTrue( $this->crawler_call( $crawler, 'is_local_host', array( 'http://127.0.0.1/' ) ) );
-		$this->assertFalse( $this->crawler_call( $crawler, 'is_local_host', array( 'http://other.example/' ) ) );
+		$this->assertTrue( AOUWAL_Network::is_local_host( 'http://localhost/' ) );
+		$this->assertTrue( AOUWAL_Network::is_local_host( 'http://127.0.0.1/' ) );
+		$this->assertTrue( AOUWAL_Network::is_local_host( 'https://site.localhost/' ) );
+		$this->assertTrue( AOUWAL_Network::is_local_host( 'site.invalid' ) );
+		$this->assertFalse( AOUWAL_Network::is_local_host( 'http://other.example/' ) );
+		$this->assertFalse( AOUWAL_Network::is_local_host( '' ) );
 
 		$this->assertSame( array( '127.0.0.1' ), $this->crawler_call( $crawler, 'resolve_host', array( '127.0.0.1' ) ) );
 	}

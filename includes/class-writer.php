@@ -181,6 +181,29 @@ class AOUWAL_Writer {
 	}
 
 	/**
+	 * Normalize ./ and ../ segments in a URL path.
+	 *
+	 * @param string $path Path.
+	 * @return string
+	 */
+	public static function normalize_path( $path ) {
+		$is_abs   = ( 0 === strpos( $path, '/' ) );
+		$segments = explode( '/', $path );
+		$out      = array();
+		foreach ( $segments as $seg ) {
+			if ( '' === $seg || '.' === $seg ) {
+				continue;
+			}
+			if ( '..' === $seg ) {
+				array_pop( $out );
+				continue;
+			}
+			$out[] = $seg;
+		}
+		return ( $is_abs ? '/' : '' ) . implode( '/', $out );
+	}
+
+	/**
 	 * Strip the site base path from a URL path.
 	 *
 	 * The base is only stripped on a path boundary, so a site installed in

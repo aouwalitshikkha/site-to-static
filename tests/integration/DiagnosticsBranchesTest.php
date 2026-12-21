@@ -8,6 +8,7 @@
 namespace Aouwal\Tests\Integration;
 
 use AOUWAL_Diagnostics;
+use AOUWAL_Network;
 use WP_Error;
 
 /**
@@ -147,11 +148,11 @@ class DiagnosticsBranchesTest extends IntegrationTestCase {
 			$row
 		);
 
-		foreach ( array( 'localhost', 'LOCALHOST', '127.0.0.1', '::1', 'site.local', 'site.test' ) as $host ) {
-			$this->assertTrue( DiagnosticsProbe::probe( 'is_local_host', $host ), $host );
+		foreach ( array( 'localhost', 'LOCALHOST', '127.0.0.1', '::1', 'site.local', 'site.localhost', 'site.test', 'site.invalid' ) as $host ) {
+			$this->assertTrue( AOUWAL_Network::is_local_host( $host ), $host );
 		}
-		foreach ( array( 'example.com', 'local', 'test', 'mylocal' ) as $host ) {
-			$this->assertFalse( DiagnosticsProbe::probe( 'is_local_host', $host ), $host );
+		foreach ( array( 'example.com', 'local', 'test', 'mylocal', '.local' ) as $host ) {
+			$this->assertFalse( AOUWAL_Network::is_local_host( $host ), $host );
 		}
 	}
 

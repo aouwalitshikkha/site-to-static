@@ -31,9 +31,9 @@ class ContentConfigTest extends IntegrationTestCase {
 		$this->assertSame( 0, $summary['imported'] );
 		$this->assertSame( 0, $summary['skipped_total'] );
 
-		$this->assertSame( array(), AOUWAL_Redirects::cloudflare_lines() );
-		$this->assertSame( array(), AOUWAL_Redirects::apache_lines() );
-		$this->assertSame( array(), AOUWAL_Redirects::nginx_lines() );
+		$this->assertSame( array(), AOUWAL_Redirects::cloudflare_extra_lines() );
+		$this->assertSame( array(), AOUWAL_Redirects::apache_extra_lines() );
+		$this->assertSame( array(), AOUWAL_Redirects::nginx_extra_lines() );
 	}
 
 	/**
