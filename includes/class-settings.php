@@ -155,7 +155,7 @@ class AOUWAL_Settings {
 	}
 
 	/**
-	 * Selected search engine: none, builtin or pagefind.
+	 * Selected search engine: none, builtin, fuse or pagefind.
 	 *
 	 * Sites saved before the search engine setting existed have only the
 	 * static_search flag, so it is treated as the built-in engine.
@@ -164,7 +164,7 @@ class AOUWAL_Settings {
 	 */
 	public static function search_engine() {
 		$engine = (string) self::get( 'search_engine', '' );
-		if ( in_array( $engine, array( 'none', 'builtin', 'pagefind' ), true ) ) {
+		if ( in_array( $engine, array( 'none', 'builtin', 'fuse', 'pagefind' ), true ) ) {
 			return $engine;
 		}
 
@@ -381,13 +381,14 @@ class AOUWAL_Settings {
 		$out['search_index_max_mb'] = min( 50, max( 1, isset( $input['search_index_max_mb'] ) ? absint( $input['search_index_max_mb'] ) : 5 ) );
 
 		$engine = isset( $input['search_engine'] ) ? sanitize_key( (string) $input['search_engine'] ) : '';
-		if ( ! in_array( $engine, array( 'none', 'builtin', 'pagefind' ), true ) ) {
+		if ( ! in_array( $engine, array( 'none', 'builtin', 'fuse', 'pagefind' ), true ) ) {
 			$engine = $out['static_search'] ? 'builtin' : 'none';
 		}
 		$out['search_engine'] = $engine;
-		// The two engines are mutually exclusive; the built-in flag stays for
-		// code paths and saved settings that predate the engine choice.
-		$out['static_search'] = 'builtin' === $engine ? 1 : 0;
+		// The engines are mutually exclusive; the built-in flag stays for code
+		// paths and saved settings that predate the engine choice, so both JSON
+		// index engines keep it on.
+		$out['static_search'] = in_array( $engine, array( 'builtin', 'fuse' ), true ) ? 1 : 0;
 
 		$out['pagefind_binary']      = isset( $input['pagefind_binary'] )
 			? substr( sanitize_text_field( (string) $input['pagefind_binary'] ), 0, 500 )

@@ -1554,6 +1554,90 @@
 		"parent": "iife"
 	},
 	{
+		"file": "assets/search-fuse.js",
+		"name": "iife",
+		"line": 7,
+		"kind": "function",
+		"parent": ""
+	},
+	{
+		"file": "assets/search-fuse.js",
+		"name": "load",
+		"line": 25,
+		"kind": "function",
+		"parent": "iife"
+	},
+	{
+		"file": "assets/search-fuse.js",
+		"name": "callback:load#1",
+		"line": 30,
+		"kind": "anonymous callback",
+		"parent": "load"
+	},
+	{
+		"file": "assets/search-fuse.js",
+		"name": "callback:load#2",
+		"line": 36,
+		"kind": "anonymous callback",
+		"parent": "load"
+	},
+	{
+		"file": "assets/search-fuse.js",
+		"name": "callback:load#3",
+		"line": 53,
+		"kind": "anonymous callback",
+		"parent": "load"
+	},
+	{
+		"file": "assets/search-fuse.js",
+		"name": "linkFor",
+		"line": 61,
+		"kind": "function",
+		"parent": "iife"
+	},
+	{
+		"file": "assets/search-fuse.js",
+		"name": "render",
+		"line": 66,
+		"kind": "function",
+		"parent": "iife"
+	},
+	{
+		"file": "assets/search-fuse.js",
+		"name": "callback:render#1",
+		"line": 92,
+		"kind": "anonymous callback",
+		"parent": "render"
+	},
+	{
+		"file": "assets/search-fuse.js",
+		"name": "callback:iife#1",
+		"line": 110,
+		"kind": "anonymous callback",
+		"parent": "iife"
+	},
+	{
+		"file": "assets/search-fuse.js",
+		"name": "run",
+		"line": 131,
+		"kind": "function",
+		"parent": "callback:iife#1"
+	},
+	{
+		"file": "assets/search-fuse.js",
+		"name": "callback:run#1",
+		"line": 137,
+		"kind": "anonymous callback",
+		"parent": "run"
+	},
+	{
+		"file": "assets/search-fuse.js",
+		"name": "listen:input:input",
+		"line": 142,
+		"kind": "function",
+		"parent": "callback:iife#1"
+	},
+	{
 		"file": "assets/search.js",
 		"name": "iife",
 		"line": 7,

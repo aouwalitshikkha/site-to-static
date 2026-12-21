@@ -1399,7 +1399,8 @@ class AOUWAL_Exporter {
 		}
 
 		if ( 'search' === $stage ) {
-			if ( ! AOUWAL_Settings::get( 'static_search', 0 ) ) {
+			$search_engine = AOUWAL_Settings::search_engine();
+			if ( ! in_array( $search_engine, array( 'builtin', 'fuse' ), true ) ) {
 				return $result;
 			}
 			$search = $this->build_search_index( $job_id );
@@ -1593,9 +1594,14 @@ class AOUWAL_Exporter {
 		}
 
 		$assets = array(
-			'assets/aouwal-search.js'  => AOUWAL_PLUGIN_DIR . 'assets/search.js',
 			'assets/aouwal-search.css' => AOUWAL_PLUGIN_DIR . 'assets/search.css',
 		);
+		if ( 'fuse' === AOUWAL_Settings::search_engine() ) {
+			$assets['assets/aouwal-fuse.js']   = AOUWAL_PLUGIN_DIR . 'assets/vendor/fuse.min.js';
+			$assets['assets/aouwal-search.js'] = AOUWAL_PLUGIN_DIR . 'assets/search-fuse.js';
+		} else {
+			$assets['assets/aouwal-search.js'] = AOUWAL_PLUGIN_DIR . 'assets/search.js';
+		}
 		foreach ( $assets as $target => $source ) {
 			if ( ! is_readable( $source ) ) {
 				$failed[] = $target;
@@ -1685,7 +1691,44 @@ class AOUWAL_Exporter {
 			'excerpt'  => $excerpt,
 			'headings' => $headings,
 			'text'     => mb_substr( $text, 0, 1500 ),
+			'language' => $this->search_page_language( $source_url ),
 		);
+	}
+
+	/**
+	 * Language code for one indexed page URL.
+	 *
+	 * Uses the active multilingual plugin when available (path prefix match,
+	 * default language fallback) and stays empty on single-language sites.
+	 * The aouwal_search_page_language filter can override the value.
+	 *
+	 * @param string $source_url Source URL.
+	 * @return string
+	 */
+	protected function search_page_language( $source_url ) {
+		$language = '';
+		if ( class_exists( 'AOUWAL_Multilingual' ) && AOUWAL_Multilingual::is_active() ) {
+			$path     = rawurldecode( (string) wp_parse_url( (string) $source_url, PHP_URL_PATH ) );
+			$best     = '';
+			$best_len = -1;
+			foreach ( (array) AOUWAL_Multilingual::languages() as $code => $entry ) {
+				$lang_path = isset( $entry['path'] ) ? (string) $entry['path'] : '';
+				if ( '' === $lang_path ) {
+					$match = ( '' === $best );
+					$len   = 0;
+				} else {
+					$len   = strlen( $lang_path );
+					$match = ( $path === $lang_path || 0 === strpos( $path, $lang_path . '/' ) );
+				}
+				if ( $match && $len > $best_len ) {
+					$best     = (string) $code;
+					$best_len = $len;
+				}
+			}
+			$language = '' !== $best ? $best : (string) AOUWAL_Multilingual::default_code();
+		}
+
+		return (string) apply_filters( 'aouwal_search_page_language', $language, (string) $source_url );
 	}
 
 	/**

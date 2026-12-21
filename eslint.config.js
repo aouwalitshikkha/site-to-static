@@ -2,6 +2,9 @@ const js = require( '@eslint/js' );
 const globals = require( 'globals' );
 
 module.exports = [
+	{
+		ignores: [ 'assets/vendor/**' ],
+	},
 	js.configs.recommended,
 	{
 		files: [ 'admin/assets/**/*.js', 'assets/**/*.js', 'tests/js/**/*.js' ],
