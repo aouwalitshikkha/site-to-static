@@ -124,19 +124,19 @@ Every reference is resolved at generation time. PHP: the test class must exist, 
 | `AOUWAL_CLI::validate_target` | 653 | protected | high | covered | CliCommandsTest::test_validate_target |
 | `AOUWAL_CLI::report_cancelled` | 724 | protected | high | covered (indirect) | CliLifecycleTest::test_cancel_exit_one |
 | `AOUWAL_CLI::status` | 756 | public | high | covered | CliCommandsTest::test_status |
-| `AOUWAL_CLI::deploy` | 899 | public | high | covered | CliCommandsTest::test_deploy |
-| `AOUWAL_CLI::delete` | 990 | public | high | covered | CliCommandsTest::test_lifecycle_commands |
-| `AOUWAL_CLI::cancel` | 1032 | public | high | covered | CliCommandsTest::test_lifecycle_commands |
-| `AOUWAL_CLI::resume` | 1070 | public | high | covered | CliCommandsTest::test_retry_and_resume |
-| `AOUWAL_CLI::history` | 1108 | public | high | covered | CliCommandsTest::test_history |
-| `AOUWAL_CLI::restore` | 1158 | public | high | covered | CliCommandsTest::test_lifecycle_commands |
-| `AOUWAL_CLI::verify` | 1195 | public | high | covered | CliCommandsTest::test_verify_and_audit |
-| `AOUWAL_CLI::pagefind` | 1242 | public | high | covered | CliCommandsTest::test_pagefind_and_compare |
-| `AOUWAL_CLI::audit` | 1301 | public | high | covered | CliCommandsTest::test_verify_and_audit |
-| `AOUWAL_CLI::compare` | 1377 | public | high | covered | CliCommandsTest::test_pagefind_and_compare |
-| `AOUWAL_CLI::publications` | 1443 | public | high | covered | CliCommandsTest::test_publications_and_rollback |
-| `AOUWAL_CLI::rollback` | 1494 | public | high | covered | CliCommandsTest::test_publications_and_rollback |
-| `AOUWAL_CLI::default_job_id` | 1527 | protected | high | covered | CliCommandsTest::test_default_job_id |
+| `AOUWAL_CLI::deploy` | 906 | public | high | covered | CliCommandsTest::test_deploy |
+| `AOUWAL_CLI::delete` | 997 | public | high | covered | CliCommandsTest::test_lifecycle_commands |
+| `AOUWAL_CLI::cancel` | 1039 | public | high | covered | CliCommandsTest::test_lifecycle_commands |
+| `AOUWAL_CLI::resume` | 1077 | public | high | covered | CliCommandsTest::test_retry_and_resume |
+| `AOUWAL_CLI::history` | 1115 | public | high | covered | CliCommandsTest::test_history |
+| `AOUWAL_CLI::restore` | 1165 | public | high | covered | CliCommandsTest::test_lifecycle_commands |
+| `AOUWAL_CLI::verify` | 1202 | public | high | covered | CliCommandsTest::test_verify_and_audit |
+| `AOUWAL_CLI::pagefind` | 1249 | public | high | covered | CliCommandsTest::test_pagefind_and_compare |
+| `AOUWAL_CLI::audit` | 1308 | public | high | covered | CliCommandsTest::test_verify_and_audit |
+| `AOUWAL_CLI::compare` | 1384 | public | high | covered | CliCommandsTest::test_pagefind_and_compare |
+| `AOUWAL_CLI::publications` | 1450 | public | high | covered | CliCommandsTest::test_publications_and_rollback |
+| `AOUWAL_CLI::rollback` | 1501 | public | high | covered | CliCommandsTest::test_publications_and_rollback |
+| `AOUWAL_CLI::default_job_id` | 1534 | protected | high | covered | CliCommandsTest::test_default_job_id |
 
 ### includes/class-asset-processor.php
 
