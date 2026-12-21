@@ -1100,17 +1100,27 @@ class AOUWAL_CLI {
 	 * [<job-id>]
 	 * : Export ID. Defaults to the active or newest finished export.
 	 *
+	 * [--format=<format>]
+	 * : table, json or csv.
+	 * ---
+	 * default: table
+	 * ---
+	 *
 	 * ## EXAMPLES
 	 *
 	 *     wp aouwal-static-export verify
 	 *     wp aouwal-static-export verify 0123456789abcdef0123
+	 *     wp aouwal-static-export verify --format=json
 	 *
 	 * @param array $args       Positional args.
 	 * @param array $assoc_args Associative args.
 	 * @return void
 	 */
 	public function verify( $args, $assoc_args ) {
-		unset( $assoc_args );
+		$format = isset( $assoc_args['format'] ) ? strtolower( (string) $assoc_args['format'] ) : 'table';
+		if ( ! in_array( $format, array( 'table', 'json', 'csv' ), true ) ) {
+			WP_CLI::error( 'Invalid --format. Use "table", "json" or "csv".' );
+		}
 		$job_id = isset( $args[0] ) ? sanitize_text_field( (string) $args[0] ) : $this->default_job_id();
 		if ( '' === $job_id ) {
 			WP_CLI::error( 'No finished export to verify.' );
@@ -1124,15 +1134,32 @@ class AOUWAL_CLI {
 		$exporter = new AOUWAL_Exporter();
 		$exporter->record_verify( $job_id, $result );
 
-		WP_CLI::log( sprintf( '%d pages, %d files, %d issue(s).', (int) $result['pages'], (int) $result['files'], count( $result['issues'] ) ) );
-		foreach ( $result['issues'] as $issue ) {
-			WP_CLI::warning( sprintf( '%s: %s (%s)', $issue['type'], $issue['path'], $issue['message'] ) );
+		if ( 'json' === $format ) {
+			WP_CLI::line( (string) wp_json_encode( $result, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES ) );
+		} elseif ( 'csv' === $format ) {
+			$fh = fopen( 'php://temp', 'r+' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen -- In-memory CSV generation, no file access.
+			if ( $fh ) {
+				fputcsv( $fh, array( 'type', 'path', 'message' ), ',', '"', '\\' );
+				foreach ( (array) $result['issues'] as $issue ) {
+					fputcsv( $fh, array( (string) $issue['type'], (string) $issue['path'], (string) $issue['message'] ), ',', '"', '\\' );
+				}
+				rewind( $fh );
+				WP_CLI::line( rtrim( (string) stream_get_contents( $fh ), "\r\n" ) );
+				fclose( $fh ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose -- In-memory stream.
+			}
+		} else {
+			WP_CLI::log( sprintf( '%d pages, %d files, %d issue(s).', (int) $result['pages'], (int) $result['files'], count( $result['issues'] ) ) );
+			foreach ( $result['issues'] as $issue ) {
+				WP_CLI::warning( sprintf( '%s: %s (%s)', $issue['type'], $issue['path'], $issue['message'] ) );
+			}
 		}
 
 		if ( empty( $result['ok'] ) ) {
 			WP_CLI::halt( 1 );
 		}
-		WP_CLI::success( 'Integrity check passed.' );
+		if ( 'table' === $format ) {
+			WP_CLI::success( 'Integrity check passed.' );
+		}
 	}
 
 	/**

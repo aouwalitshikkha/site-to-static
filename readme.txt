@@ -4,7 +4,7 @@ Tags: static site generator, static html, cloudflare pages, jamstack, netlify
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 2.4.0
+Stable tag: 2.5.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -238,6 +238,14 @@ Yes. Pause keeps the queue and finished files, Resume continues from the same jo
 
 == Changelog ==
 
+= 2.5.0 =
+
+* New: SEO plugin head tags are preserved exactly as written. Yoast SEO, Rank Math and other plugins' robots meta (including `noindex`), canonical, prev/next/author and hreflang alternate links keep their exact absolute URLs; Open Graph, Twitter and JSON-LD blocks are untouched while body links stay relative. Previously `noindex` robots meta was removed and canonical/hreflang links were rewritten.
+* New: the Deploy screen shows a live progress bar and status line while deploying (GitHub, Cloudflare Pages, Netlify), then a clear **Deployment complete** or **Deployment failed** result with one row per target, the provider message and a **View commit** link, on the Deploy tab, target screens and the Overview deploy panel.
+* New: Audit includes a **Compatibility report** listing dynamic features that stop working on a static host: forms posting to WordPress or the site, search forms without an index, WooCommerce and login links, AJAX/REST references, third-party embeds and external scripts/styles, each marked Confirmed or Possible with a suggestion. One row per page and kind, at most 10 per page, `404.html` and external form actions skipped. Included in the Audit JSON/CSV downloads, CLI `audit`, `status` and `verify` (`--format=json|csv`) and REST `/verify/{id}`.
+* Performance: discovery primes the post cache once per chunk (discovery queries 192 → 27), cache invalidation clears only the changed plugin option instead of reloading every autoloaded option, `aouwal_jobs` and the other large plugin options are stored with autoload off (DB version 4 upgrade, no data change), a crawl batch writes the job row once, lock refreshes are throttled and queue/state writes use direct prepared SQL. Total queries fell 1,681 → 1,040 (−38%) and finalize 151 → 76 on the same 184-URL benchmark with identical output.
+* Docs: updated documentation at https://aouwal-static-site-export.readthedocs.io/ with a compatibility report guide, release notes, SEO plugin tags, deploy progress, CLI/REST output and the performance profile.
+
 = 2.4.0 =
 
 * Compatibility: tested with WordPress 7.2 and PHP 8.6 in the QA suite. The admin scripts no longer use the jQuery APIs removed in jQuery 4, and `Tested up to: 7.2` is now declared.
@@ -247,22 +255,13 @@ Yes. Pause keeps the queue and finished files, Resume continues from the same jo
 * New: an automated QA suite with unit, WordPress integration and JavaScript tests, a 937-entry function inventory, and a `QA gate` workflow that runs lint, PHPCS, Plugin Check, unit, integration, ESLint, Jest and the inventory check on every pull request.
 * Docs: full documentation, guides and FAQ at https://aouwal-static-site-export.readthedocs.io/.
 
-= 2.3.0 =
-
-* New: optional Pagefind search. Install the Pagefind binary, select Pagefind in Settings > Cleanup & output > Search, and the export runs it against the finished pages to build a compressed local index with its own UI. The built-in JSON index and Pagefind are mutually exclusive. A missing binary, disabled PHP process functions or a failed build is logged and never fails the export: partial output is deleted, and when no index exists the injected tags are removed. A rebuild runs in a temporary folder and only replaces `pagefind/` on success, so a failed rebuild keeps the previous working index and its references. The 404 page is excluded, and `wp aouwal-static-export pagefind` builds it later and adds the UI to pages exported without it. No binary or Node package is bundled.
-* New: sitemap.xml splits into child sitemaps when an export exceeds 50,000 URLs or 50 MB uncompressed, and becomes a sitemapindex. Children keep lastmod, rows are read in batches, Static mode serves the child files, the byte budget includes the XML wrapper, and deduplication is per child so memory is bounded by one sitemap.
-* Fix: Static mode ETags are derived from the response bytes (xxh128, sha1 fallback), so a same-size overwrite within the same second changes the validator instead of returning a stale 304. A file that cannot be read gets no validator and is never answered with 304.
-* Fix: webhook and REST requests pin the exact validated address, verify that WordPress selected the cURL transport before sending, and refuse a non-loopback request when pinning cannot be guaranteed. IPv4-mapped IPv6 is normalised, so `::ffff:a9fe:a9fe` cannot reach 169.254.169.254, and the Alibaba and AWS IPv6 metadata endpoints are blocked even when private hosts are allowed.
-* Fix: the ZIP manifest is written while the tree is walked instead of holding every path in an array and a second joined string.
-* Fix: heartbeat, stale-lock removal and release use a compare-and-swap, a batch or finalize request stops when it cannot prove lock ownership, the batch loop refreshes the lock while it works and before saving progress, and finalize refreshes the lock before every packaging step.
-* Fix: finalize and discovery steps write the job with a compare-and-swap and cannot overwrite a pause or cancel that landed while the step ran. Pause and resume use the same write, so a cancelled job never returns to paused or running.
-* Fix: the Generic REST manifest is encoded while the tree is walked, so the complete file array is never held in memory. The size limit and memory budget count the real encoded body, and when PHP reports unlimited memory the budget subtracts the memory the request already holds.
-
-= 2.2.0 =
-
-Static search, staging and production environments, comments embeds, image optimization, external asset mirroring, ordered URL rules, Generic REST deployment, signed webhooks, a public REST API, a Diagnostics tab, custom headers and server rules, and memory-safe large exports. See changelog.md for the full list.
+Older releases are in `changelog.md` in the plugin repository.
 
 == Upgrade Notice ==
+
+= 2.5.0 =
+
+Keeps Yoast/Rank Math head tags exactly (robots including noindex, canonical, hreflang, Open Graph, JSON-LD), adds a live deploy progress bar and clear completion/failure messages, adds the Audit Compatibility report, and cuts export database queries by 38%. The upgrade only turns autoload off for large plugin options; settings, exports and history carry over.
 
 = 2.4.0 =
 
