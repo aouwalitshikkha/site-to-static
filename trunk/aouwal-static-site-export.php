@@ -3,7 +3,7 @@
  * Plugin Name:       Aouwal Static Site Export – Static Site Generator
  * Plugin URI:        https://github.com/aouwalitshikkha/site-to-static
  * Description:       Turn WordPress into a fast static HTML site. Export pages, CSS, JS, images, fonts and sitemap.xml for Cloudflare Pages, GitHub Pages or Netlify.
- * Version:           2.4.0
+ * Version:           2.5.0
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            Abdul Aouwal
@@ -18,8 +18,8 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'AOUWAL_VERSION', '2.4.0' );
-define( 'AOUWAL_DB_VERSION', '3' );
+define( 'AOUWAL_VERSION', '2.5.0' );
+define( 'AOUWAL_DB_VERSION', '4' );
 define( 'AOUWAL_PLUGIN_FILE', __FILE__ );
 define( 'AOUWAL_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'AOUWAL_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
@@ -161,7 +161,34 @@ function aouwal_install_schema() {
 	require_once ABSPATH . 'wp-admin/includes/upgrade.php';
 	dbDelta( aouwal_job_items_schema() );
 	dbDelta( aouwal_export_state_schema() );
+	aouwal_disable_option_autoload( array( 'aouwal_jobs', 'aouwal_publications', 'aouwal_deploy_checks', 'aouwal_export_baseline' ) );
 	update_option( 'aouwal_db_version', AOUWAL_DB_VERSION );
+}
+
+/**
+ * Store large plugin options with autoload off.
+ *
+ * Export history grows with audit reports, notices and deploy results and is
+ * only read on plugin screens, WP-CLI and export requests. WordPress 6.6+
+ * autoloads new "auto" options, so the options are switched off explicitly
+ * to keep every front-end request from loading the whole history.
+ *
+ * @param string[] $options Option names.
+ * @return void
+ */
+function aouwal_disable_option_autoload( array $options ) {
+	global $wpdb;
+
+	foreach ( $options as $option ) {
+		if ( function_exists( 'wp_set_option_autoload' ) ) {
+			wp_set_option_autoload( $option, false );
+			continue;
+		}
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- One-time upgrade step on the core options table; the option name is prepared.
+		$wpdb->query( $wpdb->prepare( "UPDATE {$wpdb->options} SET autoload = 'off' WHERE option_name = %s AND autoload NOT IN ('off', 'no')", $option ) );
+	}
+
+	wp_cache_delete( 'alloptions', 'options' );
 }
 
 /**
@@ -186,8 +213,10 @@ function aouwal_activate() {
 
 	$migrated_jobs = get_option( 'sts_jobs', null );
 	if ( is_array( $migrated_jobs ) && false === get_option( 'aouwal_jobs', false ) ) {
-		add_option( 'aouwal_jobs', $migrated_jobs );
+		add_option( 'aouwal_jobs', $migrated_jobs, '', 'no' );
 	}
+
+	aouwal_disable_option_autoload( array( 'aouwal_jobs' ) );
 
 	aouwal_migrate_job_table();
 

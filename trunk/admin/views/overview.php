@@ -315,6 +315,10 @@ if ( $aouwal_static_on && ! $aouwal_done_jobs ) {
 						<?php endforeach; ?>
 						<span class="spinner" id="aouwal-deploy-spinner" aria-hidden="true"></span>
 					</div>
+					<div class="aouwal-deploy-progress" id="aouwal-deploy-progress" hidden>
+						<div class="aouwal-deploy-progress-bar" id="aouwal-deploy-progress-bar"></div>
+					</div>
+					<p class="aouwal-deploy-progress-label" id="aouwal-deploy-progress-label" role="status" aria-live="polite"></p>
 					<div id="aouwal-deploy-result" role="status" aria-live="polite"></div>
 					<?php if ( ! $aouwal_deployable_job ) : ?>
 						<p class="description"><?php esc_html_e( 'Run and finish an export before deploying.', 'aouwal-static-site-export' ); ?></p>
