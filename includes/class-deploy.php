@@ -86,6 +86,13 @@ class AOUWAL_Deploy {
 	const LOCK_TTL = 600;
 
 	/**
+	 * Seconds a deployment progress record stays readable.
+	 *
+	 * @var int
+	 */
+	const PROGRESS_TTL = 900;
+
+	/**
 	 * Settings used by one connection test instead of the stored option.
 	 *
 	 * A test has to check the values in the form, otherwise a new token can
@@ -112,6 +119,34 @@ class AOUWAL_Deploy {
 	 * @var int
 	 */
 	protected static $lock_at = 0;
+
+	/**
+	 * Unix time of the last progress write, for throttling.
+	 *
+	 * @var float
+	 */
+	protected static $progress_at = 0.0;
+
+	/**
+	 * Zero-based index of the target being deployed, for the overall percent.
+	 *
+	 * @var int
+	 */
+	protected static $progress_index = 0;
+
+	/**
+	 * Number of targets in the current run.
+	 *
+	 * @var int
+	 */
+	protected static $progress_count = 1;
+
+	/**
+	 * Unix time the current deployment started, kept for the progress record.
+	 *
+	 * @var int
+	 */
+	protected static $progress_started = 0;
 
 	/**
 	 * Deployment settings option for the active environment.
@@ -1673,6 +1708,98 @@ class AOUWAL_Deploy {
 	}
 
 	/**
+	 * Transient key of the deployment progress record for one job.
+	 *
+	 * @param string $job_id Job ID.
+	 * @return string
+	 */
+	protected static function progress_key( $job_id ) {
+		return 'aouwal_deploy_progress_' . preg_replace( '/[^a-f0-9]/', '', strtolower( (string) $job_id ) );
+	}
+
+	/**
+	 * Record deployment progress for polling clients.
+	 *
+	 * Writes are throttled so a deployment with thousands of files does not
+	 * turn every uploaded blob into an option write; stage changes pass
+	 * $force = true. Percent is scaled across every target in the run so the
+	 * progress bar covers the whole deployment, not just the current host.
+	 *
+	 * @param string $job_id  Job ID.
+	 * @param int    $percent Percent of the current target (0-100).
+	 * @param string $message Human readable status line.
+	 * @param string $state   running, done or error.
+	 * @param bool   $force   Write even when the throttle window has not passed.
+	 * @return void
+	 */
+	public static function set_progress( $job_id, $percent, $message, $state = 'running', $force = false ) {
+		$job_id = (string) $job_id;
+		if ( '' === $job_id ) {
+			return;
+		}
+		$now = microtime( true );
+		if ( ! $force && 'running' === $state && $now - self::$progress_at < 0.4 ) {
+			return;
+		}
+		self::$progress_at = $now;
+
+		$percent = max( 0, min( 100, (int) $percent ) );
+		$count   = max( 1, (int) self::$progress_count );
+		$index   = max( 0, min( $count - 1, (int) self::$progress_index ) );
+		$overall = (int) round( ( ( $index + ( $percent / 100 ) ) / $count ) * 100 );
+		$key     = self::progress_key( $job_id );
+		if ( self::$progress_started <= 0 ) {
+			self::$progress_started = time();
+		}
+		$started = self::$progress_started;
+
+		set_transient(
+			$key,
+			array(
+				'job'     => $job_id,
+				'percent' => $overall,
+				'message' => (string) $message,
+				'state'   => (string) $state,
+				'started' => $started,
+				'updated' => time(),
+			),
+			self::PROGRESS_TTL
+		);
+	}
+
+	/**
+	 * Latest deployment progress for a job.
+	 *
+	 * @param string $job_id Job ID.
+	 * @return array
+	 */
+	public static function get_progress( $job_id ) {
+		$stored = get_transient( self::progress_key( $job_id ) );
+
+		return array_merge(
+			array(
+				'job'     => (string) $job_id,
+				'percent' => 0,
+				'message' => '',
+				'state'   => 'idle',
+				'started' => 0,
+				'updated' => 0,
+			),
+			is_array( $stored ) ? $stored : array()
+		);
+	}
+
+	/**
+	 * Remove a stored progress record.
+	 *
+	 * @param string $job_id Job ID.
+	 * @return void
+	 */
+	public static function clear_progress( $job_id ) {
+		delete_transient( self::progress_key( $job_id ) );
+	}
+
+	/**
 	 * Deploy a finished export to the requested targets.
 	 *
 	 * @param string     $job_id  Job ID.
@@ -1744,22 +1871,62 @@ class AOUWAL_Deploy {
 			static function () use ( $lock, $lock_job ) {
 				if ( self::$lock_job === $lock_job ) {
 					delete_transient( $lock );
+					$progress = self::get_progress( $lock_job );
+					if ( 'running' === $progress['state'] ) {
+						self::set_progress( $lock_job, 100, __( 'The deployment stopped before it finished. Check the PHP error log, then deploy again.', 'aouwal-static-site-export' ), 'error', true );
+					}
 					self::$lock_job = '';
 					self::$lock_at  = 0;
 				}
 			}
 		);
 
-		$results = array();
-		$map     = self::targets();
+		$results              = array();
+		$map                  = self::targets();
+		self::$progress_count   = max( 1, count( $targets ) );
+		self::$progress_index   = 0;
+		self::$progress_at      = 0.0;
+		self::$progress_started = time();
+		self::clear_progress( $job_id );
+		self::set_progress(
+			$job_id,
+			0,
+			sprintf(
+				/* translators: %s: deployment target name, such as GitHub. */
+				__( 'Starting deployment to %s…', 'aouwal-static-site-export' ),
+				self::target_label( (string) $targets[0] )
+			),
+			'running',
+			true
+		);
 		foreach ( $targets as $target ) {
 			if ( isset( $map[ $target ] ) ) {
 				self::touch_lock( true );
 				$results[] = call_user_func( self::callable_for( $map[ $target ]['deploy'] ), $job_id );
 			}
+			++self::$progress_index;
 		}
 
 		delete_transient( $lock );
+
+		$all_ok  = true;
+		$failure = '';
+		foreach ( $results as $row ) {
+			if ( empty( $row['ok'] ) ) {
+				$all_ok = false;
+				if ( '' === $failure && ! empty( $row['message'] ) ) {
+					$failure = (string) $row['message'];
+				}
+			}
+		}
+		self::$progress_index = 0;
+		self::$progress_count = 1;
+		if ( $all_ok ) {
+			self::set_progress( $job_id, 100, __( 'Deployment complete.', 'aouwal-static-site-export' ), 'done', true );
+		} else {
+			self::set_progress( $job_id, 100, '' !== $failure ? $failure : __( 'Deployment failed.', 'aouwal-static-site-export' ), 'error', true );
+		}
+
 		self::$lock_job = '';
 		self::$lock_at  = 0;
 
@@ -2255,12 +2422,26 @@ class AOUWAL_Deploy {
 			return self::fail_result( 'netlify', __( 'The export files are missing. Run the export again.', 'aouwal-static-site-export' ) );
 		}
 
+		self::set_progress(
+			$job_id,
+			4,
+			sprintf(
+				/* translators: %s: deployment target name, such as Netlify. */
+				__( 'Scanning export files for %s…', 'aouwal-static-site-export' ),
+				self::target_label( 'netlify' )
+			),
+			'running',
+			true
+		);
+
 		$files = array();
 		self::scan_netlify_files( $fs, $root, '', $files );
 		self::touch_lock( true );
 		if ( empty( $files ) ) {
 			return self::fail_result( 'netlify', __( 'The export folder is empty.', 'aouwal-static-site-export' ) );
 		}
+
+		self::set_progress( $job_id, 8, __( 'Preparing the Netlify upload…', 'aouwal-static-site-export' ), 'running', true );
 
 		$manifest = array();
 		$by_hash  = array();
@@ -2284,6 +2465,8 @@ class AOUWAL_Deploy {
 
 		$required = isset( $deploy['required'] ) && is_array( $deploy['required'] ) ? array_values( array_filter( array_map( 'strval', $deploy['required'] ) ) ) : array();
 		$uploaded = 0;
+		$p_total  = max( 1, count( $required ) );
+		$p_done   = 0;
 
 		foreach ( $required as $hash ) {
 			if ( ! isset( $by_hash[ $hash ] ) ) {
@@ -2323,7 +2506,22 @@ class AOUWAL_Deploy {
 					++$uploaded;
 				}
 			}
+
+			++$p_done;
+			self::set_progress(
+				$job_id,
+				15 + (int) floor( 70 * $p_done / $p_total ),
+				sprintf(
+					/* translators: 1: uploaded file count, 2: total file count. */
+					__( 'Uploading files to Netlify: %1$d of %2$d…', 'aouwal-static-site-export' ),
+					$p_done,
+					$p_total
+				),
+				'running'
+			);
 		}
+
+		self::set_progress( $job_id, 88, __( 'Waiting for Netlify to finish processing…', 'aouwal-static-site-export' ), 'running', true );
 
 		$state    = isset( $deploy['state'] ) ? (string) $deploy['state'] : '';
 		$url      = isset( $deploy['deploy_ssl_url'] ) ? (string) $deploy['deploy_ssl_url'] : '';
@@ -2437,6 +2635,18 @@ class AOUWAL_Deploy {
 			return self::fail_result( 'cloudflare', __( 'The export files are missing. Run the export again.', 'aouwal-static-site-export' ) );
 		}
 
+		self::set_progress(
+			$job_id,
+			4,
+			sprintf(
+				/* translators: %s: deployment target name, such as Cloudflare Pages. */
+				__( 'Scanning export files for %s…', 'aouwal-static-site-export' ),
+				self::target_label( 'cloudflare' )
+			),
+			'running',
+			true
+		);
+
 		$files = array();
 		self::scan_cloudflare_files( $fs, $root, '', $files );
 		self::touch_lock( true );
@@ -2446,6 +2656,8 @@ class AOUWAL_Deploy {
 		if ( count( $files ) > 20000 ) {
 			return self::fail_result( 'cloudflare', __( 'Cloudflare Pages accepts up to 20,000 files in a deployment. Exclude some content or use Git integration instead.', 'aouwal-static-site-export' ) );
 		}
+
+		self::set_progress( $job_id, 8, __( 'Checking the Cloudflare Pages project…', 'aouwal-static-site-export' ), 'running', true );
 
 		$project_name = (string) self::get( 'cloudflare_project', '' );
 		$project_path = self::cloudflare_project_path();
@@ -2464,6 +2676,8 @@ class AOUWAL_Deploy {
 		if ( ! empty( $project['source'] ) ) {
 			return self::fail_result( 'cloudflare', __( 'This Pages project is connected to Git, so Cloudflare builds it from the repository and rejects direct uploads. Use the GitHub target, or create a Direct Upload project.', 'aouwal-static-site-export' ) );
 		}
+
+		self::set_progress( $job_id, 12, __( 'Comparing files with Cloudflare Pages…', 'aouwal-static-site-export' ), 'running', true );
 
 		$manifest = array();
 		$hashes   = array();
@@ -2538,6 +2752,10 @@ class AOUWAL_Deploy {
 			$buckets[] = $current;
 		}
 
+		self::set_progress( $job_id, 20, __( 'Uploading files to Cloudflare Pages…', 'aouwal-static-site-export' ), 'running', true );
+
+		$bucket_total = max( 1, count( $buckets ) );
+		$bucket_done  = 0;
 		foreach ( $buckets as $bucket ) {
 			$payload = array();
 			foreach ( $bucket as $hash ) {
@@ -2572,6 +2790,19 @@ class AOUWAL_Deploy {
 					)
 				);
 			}
+
+			++$bucket_done;
+			self::set_progress(
+				$job_id,
+				20 + (int) floor( 65 * $bucket_done / $bucket_total ),
+				sprintf(
+					/* translators: 1: uploaded asset count, 2: total asset count. */
+					__( 'Uploading files to Cloudflare Pages: %1$d of %2$d…', 'aouwal-static-site-export' ),
+					$uploaded,
+					max( 1, count( $missing ) )
+				),
+				'running'
+			);
 		}
 
 		// Best effort: remembers the hashes so the next deployment can skip
@@ -2596,6 +2827,8 @@ class AOUWAL_Deploy {
 				$config_files[ $config_name ] = (string) $fs->get_contents( trailingslashit( $root ) . $config_name );
 			}
 		}
+
+		self::set_progress( $job_id, 88, __( 'Creating the Cloudflare Pages deployment…', 'aouwal-static-site-export' ), 'running', true );
 
 		$body       = self::multipart_body( $fields, $config_files, $boundary );
 		$deployment = self::cloudflare_request(
@@ -2712,12 +2945,26 @@ class AOUWAL_Deploy {
 		$repo   = self::repo_slug();
 		$prefix = trim( (string) self::get( 'github_path', '' ), '/' );
 
+		self::set_progress(
+			$job_id,
+			4,
+			sprintf(
+				/* translators: %s: deployment target name, such as GitHub. */
+				__( 'Scanning export files for %s…', 'aouwal-static-site-export' ),
+				self::target_label( 'github' )
+			),
+			'running',
+			true
+		);
+
 		$local = array();
 		self::scan_files( $fs, $root, '', $local );
 		self::touch_lock( true );
 		if ( empty( $local ) ) {
 			return self::fail_result( 'github', __( 'The export folder is empty.', 'aouwal-static-site-export' ) );
 		}
+
+		self::set_progress( $job_id, 8, __( 'Comparing the export with GitHub…', 'aouwal-static-site-export' ), 'running', true );
 
 		// Resolve the branch head. A missing branch is created from the default
 		// branch, so the first push to gh-pages does not start from nothing.
@@ -2833,11 +3080,25 @@ class AOUWAL_Deploy {
 		$entries = array();
 		$files   = 0;
 		$skipped = 0;
+		$total   = max( 1, count( $local ) );
+		$done    = 0;
 
 		foreach ( $local as $relative => $sha ) {
 			$path = self::remote_path( $relative );
 			if ( $compare && isset( $remote[ $path ] ) && $remote[ $path ] === $sha ) {
 				++$skipped;
+				++$done;
+				self::set_progress(
+					$job_id,
+					12 + (int) floor( 70 * $done / $total ),
+					sprintf(
+						/* translators: 1: processed file count, 2: total file count. */
+						__( 'Uploading changes to GitHub: %1$d of %2$d files…', 'aouwal-static-site-export' ),
+						$done,
+						$total
+					),
+					'running'
+				);
 				continue;
 			}
 
@@ -2890,6 +3151,18 @@ class AOUWAL_Deploy {
 				'sha'  => (string) $blob['sha'],
 			);
 			++$files;
+			++$done;
+			self::set_progress(
+				$job_id,
+				12 + (int) floor( 70 * $done / $total ),
+				sprintf(
+					/* translators: 1: processed file count, 2: total file count. */
+					__( 'Uploading changes to GitHub: %1$d of %2$d files…', 'aouwal-static-site-export' ),
+					$done,
+					$total
+				),
+				'running'
+			);
 		}
 
 		$deleted       = 0;
@@ -2931,6 +3204,8 @@ class AOUWAL_Deploy {
 			return $result;
 		}
 
+		self::set_progress( $job_id, 84, __( 'Creating the GitHub tree…', 'aouwal-static-site-export' ), 'running', true );
+
 		$tree_sha = $base_tree;
 		foreach ( array_chunk( $entries, self::TREE_CHUNK ) as $chunk ) {
 			$body = array( 'tree' => $chunk );
@@ -2953,6 +3228,8 @@ class AOUWAL_Deploy {
 				return self::fail_result( 'github', __( 'GitHub did not return a tree SHA.', 'aouwal-static-site-export' ) );
 			}
 		}
+
+		self::set_progress( $job_id, 92, __( 'Creating the commit and updating the branch…', 'aouwal-static-site-export' ), 'running', true );
 
 		$sha = '';
 		for ( $attempt = 0; $attempt < 3; $attempt++ ) {
@@ -3069,6 +3346,8 @@ class AOUWAL_Deploy {
 				);
 			}
 		}
+
+		self::set_progress( $job_id, 99, __( 'GitHub branch updated.', 'aouwal-static-site-export' ), 'running', true );
 
 		// A push that worked proves the token works, so a rejection recorded by
 		// an earlier run no longer describes this target.

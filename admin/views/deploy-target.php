@@ -477,6 +477,10 @@ $aouwal_step_two     = $aouwal_credentials_ready;
 				<?php elseif ( ! $aouwal_can_run ) : ?>
 					<p class="description"><?php esc_html_e( 'Add the credentials for this target and save the settings to deploy.', 'aouwal-static-site-export' ); ?></p>
 				<?php endif; ?>
+				<div class="aouwal-deploy-progress" id="aouwal-deploy-progress" hidden>
+					<div class="aouwal-deploy-progress-bar" id="aouwal-deploy-progress-bar"></div>
+				</div>
+				<p class="aouwal-deploy-progress-label" id="aouwal-deploy-progress-label" role="status" aria-live="polite"></p>
 				<div id="aouwal-deploy-result" role="status" aria-live="polite"></div>
 			</section>
 		<?php elseif ( $aouwal_is_cloudflare ) : ?>
@@ -597,6 +601,10 @@ $aouwal_step_two     = $aouwal_credentials_ready;
 				<?php elseif ( ! $aouwal_can_run ) : ?>
 					<p class="description"><?php esc_html_e( 'Add the credentials for this target and save the settings to deploy.', 'aouwal-static-site-export' ); ?></p>
 				<?php endif; ?>
+				<div class="aouwal-deploy-progress" id="aouwal-deploy-progress" hidden>
+					<div class="aouwal-deploy-progress-bar" id="aouwal-deploy-progress-bar"></div>
+				</div>
+				<p class="aouwal-deploy-progress-label" id="aouwal-deploy-progress-label" role="status" aria-live="polite"></p>
 				<div id="aouwal-deploy-result" role="status" aria-live="polite"></div>
 			</section>
 		<?php elseif ( $aouwal_is_netlify ) : ?>
@@ -686,6 +694,10 @@ $aouwal_step_two     = $aouwal_credentials_ready;
 				<?php elseif ( ! $aouwal_can_run ) : ?>
 					<p class="description"><?php esc_html_e( 'Add the credentials for this target and save the settings to deploy.', 'aouwal-static-site-export' ); ?></p>
 				<?php endif; ?>
+				<div class="aouwal-deploy-progress" id="aouwal-deploy-progress" hidden>
+					<div class="aouwal-deploy-progress-bar" id="aouwal-deploy-progress-bar"></div>
+				</div>
+				<p class="aouwal-deploy-progress-label" id="aouwal-deploy-progress-label" role="status" aria-live="polite"></p>
 				<div id="aouwal-deploy-result" role="status" aria-live="polite"></div>
 			</section>
 		<?php endif; ?>

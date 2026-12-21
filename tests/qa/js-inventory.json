@@ -30,567 +30,616 @@
 	{
 		"file": "admin/assets/deploy.js",
 		"name": "callback:showResults#1",
-		"line": 27,
+		"line": 29,
+		"kind": "anonymous callback",
+		"parent": "showResults"
+	},
+	{
+		"file": "admin/assets/deploy.js",
+		"name": "callback:showResults#2",
+		"line": 55,
 		"kind": "anonymous callback",
 		"parent": "showResults"
 	},
 	{
 		"file": "admin/assets/deploy.js",
 		"name": "busy",
-		"line": 38,
+		"line": 79,
+		"kind": "function",
+		"parent": "iife"
+	},
+	{
+		"file": "admin/assets/deploy.js",
+		"name": "runProgress",
+		"line": 84,
 		"kind": "function",
 		"parent": "iife"
 	},
 	{
 		"file": "admin/assets/deploy.js",
 		"name": "lockSave",
-		"line": 43,
+		"line": 102,
 		"kind": "function",
 		"parent": "iife"
 	},
 	{
 		"file": "admin/assets/deploy.js",
 		"name": "setStatus",
-		"line": 50,
+		"line": 109,
 		"kind": "function",
 		"parent": "iife"
 	},
 	{
 		"file": "admin/assets/deploy.js",
 		"name": "progress",
-		"line": 60,
+		"line": 119,
 		"kind": "function",
 		"parent": "iife"
 	},
 	{
 		"file": "admin/assets/deploy.js",
 		"name": "progressWaiting",
-		"line": 73,
+		"line": 132,
 		"kind": "function",
 		"parent": "iife"
 	},
 	{
 		"file": "admin/assets/deploy.js",
 		"name": "progressDone",
-		"line": 77,
+		"line": 136,
 		"kind": "function",
 		"parent": "iife"
 	},
 	{
 		"file": "admin/assets/deploy.js",
 		"name": "progressError",
-		"line": 83,
+		"line": 142,
 		"kind": "function",
 		"parent": "iife"
 	},
 	{
 		"file": "admin/assets/deploy.js",
 		"name": "repoSelect",
-		"line": 87,
+		"line": 146,
 		"kind": "function",
 		"parent": "iife"
 	},
 	{
 		"file": "admin/assets/deploy.js",
 		"name": "syncRepoFields",
-		"line": 92,
+		"line": 151,
 		"kind": "function",
 		"parent": "iife"
 	},
 	{
 		"file": "admin/assets/deploy.js",
 		"name": "fillRepos",
-		"line": 114,
+		"line": 173,
 		"kind": "function",
 		"parent": "iife"
 	},
 	{
 		"file": "admin/assets/deploy.js",
 		"name": "callback:fillRepos#1",
-		"line": 131,
+		"line": 190,
 		"kind": "anonymous callback",
 		"parent": "fillRepos"
 	},
 	{
 		"file": "admin/assets/deploy.js",
 		"name": "callback:fillRepos#2",
-		"line": 139,
+		"line": 198,
 		"kind": "anonymous callback",
 		"parent": "fillRepos"
 	},
 	{
 		"file": "admin/assets/deploy.js",
 		"name": "testBox",
-		"line": 185,
+		"line": 244,
 		"kind": "function",
 		"parent": "iife"
 	},
 	{
 		"file": "admin/assets/deploy.js",
 		"name": "runTest",
-		"line": 197,
+		"line": 256,
 		"kind": "function",
 		"parent": "iife"
 	},
 	{
 		"file": "admin/assets/deploy.js",
 		"name": "callback:runTest#1",
-		"line": 219,
+		"line": 278,
 		"kind": "anonymous callback",
 		"parent": "runTest"
 	},
 	{
 		"file": "admin/assets/deploy.js",
 		"name": "callback:runTest#2",
-		"line": 241,
+		"line": 300,
 		"kind": "anonymous callback",
 		"parent": "runTest"
 	},
 	{
 		"file": "admin/assets/deploy.js",
 		"name": "callback:runTest#3",
-		"line": 246,
+		"line": 305,
 		"kind": "anonymous callback",
 		"parent": "runTest"
 	},
 	{
 		"file": "admin/assets/deploy.js",
 		"name": "verifyRepo",
-		"line": 254,
+		"line": 313,
 		"kind": "function",
 		"parent": "iife"
 	},
 	{
 		"file": "admin/assets/deploy.js",
 		"name": "callback:verifyRepo#1",
-		"line": 260,
+		"line": 319,
 		"kind": "anonymous callback",
 		"parent": "verifyRepo"
 	},
 	{
 		"file": "admin/assets/deploy.js",
 		"name": "autoSave",
-		"line": 275,
+		"line": 334,
 		"kind": "function",
 		"parent": "iife"
 	},
 	{
 		"file": "admin/assets/deploy.js",
 		"name": "hasStepTwo",
-		"line": 285,
+		"line": 344,
 		"kind": "function",
 		"parent": "iife"
 	},
 	{
 		"file": "admin/assets/deploy.js",
 		"name": "revealCredentials",
-		"line": 290,
+		"line": 349,
 		"kind": "function",
 		"parent": "iife"
 	},
 	{
 		"file": "admin/assets/deploy.js",
 		"name": "ready",
-		"line": 296,
+		"line": 355,
 		"kind": "function",
 		"parent": "iife"
 	},
 	{
 		"file": "admin/assets/deploy.js",
 		"name": "on:change:form.aouwal-deploy-target-form input[type=\"checkbox\"][id$=\"_enabled\"]",
-		"line": 297,
+		"line": 356,
 		"kind": "function",
 		"parent": "ready"
 	},
 	{
 		"file": "admin/assets/deploy.js",
 		"name": "on:input change:form.aouwal-deploy-target-form .aouwal-connection-field",
-		"line": 311,
+		"line": 370,
 		"kind": "function",
 		"parent": "ready"
 	},
 	{
 		"file": "admin/assets/deploy.js",
 		"name": "on:click:.aouwal-deploy-test-target",
-		"line": 315,
-		"kind": "function",
-		"parent": "ready"
-	},
-	{
-		"file": "admin/assets/deploy.js",
-		"name": "on:click:.aouwal-deploy-github-check",
-		"line": 320,
-		"kind": "function",
-		"parent": "ready"
-	},
-	{
-		"file": "admin/assets/deploy.js",
-		"name": "callback:on:click:.aouwal-deploy-github-check#1",
-		"line": 334,
-		"kind": "anonymous callback",
-		"parent": "on:click:.aouwal-deploy-github-check"
-	},
-	{
-		"file": "admin/assets/deploy.js",
-		"name": "callback:on:click:.aouwal-deploy-github-check#2",
-		"line": 364,
-		"kind": "anonymous callback",
-		"parent": "on:click:.aouwal-deploy-github-check"
-	},
-	{
-		"file": "admin/assets/deploy.js",
-		"name": "callback:on:click:.aouwal-deploy-github-check#3",
-		"line": 367,
-		"kind": "anonymous callback",
-		"parent": "on:click:.aouwal-deploy-github-check"
-	},
-	{
-		"file": "admin/assets/deploy.js",
-		"name": "on:change:#aouwal_github_repo",
 		"line": 374,
 		"kind": "function",
 		"parent": "ready"
 	},
 	{
 		"file": "admin/assets/deploy.js",
+		"name": "on:click:.aouwal-deploy-github-check",
+		"line": 379,
+		"kind": "function",
+		"parent": "ready"
+	},
+	{
+		"file": "admin/assets/deploy.js",
+		"name": "callback:on:click:.aouwal-deploy-github-check#1",
+		"line": 393,
+		"kind": "anonymous callback",
+		"parent": "on:click:.aouwal-deploy-github-check"
+	},
+	{
+		"file": "admin/assets/deploy.js",
+		"name": "callback:on:click:.aouwal-deploy-github-check#2",
+		"line": 423,
+		"kind": "anonymous callback",
+		"parent": "on:click:.aouwal-deploy-github-check"
+	},
+	{
+		"file": "admin/assets/deploy.js",
+		"name": "callback:on:click:.aouwal-deploy-github-check#3",
+		"line": 426,
+		"kind": "anonymous callback",
+		"parent": "on:click:.aouwal-deploy-github-check"
+	},
+	{
+		"file": "admin/assets/deploy.js",
+		"name": "on:change:#aouwal_github_repo",
+		"line": 433,
+		"kind": "function",
+		"parent": "ready"
+	},
+	{
+		"file": "admin/assets/deploy.js",
 		"name": "on:change:#aouwal_github_branch",
-		"line": 380,
+		"line": 439,
 		"kind": "function",
 		"parent": "ready"
 	},
 	{
 		"file": "admin/assets/deploy.js",
 		"name": "on:click:.aouwal-github-change-credentials",
-		"line": 387,
+		"line": 446,
 		"kind": "function",
 		"parent": "ready"
 	},
 	{
 		"file": "admin/assets/deploy.js",
 		"name": "syncPrune",
-		"line": 395,
+		"line": 454,
 		"kind": "function",
 		"parent": "ready"
 	},
 	{
 		"file": "admin/assets/deploy.js",
 		"name": "cfSelect",
-		"line": 409,
+		"line": 468,
 		"kind": "function",
 		"parent": "ready"
 	},
 	{
 		"file": "admin/assets/deploy.js",
 		"name": "cfProgress",
-		"line": 413,
+		"line": 472,
 		"kind": "function",
 		"parent": "ready"
 	},
 	{
 		"file": "admin/assets/deploy.js",
 		"name": "fillProjects",
-		"line": 430,
+		"line": 489,
 		"kind": "function",
 		"parent": "ready"
 	},
 	{
 		"file": "admin/assets/deploy.js",
 		"name": "callback:fillProjects#1",
-		"line": 444,
+		"line": 503,
 		"kind": "anonymous callback",
 		"parent": "fillProjects"
 	},
 	{
 		"file": "admin/assets/deploy.js",
 		"name": "verifyProject",
-		"line": 469,
+		"line": 528,
 		"kind": "function",
 		"parent": "ready"
 	},
 	{
 		"file": "admin/assets/deploy.js",
 		"name": "callback:verifyProject#1",
-		"line": 475,
+		"line": 534,
 		"kind": "anonymous callback",
 		"parent": "verifyProject"
 	},
 	{
 		"file": "admin/assets/deploy.js",
 		"name": "on:click:.aouwal-deploy-cloudflare-check",
-		"line": 488,
+		"line": 547,
 		"kind": "function",
 		"parent": "ready"
 	},
 	{
 		"file": "admin/assets/deploy.js",
 		"name": "callback:on:click:.aouwal-deploy-cloudflare-check#1",
-		"line": 502,
+		"line": 561,
 		"kind": "anonymous callback",
 		"parent": "on:click:.aouwal-deploy-cloudflare-check"
 	},
 	{
 		"file": "admin/assets/deploy.js",
 		"name": "callback:on:click:.aouwal-deploy-cloudflare-check#2",
-		"line": 524,
+		"line": 583,
 		"kind": "anonymous callback",
 		"parent": "on:click:.aouwal-deploy-cloudflare-check"
 	},
 	{
 		"file": "admin/assets/deploy.js",
 		"name": "callback:on:click:.aouwal-deploy-cloudflare-check#3",
-		"line": 527,
+		"line": 586,
 		"kind": "anonymous callback",
 		"parent": "on:click:.aouwal-deploy-cloudflare-check"
 	},
 	{
 		"file": "admin/assets/deploy.js",
 		"name": "on:change:#aouwal_cloudflare_project",
-		"line": 533,
+		"line": 592,
 		"kind": "function",
 		"parent": "ready"
 	},
 	{
 		"file": "admin/assets/deploy.js",
 		"name": "on:change:#aouwal_cloudflare_branch",
-		"line": 537,
+		"line": 596,
 		"kind": "function",
 		"parent": "ready"
 	},
 	{
 		"file": "admin/assets/deploy.js",
 		"name": "on:click:.aouwal-cloudflare-project-toggle",
-		"line": 543,
+		"line": 602,
 		"kind": "function",
 		"parent": "ready"
 	},
 	{
 		"file": "admin/assets/deploy.js",
 		"name": "callback:on:click:.aouwal-cloudflare-project-toggle#1",
-		"line": 560,
+		"line": 619,
 		"kind": "anonymous callback",
 		"parent": "on:click:.aouwal-cloudflare-project-toggle"
 	},
 	{
 		"file": "admin/assets/deploy.js",
 		"name": "on:click:.aouwal-cloudflare-change-credentials",
-		"line": 577,
+		"line": 636,
 		"kind": "function",
 		"parent": "ready"
 	},
 	{
 		"file": "admin/assets/deploy.js",
 		"name": "callback:ready#1",
-		"line": 593,
+		"line": 652,
 		"kind": "anonymous callback",
 		"parent": "ready"
 	},
 	{
 		"file": "admin/assets/deploy.js",
 		"name": "nfSelect",
-		"line": 603,
-		"kind": "function",
-		"parent": "ready"
-	},
-	{
-		"file": "admin/assets/deploy.js",
-		"name": "nfProgress",
-		"line": 607,
-		"kind": "function",
-		"parent": "ready"
-	},
-	{
-		"file": "admin/assets/deploy.js",
-		"name": "fillSites",
-		"line": 622,
-		"kind": "function",
-		"parent": "ready"
-	},
-	{
-		"file": "admin/assets/deploy.js",
-		"name": "callback:fillSites#1",
-		"line": 636,
-		"kind": "anonymous callback",
-		"parent": "fillSites"
-	},
-	{
-		"file": "admin/assets/deploy.js",
-		"name": "verifySite",
 		"line": 662,
 		"kind": "function",
 		"parent": "ready"
 	},
 	{
 		"file": "admin/assets/deploy.js",
+		"name": "nfProgress",
+		"line": 666,
+		"kind": "function",
+		"parent": "ready"
+	},
+	{
+		"file": "admin/assets/deploy.js",
+		"name": "fillSites",
+		"line": 681,
+		"kind": "function",
+		"parent": "ready"
+	},
+	{
+		"file": "admin/assets/deploy.js",
+		"name": "callback:fillSites#1",
+		"line": 695,
+		"kind": "anonymous callback",
+		"parent": "fillSites"
+	},
+	{
+		"file": "admin/assets/deploy.js",
+		"name": "verifySite",
+		"line": 721,
+		"kind": "function",
+		"parent": "ready"
+	},
+	{
+		"file": "admin/assets/deploy.js",
 		"name": "callback:verifySite#1",
-		"line": 668,
+		"line": 727,
 		"kind": "anonymous callback",
 		"parent": "verifySite"
 	},
 	{
 		"file": "admin/assets/deploy.js",
 		"name": "on:click:.aouwal-deploy-netlify-check",
-		"line": 680,
+		"line": 739,
 		"kind": "function",
 		"parent": "ready"
 	},
 	{
 		"file": "admin/assets/deploy.js",
 		"name": "callback:on:click:.aouwal-deploy-netlify-check#1",
-		"line": 694,
+		"line": 753,
 		"kind": "anonymous callback",
 		"parent": "on:click:.aouwal-deploy-netlify-check"
 	},
 	{
 		"file": "admin/assets/deploy.js",
 		"name": "callback:on:click:.aouwal-deploy-netlify-check#2",
-		"line": 716,
+		"line": 775,
 		"kind": "anonymous callback",
 		"parent": "on:click:.aouwal-deploy-netlify-check"
 	},
 	{
 		"file": "admin/assets/deploy.js",
 		"name": "callback:on:click:.aouwal-deploy-netlify-check#3",
-		"line": 719,
+		"line": 778,
 		"kind": "anonymous callback",
 		"parent": "on:click:.aouwal-deploy-netlify-check"
 	},
 	{
 		"file": "admin/assets/deploy.js",
 		"name": "on:change:#aouwal_netlify_site_id",
-		"line": 725,
+		"line": 784,
 		"kind": "function",
 		"parent": "ready"
 	},
 	{
 		"file": "admin/assets/deploy.js",
 		"name": "on:change:#aouwal_netlify_site_manual",
-		"line": 732,
+		"line": 791,
 		"kind": "function",
 		"parent": "ready"
 	},
 	{
 		"file": "admin/assets/deploy.js",
 		"name": "callback:on:change:#aouwal_netlify_site_manual#1",
-		"line": 746,
+		"line": 805,
 		"kind": "anonymous callback",
 		"parent": "on:change:#aouwal_netlify_site_manual"
 	},
 	{
 		"file": "admin/assets/deploy.js",
 		"name": "on:click:.aouwal-netlify-site-toggle",
-		"line": 765,
+		"line": 824,
 		"kind": "function",
 		"parent": "ready"
 	},
 	{
 		"file": "admin/assets/deploy.js",
 		"name": "callback:on:click:.aouwal-netlify-site-toggle#1",
-		"line": 782,
+		"line": 841,
 		"kind": "anonymous callback",
 		"parent": "on:click:.aouwal-netlify-site-toggle"
 	},
 	{
 		"file": "admin/assets/deploy.js",
 		"name": "on:click:.aouwal-netlify-change-credentials",
-		"line": 799,
+		"line": 858,
 		"kind": "function",
 		"parent": "ready"
 	},
 	{
 		"file": "admin/assets/deploy.js",
 		"name": "callback:ready#2",
-		"line": 814,
+		"line": 873,
 		"kind": "anonymous callback",
 		"parent": "ready"
 	},
 	{
 		"file": "admin/assets/deploy.js",
 		"name": "on:change:#aouwal_github_repo_manual",
-		"line": 823,
+		"line": 882,
 		"kind": "function",
 		"parent": "ready"
 	},
 	{
 		"file": "admin/assets/deploy.js",
 		"name": "on:click:.aouwal-github-repo-toggle",
-		"line": 837,
+		"line": 896,
 		"kind": "function",
 		"parent": "ready"
 	},
 	{
 		"file": "admin/assets/deploy.js",
 		"name": "callback:on:click:.aouwal-github-repo-toggle#1",
-		"line": 852,
+		"line": 911,
 		"kind": "anonymous callback",
 		"parent": "on:click:.aouwal-github-repo-toggle"
 	},
 	{
 		"file": "admin/assets/deploy.js",
 		"name": "callback:ready#3",
-		"line": 876,
+		"line": 935,
 		"kind": "anonymous callback",
 		"parent": "ready"
 	},
 	{
 		"file": "admin/assets/deploy.js",
 		"name": "deploy",
-		"line": 884,
+		"line": 943,
 		"kind": "function",
 		"parent": "ready"
 	},
 	{
 		"file": "admin/assets/deploy.js",
+		"name": "stopPolling",
+		"line": 958,
+		"kind": "function",
+		"parent": "deploy"
+	},
+	{
+		"file": "admin/assets/deploy.js",
+		"name": "pollProgress",
+		"line": 965,
+		"kind": "function",
+		"parent": "deploy"
+	},
+	{
+		"file": "admin/assets/deploy.js",
+		"name": "callback:pollProgress#1",
+		"line": 973,
+		"kind": "anonymous callback",
+		"parent": "pollProgress"
+	},
+	{
+		"file": "admin/assets/deploy.js",
+		"name": "callback:pollProgress#2",
+		"line": 984,
+		"kind": "anonymous callback",
+		"parent": "pollProgress"
+	},
+	{
+		"file": "admin/assets/deploy.js",
 		"name": "callback:deploy#1",
-		"line": 899,
+		"line": 998,
 		"kind": "anonymous callback",
 		"parent": "deploy"
 	},
 	{
 		"file": "admin/assets/deploy.js",
+		"name": "callback:callback:deploy#1#1",
+		"line": 1004,
+		"kind": "anonymous callback",
+		"parent": "callback:deploy#1"
+	},
+	{
+		"file": "admin/assets/deploy.js",
 		"name": "callback:deploy#2",
-		"line": 910,
+		"line": 1024,
 		"kind": "anonymous callback",
 		"parent": "deploy"
 	},
 	{
 		"file": "admin/assets/deploy.js",
 		"name": "callback:deploy#3",
-		"line": 912,
+		"line": 1029,
 		"kind": "anonymous callback",
 		"parent": "deploy"
 	},
 	{
 		"file": "admin/assets/deploy.js",
 		"name": "on:click:.aouwal-overview-deploy-toggle",
-		"line": 918,
+		"line": 1035,
 		"kind": "function",
 		"parent": "ready"
 	},
 	{
 		"file": "admin/assets/deploy.js",
 		"name": "on:click:.aouwal-deploy-target",
-		"line": 926,
+		"line": 1043,
 		"kind": "function",
 		"parent": "ready"
 	},
 	{
 		"file": "admin/assets/deploy.js",
 		"name": "on:click:.aouwal-copy",
-		"line": 932,
+		"line": 1049,
 		"kind": "function",
 		"parent": "ready"
 	},
 	{
 		"file": "admin/assets/deploy.js",
 		"name": "done",
-		"line": 939,
+		"line": 1056,
 		"kind": "function",
 		"parent": "on:click:.aouwal-copy"
 	},
 	{
 		"file": "admin/assets/deploy.js",
 		"name": "callback:done#1",
-		"line": 945,
+		"line": 1062,
 		"kind": "anonymous callback",
 		"parent": "done"
 	},
