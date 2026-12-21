@@ -161,5 +161,41 @@ class HtmlProcessorTest extends IntegrationTestCase {
 		$this->assertStringNotContainsString( 'wp-json', $out );
 		$this->assertStringContainsString( 'API text', $out );
 	}
+
+	/**
+	 * SEO plugin head tags are preserved exactly as written.
+	 *
+	 * Yoast, Rank Math and others emit robots (including noindex), canonical,
+	 * Open Graph, Twitter and JSON-LD tags. The export keeps them as emitted:
+	 * noindex is not stripped and canonical/og/schema URLs are not rewritten.
+	 * Body links are still made relative.
+	 *
+	 * @return void
+	 */
+	public function test_seo_plugin_tags_are_preserved() {
+		$schema = wp_json_encode(
+			array(
+				'@context' => 'https://schema.org',
+				'@id'      => home_url( '/brta/#article' ),
+				'url'      => home_url( '/brta/' ),
+			)
+		);
+		$html   = '<html><head>'
+			. '<meta name="robots" content="noindex, follow" />'
+			. '<link rel="canonical" href="' . esc_url( home_url( '/brta/' ) ) . '" />'
+			. '<meta property="og:url" content="' . esc_url( home_url( '/brta/' ) ) . '" />'
+			. '<meta property="og:image" content="' . esc_url( home_url( '/wp-content/uploads/photo.jpg' ) ) . '" />'
+			. '<script type="application/ld+json">' . $schema . '</script>'
+			. '</head><body><a href="' . esc_url( home_url( '/about/' ) ) . '">About</a></body></html>';
+
+		$out = $this->transform( $html, 'brta/index.html' );
+
+		$this->assertStringContainsString( '<meta name="robots" content="noindex, follow">', $out );
+		$this->assertStringContainsString( 'rel="canonical" href="' . esc_url( home_url( '/brta/' ) ) . '"', $out );
+		$this->assertStringContainsString( 'property="og:url" content="' . esc_url( home_url( '/brta/' ) ) . '"', $out );
+		$this->assertStringContainsString( 'property="og:image" content="' . esc_url( home_url( '/wp-content/uploads/photo.jpg' ) ) . '"', $out );
+		$this->assertStringContainsString( $schema, $out );
+		$this->assertStringContainsString( 'href="../about/"', $out );
+	}
 }
 
