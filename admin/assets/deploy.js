@@ -22,21 +22,80 @@
 	}
 
 	function showResults( results ) {
-		var lines = [];
-		var ok = true;
-		( results || [] ).forEach( function ( row ) {
-			if ( row && row.message ) {
-				lines.push( row.message );
-			}
+		var $box = $( '#aouwal-deploy-result' );
+		var rows = results || [];
+		var ok   = rows.length > 0;
+
+		rows.forEach( function ( row ) {
 			if ( row && ! row.ok ) {
 				ok = false;
 			}
 		} );
-		show( lines.join( ' ' ), ok );
+
+		$box.empty();
+		if ( ! rows.length ) {
+			return;
+		}
+
+		var $notice = $( '<div>' )
+			.addClass( 'notice inline aouwal-deploy-run-result ' + ( ok ? 'notice-success' : 'notice-error' ) )
+			.attr( 'role', 'status' )
+			.appendTo( $box );
+
+		$( '<p>' )
+			.addClass( 'aouwal-deploy-run-summary' )
+			.append(
+				$( '<strong>' ).text(
+					ok ? ( i18n.complete || 'Deployment complete' ) : ( i18n.deployFailed || 'Deployment failed' )
+				)
+			)
+			.appendTo( $notice );
+
+		var $list = $( '<ul>' ).addClass( 'aouwal-deploy-run-list' ).appendTo( $notice );
+		rows.forEach( function ( row ) {
+			if ( ! row ) {
+				return;
+			}
+			var $item = $( '<li>' ).addClass( row.ok ? 'is-ok' : 'is-error' );
+			$( '<span>' ).addClass( 'aouwal-deploy-run-mark' ).attr( 'aria-hidden', 'true' ).text( row.ok ? '✓' : '✗' ).appendTo( $item );
+			if ( row.target ) {
+				var names  = { github: 'GitHub', cloudflare: 'Cloudflare Pages', netlify: 'Netlify' };
+				var raw    = String( row.target );
+				var target = names[ raw ] || ( raw.charAt( 0 ).toUpperCase() + raw.slice( 1 ) );
+				$( '<strong>' ).text( target + ': ' ).appendTo( $item );
+			}
+			$( '<span>' ).text( row.message || '' ).appendTo( $item );
+			if ( row.url ) {
+				$item.append( ' ' );
+				$( '<a>' )
+					.attr( { href: row.url, target: '_blank', rel: 'noopener noreferrer' } )
+					.text( i18n.viewCommit || 'View commit' )
+					.appendTo( $item );
+			}
+			$list.append( $item );
+		} );
 	}
 
 	function busy( busyState ) {
 		$( '#aouwal-deploy-spinner' ).toggleClass( 'is-active', busyState );
+	}
+
+	/* Progress bar for a deployment run, polled while the upload is in flight. */
+	function runProgress( percent, label, state ) {
+		var $wrap  = $( '#aouwal-deploy-progress' );
+		var $panel = $( '#aouwal-deploy-progress-panel' );
+		if ( ! $wrap.length ) {
+			return;
+		}
+		if ( $panel.length ) {
+			$panel.prop( 'hidden', false );
+		}
+		$wrap
+			.prop( 'hidden', false )
+			.removeClass( 'is-waiting is-done is-error' )
+			.addClass( 'waiting' === state ? 'is-waiting' : ( 'done' === state ? 'is-done' : 'is-error' ) );
+		$( '#aouwal-deploy-progress-bar' ).css( 'width', Math.max( 2, Math.min( 100, percent ) ) + '%' );
+		$( '#aouwal-deploy-progress-label' ).text( label || '' );
 	}
 
 	// Saving is only allowed for values a connection test verified.
@@ -890,15 +949,69 @@
 				return;
 			}
 			busy( true );
-			show( i18n.deploying || 'Deploying…', true );
+			show( '', true );
+			runProgress( 2, i18n.starting || 'Starting deployment…', 'waiting' );
+
+			var finished = false;
+			var timer    = null;
+
+			function stopPolling() {
+				if ( timer ) {
+					window.clearTimeout( timer );
+					timer = null;
+				}
+			}
+
+			function pollProgress() {
+				if ( finished ) {
+					return;
+				}
+				$.post( cfg.ajaxUrl, {
+					action: 'aouwal_deploy_progress',
+					nonce: cfg.nonce,
+					job_id: jobId
+				} ).done( function ( response ) {
+					if ( finished || ! response || ! response.success || ! response.data || ! response.data.progress ) {
+						return;
+					}
+					var progress = response.data.progress;
+					// Only a running record describes this request; a finished
+					// record may still belong to the previous deployment.
+					if ( 'running' !== progress.state ) {
+						return;
+					}
+					runProgress( progress.percent || 0, progress.message || '', 'waiting' );
+				} ).always( function () {
+					if ( ! finished ) {
+						timer = window.setTimeout( pollProgress, 700 );
+					}
+				} );
+			}
+
+			timer = window.setTimeout( pollProgress, 400 );
+
 			$.post( cfg.ajaxUrl, {
 				action: 'aouwal_deploy_run',
 				nonce: cfg.nonce,
 				job_id: jobId,
 				target: target || ''
 			} ).done( function ( response ) {
+				finished = true;
+				stopPolling();
 				if ( response && response.success && response.data ) {
-					showResults( response.data.results );
+					var results = response.data.results || [];
+					var ok      = results.length > 0;
+					results.forEach( function ( row ) {
+						if ( row && ! row.ok ) {
+							ok = false;
+						}
+					} );
+					showResults( results );
+					runProgress(
+						100,
+						ok ? ( i18n.complete || 'Deployment complete' ) : ( i18n.deployFailed || 'Deployment failed' ),
+						ok ? 'done' : 'error'
+					);
 					// A rejected token turns the card label to Bad configuration
 					// straight away instead of still claiming Enabled.
 					if ( response.data.status ) {
@@ -906,9 +1019,13 @@
 					}
 				} else {
 					show( ( response && response.data && response.data.message ) || i18n.failed || 'Failed.', false );
+					runProgress( 100, i18n.deployFailed || 'Deployment failed', 'error' );
 				}
 			} ).fail( function () {
+				finished = true;
+				stopPolling();
 				show( i18n.error || 'The request did not reach the server.', false );
+				runProgress( 100, i18n.deployFailed || 'Deployment failed', 'error' );
 			} ).always( function () {
 				busy( false );
 			} );

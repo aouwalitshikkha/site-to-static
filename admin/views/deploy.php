@@ -80,6 +80,20 @@ if ( '' !== $aouwal_active_target ) {
 		<?php endif; ?>
 	</section>
 
+	<section class="aouwal-card" id="aouwal-deploy-progress-panel" hidden>
+		<div class="aouwal-card-head">
+			<div>
+				<p class="aouwal-eyebrow"><?php esc_html_e( 'Deployment', 'aouwal-static-site-export' ); ?></p>
+				<h2><?php esc_html_e( 'Deploying', 'aouwal-static-site-export' ); ?></h2>
+			</div>
+		</div>
+		<div class="aouwal-deploy-progress" id="aouwal-deploy-progress" hidden>
+			<div class="aouwal-deploy-progress-bar" id="aouwal-deploy-progress-bar"></div>
+		</div>
+		<p class="aouwal-deploy-progress-label" id="aouwal-deploy-progress-label" role="status" aria-live="polite"></p>
+		<div id="aouwal-deploy-result" role="status" aria-live="polite"></div>
+	</section>
+
 	<section class="aouwal-deploy-settings-wrap">
 		<div class="aouwal-card-head">
 			<div>

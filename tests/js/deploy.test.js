@@ -85,6 +85,10 @@ function fixture( extra = '', attrs = {} ) {
 		'<span id="aouwal-netlify-check-spinner"></span>' +
 		'<div id="aouwal-netlify-step-two" hidden></div>' +
 		'<div id="aouwal-netlify-progress" hidden><div id="aouwal-netlify-progress-bar"></div><span id="aouwal-netlify-progress-label"></span></div>' +
+		'<section id="aouwal-deploy-progress-panel" hidden>' +
+		'<div id="aouwal-deploy-progress" hidden><div id="aouwal-deploy-progress-bar"></div></div>' +
+		'<span id="aouwal-deploy-progress-label"></span>' +
+		'</section>' +
 		'<div id="aouwal-deploy-result"></div>' +
 		'<span id="aouwal-deploy-spinner"></span>' +
 		'<button id="aouwal-deploy-save" type="button"></button>' +
@@ -470,7 +474,98 @@ describe( 'deploy.js', () => {
 		} );
 		expect( $( '#aouwal-deploy-result' ).text() ).toContain( 'Deployment complete.' );
 		expect( $( '#aouwal-deploy-result .notice' ).attr( 'class' ) ).toContain( 'notice-success' );
+		expect( $( '#aouwal-deploy-result .aouwal-deploy-run-summary' ).text() ).toBe( 'Deployment complete' );
+		expect( $( '#aouwal-deploy-progress-panel' ).prop( 'hidden' ) ).toBe( false );
+		expect( $( '#aouwal-deploy-progress' ).attr( 'class' ) ).toContain( 'is-done' );
+		expect( $( '#aouwal-deploy-progress-bar' ).css( 'width' ) ).toBe( '100%' );
+		expect( $( '#aouwal-deploy-progress-label' ).text() ).toBe( 'Deployment complete' );
 		expect( $( '#aouwal-deploy-spinner' ).attr( 'class' ) || '' ).not.toContain( 'is-active' );
+	} );
+
+	it( 'polls deployment progress while the upload is running', async () => {
+		fixture( '<button class="aouwal-deploy-target" data-job="job-4" data-target="github" type="button">Deploy to GitHub</button>' );
+		load( () => undefined );
+		await ready();
+
+		let deployChain = null;
+		const polled    = [];
+		$.post = jest.fn( ( url, data ) => {
+			if ( 'aouwal_deploy_run' === data.action ) {
+				deployChain = {
+					done( callback ) {
+						this.doneCb = callback;
+						return this;
+					},
+					fail() {
+						return this;
+					},
+					always() {
+						return this;
+					},
+				};
+				return deployChain;
+			}
+			polled.push( data );
+			const chain = {
+				done( callback ) {
+					callback( {
+						success: true,
+						data: { progress: { state: 'running', percent: 48, message: 'Uploading changes to GitHub: 16 of 33 files…' } },
+					} );
+					return chain;
+				},
+				fail() {
+					return chain;
+				},
+				always( callback ) {
+					if ( callback ) {
+						callback();
+					}
+					return chain;
+				},
+			};
+			return chain;
+		} );
+
+		$( '.aouwal-deploy-target' ).trigger( 'click' );
+
+		// Wait for the first poll (400 ms) so the running record is rendered.
+		await new Promise( ( resolve ) => setTimeout( resolve, 450 ) );
+
+		expect( posted( polled, 'aouwal_deploy_progress' ) ).toEqual( {
+			action: 'aouwal_deploy_progress',
+			nonce: 'nonce',
+			job_id: 'job-4',
+		} );
+		expect( $( '#aouwal-deploy-progress-label' ).text() ).toBe( 'Uploading changes to GitHub: 16 of 33 files…' );
+		expect( $( '#aouwal-deploy-progress' ).attr( 'class' ) ).toContain( 'is-waiting' );
+		expect( $( '#aouwal-deploy-progress-bar' ).css( 'width' ) ).toBe( '48%' );
+
+		// Finish the deploy so the polling loop stops.
+		deployChain.doneCb( {
+			success: true,
+			data: { results: [ { target: 'github', ok: true, message: 'Deployment complete.' } ] },
+		} );
+		expect( $( '#aouwal-deploy-progress' ).attr( 'class' ) ).toContain( 'is-done' );
+	} );
+
+	it( 'shows the failure state on the progress bar when a deploy fails', async () => {
+		fixture( '<button class="aouwal-deploy-target" data-job="job-3" data-target="github" type="button">Deploy to GitHub</button>' );
+		load( () => ( {
+			success: true,
+			data: {
+				results: [ { target: 'github', ok: false, message: 'Bad credentials' } ],
+			},
+		} ) );
+		await ready();
+
+		$( '.aouwal-deploy-target' ).trigger( 'click' );
+
+		expect( $( '#aouwal-deploy-result' ).text() ).toContain( 'Deployment failed' );
+		expect( $( '#aouwal-deploy-result' ).text() ).toContain( 'Bad credentials' );
+		expect( $( '#aouwal-deploy-result .notice' ).attr( 'class' ) ).toContain( 'notice-error' );
+		expect( $( '#aouwal-deploy-progress' ).attr( 'class' ) ).toContain( 'is-error' );
+		expect( $( '#aouwal-deploy-progress-label' ).text() ).toBe( 'Deployment failed' );
 	} );
 
 	it( 'reports a refused deployment', async () => {
