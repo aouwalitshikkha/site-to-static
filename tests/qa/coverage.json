@@ -319,6 +319,74 @@
 		"status": "covered",
 		"tests": "FinalizeExtrasTest::test_builtin_search_index"
 	},
+	"includes/class-multilingual.php:AOUWAL_Multilingual::flush": {
+		"status": "covered (indirect)",
+		"tests": "MultilingualTest::test_languages_and_url_localization"
+	},
+	"includes/class-multilingual.php:AOUWAL_Multilingual::is_active": {
+		"status": "covered",
+		"tests": "MultilingualTest::test_inactive_without_plugin"
+	},
+	"includes/class-multilingual.php:AOUWAL_Multilingual::plugin": {
+		"status": "covered",
+		"tests": "MultilingualTest::test_languages_and_url_localization"
+	},
+	"includes/class-multilingual.php:AOUWAL_Multilingual::languages": {
+		"status": "covered",
+		"tests": "MultilingualTest::test_languages_and_url_localization"
+	},
+	"includes/class-multilingual.php:AOUWAL_Multilingual::normalize_languages": {
+		"status": "covered (indirect)",
+		"tests": "MultilingualTest::test_list_languages_are_normalized"
+	},
+	"includes/class-multilingual.php:AOUWAL_Multilingual::code_from_home": {
+		"status": "covered (indirect)",
+		"tests": "MultilingualTest::test_list_languages_are_normalized"
+	},
+	"includes/class-multilingual.php:AOUWAL_Multilingual::default_code": {
+		"status": "covered",
+		"tests": "MultilingualTest::test_languages_and_url_localization"
+	},
+	"includes/class-multilingual.php:AOUWAL_Multilingual::home": {
+		"status": "covered",
+		"tests": "MultilingualTest::test_languages_and_url_localization"
+	},
+	"includes/class-multilingual.php:AOUWAL_Multilingual::hosts": {
+		"status": "covered",
+		"tests": "MultilingualTest::test_languages_and_url_localization"
+	},
+	"includes/class-multilingual.php:AOUWAL_Multilingual::localize_url": {
+		"status": "covered",
+		"tests": "MultilingualTest::test_languages_and_url_localization"
+	},
+	"includes/class-multilingual.php:AOUWAL_Multilingual::switch_prefix": {
+		"status": "covered (indirect)",
+		"tests": "MultilingualTest::test_languages_and_url_localization"
+	},
+	"includes/class-multilingual.php:AOUWAL_Multilingual::post_target": {
+		"status": "covered",
+		"tests": "MultilingualTest::test_post_target_filter_and_fingerprint"
+	},
+	"includes/class-multilingual.php:AOUWAL_Multilingual::post_count": {
+		"status": "covered (indirect)",
+		"tests": "MultilingualTest::test_discovery_exports_every_language"
+	},
+	"includes/class-multilingual.php:AOUWAL_Multilingual::terms_for_language": {
+		"status": "covered",
+		"tests": "MultilingualTest::test_terms_and_term_urls"
+	},
+	"includes/class-multilingual.php:AOUWAL_Multilingual::term_url": {
+		"status": "covered",
+		"tests": "MultilingualTest::test_terms_and_term_urls"
+	},
+	"includes/class-multilingual.php:AOUWAL_Multilingual::localize_hreflang": {
+		"status": "covered",
+		"tests": "MultilingualTest::test_hreflang_rewrites_to_public_url"
+	},
+	"includes/class-url-discovery.php:AOUWAL_URL_Discovery::multilingual_codes": {
+		"status": "covered (indirect)",
+		"tests": "MultilingualTest::test_discovery_exports_every_language"
+	},
 	"includes/class-url-discovery.php:AOUWAL_URL_Discovery::discovery_tasks": {
 		"status": "covered",
 		"tests": "DiscoveryTest::test_tasks"
@@ -1410,6 +1478,10 @@
 	"includes/class-html-processor.php:AOUWAL_HTML_Processor::rewrite_urls": {
 		"status": "covered (indirect)",
 		"tests": "HtmlProcessorTest::test_internal_link_is_relative"
+	},
+	"includes/class-html-processor.php:AOUWAL_HTML_Processor::rewrite_multilingual_hreflang": {
+		"status": "covered",
+		"tests": "MultilingualTest::test_hreflang_rewrites_to_public_url"
 	},
 	"includes/class-html-processor.php:AOUWAL_HTML_Processor::process_url": {
 		"status": "covered (indirect)",

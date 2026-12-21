@@ -10,16 +10,16 @@ Every reference is resolved at generation time. PHP: the test class must exist, 
 
 | Metric | Count |
 |---|---|
-| Functions and methods | 721 |
-| Covered, direct | 518 |
-| Covered, indirect | 185 |
+| Functions and methods | 739 |
+| Covered, direct | 530 |
+| Covered, indirect | 191 |
 | Partial | 0 |
 | Manual only | 18 |
 | Not tested | 0 |
 | Critical | 396 |
-| High | 195 |
+| High | 197 |
 | Medium | 104 |
-| Low | 26 |
+| Low | 42 |
 | JavaScript functions and handlers | 236 |
 | JavaScript covered, direct | 137 |
 | JavaScript covered, indirect | 95 |
@@ -30,9 +30,9 @@ Every reference is resolved at generation time. PHP: the test class must exist, 
 
 | Metric | Count |
 |---|---|
-| PHP test classes found | 94 |
+| PHP test classes found | 95 |
 | JavaScript test files found | 7 |
-| Coverage entries declared | 861 |
+| Coverage entries declared | 879 |
 | Unresolved references | 0 |
 | Result | PASS |
 
@@ -98,15 +98,15 @@ Every reference is resolved at generation time. PHP: the test class must exist, 
 | Function | Line | Visibility | Risk | Status | Tests |
 |---|---:|---|---|---|---|
 | `aouwal_asset_version` | 37 | public | low | covered | UtilitiesTest::test_asset_version |
-| `aouwal_job_items_schema` | 98 | public | low | covered | UtilitiesTest::test_schemas |
-| `aouwal_export_state_schema` | 132 | public | low | covered | UtilitiesTest::test_schemas |
-| `aouwal_install_schema` | 160 | public | low | covered | ActivationTest::test_schema_tables_exist |
-| `aouwal_disable_option_autoload` | 179 | public | low | covered (indirect) | UpgradeTest::test_maybe_upgrade_disables_jobs_autoload |
-| `aouwal_activate` | 199 | public | low | covered | ActivationTest::test_activation_sets_db_version |
-| `aouwal_maybe_upgrade` | 236 | public | low | covered | UpgradeTest::test_maybe_upgrade_installs_current_schema |
-| `aouwal_migrate_job_table` | 250 | public | low | covered | UtilitiesTest::test_migrate_job_table |
-| `aouwal_remove_legacy_data` | 276 | public | low | covered | UpgradeTest::test_legacy_options_are_removed |
-| `aouwal_deactivate` | 300 | public | low | covered | ActivationTest::test_deactivation_clears_scheduled_events |
+| `aouwal_job_items_schema` | 100 | public | low | covered | UtilitiesTest::test_schemas |
+| `aouwal_export_state_schema` | 134 | public | low | covered | UtilitiesTest::test_schemas |
+| `aouwal_install_schema` | 162 | public | low | covered | ActivationTest::test_schema_tables_exist |
+| `aouwal_disable_option_autoload` | 181 | public | low | covered (indirect) | UpgradeTest::test_maybe_upgrade_disables_jobs_autoload |
+| `aouwal_activate` | 201 | public | low | covered | ActivationTest::test_activation_sets_db_version |
+| `aouwal_maybe_upgrade` | 238 | public | low | covered | UpgradeTest::test_maybe_upgrade_installs_current_schema |
+| `aouwal_migrate_job_table` | 252 | public | low | covered | UtilitiesTest::test_migrate_job_table |
+| `aouwal_remove_legacy_data` | 278 | public | low | covered | UpgradeTest::test_legacy_options_are_removed |
+| `aouwal_deactivate` | 302 | public | low | covered | ActivationTest::test_deactivation_clears_scheduled_events |
 
 ### cli/class-cli.php
 
@@ -538,28 +538,29 @@ Every reference is resolved at generation time. PHP: the test class must exist, 
 |---|---:|---|---|---|---|
 | `AOUWAL_HTML_Processor::__construct` | 82 | public | high | covered | ExportEngineWiringTest::test_constructors |
 | `AOUWAL_HTML_Processor::process` | 95 | public | high | covered | HtmlProcessorTest::test_internal_link_is_relative |
-| `AOUWAL_HTML_Processor::add_static_search` | 158 | protected | high | covered | HtmlSearchCreditTest::test_static_search |
-| `AOUWAL_HTML_Processor::add_pagefind_search` | 217 | protected | high | covered | HtmlSearchCreditTest::test_pagefind_search |
-| `AOUWAL_HTML_Processor::add_brand_comment` | 270 | protected | high | covered | HtmlSearchCreditTest::test_brand_comment |
-| `AOUWAL_HTML_Processor::add_footer_comment` | 305 | protected | high | covered | HtmlSearchCreditTest::test_footer_comment |
-| `AOUWAL_HTML_Processor::load` | 342 | protected | high | covered (indirect) | HtmlProcessorTest::test_void_elements_stay_void |
-| `AOUWAL_HTML_Processor::protect_scripts` | 381 | protected | high | covered (indirect) | HtmlProcessorTest::test_script_body_is_protected |
-| `AOUWAL_HTML_Processor::restore_scripts` | 406 | protected | high | covered (indirect) | HtmlProcessorTest::test_script_body_is_protected |
-| `AOUWAL_HTML_Processor::normalise_void_elements` | 426 | protected | high | covered (indirect) | HtmlProcessorTest::test_void_elements_stay_void |
-| `AOUWAL_HTML_Processor::strip_void_end_tags` | 462 | protected | high | covered (indirect) | HtmlProcessorTest::test_void_elements_stay_void |
-| `AOUWAL_HTML_Processor::remove_dynamic` | 486 | protected | high | covered (indirect) | HtmlProcessorTest::test_comment_area_is_stripped |
-| `AOUWAL_HTML_Processor::unwrap_wp_json_anchors` | 612 | protected | high | covered (indirect) | HtmlProcessorTest::test_api_links_are_stripped |
-| `AOUWAL_HTML_Processor::strip_disabled_archive_links` | 647 | protected | high | covered (indirect) | HtmlProcessorTest::test_feed_links_are_stripped_when_disabled |
-| `AOUWAL_HTML_Processor::strip_disabled_feed_links` | 726 | protected | high | covered | HtmlProcessorTest::test_feed_links_are_stripped_when_disabled |
-| `AOUWAL_HTML_Processor::is_feed_url` | 780 | protected | high | covered (indirect) | HtmlProcessorTest::test_feed_links_are_stripped_when_disabled |
-| `AOUWAL_HTML_Processor::rewrite_urls` | 823 | protected | high | covered (indirect) | HtmlProcessorTest::test_internal_link_is_relative |
-| `AOUWAL_HTML_Processor::process_url` | 903 | protected | high | covered (indirect) | HtmlProcessorTest::test_internal_link_is_relative |
-| `AOUWAL_HTML_Processor::classify` | 993 | protected | high | covered (indirect) | HtmlProcessorTest::test_internal_link_is_relative |
-| `AOUWAL_HTML_Processor::rewrite_srcset` | 1044 | protected | high | covered (indirect) | HtmlProcessorTest::test_srcset_style_and_query_are_rewritten |
-| `AOUWAL_HTML_Processor::rewrite_css_urls` | 1095 | protected | high | covered (indirect) | HtmlProcessorTest::test_srcset_style_and_query_are_rewritten |
-| `AOUWAL_HTML_Processor::strip_query` | 1133 | protected | high | covered (indirect) | HtmlProcessorTest::test_srcset_style_and_query_are_rewritten |
-| `AOUWAL_HTML_Processor::resolve_url` | 1154 | protected | high | covered (indirect) | HtmlProcessorTest::test_external_link_is_kept |
-| `AOUWAL_HTML_Processor::normalize_path` | 1198 | protected | high | covered (indirect) | HtmlProcessorTest::test_nested_page_link_prefix |
+| `AOUWAL_HTML_Processor::add_static_search` | 159 | protected | high | covered | HtmlSearchCreditTest::test_static_search |
+| `AOUWAL_HTML_Processor::add_pagefind_search` | 218 | protected | high | covered | HtmlSearchCreditTest::test_pagefind_search |
+| `AOUWAL_HTML_Processor::add_brand_comment` | 271 | protected | high | covered | HtmlSearchCreditTest::test_brand_comment |
+| `AOUWAL_HTML_Processor::add_footer_comment` | 306 | protected | high | covered | HtmlSearchCreditTest::test_footer_comment |
+| `AOUWAL_HTML_Processor::load` | 343 | protected | high | covered (indirect) | HtmlProcessorTest::test_void_elements_stay_void |
+| `AOUWAL_HTML_Processor::protect_scripts` | 382 | protected | high | covered (indirect) | HtmlProcessorTest::test_script_body_is_protected |
+| `AOUWAL_HTML_Processor::restore_scripts` | 407 | protected | high | covered (indirect) | HtmlProcessorTest::test_script_body_is_protected |
+| `AOUWAL_HTML_Processor::normalise_void_elements` | 427 | protected | high | covered (indirect) | HtmlProcessorTest::test_void_elements_stay_void |
+| `AOUWAL_HTML_Processor::strip_void_end_tags` | 463 | protected | high | covered (indirect) | HtmlProcessorTest::test_void_elements_stay_void |
+| `AOUWAL_HTML_Processor::remove_dynamic` | 487 | protected | high | covered (indirect) | HtmlProcessorTest::test_comment_area_is_stripped |
+| `AOUWAL_HTML_Processor::unwrap_wp_json_anchors` | 613 | protected | high | covered (indirect) | HtmlProcessorTest::test_api_links_are_stripped |
+| `AOUWAL_HTML_Processor::strip_disabled_archive_links` | 648 | protected | high | covered (indirect) | HtmlProcessorTest::test_feed_links_are_stripped_when_disabled |
+| `AOUWAL_HTML_Processor::strip_disabled_feed_links` | 727 | protected | high | covered | HtmlProcessorTest::test_feed_links_are_stripped_when_disabled |
+| `AOUWAL_HTML_Processor::is_feed_url` | 781 | protected | high | covered (indirect) | HtmlProcessorTest::test_feed_links_are_stripped_when_disabled |
+| `AOUWAL_HTML_Processor::rewrite_urls` | 824 | protected | high | covered (indirect) | HtmlProcessorTest::test_internal_link_is_relative |
+| `AOUWAL_HTML_Processor::process_url` | 904 | protected | high | covered (indirect) | HtmlProcessorTest::test_internal_link_is_relative |
+| `AOUWAL_HTML_Processor::rewrite_multilingual_hreflang` | 1000 | protected | high | covered | MultilingualTest::test_hreflang_rewrites_to_public_url |
+| `AOUWAL_HTML_Processor::classify` | 1035 | protected | high | covered (indirect) | HtmlProcessorTest::test_internal_link_is_relative |
+| `AOUWAL_HTML_Processor::rewrite_srcset` | 1086 | protected | high | covered (indirect) | HtmlProcessorTest::test_srcset_style_and_query_are_rewritten |
+| `AOUWAL_HTML_Processor::rewrite_css_urls` | 1137 | protected | high | covered (indirect) | HtmlProcessorTest::test_srcset_style_and_query_are_rewritten |
+| `AOUWAL_HTML_Processor::strip_query` | 1175 | protected | high | covered (indirect) | HtmlProcessorTest::test_srcset_style_and_query_are_rewritten |
+| `AOUWAL_HTML_Processor::resolve_url` | 1196 | protected | high | covered (indirect) | HtmlProcessorTest::test_external_link_is_kept |
+| `AOUWAL_HTML_Processor::normalize_path` | 1240 | protected | high | covered (indirect) | HtmlProcessorTest::test_nested_page_link_prefix |
 
 ### includes/class-image-optimizer.php
 
@@ -585,6 +586,27 @@ Every reference is resolved at generation time. PHP: the test class must exist, 
 | Function | Line | Visibility | Risk | Status | Tests |
 |---|---:|---|---|---|---|
 | `AOUWAL_Minifier::html` | 25 | public static | medium | covered | MinifierTest::test_collapses_gaps_between_tags |
+
+### includes/class-multilingual.php
+
+| Function | Line | Visibility | Risk | Status | Tests |
+|---|---:|---|---|---|---|
+| `AOUWAL_Multilingual::flush` | 39 | public static | low | covered (indirect) | MultilingualTest::test_languages_and_url_localization |
+| `AOUWAL_Multilingual::is_active` | 49 | public static | low | covered | MultilingualTest::test_inactive_without_plugin |
+| `AOUWAL_Multilingual::plugin` | 58 | public static | low | covered | MultilingualTest::test_languages_and_url_localization |
+| `AOUWAL_Multilingual::languages` | 71 | public static | low | covered | MultilingualTest::test_languages_and_url_localization |
+| `AOUWAL_Multilingual::normalize_languages` | 164 | protected static | low | covered (indirect) | MultilingualTest::test_list_languages_are_normalized |
+| `AOUWAL_Multilingual::code_from_home` | 244 | protected static | low | covered (indirect) | MultilingualTest::test_list_languages_are_normalized |
+| `AOUWAL_Multilingual::default_code` | 260 | public static | low | covered | MultilingualTest::test_languages_and_url_localization |
+| `AOUWAL_Multilingual::home` | 277 | public static | low | covered | MultilingualTest::test_languages_and_url_localization |
+| `AOUWAL_Multilingual::hosts` | 290 | public static | low | covered | MultilingualTest::test_languages_and_url_localization |
+| `AOUWAL_Multilingual::localize_url` | 308 | public static | low | covered | MultilingualTest::test_languages_and_url_localization |
+| `AOUWAL_Multilingual::switch_prefix` | 335 | protected static | low | covered (indirect) | MultilingualTest::test_languages_and_url_localization |
+| `AOUWAL_Multilingual::post_target` | 442 | public static | low | covered | MultilingualTest::test_post_target_filter_and_fingerprint |
+| `AOUWAL_Multilingual::post_count` | 539 | public static | low | covered (indirect) | MultilingualTest::test_discovery_exports_every_language |
+| `AOUWAL_Multilingual::terms_for_language` | 559 | public static | low | covered | MultilingualTest::test_terms_and_term_urls |
+| `AOUWAL_Multilingual::term_url` | 618 | public static | low | covered | MultilingualTest::test_terms_and_term_urls |
+| `AOUWAL_Multilingual::localize_hreflang` | 634 | public static | low | covered | MultilingualTest::test_hreflang_rewrites_to_public_url |
 
 ### includes/class-network.php
 
@@ -792,30 +814,31 @@ Every reference is resolved at generation time. PHP: the test class must exist, 
 |---|---:|---|---|---|---|
 | `AOUWAL_URL_Discovery::__construct` | 25 | public | high | covered | ExportEngineWiringTest::test_constructors |
 | `AOUWAL_URL_Discovery::discover` | 34 | public | high | covered | ExportEngineWiringTest::test_full_discovery |
-| `AOUWAL_URL_Discovery::discover_items` | 99 | public | high | covered | DiscoveryTest::test_posts_chunk_parity |
-| `AOUWAL_URL_Discovery::discovery_tasks` | 129 | public | high | covered | DiscoveryTest::test_tasks |
-| `AOUWAL_URL_Discovery::discover_chunk` | 158 | public | high | covered | DiscoveryTest::test_posts_chunk_parity |
-| `AOUWAL_URL_Discovery::estimate_total` | 275 | public | high | covered | DiscoveryTest::test_estimate |
-| `AOUWAL_URL_Discovery::modified_times` | 315 | protected | high | covered (indirect) | DiscoveryTest::test_posts_chunk_parity |
-| `AOUWAL_URL_Discovery::make_item` | 345 | protected | high | covered (indirect) | DiscoveryTest::test_posts_chunk_parity |
-| `AOUWAL_URL_Discovery::always_urls` | 375 | protected | high | covered (indirect) | DiscoveryTest::test_date_archives_and_home_pagination |
-| `AOUWAL_URL_Discovery::post_fingerprints` | 404 | protected | high | covered (indirect) | DiscoveryTest::test_posts_chunk_parity |
-| `AOUWAL_URL_Discovery::archive_fingerprints` | 457 | protected | high | covered (indirect) | DiscoveryTest::test_archive_pagination |
-| `AOUWAL_URL_Discovery::term_sums` | 554 | protected | high | covered (indirect) | DiscoveryTest::test_archive_pagination |
-| `AOUWAL_URL_Discovery::author_sums` | 585 | protected | high | covered (indirect) | DiscoveryTest::test_archive_pagination |
-| `AOUWAL_URL_Discovery::archive_parent` | 619 | protected | high | covered (indirect) | DiscoveryTest::test_archive_pagination |
-| `AOUWAL_URL_Discovery::get_post_ids` | 633 | protected | high | covered (indirect) | DiscoveryTest / ExportEngineWiringTest::test_full_discovery |
-| `AOUWAL_URL_Discovery::discover_home_pagination` | 653 | protected | high | covered (indirect) | DiscoveryTest::test_date_archives_and_home_pagination |
-| `AOUWAL_URL_Discovery::paginate` | 686 | protected | high | covered (indirect) | DiscoveryTest::test_archive_pagination |
-| `AOUWAL_URL_Discovery::pagination_base` | 748 | protected | high | covered (indirect) | DiscoveryTest::test_archive_pagination |
-| `AOUWAL_URL_Discovery::date_counts` | 765 | protected | high | covered (indirect) | DiscoveryTest::test_date_archives_and_home_pagination |
-| `AOUWAL_URL_Discovery::discover_taxonomies` | 816 | protected | high | covered (indirect) | DiscoveryTest::test_archive_pagination |
-| `AOUWAL_URL_Discovery::discover_authors` | 847 | protected | high | covered (indirect) | DiscoveryTest::test_archive_pagination |
-| `AOUWAL_URL_Discovery::discover_dates` | 870 | protected | high | covered (indirect) | DiscoveryTest::test_date_archives_and_home_pagination |
-| `AOUWAL_URL_Discovery::discover_feeds` | 918 | protected | high | covered (indirect) | DiscoveryTest::test_archive_pagination |
-| `AOUWAL_URL_Discovery::normalize` | 970 | protected | high | covered (indirect) | DiscoveryTest::test_posts_chunk_parity |
-| `AOUWAL_URL_Discovery::stats` | 989 | public | high | covered | MediaUtilitiesTest::test_discovery_stats |
-| `AOUWAL_URL_Discovery::is_allowed` | 999 | public | high | covered | MediaUtilitiesTest::test_discovery_stats |
+| `AOUWAL_URL_Discovery::multilingual_codes` | 95 | protected | high | covered (indirect) | MultilingualTest::test_discovery_exports_every_language |
+| `AOUWAL_URL_Discovery::discover_items` | 111 | public | high | covered | DiscoveryTest::test_posts_chunk_parity |
+| `AOUWAL_URL_Discovery::discovery_tasks` | 141 | public | high | covered | DiscoveryTest::test_tasks |
+| `AOUWAL_URL_Discovery::discover_chunk` | 191 | public | high | covered | DiscoveryTest::test_posts_chunk_parity |
+| `AOUWAL_URL_Discovery::estimate_total` | 319 | public | high | covered | DiscoveryTest::test_estimate |
+| `AOUWAL_URL_Discovery::modified_times` | 369 | protected | high | covered (indirect) | DiscoveryTest::test_posts_chunk_parity |
+| `AOUWAL_URL_Discovery::make_item` | 399 | protected | high | covered (indirect) | DiscoveryTest::test_posts_chunk_parity |
+| `AOUWAL_URL_Discovery::always_urls` | 430 | protected | high | covered (indirect) | DiscoveryTest::test_date_archives_and_home_pagination |
+| `AOUWAL_URL_Discovery::post_fingerprints` | 466 | protected | high | covered (indirect) | DiscoveryTest::test_posts_chunk_parity |
+| `AOUWAL_URL_Discovery::archive_fingerprints` | 520 | protected | high | covered (indirect) | DiscoveryTest::test_archive_pagination |
+| `AOUWAL_URL_Discovery::term_sums` | 628 | protected | high | covered (indirect) | DiscoveryTest::test_archive_pagination |
+| `AOUWAL_URL_Discovery::author_sums` | 659 | protected | high | covered (indirect) | DiscoveryTest::test_archive_pagination |
+| `AOUWAL_URL_Discovery::archive_parent` | 693 | protected | high | covered (indirect) | DiscoveryTest::test_archive_pagination |
+| `AOUWAL_URL_Discovery::get_post_ids` | 707 | protected | high | covered (indirect) | DiscoveryTest / ExportEngineWiringTest::test_full_discovery |
+| `AOUWAL_URL_Discovery::discover_home_pagination` | 728 | protected | high | covered (indirect) | DiscoveryTest::test_date_archives_and_home_pagination |
+| `AOUWAL_URL_Discovery::paginate` | 771 | protected | high | covered (indirect) | DiscoveryTest::test_archive_pagination |
+| `AOUWAL_URL_Discovery::pagination_base` | 833 | protected | high | covered (indirect) | DiscoveryTest::test_archive_pagination |
+| `AOUWAL_URL_Discovery::date_counts` | 850 | protected | high | covered (indirect) | DiscoveryTest::test_date_archives_and_home_pagination |
+| `AOUWAL_URL_Discovery::discover_taxonomies` | 902 | protected | high | covered (indirect) | DiscoveryTest::test_archive_pagination |
+| `AOUWAL_URL_Discovery::discover_authors` | 936 | protected | high | covered (indirect) | DiscoveryTest::test_archive_pagination |
+| `AOUWAL_URL_Discovery::discover_dates` | 967 | protected | high | covered (indirect) | DiscoveryTest::test_date_archives_and_home_pagination |
+| `AOUWAL_URL_Discovery::discover_feeds` | 1022 | protected | high | covered (indirect) | DiscoveryTest::test_archive_pagination |
+| `AOUWAL_URL_Discovery::normalize` | 1076 | protected | high | covered (indirect) | DiscoveryTest::test_posts_chunk_parity |
+| `AOUWAL_URL_Discovery::stats` | 1095 | public | high | covered | MediaUtilitiesTest::test_discovery_stats |
+| `AOUWAL_URL_Discovery::is_allowed` | 1105 | public | high | covered | MediaUtilitiesTest::test_discovery_stats |
 
 ### includes/class-url-rules.php
 

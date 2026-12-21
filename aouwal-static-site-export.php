@@ -44,6 +44,8 @@ require_once AOUWAL_PLUGIN_DIR . 'includes/class-settings.php';
 require_once AOUWAL_PLUGIN_DIR . 'includes/class-pagefind.php';
 require_once AOUWAL_PLUGIN_DIR . 'includes/class-environment.php';
 require_once AOUWAL_PLUGIN_DIR . 'includes/class-url-rules.php';
+require_once AOUWAL_PLUGIN_DIR . 'includes/class-multilingual.php';
+add_action( 'switch_blog', array( 'AOUWAL_Multilingual', 'flush' ) );
 require_once AOUWAL_PLUGIN_DIR . 'includes/class-external-assets.php';
 require_once AOUWAL_PLUGIN_DIR . 'includes/class-image-optimizer.php';
 require_once AOUWAL_PLUGIN_DIR . 'includes/class-network.php';
