@@ -708,8 +708,11 @@ class AOUWAL_Network {
 	 * loopback, and the resolved address must pass is_allowed_ip(). Loopback
 	 * hosts are allowed and private ranges only when the caller opted in.
 	 *
-	 * @param string $url           URL.
-	 * @param bool   $allow_private Private ranges allowed.
+	 * @param string        $url           URL.
+	 * @param bool|callable $allow_private Private ranges allowed, or a callback
+	 *                                     returning that flag. A callback is only
+	 *                                     invoked for valid non-loopback URLs, so
+	 *                                     callers can read a setting lazily.
 	 * @return array{ip:string,host:string,port:int}|false
 	 */
 	public static function outbound_target( $url, $allow_private = false ) {
@@ -732,15 +735,20 @@ class AOUWAL_Network {
 			return false;
 		}
 
-		$target = self::resolve_target( $url, $local || (bool) $allow_private );
+		$private = (bool) $local;
+		if ( ! $private ) {
+			$private = is_callable( $allow_private ) ? (bool) call_user_func( $allow_private ) : (bool) $allow_private;
+		}
+
+		$target = self::resolve_target( $url, $private );
 		return is_wp_error( $target ) ? false : $target;
 	}
 
 	/**
 	 * Whether an administrator-configured outbound URL passes the safety check.
 	 *
-	 * @param string $url           URL.
-	 * @param bool   $allow_private Private ranges allowed.
+	 * @param string        $url           URL.
+	 * @param bool|callable $allow_private Private ranges allowed, or a callback.
 	 * @return bool
 	 */
 	public static function outbound_url_allowed( $url, $allow_private = false ) {

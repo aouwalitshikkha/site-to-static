@@ -453,7 +453,7 @@
 	},
 	"includes/class-network.php:AOUWAL_Network::outbound_url_allowed": {
 		"status": "covered",
-		"tests": "OutboundTargetsTest::test_rest_url_rules"
+		"tests": "DeployHelpersTest::test_webhook_urls"
 	},
 	"includes/class-external-assets.php:AOUWAL_External_Assets::hosts": {
 		"status": "covered",

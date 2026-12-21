@@ -587,17 +587,25 @@ class AOUWAL_REST_Target {
 	 * @return bool
 	 */
 	public static function url_allowed( $url ) {
-		return AOUWAL_Network::outbound_url_allowed( $url, (bool) self::setting( 'private', 0 ) );
+		return false !== self::url_target( $url );
 	}
 
 	/**
 	 * Resolve the endpoint to the validated address that must be pinned.
 	 *
+	 * The private-host opt-in is read lazily so loopback and rejected URLs do
+	 * not need the deploy settings store.
+	 *
 	 * @param string $url URL.
 	 * @return array{ip:string,host:string,port:int}|false
 	 */
 	protected static function url_target( $url ) {
-		return AOUWAL_Network::outbound_target( $url, (bool) self::setting( 'private', 0 ) );
+		return AOUWAL_Network::outbound_target(
+			$url,
+			static function () {
+				return (bool) self::setting( 'private', 0 );
+			}
+		);
 	}
 
 	/**

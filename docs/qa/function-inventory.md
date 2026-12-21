@@ -615,11 +615,11 @@ Every reference is resolved at generation time. PHP: the test class must exist, 
 | `AOUWAL_Network::selected_transport` | 619 | public static | critical | covered | NetworkTransportTest::test_transport_selection |
 | `AOUWAL_Network::transport_can_pin` | 656 | public static | critical | covered | NetworkTransportTest::test_transport_selection |
 | `AOUWAL_Network::resolve_target` | 671 | public static | critical | covered | OutboundTargetsTest::test_public_https_resolves |
-| `AOUWAL_Network::outbound_target` | 715 | public static | critical | covered (indirect) | OutboundTargetsTest::test_rest_url_rules |
-| `AOUWAL_Network::outbound_url_allowed` | 746 | public static | critical | covered | OutboundTargetsTest::test_rest_url_rules |
-| `AOUWAL_Network::is_loopback_target` | 756 | public static | critical | covered | NetworkTransportTest::test_loopback_and_user |
-| `AOUWAL_Network::pin_curl` | 779 | public static | critical | covered | NetworkTransportTest::test_pin_curl |
-| `AOUWAL_Network::key` | 814 | protected static | critical | covered (indirect) | SecuritySecretsTest::test_encryption |
+| `AOUWAL_Network::outbound_target` | 718 | public static | critical | covered (indirect) | OutboundTargetsTest::test_rest_url_rules |
+| `AOUWAL_Network::outbound_url_allowed` | 754 | public static | critical | covered | DeployHelpersTest::test_webhook_urls |
+| `AOUWAL_Network::is_loopback_target` | 764 | public static | critical | covered | NetworkTransportTest::test_loopback_and_user |
+| `AOUWAL_Network::pin_curl` | 787 | public static | critical | covered | NetworkTransportTest::test_pin_curl |
+| `AOUWAL_Network::key` | 822 | protected static | critical | covered (indirect) | SecuritySecretsTest::test_encryption |
 
 ### includes/class-pagefind.php
 
@@ -707,8 +707,8 @@ Every reference is resolved at generation time. PHP: the test class must exist, 
 | `AOUWAL_REST_Target::manifest_memory_error` | 517 | protected static | critical | covered | DeployHelpersTest::test_rest_helpers |
 | `AOUWAL_REST_Target::custom_body` | 563 | protected static | critical | covered | RestDeployTest::test_custom_payload |
 | `AOUWAL_REST_Target::url_allowed` | 589 | public static | critical | covered | OutboundTargetsTest::test_rest_url_rules |
-| `AOUWAL_REST_Target::url_target` | 599 | protected static | critical | covered (indirect) | RestUrlTest::test_url_allowed |
-| `AOUWAL_REST_Target::sanitize` | 612 | public static | critical | covered | RestTargetConfigTest::test_sanitize |
+| `AOUWAL_REST_Target::url_target` | 602 | protected static | critical | covered (indirect) | RestUrlTest::test_url_allowed |
+| `AOUWAL_REST_Target::sanitize` | 620 | public static | critical | covered | RestTargetConfigTest::test_sanitize |
 
 ### includes/class-scheduler.php
 
