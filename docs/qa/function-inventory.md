@@ -10,19 +10,19 @@ Every reference is resolved at generation time. PHP: the test class must exist, 
 
 | Metric | Count |
 |---|---|
-| Functions and methods | 721 |
-| Covered, direct | 518 |
-| Covered, indirect | 185 |
+| Functions and methods | 747 |
+| Covered, direct | 529 |
+| Covered, indirect | 191 |
 | Partial | 0 |
-| Manual only | 18 |
+| Manual only | 27 |
 | Not tested | 0 |
-| Critical | 396 |
+| Critical | 400 |
 | High | 195 |
 | Medium | 104 |
-| Low | 26 |
-| JavaScript functions and handlers | 236 |
-| JavaScript covered, direct | 137 |
-| JavaScript covered, indirect | 95 |
+| Low | 48 |
+| JavaScript functions and handlers | 267 |
+| JavaScript covered, direct | 157 |
+| JavaScript covered, indirect | 106 |
 | JavaScript manual only | 4 |
 | JavaScript not tested | 0 |
 
@@ -30,9 +30,9 @@ Every reference is resolved at generation time. PHP: the test class must exist, 
 
 | Metric | Count |
 |---|---|
-| PHP test classes found | 94 |
-| JavaScript test files found | 7 |
-| Coverage entries declared | 861 |
+| PHP test classes found | 95 |
+| JavaScript test files found | 8 |
+| Coverage entries declared | 907 |
 | Unresolved references | 0 |
 | Result | PASS |
 
@@ -93,20 +93,34 @@ Every reference is resolved at generation time. PHP: the test class must exist, 
 | `AOUWAL_Admin::test_webhook` | 1139 | public | high | manual | Browser: admin-post form redirects and exits |
 | `AOUWAL_Admin::download_zip` | 1183 | public | high | manual | Browser: streams the ZIP with headers and exits |
 
+### admin/class-multisite-admin.php
+
+| Function | Line | Visibility | Risk | Status | Tests |
+|---|---:|---|---|---|---|
+| `AOUWAL_Multisite_Admin::__construct` | 28 | public | low | manual | Manual multisite browser check: network admin screen loads with hooks registered (requires WordPress Multisite) |
+| `AOUWAL_Multisite_Admin::menu` | 43 | public | low | manual | Manual multisite browser check: Static Export appears under Network Admin |
+| `AOUWAL_Multisite_Admin::assets` | 61 | public | low | manual | Manual multisite browser check: admin.css and multisite.js load on the network screen |
+| `AOUWAL_Multisite_Admin::render` | 112 | public | low | manual | Manual multisite browser check: network sites table and network export card render |
+| `AOUWAL_Multisite_Admin::ajax_site_start` | 124 | public | critical | manual | Manual multisite browser check: Export this site starts a job after the inline manage_options check |
+| `AOUWAL_Multisite_Admin::ajax_site_step` | 171 | public | critical | manual | Manual multisite browser check: site export progress advances through AJAX steps |
+| `AOUWAL_Multisite_Admin::ajax_network_start` | 213 | public | critical | manual | Manual multisite browser check: network export starts for manage_network users only |
+| `AOUWAL_Multisite_Admin::ajax_network_step` | 233 | public | critical | manual | Manual multisite browser check: network export progress advances through AJAX steps |
+| `AOUWAL_Multisite_Admin::download_network` | 249 | public | low | manual | Manual multisite browser check: network ZIP and combined log download with a valid nonce |
+
 ### aouwal-static-site-export.php
 
 | Function | Line | Visibility | Risk | Status | Tests |
 |---|---:|---|---|---|---|
 | `aouwal_asset_version` | 37 | public | low | covered | UtilitiesTest::test_asset_version |
-| `aouwal_job_items_schema` | 98 | public | low | covered | UtilitiesTest::test_schemas |
-| `aouwal_export_state_schema` | 132 | public | low | covered | UtilitiesTest::test_schemas |
-| `aouwal_install_schema` | 160 | public | low | covered | ActivationTest::test_schema_tables_exist |
-| `aouwal_disable_option_autoload` | 179 | public | low | covered (indirect) | UpgradeTest::test_maybe_upgrade_disables_jobs_autoload |
-| `aouwal_activate` | 199 | public | low | covered | ActivationTest::test_activation_sets_db_version |
-| `aouwal_maybe_upgrade` | 236 | public | low | covered | UpgradeTest::test_maybe_upgrade_installs_current_schema |
-| `aouwal_migrate_job_table` | 250 | public | low | covered | UtilitiesTest::test_migrate_job_table |
-| `aouwal_remove_legacy_data` | 276 | public | low | covered | UpgradeTest::test_legacy_options_are_removed |
-| `aouwal_deactivate` | 300 | public | low | covered | ActivationTest::test_deactivation_clears_scheduled_events |
+| `aouwal_job_items_schema` | 104 | public | low | covered | UtilitiesTest::test_schemas |
+| `aouwal_export_state_schema` | 138 | public | low | covered | UtilitiesTest::test_schemas |
+| `aouwal_install_schema` | 166 | public | low | covered | ActivationTest::test_schema_tables_exist |
+| `aouwal_disable_option_autoload` | 185 | public | low | covered (indirect) | UpgradeTest::test_maybe_upgrade_disables_jobs_autoload |
+| `aouwal_activate` | 205 | public | low | covered | ActivationTest::test_activation_sets_db_version |
+| `aouwal_maybe_upgrade` | 242 | public | low | covered | UpgradeTest::test_maybe_upgrade_installs_current_schema |
+| `aouwal_migrate_job_table` | 256 | public | low | covered | UtilitiesTest::test_migrate_job_table |
+| `aouwal_remove_legacy_data` | 282 | public | low | covered | UpgradeTest::test_legacy_options_are_removed |
+| `aouwal_deactivate` | 306 | public | low | covered | ActivationTest::test_deactivation_clears_scheduled_events |
 
 ### cli/class-cli.php
 
@@ -417,7 +431,7 @@ Every reference is resolved at generation time. PHP: the test class must exist, 
 | `AOUWAL_Exporter::base_dir` | 128 | public static | critical | covered | ExporterPathsTest::test_base_dir_and_storage |
 | `AOUWAL_Exporter::storage_dirs` | 160 | public static | critical | covered | ExporterPathsTest::test_base_dir_and_storage |
 | `AOUWAL_Exporter::get_download_url` | 186 | public | critical | covered | ExporterReportingTest::test_download_url |
-| `AOUWAL_Exporter::protect_base_dir` | 210 | protected | critical | covered (indirect) | ExporterLifecycleTest::test_retry_failed |
+| `AOUWAL_Exporter::protect_base_dir` | 210 | public static | critical | covered (indirect) | ExporterLifecycleTest::test_retry_failed |
 | `AOUWAL_Exporter::forget_lock_cache` | 248 | protected | critical | covered (indirect) | LockTest::test_stale_lock_is_taken_over |
 | `AOUWAL_Exporter::forget_option_cache` | 265 | protected | critical | covered | ExporterReportingTest::test_batch_stats_and_option_cache_helpers |
 | `AOUWAL_Exporter::lock_info` | 279 | public | critical | covered (indirect) | LockTest::test_acquire_and_release |
@@ -585,6 +599,28 @@ Every reference is resolved at generation time. PHP: the test class must exist, 
 | Function | Line | Visibility | Risk | Status | Tests |
 |---|---:|---|---|---|---|
 | `AOUWAL_Minifier::html` | 25 | public static | medium | covered | MinifierTest::test_collapses_gaps_between_tags |
+
+### includes/class-multisite.php
+
+| Function | Line | Visibility | Risk | Status | Tests |
+|---|---:|---|---|---|---|
+| `AOUWAL_Multisite::site_name` | 48 | protected static | low | covered (indirect) | MultisiteTest::test_network_export_runs_and_writes_combined_log |
+| `AOUWAL_Multisite::site_url` | 65 | protected static | low | covered (indirect) | MultisiteTest::test_sites_folder_and_capabilities |
+| `AOUWAL_Multisite::sites` | 81 | public static | low | covered | MultisiteTest::test_sites_folder_and_capabilities |
+| `AOUWAL_Multisite::site_folder` | 116 | public static | low | covered | MultisiteTest::test_sites_folder_and_capabilities |
+| `AOUWAL_Multisite::can_export_site` | 126 | public static | low | covered | MultisiteTest::test_sites_folder_and_capabilities |
+| `AOUWAL_Multisite::step_site_export` | 157 | public static | low | covered (indirect) | MultisiteTest::test_network_export_runs_and_writes_combined_log |
+| `AOUWAL_Multisite::state_defaults` | 240 | public static | low | covered | MultisiteTest::test_sites_folder_and_capabilities |
+| `AOUWAL_Multisite::network_state` | 267 | public static | low | covered | MultisiteTest::test_network_export_runs_and_writes_combined_log |
+| `AOUWAL_Multisite::network_start` | 281 | public static | low | covered | MultisiteTest::test_network_export_runs_and_writes_combined_log |
+| `AOUWAL_Multisite::network_step` | 349 | public static | low | covered | MultisiteTest::test_network_export_runs_and_writes_combined_log |
+| `AOUWAL_Multisite::site_entry` | 486 | protected static | low | covered (indirect) | MultisiteTest::test_network_export_runs_and_writes_combined_log |
+| `AOUWAL_Multisite::record_site_failure` | 508 | protected static | low | covered | MultisiteTest::test_sites_folder_and_capabilities |
+| `AOUWAL_Multisite::network_finalize` | 532 | protected static | low | covered (indirect) | MultisiteTest::test_network_export_runs_and_writes_combined_log |
+| `AOUWAL_Multisite::network_summary` | 605 | public static | low | covered | MultisiteTest::test_network_export_runs_and_writes_combined_log |
+| `AOUWAL_Multisite::download_url` | 641 | public static | low | covered | MultisiteTest::test_network_export_runs_and_writes_combined_log |
+| `AOUWAL_Multisite::download_file` | 659 | public static | low | covered | MultisiteTest::test_network_export_runs_and_writes_combined_log |
+| `AOUWAL_Multisite::count_files` | 689 | protected static | low | covered (indirect) | MultisiteTest::test_network_export_runs_and_writes_combined_log |
 
 ### includes/class-network.php
 
@@ -1072,6 +1108,42 @@ Parsed from `admin/assets` and `assets` with `@babel/parser`: every named functi
 | `callback:on:click:#aouwal-retry#1` | 537 | anonymous callback | high | covered (indirect) | export.test.js::pauses, resumes and retries a stored job |
 | `callback:on:click:#aouwal-retry#2` | 545 | anonymous callback | high | covered (indirect) | export.test.js::pauses, resumes and retries a stored job |
 | `callback:ready#1` | 551 | anonymous callback | high | covered (indirect) | export.test.js::asks for the current status on load |
+
+### admin/assets/multisite.js
+
+| Handler | Line | Kind | Risk | Status | Tests |
+|---|---:|---|---|---|---|
+| `iife` | 2 | function | high | covered | multisite.test.js::exports one site with progress and result links |
+| `fmt` | 8 | function | high | covered | multisite.test.js::exports one site with progress and result links |
+| `callback:fmt#1` | 10 | anonymous callback | high | covered (indirect) | multisite.test.js::exports one site with progress and result links |
+| `progress` | 16 | function | high | covered | multisite.test.js::exports one site with progress and result links |
+| `clearResult` | 33 | function | high | covered | multisite.test.js::exports one site with progress and result links |
+| `notice` | 37 | function | high | covered | multisite.test.js::exports one site with progress and result links |
+| `callback:notice#1` | 47 | anonymous callback | high | covered (indirect) | multisite.test.js::exports one site with progress and result links |
+| `busy` | 60 | function | high | covered | multisite.test.js::exports one site with progress and result links |
+| `post` | 64 | function | high | covered | multisite.test.js::exports one site with progress and result links |
+| `errorText` | 68 | function | high | covered | multisite.test.js::reports a refused site export and transport failure |
+| `phaseLabel` | 75 | function | high | covered | multisite.test.js::exports one site with progress and result links |
+| `percentFromCounts` | 89 | function | high | covered | multisite.test.js::exports one site with progress and result links |
+| `finishSite` | 99 | function | high | covered | multisite.test.js::exports one site with progress and result links |
+| `runSite` | 118 | function | high | covered | multisite.test.js::exports one site with progress and result links |
+| `callback:runSite#1` | 124 | anonymous callback | high | covered (indirect) | multisite.test.js::exports one site with progress and result links |
+| `step` | 133 | function | high | covered | multisite.test.js::exports one site with progress and result links |
+| `callback:step#1` | 135 | anonymous callback | high | covered (indirect) | multisite.test.js::exports one site with progress and result links |
+| `callback:step#2` | 162 | anonymous callback | high | covered (indirect) | multisite.test.js::exports one site with progress and result links |
+| `callback:runSite#2` | 171 | anonymous callback | high | covered (indirect) | multisite.test.js::exports one site with progress and result links |
+| `runNetwork` | 178 | function | high | covered | multisite.test.js::runs a network export to completion |
+| `failNetwork` | 186 | function | high | covered | multisite.test.js::reports a failed network export |
+| `finishNetwork` | 192 | function | high | covered | multisite.test.js::runs a network export to completion |
+| `applyNetworkState` | 206 | function | high | covered | multisite.test.js::runs a network export to completion |
+| `networkStep` | 220 | function | high | covered | multisite.test.js::runs a network export to completion |
+| `callback:networkStep#1` | 222 | anonymous callback | high | covered (indirect) | multisite.test.js::runs a network export to completion |
+| `callback:networkStep#2` | 240 | anonymous callback | high | covered (indirect) | multisite.test.js::runs a network export to completion |
+| `callback:runNetwork#1` | 246 | anonymous callback | high | covered (indirect) | multisite.test.js::runs a network export to completion |
+| `callback:runNetwork#2` | 254 | anonymous callback | high | covered (indirect) | multisite.test.js::runs a network export to completion |
+| `ready` | 259 | function | high | covered (indirect) | multisite.test.js::exports one site with progress and result links |
+| `on:click:.aouwal-ms-site-export` | 260 | function | high | covered | multisite.test.js::exports one site with progress and result links |
+| `on:click:.aouwal-ms-network-export` | 268 | function | high | covered | multisite.test.js::runs a network export to completion |
 
 ### admin/assets/operations.js
 

@@ -207,7 +207,7 @@ class AOUWAL_Exporter {
 	 * @param string $base Absolute base directory.
 	 * @return void
 	 */
-	protected function protect_base_dir( $base ) {
+	public static function protect_base_dir( $base ) {
 		if ( '' === $base ) {
 			return;
 		}
@@ -677,7 +677,7 @@ class AOUWAL_Exporter {
 		);
 		$this->save_job( $job );
 		$this->prune_old_jobs( $base, $job_id );
-		$this->protect_base_dir( $base );
+		self::protect_base_dir( $base );
 
 		do_action( 'aouwal_export_started', $job_id, $job );
 
