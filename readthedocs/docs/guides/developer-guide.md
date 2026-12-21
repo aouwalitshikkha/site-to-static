@@ -77,6 +77,20 @@ See [Data and uninstall](../guides/data-uninstall.md) for the full list.
 - **Deployment progress** is throttled (at most one transient write per 0.4 s) and the final state always comes from the deploy response, never from a stale progress record.
 - **Performance boundaries:** a crawl batch writes the job option once (stats + heartbeat merged), `ensure_lock()` runs at entry and at most every 5 items/60 s, `forget_option_cache()` clears only the plugin option being changed (and clears `alloptions` only if that option is actually autoloaded), item status updates and state writes use direct prepared SQL to avoid `wpdb`'s per-table `SHOW FULL COLUMNS` metadata query, and `discover_chunk()` primes post caches with `_prime_post_caches()` instead of one `SELECT` per permalink.
 
+## Performance profile (2.5.0)
+
+Measured on the local test environment (WordPress 7.2, PHP 8.0.30, MySQL 10.4.32, XAMPP loopback, 150 synthetic posts → 184 URLs, 189 output files, batch size 5, full export):
+
+| Area | Before | After |
+|---|---|---|
+| Total queries | 1,681 | **1,040 (−38%)** |
+| Discovery queries | 192 | **27 (−86%)** |
+| Crawl queries | 1,323 | **922 (−30%)** |
+| Finalize queries / time | 151 / 1,409 ms | **76 / 1,039 ms** |
+| Peak memory | 60 MB | 60 MB |
+
+Counts, files and errors were identical (184 done, 189 files, 0 errors) and `aouwal_jobs` moved from autoload `auto` to `off`. Wall-clock time is dominated by loopback HTTP requests to the theme and varied between runs (176 s vs 207 s), so it is not used as a regression signal. The harness records `$wpdb->num_queries`, `memory_get_peak_usage(true)`, `memory_get_usage(true)` and per-call timings for every `start()`, `process_batch()` and `finalize()` call.
+
 ## Testing
 
 The QA gate runs on every pull request and pull request preview.
